@@ -22,7 +22,7 @@ export const logout = () =>
   client.post('/auth/logout')
 
 export const me = () =>
-  client.get<MeResponse>('/auth/me')
+  client.get<MeResponse>('/auth/me', {timeout: 15000})
 
 export interface QrGenerateResponse {
   uuid: number

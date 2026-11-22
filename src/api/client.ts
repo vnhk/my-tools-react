@@ -25,10 +25,30 @@ client.interceptors.request.use((config) => {
   return config
 })
 
+const sessionChecks = new Map<string, Promise<unknown>>()
+
 client.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
+  async (error) => {
+    const token = localStorage.getItem('token')
+    const requestToken = error.config?.headers?.Authorization
+    const url = error.config?.url
+    // An old request must not invalidate a more recent login.
+    if (error.response?.status === 401 && token && requestToken === `Bearer ${token}`) {
+      if (url !== '/auth/me') {
+        // A single endpoint rejecting a request does not prove the session is invalid.
+        if (!url?.startsWith('/auth/')) {
+          let check = sessionChecks.get(token)
+          if (!check) {
+            check = client.get('/auth/me', {timeout: 15000})
+              .catch(() => undefined)
+              .finally(() => sessionChecks.delete(token))
+            sessionChecks.set(token, check)
+          }
+          await check
+        }
+        return Promise.reject(error)
+      }
       localStorage.removeItem('token')
       // A stale/expired token sitting in localStorage makes AuthProvider's
       // initial me() call 401 on every load — including on /login-tv itself,
