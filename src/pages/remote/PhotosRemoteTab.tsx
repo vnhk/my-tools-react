@@ -1,10 +1,9 @@
 import {useEffect, useState} from 'react'
 import {Button} from '../../components/ui/Button'
-import {SelectField} from '../../components/fields/SelectField'
 import {TextField} from '../../components/fields/TextField'
-import {fetchAlbums, fetchPhotos} from '../photo-library/api'
+import {fetchAlbums, fetchPhotos, getPhotoThumbnailUrl} from '../photo-library/api'
 import type {PhotoAlbum, PhotoItem} from '../photo-library/types'
-import styles from './RemoteControlPage.module.css'
+import styles from './PhotosRemoteTab.module.css'
 
 interface Props {
     connected: boolean
@@ -15,57 +14,89 @@ export function PhotosRemoteTab({connected, send}: Props) {
     const [albums, setAlbums] = useState<PhotoAlbum[]>([])
     const [photos, setPhotos] = useState<PhotoItem[]>([])
     const [albumId, setAlbumId] = useState('')
-    const [visibleCount, setVisibleCount] = useState(60)
+    const [choosingAlbum, setChoosingAlbum] = useState(true)
+    const [visibleCount, setVisibleCount] = useState(12)
     const [query, setQuery] = useState('')
-    const [error, setError] = useState(false)
-    const [loading, setLoading] = useState(true)
+    const [albumError, setAlbumError] = useState(false)
+    const [photoError, setPhotoError] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [revision, setRevision] = useState(0)
 
     useEffect(() => {
+        if (!choosingAlbum) return
         let active = true
-        fetchAlbums().then(r => { if (active) setAlbums(r.data) }).catch(() => {
-            if (active) setError(true)
-        })
+        setAlbumError(false)
+        fetchAlbums().then(({data}) => {
+            if (active) setAlbums([...data].sort((a, b) => a.name.localeCompare(b.name)))
+        }).catch(() => { if (active) setAlbumError(true) })
         return () => { active = false }
-    }, [])
+    }, [choosingAlbum, revision])
 
     useEffect(() => {
+        if (choosingAlbum) return
         let active = true
+        setPhotos([])
         setLoading(true)
-        setError(false)
-        fetchPhotos({albumId: albumId || undefined}).then(r => {
-            if (active) setPhotos(r.data)
-        }).catch(() => { if (active) setError(true) })
+        setPhotoError(false)
+        fetchPhotos({albumId: albumId || undefined}).then(({data}) => {
+            if (active) setPhotos(data)
+        }).catch(() => { if (active) setPhotoError(true) })
             .finally(() => { if (active) setLoading(false) })
         return () => { active = false }
-    }, [albumId])
+    }, [albumId, choosingAlbum, revision])
 
-    useEffect(() => setVisibleCount(60), [albumId, query])
-    const matchingPhotos = photos.filter(photo => photo.filename.toLowerCase().includes(query.toLowerCase()))
     const path = albumId ? '/photos/albums/' + encodeURIComponent(albumId) : '/photos'
-    return <div className={styles.controls}>
-        <div className={styles.row}>
-            <Button disabled={!connected} onClick={() => send('PHOTO_PREVIOUS')}>Previous</Button>
-            <Button disabled={!connected} onClick={() => send('PHOTO_NEXT')}>Next</Button>
-            <Button disabled={!connected} onClick={() => send('PHOTO_SLIDESHOW')}>Slideshow</Button>
-            <Button disabled={!connected} onClick={() => send('PHOTO_VIDEO_TOGGLE')}>Play / pause video</Button>
-            <Button disabled={!connected} onClick={() => send('PHOTO_CLOSE')}>Close preview</Button>
-            <Button disabled={!connected} onClick={() => send('PHOTO_ZOOM_IN')}>Zoom in</Button>
-            <Button disabled={!connected} onClick={() => send('PHOTO_ZOOM_OUT')}>Zoom out</Button>
-            <Button disabled={!connected} onClick={() => send('PHOTO_ROTATE')}>Rotate</Button>
-        </div>
-        <SelectField label="Album" value={albumId} onChange={e => setAlbumId(e.target.value)}
-            options={[{value: '', label: 'All photos'}, ...albums.map(album => ({value: album.id, label: album.name}))]}/>
-        <TextField placeholder="Search photos" value={query} onChange={e => setQuery(e.target.value)}/>
-        {error && <p role="alert">Could not load the photo library.</p>}
-        {loading ? <p>Loading photos…</p> : <div className={styles.results}>
-            {matchingPhotos.slice(0, visibleCount).map(photo =>
-                <Button key={photo.id} disabled={!connected} onClick={() =>
-                    send('NAVIGATE', {url: path + '?photo=' + encodeURIComponent(photo.id)})}>
-                    {photo.filename}
+    const albumName = albums.find(album => album.id === albumId)?.name ?? 'All photos'
+    const matchingPhotos = photos.filter(photo => photo.filename.toLowerCase().includes(query.toLowerCase()))
+    const chooseAlbum = (id: string) => {
+        setAlbumId(id)
+        setQuery('')
+        setVisibleCount(12)
+        setChoosingAlbum(false)
+        if (connected) send('NAVIGATE', {url: id ? '/photos/albums/' + encodeURIComponent(id) : '/photos'})
+    }
+
+    return <section className={styles.panel}>
+        {choosingAlbum ? <>
+            <div className={styles.heading}><h2>Choose an album</h2>
+                <Button size="sm" onClick={() => setRevision(r => r + 1)}>Refresh</Button></div>
+            {albumError && <p role="alert">Could not load albums. Try Refresh.</p>}
+            <div className={styles.albums}>
+                <Button onClick={() => chooseAlbum('')}>All photos</Button>
+                {albums.map(album => <Button key={album.id} onClick={() => chooseAlbum(album.id)}>
+                    <span>{album.name}</span><small>{album.photoCount} items</small>
                 </Button>)}
-            {visibleCount < matchingPhotos.length &&
-                <Button onClick={() => setVisibleCount(count => count + 60)}>Load more</Button>}
-            {!matchingPhotos.length && <p>No photos found.</p>}
-        </div>}
-    </div>
+            </div>
+        </> : <>
+            <div className={styles.heading}><h2>{albumName}</h2>
+                <Button size="sm" onClick={() => setChoosingAlbum(true)}>Change album</Button></div>
+            <div className={styles.navigation}>
+                <Button disabled={!connected} onClick={() => send('PHOTO_PREVIOUS')}>Previous</Button>
+                <Button disabled={!connected} onClick={() => send('PHOTO_SLIDESHOW')}>Slideshow</Button>
+                <Button disabled={!connected} onClick={() => send('PHOTO_NEXT')}>Next</Button>
+            </div>
+            <Button disabled={!connected || !photos.length || loading} variant="primary" onClick={() =>
+                send('NAVIGATE', {url: path + '?photo=' + encodeURIComponent(photos[0].id)})}>Open album on TV</Button>
+            <details className={styles.more}><summary>More controls</summary>
+                <div className={styles.extra}>
+                    {[['PHOTO_VIDEO_TOGGLE', 'Play / pause video'], ['PHOTO_CLOSE', 'Close preview'],
+                        ['PHOTO_ZOOM_IN', 'Zoom in'], ['PHOTO_ZOOM_OUT', 'Zoom out'], ['PHOTO_ROTATE', 'Rotate']].map(([action, label]) =>
+                        <Button key={action} disabled={!connected} onClick={() => send(action)}>{label}</Button>)}
+                </div>
+            </details>
+            <TextField label="Find a photo" placeholder="Filename" value={query} onChange={e => {
+                setQuery(e.target.value); setVisibleCount(12)
+            }}/>
+            {photoError && <div role="alert">Could not load photos. <Button onClick={() => setRevision(r => r + 1)}>Retry</Button></div>}
+            {loading ? <p>Loading photos…</p> : <div className={styles.photos}>
+                {matchingPhotos.slice(0, visibleCount).map(photo => <Button className={styles.photo} key={photo.id}
+                    disabled={!connected} onClick={() => send('NAVIGATE', {url: path + '?photo=' + encodeURIComponent(photo.id)})}>
+                    <img loading="lazy" src={getPhotoThumbnailUrl(photo.id)} alt=""/>
+                    <span>{photo.filename}</span>
+                </Button>)}
+            </div>}
+            {!loading && !photoError && !matchingPhotos.length && <p>No photos found.</p>}
+            {visibleCount < matchingPhotos.length && <Button onClick={() => setVisibleCount(count => count + 12)}>Show more photos</Button>}
+        </>}
+    </section>
 }

@@ -96,7 +96,7 @@ export function QuickAddBudgetEntry({
               setDefaultEntry((s) => ({ ...s, [field]: value }))
             }
             errors={formErrors}
-            skip={["category", "entryType", "isRecurring"]}
+            skip={["category", "entryType", "isRecurring", "tags"]}
           />
         </div>
       </DynamicFormDialog>

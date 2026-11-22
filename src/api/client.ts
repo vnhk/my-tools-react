@@ -1,3 +1,4 @@
+import {reportClientError} from '../diagnostics/clientLogs'
 import axios from 'axios'
 
 const client = axios.create({
@@ -30,6 +31,10 @@ const sessionChecks = new Map<string, Promise<unknown>>()
 client.interceptors.response.use(
   (response) => response,
   async (error) => {
+    if (!axios.isCancel(error) && (!error.response || error.response.status >= 500)) {
+      reportClientError('api.request', {url: error.config?.url, status: error.response?.status,
+        code: error.code, message: error.message})
+    }
     const token = localStorage.getItem('token')
     const requestToken = error.config?.headers?.Authorization
     const url = error.config?.url

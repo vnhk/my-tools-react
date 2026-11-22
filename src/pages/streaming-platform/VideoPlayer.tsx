@@ -1,3 +1,5 @@
+import {hlsBufferConfig, monitorHlsBuffer} from './hooks/hlsBuffering'
+import {reportClientError} from '../../diagnostics/clientLogs'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import Hls from 'hls.js'
 import { Button } from '../../components/ui/Button'
@@ -193,6 +195,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
     const onNativeError = () => {
       const err = video.error
       if (!err || hlsRef.current) return
+      reportClientError('video.native', {code: err.code, message: err.message, format})
       if (format === 'HLS') setPlaybackError('Playback could not start or continue.')
       console.error('[VideoPlayer] native <video> error', {
         code: err?.code,
@@ -214,6 +217,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
 
       if (hlsSupported) {
         const hls = new Hls({
+          ...hlsBufferConfig,
           enableWorker: true,
           xhrSetup: (xhr) => {
             const currentToken = localStorage.getItem('token')
@@ -223,6 +227,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
           }
         })
         hlsRef.current = hls
+        monitorHlsBuffer(hls, video)
 
         hls.on(Hls.Events.MEDIA_ATTACHED, () => {
           console.log('[VideoPlayer][HLS] media attached')
@@ -281,6 +286,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
         hls.on(Hls.Events.ERROR, (_evt, data) => {
           if (!data.fatal || stopped || hlsRef.current !== hls) return
 
+          reportClientError('video.hls', {type: data.type, details: data.details, status: data.response?.code})
           const status = data.response?.code
           const parsingError = data.details === Hls.ErrorDetails.LEVEL_PARSING_ERROR
             || data.details === Hls.ErrorDetails.MANIFEST_PARSING_ERROR
@@ -526,6 +532,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
       onMouseLeave={() => playing && setShowControls(false)}
     >
       <video
+        preload="auto"
         ref={videoRef}
         className={styles.video}
         crossOrigin="anonymous"

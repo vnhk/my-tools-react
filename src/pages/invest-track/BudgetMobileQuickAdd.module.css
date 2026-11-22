@@ -1,0 +1,7 @@
+.panel { padding: var(--space-md); }
+.panel h2 { margin: 0; font-size: var(--font-size-lg); color: var(--color-text-primary); }
+.panel p { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.preset { min-height: 64px; justify-content: flex-start; text-align: left; white-space: normal; line-height: var(--line-height-normal); padding: var(--space-md); }
+.preset svg { flex-shrink: 0; color: var(--color-primary); }
+@media (max-width: 340px) { .grid { grid-template-columns: minmax(0, 1fr); } }

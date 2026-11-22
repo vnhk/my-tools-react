@@ -1,64 +1,21 @@
+import {updateAudioMediaSession, registerAudioMediaActions} from './hooks/audioMediaSession'
+import type {AudioPlayerContextType, DeckNode} from './hooks/audioPlayerTypes'
+import {useAudioLibrary} from './hooks/useAudioLibrary'
+import {useAudioPlayback} from './hooks/useAudioPlayback'
+import {AudioPlaybackNotice} from './components/AudioPlaybackNotice'
+import {reportClientError} from '../../diagnostics/clientLogs'
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react'
-import type { AudioAlbum, AudioTrack, AudioLibrarySummary, AudioPlaylist } from './types'
-import { getTrackStreamUrl, getCoverUrl, fetchAlbum, fetchPlaylist, fetchAudioSummary, fetchPlaylists } from './api'
+import type { AudioAlbum, AudioTrack } from './types'
+import { getTrackStreamUrl, getCoverUrl, fetchAlbum, fetchPlaylist } from './api'
 import type { VisualizerMode } from './AudioVisualizer'
 import { useIsTv } from '../../common/hooks/useIsTv'
 import { useOptionalRemoteControlContext } from '../../components/layout/RemoteControlProvider'
 import { pickHarmonicCandidate } from './harmonicMixing'
 
-interface AudioPlayerContextType {
-  currentTrack: AudioTrack | null
-  currentAlbum: AudioAlbum | null
-  queue: AudioTrack[]
-  queueIndex: number
-  isPlaying: boolean
-  isCrossfading: boolean
-  currentTime: number
-  duration: number
-  volume: number
-  isMuted: boolean
-  repeatMode: 'off' | 'all' | 'one'
-  isShuffle: boolean
-  isMixerEnabled: boolean
-  isTv: boolean
-  isTvViewOpen: boolean
-  setIsTvViewOpen: (open: boolean) => void
-  toggleTvView: () => void
-  visualizerMode: VisualizerMode
-  setVisualizerMode: (mode: VisualizerMode) => void
-  librarySummary: AudioLibrarySummary | null
-  playlists: AudioPlaylist[]
-  isLibraryLoading: boolean
-  libraryLoaded: boolean
-  loadLibrary: (force?: boolean) => Promise<void>
-  getAlbumById: (albumId: string) => AudioAlbum | undefined
-  playTrack: (track: AudioTrack, album: AudioAlbum | null, fullQueue?: AudioTrack[]) => void
-  togglePlayPause: () => void
-  nextTrack: () => void
-  prevTrack: () => void
-  seekTo: (seconds: number) => void
-  setVolume: (vol: number) => void
-  toggleMute: () => void
-  toggleRepeatMode: () => void
-  toggleShuffle: () => void
-  toggleMixer: () => void
-  addToQueue: (track: AudioTrack) => void
-  removeFromQueue: (index: number) => void
-  clearQueue: () => void
-  getAnalyser: () => AnalyserNode | null
-}
-
 const AudioPlayerContext = createContext<AudioPlayerContextType | null>(null)
 
-interface DeckNode {
-  id: 'A' | 'B'
-  audio: HTMLAudioElement
-  source: MediaElementAudioSourceNode | null
-  filter: BiquadFilterNode | null
-  gain: GainNode | null
-}
-
 export function AudioPlayerProvider({ children }: { children: React.ReactNode }) {
+  const isTv = useIsTv()
   // Dual-deck DJ audio engine
   const deckARef = useRef<DeckNode | null>(null)
   const deckBRef = useRef<DeckNode | null>(null)
@@ -84,7 +41,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const [repeatMode, setRepeatMode] = useState<'off' | 'all' | 'one'>('off')
   const [isShuffle, setIsShuffle] = useState(false)
   const [isMixerEnabled, setIsMixerEnabled] = useState<boolean>(() => {
-    return localStorage.getItem('music_player_mixer') === 'true'
+    return !isTv && localStorage.getItem('music_player_mixer') === 'true'
   })
 
   // Synchronized refs for fresh values inside event handlers
@@ -97,7 +54,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const queueIndexRef = useRef(queueIndex)
   queueIndexRef.current = queueIndex
   const isMixerEnabledRef = useRef(isMixerEnabled)
-  isMixerEnabledRef.current = isMixerEnabled
+  isMixerEnabledRef.current = isMixerEnabled && !isTv
   const repeatModeRef = useRef(repeatMode)
   repeatModeRef.current = repeatMode
   const isShuffleRef = useRef(isShuffle)
@@ -108,61 +65,19 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   const nextTrackRef = useRef<() => void>(() => {})
   const startCrossfadeRef = useRef<() => void>(() => {})
 
-  const isTv = useIsTv()
   const [isTvViewOpen, setIsTvViewOpen] = useState(false)
   const [visualizerMode, setVisualizerMode] = useState<VisualizerMode>('bars')
   const toggleTvView = () => setIsTvViewOpen((prev) => !prev)
 
   const remoteContext = useOptionalRemoteControlContext()
 
-  // In-memory library state and cover image preloader
-  const [librarySummary, setLibrarySummary] = useState<AudioLibrarySummary | null>(null)
-  const [playlists, setPlaylists] = useState<AudioPlaylist[]>([])
-  const [isLibraryLoading, setIsLibraryLoading] = useState(false)
-  const [libraryLoaded, setLibraryLoaded] = useState(false)
-  const preloadedCoversRef = useRef<Set<string>>(new Set())
-
-  const loadLibrary = useCallback(async (force = false) => {
-    if (libraryLoaded && !force) return
-    setIsLibraryLoading(true)
-    try {
-      const [sumRes, plRes] = await Promise.all([
-        fetchAudioSummary(),
-        fetchPlaylists(),
-      ])
-      const summary = sumRes.data
-      setLibrarySummary(summary)
-      setPlaylists(plRes.data)
-      setLibraryLoaded(true)
-
-      // Preload all cover images into browser Image cache in memory
-      if (summary && summary.albums) {
-        summary.albums.forEach((alb) => {
-          if (alb.hasCover && !preloadedCoversRef.current.has(alb.id)) {
-            const img = new Image()
-            img.src = getCoverUrl(alb.id)
-            preloadedCoversRef.current.add(alb.id)
-          }
-        })
-      }
-    } catch (e) {
-      console.warn('Failed to load audio library into memory', e)
-    } finally {
-      setIsLibraryLoading(false)
-    }
-  }, [libraryLoaded])
-
-  useEffect(() => {
-    loadLibrary()
-  }, [loadLibrary])
-
-  const getAlbumById = useCallback((albumId: string) => {
-    if (!librarySummary || !librarySummary.albums) return undefined
-    return librarySummary.albums.find((a) => a.id === albumId)
-  }, [librarySummary])
+  const {librarySummary, playlists, isLibraryLoading, libraryLoaded, loadLibrary, getAlbumById} = useAudioLibrary()
+  const {playAudio, playbackError, setPlaybackError} = useAudioPlayback()
 
   // Initialize Web Audio graph for Dual Decks, DJ filter, and Analyser
   const initAudioGraph = useCallback(() => {
+    // TV playback uses native audio; a suspended Web Audio graph can otherwise silence it.
+    if (isTv) return null
     if (audioCtxRef.current) return audioCtxRef.current
 
     try {
@@ -225,7 +140,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       console.warn('Could not initialize Web Audio API graph', e)
       return null
     }
-  }, [isMuted, volume])
+  }, [isMuted, volume, isTv])
 
   const getAnalyser = useCallback(() => {
     initAudioGraph()
@@ -350,8 +265,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
 
     // Start playing incoming deck simultaneously
-    inDeck.audio
-      .play()
+    playAudio(inDeck.audio)
       .then(() => {
         setIsPlaying(true)
       })
@@ -366,18 +280,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     setCurrentAlbum(nextAlb)
     setQueueIndex(nextIdx)
 
-    // Update MediaSession
-    if ('mediaSession' in navigator) {
-      const artwork = nextAlb?.hasCover
-        ? [{ src: getCoverUrl(nextAlb.id), sizes: '512x512', type: 'image/jpeg' }]
-        : []
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: nextTrk.title,
-        artist: nextTrk.artist || nextAlb?.artist || '',
-        album: nextAlb?.title || nextTrk.album || '',
-        artwork,
-      })
-    }
+    updateAudioMediaSession(nextTrk, nextAlb)
 
     // Schedule cleanup after crossfade duration
     if (crossfadeTimerRef.current) {
@@ -404,11 +307,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   // Initialize Dual Audio elements and bind listeners
   useEffect(() => {
     const audioA = new Audio()
-    audioA.preload = 'metadata'
+    audioA.preload = 'auto'
     audioA.crossOrigin = 'anonymous'
 
     const audioB = new Audio()
-    audioB.preload = 'metadata'
+    audioB.preload = 'auto'
     audioB.crossOrigin = 'anonymous'
 
     deckARef.current = { id: 'A', audio: audioA, source: null, filter: null, gain: null }
@@ -417,6 +320,16 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     audioRef.current = audioA
 
     const bindDeckEvents = (deckAudio: HTMLAudioElement, deckId: 'A' | 'B') => {
+      let loadTimer: ReturnType<typeof setTimeout> | undefined
+      const onLoadStart = () => {
+        clearTimeout(loadTimer)
+        loadTimer = setTimeout(() => {
+          if (activeDeckRef.current !== deckId || !deckAudio.getAttribute('src') || deckAudio.readyState >= 3) return
+          reportClientError('audio.loadTimeout', {readyState: deckAudio.readyState, networkState: deckAudio.networkState}, 'WARN')
+          setPlaybackError('Audio is taking too long to load. Check the TV connection and certificate, then press Play.')
+        }, 15_000)
+      }
+      const onCanPlay = () => { clearTimeout(loadTimer) }
       const onTimeUpdate = () => {
         if (activeDeckRef.current !== deckId) return
         const cur = deckAudio.currentTime
@@ -443,6 +356,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
 
       const onPlay = () => {
+        setPlaybackError(null)
         setIsPlaying(true)
         if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
           audioCtxRef.current.resume().catch(() => {})
@@ -462,13 +376,23 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         }
       }
 
-      const onError = (e: Event) => {
-        console.warn(`Deck ${deckId} error:`, e)
+      const onError = () => {
+        const error = deckAudio.error
+        reportClientError('audio.media', {code: error?.code, message: error?.message,
+          readyState: deckAudio.readyState, networkState: deckAudio.networkState})
+        if (activeDeckRef.current === deckId) setPlaybackError(error?.code === 4
+          ? 'This TV or browser cannot play this audio format.'
+          : 'Audio could not load. Check the connection and certificate, then retry.')
         if (activeDeckRef.current === deckId && !isTransitioningRef.current) {
           setIsPlaying(false)
         }
       }
 
+      const onStalled = () => reportClientError('audio.buffer', {deck: deckId,
+        readyState: deckAudio.readyState, networkState: deckAudio.networkState}, 'WARN')
+      deckAudio.addEventListener('loadstart', onLoadStart)
+      deckAudio.addEventListener('canplay', onCanPlay)
+      deckAudio.addEventListener('stalled', onStalled)
       deckAudio.addEventListener('timeupdate', onTimeUpdate)
       deckAudio.addEventListener('loadedmetadata', onLoadedMetadata)
       deckAudio.addEventListener('play', onPlay)
@@ -477,6 +401,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       deckAudio.addEventListener('error', onError)
 
       return () => {
+        clearTimeout(loadTimer)
+        deckAudio.removeEventListener('loadstart', onLoadStart)
+        deckAudio.removeEventListener('canplay', onCanPlay)
+        deckAudio.removeEventListener('stalled', onStalled)
         deckAudio.removeEventListener('timeupdate', onTimeUpdate)
         deckAudio.removeEventListener('loadedmetadata', onLoadedMetadata)
         deckAudio.removeEventListener('play', onPlay)
@@ -494,6 +422,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     return () => {
       cleanA()
       cleanB()
+      if (crossfadeTimerRef.current) clearTimeout(crossfadeTimerRef.current)
+      void audioCtxRef.current?.close().catch(() => {})
+      audioCtxRef.current = null
+      masterGainRef.current = null
+      analyserRef.current = null
     }
   }, [])
 
@@ -511,12 +444,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
   // Toggle Auto-Mixer
   const toggleMixer = useCallback(() => {
+    if (isTv) return
     setIsMixerEnabled((prev) => {
       const next = !prev
       localStorage.setItem('music_player_mixer', String(next))
       return next
     })
-  }, [])
+  }, [isTv])
 
   // Play track immediately
   const playTrack = (track: AudioTrack, album: AudioAlbum | null, fullQueue?: AudioTrack[]) => {
@@ -562,8 +496,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const streamUrl = getTrackStreamUrl(track.id)
       activeDeck.audio.src = streamUrl
       activeDeck.audio.currentTime = 0
-      activeDeck.audio
-        .play()
+      playAudio(activeDeck.audio)
         .then(() => {
           setIsPlaying(true)
           if (isTv) setIsTvViewOpen(true)
@@ -574,18 +507,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         })
     }
 
-    // Media Session API integration
-    if ('mediaSession' in navigator) {
-      const artwork = album?.hasCover
-        ? [{ src: getCoverUrl(album.id), sizes: '512x512', type: 'image/jpeg' }]
-        : []
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.artist || album?.artist || '',
-        album: album?.title || track.album || '',
-        artwork,
-      })
-    }
+    updateAudioMediaSession(track, album)
   }
 
   const togglePlayPause = () => {
@@ -601,8 +523,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
         audioCtxRef.current.resume().catch(() => {})
       }
-      activeDeck.audio
-        .play()
+      playAudio(activeDeck.audio)
         .then(() => setIsPlaying(true))
         .catch((err) => console.warn('Play error:', err))
 
@@ -610,7 +531,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       if (isTransitioningRef.current) {
         const inactiveDeck = activeDeckRef.current === 'A' ? deckBRef.current : deckARef.current
         if (inactiveDeck && inactiveDeck.audio.src) {
-          inactiveDeck.audio.play().catch(() => {})
+          playAudio(inactiveDeck.audio).catch(() => {})
         }
       }
     }
@@ -740,17 +661,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     }
   }
 
-  // Setup MediaSession action handlers
-  useEffect(() => {
-    if (!('mediaSession' in navigator)) return
-    navigator.mediaSession.setActionHandler('play', togglePlayPause)
-    navigator.mediaSession.setActionHandler('pause', togglePlayPause)
-    navigator.mediaSession.setActionHandler('previoustrack', prevTrack)
-    navigator.mediaSession.setActionHandler('nexttrack', nextTrack)
-    navigator.mediaSession.setActionHandler('seekto', (details) => {
-      if (details.seekTime !== undefined) seekTo(details.seekTime)
-    })
-  }, [isPlaying, queueIndex, queue, currentAlbum])
+  useEffect(() => registerAudioMediaActions({
+    play: () => { if (!isPlaying) togglePlayPause() },
+    pause: () => { if (isPlaying) togglePlayPause() },
+    previoustrack: prevTrack,
+    nexttrack: nextTrack,
+    seekto: details => { if (details.seekTime !== undefined) seekTo(details.seekTime) },
+  }), [isPlaying, queueIndex, queue, currentAlbum])
 
   // Heartbeat to phone remote control so it knows current track, time, cover, etc.
   useEffect(() => {
@@ -812,7 +729,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       switch (cmd.action) {
         case 'PLAY':
           if (activeAudio && !isPlaying) {
-            activeAudio.play().then(() => setIsPlaying(true)).catch(() => {})
+            playAudio(activeAudio).then(() => setIsPlaying(true)).catch(() => {})
           }
           break
         case 'PAUSE':
@@ -1000,6 +917,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }}
     >
       {children}
+      {playbackError && <AudioPlaybackNotice message={playbackError} onRetry={togglePlayPause}
+        onDismiss={() => setPlaybackError(null)}/>}
     </AudioPlayerContext.Provider>
   )
 }

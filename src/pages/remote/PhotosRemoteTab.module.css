@@ -1,0 +1,16 @@
+.panel { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; width: 100%; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.heading h2 { font-size: var(--font-size-md); margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.heading button { flex-shrink: 0; }
+.albums { display: grid; gap: var(--space-sm); }
+.albums button { min-height: 52px; justify-content: space-between; white-space: normal; overflow-wrap: anywhere; }
+.albums small { color: var(--color-text-secondary); flex-shrink: 0; }
+.navigation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); }
+.navigation button { padding: var(--space-sm); min-height: 48px; font-size: var(--font-size-sm); }
+.extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin-top: var(--space-sm); }
+.extra button { white-space: normal; }
+.more summary { cursor: pointer; color: var(--color-text-secondary); padding: var(--space-sm) 0; }
+.photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); }
+.photo { display: flex; flex-direction: column; padding: var(--space-xs); min-width: 0; overflow: hidden; }
+.photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-xs); }
+.photo span { width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--font-size-xs); }
