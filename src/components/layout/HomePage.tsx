@@ -41,7 +41,7 @@ export function HomePage({
             onClick={() => navigate(card.route)}
             type="button"
           >
-            <span className={styles.cardIcon}>{card.icon}</span>
+            <span className={`${styles.cardIcon} ${card.route === '/pocket' ? styles.pocketIcon : ''}`}>{card.icon}</span>
             <h4 className={styles.cardTitle}>{card.title}</h4>
             <p className={styles.cardDesc}>{card.description}</p>
           </button>

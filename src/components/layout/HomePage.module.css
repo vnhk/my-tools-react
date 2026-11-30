@@ -58,6 +58,10 @@
     color: var(--color-primary, #7c3aed);
 }
 
+:global(html[data-theme="retro-light"]) .pocketIcon {
+    color: #171819;
+}
+
 .cardTitle {
     font-size: var(--font-size-sm, 13px);
     font-weight: 600;
