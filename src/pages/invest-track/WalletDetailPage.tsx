@@ -17,7 +17,7 @@ import { TabNav } from "../../components/layout/TabNav";
 import { useTableState } from "../../hooks/useTableState";
 import { useTableActions } from "../../hooks/useTableActions";
 import { useNotification } from "../../components/ui/Notification";
-import { walletsApi, Wallet, WalletSnapshot } from "../../api/investments";
+import { walletsApi, validateWalletAutoSnapshot, Wallet, WalletSnapshot } from "../../api/investments";
 import type { Column } from "../../components/table/DataTable";
 import styles from "./WalletDetailPage.module.css";
 import { DynamicForm, validateFields } from "../../components/ui/DynamicForm";
@@ -182,10 +182,10 @@ export function WalletDetailPage() {
   };
 
   const handleWalletSave = async () => {
-    const errors = validateFields(
-      "Wallet",
-      editWalletItem as Record<string, unknown>
-    );
+    const errors = {
+      ...validateFields("Wallet", editWalletItem as Record<string, unknown>),
+      ...validateWalletAutoSnapshot(editWalletItem),
+    };
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
@@ -498,6 +498,7 @@ export function WalletDetailPage() {
           }
           errors={formErrors}
         />
+        <p>Automatic snapshots apply the monthly rate to the latest portfolio snapshot.</p>
       </DynamicFormDialog>
     </div>
   );

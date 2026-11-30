@@ -38,6 +38,19 @@ export const MOCK_CONFIG = {
   TaskStatusChangeRequest: {
     reason: col('reason', 'Reason (optional)', { min: 0, max: 2000, inSaveForm: true }),
   },
+  Wallet: {
+    name: col('name', 'Name', { inSaveForm: true, inEditForm: true, required: true, min: 3, max: 255 }),
+    description: col('description', 'Description', { inSaveForm: true, inEditForm: true, max: 512 }),
+    currency: col('currency', 'Currency', { inSaveForm: true, inEditForm: true, required: true, strValues: ['PLN', 'USD', 'EUR'] }),
+    riskLevel: col('riskLevel', 'Risk Level', { inSaveForm: true, inEditForm: true, required: true, strValues: ['Low Risk', 'Medium Risk', 'High Risk', 'Very High Risk'] }),
+    walletType: col('walletType', 'Wallet Type', { inSaveForm: true, inEditForm: true, required: true, strValues: ['INVESTMENT', 'SAVINGS', 'BONDS', 'CRYPTO', 'CASH', 'PPK', 'INVESTMENT_FUND'] }),
+    compareWithSP500: col('compareWithSP500', 'Compare with S&P 500', { inSaveForm: true, inEditForm: true }),
+    enableAutoSnapshot: col('enableAutoSnapshot', 'Enable Automatic Monthly Snapshots', { inSaveForm: true, inEditForm: true, dataType: 'BOOLEAN' }),
+    autoSnapshotStartDate: col('autoSnapshotStartDate', 'Automatic Snapshot Start Date', { inSaveForm: true, inEditForm: true, dataType: 'DATE' }),
+    autoSnapshotDayOfMonth: col('autoSnapshotDayOfMonth', 'Automatic Snapshot Day of Month', { inSaveForm: true, inEditForm: true, dataType: 'NUMBER', min: 1, max: 31 }),
+    autoSnapshotEndDate: col('autoSnapshotEndDate', 'Automatic Snapshot End Date (Optional)', { inSaveForm: true, inEditForm: true, dataType: 'DATE' }),
+    autoSnapshotRatePercent: col('autoSnapshotRatePercent', 'Monthly Rate (%)', { inSaveForm: true, inEditForm: true, dataType: 'NUMBER', min: 0.01, max: 100 }),
+  },
   Pocket: {
     name: {
       field: 'name', displayName: 'Name', internalName: 'name',

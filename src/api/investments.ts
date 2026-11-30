@@ -54,6 +54,11 @@ export interface Wallet {
   riskLevel: string;
   walletType: string;
   compareWithSP500: boolean | null;
+  enableAutoSnapshot?: boolean;
+  autoSnapshotStartDate?: string | null;
+  autoSnapshotDayOfMonth?: number | null;
+  autoSnapshotEndDate?: string | null;
+  autoSnapshotRatePercent?: number | null;
   createdDate: string | null;
   modificationDate: string | null;
   currentValue: number;
@@ -61,6 +66,26 @@ export interface Wallet {
   totalWithdrawals: number;
   totalEarnings: number;
   returnRate: number;
+}
+
+export function validateWalletAutoSnapshot(values: Partial<Wallet>): Record<string, string> {
+  if (values.enableAutoSnapshot !== true) return {}
+
+  const errors: Record<string, string> = {}
+  if (!values.autoSnapshotStartDate) {
+    errors.autoSnapshotStartDate = 'Start date is required when automatic snapshots are enabled'
+  }
+  if (values.autoSnapshotDayOfMonth == null) {
+    errors.autoSnapshotDayOfMonth = 'Day of month is required when automatic snapshots are enabled'
+  }
+  if (values.autoSnapshotRatePercent == null) {
+    errors.autoSnapshotRatePercent = 'Monthly rate is required when automatic snapshots are enabled'
+  }
+  if (values.autoSnapshotStartDate && values.autoSnapshotEndDate
+    && values.autoSnapshotEndDate < values.autoSnapshotStartDate) {
+    errors.autoSnapshotEndDate = 'End date must not be before the start date'
+  }
+  return errors
 }
 
 export interface WalletSnapshot {
