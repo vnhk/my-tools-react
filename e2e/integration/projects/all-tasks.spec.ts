@@ -46,7 +46,7 @@ test.describe('All tasks', () => {
     })
     // Specific task route (higher priority — added last)
     await page.route('**/api/project-management/tasks/t1', (route) => {
-      if (route.request().method() === 'PUT') {
+      if (route.request().method() === 'PATCH') {
         updated = true
         route.fulfill({ json: { ...TASKS[0], name: 'Fix login bug (updated)' } })
       } else {

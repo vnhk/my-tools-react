@@ -95,22 +95,24 @@ test.describe('Task details', () => {
   })
 
   test('edits status via inline field', async ({ page }) => {
-    let patched = false
+    let status = 'Open'
+    await page.route('**/api/project-management/tasks/t1/status', (route) => {
+      status = route.request().postDataJSON().status
+      route.fulfill({ json: { status, newStatus: status, previousStatus: 'Open', type: 'STATUS_CHANGE' } })
+    })
     await page.route('**/api/project-management/tasks/t1', (route) => {
-      if (route.request().method() === 'PATCH') {
-        patched = true
-        route.fulfill({ json: { ...TASK, status: 'Done' } })
-      } else {
-        route.fulfill({ json: patched ? { ...TASK, status: 'Done' } : TASK })
-      }
+      route.fulfill({ json: { ...TASK, status } })
     })
 
     await page.goto('/projects/tasks/t1')
     // Status inline field shows "Open" — first occurrence on the page
     await page.getByText('Open').first().click()
     await page.getByRole('option', { name: 'Done' }).click()
+    await page.getByLabel('Reason (optional)').fill('Acceptance criteria passed.')
+    await page.getByRole('button', { name: 'Save Status' }).click()
 
     await expect(page.getByText('Done')).toBeVisible()
+    await expect(page.getByText('Acceptance criteria passed.')).toBeVisible()
   })
 
   test('edits assignee via inline field', async ({ page }) => {

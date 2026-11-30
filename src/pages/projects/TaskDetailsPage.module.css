@@ -259,3 +259,15 @@
 .relSuggestion:hover { background: var(--color-surface-hover); }
 
 .relSearchWrapper { position: relative; }
+
+.commentComposer { display: grid; gap: var(--space-xs); margin-bottom: var(--space-md); }
+.commentComposerFooter { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-md); }
+.timelineEntry { border-left: 2px solid var(--color-border); padding: 2px 0 2px var(--space-md); }
+.timelineMeta { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm); color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+.timelineMeta strong { color: var(--color-text-primary); }
+.timelineMeta time { color: var(--color-text-tertiary); }
+.timelineBody { margin: var(--space-xs) 0 0; color: var(--color-text-primary); font-size: var(--font-size-sm); line-height: var(--line-height-normal); white-space: pre-wrap; overflow-wrap: anywhere; }
+.timelineBody p { margin: var(--space-xs) 0 0; }
+.statusChangeValue { display: flex; align-items: center; gap: var(--space-sm); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+.statusChangeValue strong { color: var(--color-text-primary); }

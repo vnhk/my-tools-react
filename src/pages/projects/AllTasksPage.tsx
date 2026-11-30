@@ -84,7 +84,7 @@ export function AllTasksPage() {
     const errors = validateFields('Task', editItem as Record<string, unknown>)
     if (Object.keys(errors).length > 0) { setFormErrors(errors); return }
     try {
-      await tasksApi.update(editItem.id, editItem)
+      await tasksApi.patchUpdate(editItem.id, editItem)
       showSuccess('Saved')
       setDialogOpen(false)
       load()
@@ -140,12 +140,16 @@ export function AllTasksPage() {
         onConfirm={handleSave}
         confirmLabel="Save"
       >
+        <p style={{ color: 'var(--color-text-secondary)' }}>
+          Change status from task details to record a reason in the discussion timeline.
+        </p>
         <DynamicForm
           entityName="Task"
           mode="edit"
           values={editItem as Record<string, unknown>}
           onChange={(field, value) => setEditItem((s) => ({ ...s, [field]: value }))}
           errors={formErrors}
+          skip={['status']}
         />
       </DynamicFormDialog>
     </div>

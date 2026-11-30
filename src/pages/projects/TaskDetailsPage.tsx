@@ -4,13 +4,15 @@ import { useNotification } from '../../components/ui/Notification'
 import { InlineEditableField } from '../../components/ui/InlineEditableField'
 import { Button } from '../../components/ui/Button'
 import { StatusBadge } from '../../components/ui/StatusBadge'
+import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { CustomSelect } from '../../components/fields/CustomSelect'
+import { TextArea } from '../../components/fields/TextArea'
 import { RichTextEditor } from '../../components/ui/RichTextEditor'
 import fieldStyles from '../../components/fields/Field.module.css'
 import {
   tasksApi,
   TASK_STATUSES, TASK_TYPES, TASK_PRIORITIES, RELATION_TYPES,
-  type TaskDetailDto, type TaskRelationDto, type TaskSearchResult,
+  type TaskDetailDto, type TaskRelationDto, type TaskSearchResult, type TaskTimelineEntryDto,
 } from '../../api/projects'
 import styles from './TaskDetailsPage.module.css'
 
@@ -36,9 +38,17 @@ export function TaskDetailsPage() {
   const { showSuccess, showError } = useNotification()
 
   const [task, setTask] = useState<TaskDetailDto | null>(null)
+  const [timeline, setTimeline] = useState<TaskTimelineEntryDto[]>([])
   const [editingDesc, setEditingDesc] = useState(false)
   const [descDraft, setDescDraft] = useState('')
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set())
+  const [commentDraft, setCommentDraft] = useState('')
+  const [savingComment, setSavingComment] = useState(false)
+  const [pendingStatusChange, setPendingStatusChange] = useState<{ status: string } | null>(null)
+  const [statusReason, setStatusReason] = useState('')
+  const [savingStatus, setSavingStatus] = useState(false)
+  const commentRequestRef = useRef<{ body: string; idempotencyKey: string } | null>(null)
+  const statusRequestRef = useRef<{ status: string; reason: string; idempotencyKey: string } | null>(null)
 
   const [tagInput, setTagInput] = useState('')
 
@@ -52,7 +62,12 @@ export function TaskDetailsPage() {
     tasksApi.getById(taskId).then((r) => setTask(r.data)).catch(() => {})
   }, [taskId])
 
-  useEffect(() => { load() }, [load])
+  const loadTimeline = useCallback(() => {
+    if (!taskId) return
+    tasksApi.getComments(taskId).then((r) => setTimeline(r.data)).catch(() => {})
+  }, [taskId])
+
+  useEffect(() => { load(); loadTimeline() }, [load, loadTimeline])
 
   const patch = async (fields: Partial<TaskDetailDto>) => {
     if (!task) return
@@ -63,6 +78,66 @@ export function TaskDetailsPage() {
   const saveDesc = async () => {
     await patch({ description: descDraft })
     setEditingDesc(false)
+  }
+
+  const requestStatusChange = (value: string | number | string[] | null) => {
+    const nextStatus = String(value ?? '')
+    if (!task || !nextStatus || nextStatus === task.status) return
+    setPendingStatusChange({ status: nextStatus })
+    statusRequestRef.current = null
+    setStatusReason('')
+  }
+
+  const saveStatusChange = async () => {
+    if (!task || !pendingStatusChange || savingStatus) return
+    setSavingStatus(true)
+    const reason = statusReason.trim()
+    if (!statusRequestRef.current
+      || statusRequestRef.current.status !== pendingStatusChange.status
+      || statusRequestRef.current.reason !== reason) {
+      statusRequestRef.current = {
+        status: pendingStatusChange.status,
+        reason,
+        idempotencyKey: crypto.randomUUID(),
+      }
+    }
+    try {
+      await tasksApi.changeStatus(task.id, {
+        status: statusRequestRef.current.status,
+        reason: statusRequestRef.current.reason || undefined,
+        idempotencyKey: statusRequestRef.current.idempotencyKey,
+      })
+      showSuccess('Status updated')
+      setPendingStatusChange(null)
+      statusRequestRef.current = null
+      setStatusReason('')
+      load()
+      loadTimeline()
+    } catch {
+      showError('Failed to update task status. You can retry safely.')
+    } finally {
+      setSavingStatus(false)
+    }
+  }
+
+  const addComment = async () => {
+    if (!task || !commentDraft.trim() || savingComment) return
+    const body = commentDraft.trim()
+    if (!commentRequestRef.current || commentRequestRef.current.body !== body) {
+      commentRequestRef.current = { body, idempotencyKey: crypto.randomUUID() }
+    }
+    setSavingComment(true)
+    try {
+      await tasksApi.addComment(task.id, { ...commentRequestRef.current })
+      setCommentDraft('')
+      commentRequestRef.current = null
+      showSuccess('Comment added')
+      loadTimeline()
+    } catch {
+      showError('Failed to add comment. You can retry safely.')
+    } finally {
+      setSavingComment(false)
+    }
   }
 
   const addTag = async (tag: string) => {
@@ -158,7 +233,7 @@ export function TaskDetailsPage() {
             value={task.status}
             fieldType="COMBOBOX"
             options={TASK_STATUSES}
-            onSave={(v) => patch({ status: String(v ?? '') })}
+            onSave={requestStatusChange}
           />
           <InlineEditableField
             label="Priority"
@@ -343,6 +418,76 @@ export function TaskDetailsPage() {
           </div>
         </div>
       </div>
+
+      <div className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <span className={styles.sectionTitle}>Discussion</span>
+        </div>
+        <div className={styles.commentComposer}>
+          <TextArea
+            label="Add a comment"
+            value={commentDraft}
+            maxLength={5000}
+            rows={3}
+            onChange={(event) => setCommentDraft(event.target.value)}
+            placeholder="Share an update or explain a decision…"
+          />
+          <div className={styles.commentComposerFooter}>
+            <span className={styles.descEmpty}>{commentDraft.length}/5000</span>
+            <Button variant="primary" size="sm" disabled={!commentDraft.trim() || savingComment} onClick={addComment}>
+              {savingComment ? 'Adding…' : 'Add Comment'}
+            </Button>
+          </div>
+        </div>
+        {timeline.length === 0 ? (
+          <div className={styles.descEmpty}>No discussion yet.</div>
+        ) : (
+          <ol className={styles.timeline} aria-label="Task discussion timeline">
+            {timeline.map((entry) => (
+              <li key={entry.id} className={styles.timelineEntry}>
+                <div className={styles.timelineMeta}>
+                  <strong>{entry.authorName}</strong>
+                  <time dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString()}</time>
+                </div>
+                {entry.type === 'STATUS_CHANGE' ? (
+                  <div className={styles.timelineBody}>
+                    <div>Status changed from <strong>{entry.previousStatus}</strong> to <strong>{entry.newStatus}</strong></div>
+                    {entry.body && <p>{entry.body}</p>}
+                  </div>
+                ) : (
+                  <p className={styles.timelineBody}>{entry.body}</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+
+      <DynamicFormDialog
+        open={pendingStatusChange !== null}
+        title="Change Task Status"
+        onClose={() => {
+          if (!savingStatus) {
+            setPendingStatusChange(null)
+            statusRequestRef.current = null
+          }
+        }}
+        onConfirm={saveStatusChange}
+        confirmLabel={savingStatus ? 'Saving…' : 'Save Status'}
+      >
+        <div className={styles.statusChangeValue}>
+          <span>New status</span>
+          <strong>{pendingStatusChange?.status}</strong>
+        </div>
+        <TextArea
+          label="Reason (optional)"
+          value={statusReason}
+          maxLength={2000}
+          rows={4}
+          onChange={(event) => setStatusReason(event.target.value)}
+          placeholder="Explain why the status is changing…"
+        />
+      </DynamicFormDialog>
     </div>
   )
 }

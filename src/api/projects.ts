@@ -54,6 +54,16 @@ export interface TaskDetailDto extends TaskDto {
     relations: TaskRelationDto[]
 }
 
+export interface TaskTimelineEntryDto {
+  id: string
+  type: 'COMMENT' | 'STATUS_CHANGE'
+  body: string | null
+  previousStatus: string | null
+  newStatus: string | null
+  authorName: string
+  createdAt: string
+}
+
 export interface TaskSearchResult {
     id: string
     number: string
@@ -104,6 +114,15 @@ export const tasksApi = {
 
     getById: (id: string) =>
         client.get<TaskDetailDto>(`/project-management/tasks/${id}`),
+
+    getComments: (id: string) =>
+        client.get<TaskTimelineEntryDto[]>(`/project-management/tasks/${id}/comments`),
+
+    addComment: (id: string, data: { body: string; idempotencyKey: string }) =>
+        client.post<TaskTimelineEntryDto>(`/project-management/tasks/${id}/comments`, data),
+
+    changeStatus: (id: string, data: { status: string; reason?: string; idempotencyKey: string }) =>
+        client.post<TaskTimelineEntryDto>(`/project-management/tasks/${id}/status`, data),
 
     search: (projectId: string, q: string) =>
         client.get<TaskSearchResult[]>('/project-management/tasks/search', {params: {projectId, q}}),

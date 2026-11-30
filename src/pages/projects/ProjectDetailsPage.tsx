@@ -252,12 +252,18 @@ export function ProjectDetailsPage() {
         onConfirm={handleTaskSave}
         confirmLabel="Save"
       >
+        {(editTask as TaskDto).id && (
+          <p style={{ color: 'var(--color-text-secondary)' }}>
+            Change status from task details to record a reason in the discussion timeline.
+          </p>
+        )}
         <DynamicForm
           entityName="Task"
           mode={(editTask as TaskDto).id ? 'edit' : 'save'}
           values={editTask as Record<string, unknown>}
           onChange={(field, value) => setEditTask((s) => ({ ...s, [field]: value }))}
           errors={taskErrors}
+          skip={(editTask as TaskDto).id ? ['status'] : []}
         />
       </DynamicFormDialog>
     </div>
