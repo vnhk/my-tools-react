@@ -6,6 +6,7 @@ const COLORS: Record<string, Color> = {
   // Task / project statuses
   'Open':        'info',
   'In Progress': 'warning',
+  'Testing':     'info',
   'Done':        'success',
   'Canceled':    'neutral',
   // Priorities
