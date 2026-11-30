@@ -50,6 +50,7 @@ export function FlashcardsPage() {
     const [index, setIndex] = useState(0)
     const [flipped, setFlipped] = useState(false)
     const [hiddenPercentage, setHiddenPercentage] = useState(90)
+    const [hintRequested, setHintRequested] = useState(false)
     const [loading, setLoading] = useState(false)
     const [loaded, setLoaded] = useState(false)
 
@@ -65,6 +66,7 @@ export function FlashcardsPage() {
             setIndex(0)
             setFlipped(false)
             setHiddenPercentage(90)
+            setHintRequested(false)
             setLoaded(true)
         } catch {
             showError('Failed to load flashcards')
@@ -82,6 +84,7 @@ export function FlashcardsPage() {
         }
         setFlipped(false)
         setHiddenPercentage(90)
+        setHintRequested(false)
         setTimeout(() => setIndex((i) => i + 1), 50)
     }, [currentCard, showError])
 
@@ -178,19 +181,29 @@ export function FlashcardsPage() {
 
                     {!flipped && (
                         <div className={styles.hintPanel}>
-                            <div className={styles.hintLabel}>Hint — {hiddenPercentage}% hidden</div>
-                            <div className={styles.hintText} aria-label="Translation hint">
-                                {getHintText(currentCard.textTranslation ?? '', currentCard.id, hiddenPercentage)}
-                            </div>
-                            <div className={styles.hintActions}>
-                                <Button
-                                    variant="secondary"
-                                    size="sm"
-                                    onClick={() => setHiddenPercentage((value) => Math.max(0, value - 10))}
-                                    disabled={hiddenPercentage === 0}
-                                >
-                                    Reveal 10% more
+                            {hintRequested ? (
+                                <>
+                                    <div className={styles.hintLabel}>Hint — {hiddenPercentage}% hidden</div>
+                                    <div className={styles.hintText} aria-label="Translation hint">
+                                        {getHintText(currentCard.textTranslation ?? '', currentCard.id, hiddenPercentage)}
+                                    </div>
+                                </>
+                            ) : (
+                                <Button variant="secondary" size="sm" onClick={() => setHintRequested(true)}>
+                                    Show hint
                                 </Button>
+                            )}
+                            <div className={styles.hintActions}>
+                                {hintRequested && (
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        onClick={() => setHiddenPercentage((value) => Math.max(0, value - 10))}
+                                        disabled={hiddenPercentage === 0}
+                                    >
+                                        Reveal 10% more
+                                    </Button>
+                                )}
                                 <Button variant="primary" size="sm" onClick={() => setFlipped(true)}>
                                     Show complete answer
                                 </Button>
