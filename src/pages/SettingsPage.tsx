@@ -4,14 +4,13 @@ import { Button } from '../components/ui/Button'
 import { useNotification } from '../components/ui/Notification'
 import { DynamicFormDialog } from '../components/ui/DynamicFormDialog'
 import styles from './settings.module.css'
-
-const THEMES = ['default', 'cyberpunk', 'bloodmoon', 'ocean', 'sunset', 'darkula', 'intellij', 'earth', 'frost', 'blossom']
+import { applyTheme, initializeTheme, THEME_OPTIONS } from '../theme'
 
 export function SettingsPage() {
   const { showSuccess, showError } = useNotification()
   const [settings, setSettings] = useState<UserSettings | null>(null)
   const [cipher, setCipher] = useState('')
-  const [activeTheme, setActiveTheme] = useState(() => localStorage.getItem('theme') ?? 'default')
+  const [activeTheme, setActiveTheme] = useState(initializeTheme)
   const [showConfirm, setShowConfirm] = useState(false)
 
   useEffect(() => {
@@ -49,14 +48,8 @@ export function SettingsPage() {
     }
   }
 
-  const applyTheme = (theme: string) => {
-    setActiveTheme(theme)
-    localStorage.setItem('theme', theme)
-    if (theme === 'default') {
-      document.documentElement.removeAttribute('data-theme')
-    } else {
-      document.documentElement.setAttribute('data-theme', theme)
-    }
+  const selectTheme = (theme: string) => {
+    setActiveTheme(applyTheme(theme))
   }
 
   const isUser = settings?.role === 'ROLE_USER'
@@ -93,13 +86,20 @@ export function SettingsPage() {
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Theme</h2>
         <div className={styles.themeGrid}>
-          {THEMES.map(t => (
+          {THEME_OPTIONS.map(({ value, label }) => (
             <button
-              key={t}
-              className={`${styles.themeBtn} ${activeTheme === t ? styles.themeBtnActive : ''}`}
-              onClick={() => applyTheme(t)}
+              key={value}
+              type="button"
+              aria-pressed={activeTheme === value}
+              className={`${styles.themeBtn} ${value.startsWith('retro-') ? styles.retroThemeBtn : ''} ${activeTheme === value ? styles.themeBtnActive : ''}`}
+              onClick={() => selectTheme(value)}
             >
-              {t}
+              {value.startsWith('retro-') && (
+                <span className={`${styles.themePreview} ${value === 'retro-light' ? styles.lightPreview : styles.darkPreview}`} aria-hidden="true">
+                  <span /><span /><span /><span /><span /><span /><span />
+                </span>
+              )}
+              {label}
             </button>
           ))}
         </div>

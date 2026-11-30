@@ -8,7 +8,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--control-surface, rgba(255, 255, 255, 0.05));
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     color: var(--color-text-primary);
@@ -26,14 +26,14 @@
 }
 
 .trigger:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.07);
+    background: var(--control-hover, rgba(255, 255, 255, 0.07));
     border-color: var(--color-border-strong);
 }
 
 .trigger.open {
-    background: rgba(165, 180, 252, 0.05);
+    background: var(--color-primary-subtle);
     border-color: var(--color-primary-dark);
-    box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.15), inset 0 1px 2px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 0 0 3px var(--color-primary-subtle), inset 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 .trigger:disabled {
@@ -76,12 +76,10 @@
     left: 0;
     right: 0;
     z-index: 200;
-    background: rgba(10, 12, 22, 0.97);
-    border: 1px solid rgba(165, 180, 252, 0.18);
+    background: var(--glass-bg, rgba(10, 12, 22, 0.97));
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 0 20px rgba(165, 180, 252, 0.06);
+    box-shadow: var(--shadow-lg);
     overflow: hidden;
     max-height: 280px;
     display: flex;
@@ -131,7 +129,7 @@
 }
 
 .optionsList::-webkit-scrollbar-thumb {
-    background: rgba(165, 180, 252, 0.2);
+    background: rgba(var(--color-primary-rgb), 0.28);
     border-radius: 9999px;
 }
 
@@ -155,20 +153,20 @@
 }
 
 .option:hover {
-    background: rgba(165, 180, 252, 0.08);
+    background: var(--color-surface-hover);
     color: var(--color-text-primary);
-    box-shadow: inset 2px 0 0 rgba(165, 180, 252, 0.4);
+    box-shadow: inset 2px 0 0 var(--color-primary);
 }
 
 .option.selected {
-    background: rgba(165, 180, 252, 0.12);
+    background: var(--color-primary-subtle);
     color: var(--color-primary);
     box-shadow: inset 2px 0 0 var(--color-primary);
     font-weight: 600;
 }
 
 .option.focused {
-    background: rgba(165, 180, 252, 0.07);
+    background: var(--color-surface-hover);
     color: var(--color-text-primary);
 }
 

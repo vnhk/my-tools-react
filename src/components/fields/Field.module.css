@@ -22,7 +22,7 @@
 .select,
 .textarea {
   width: 100%;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--control-surface, rgba(255, 255, 255, 0.05));
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-text-primary);
@@ -45,16 +45,16 @@
 .input:hover:not(:disabled),
 .select:hover:not(:disabled),
 .textarea:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--control-hover, rgba(255, 255, 255, 0.07));
   border-color: var(--color-border-strong);
 }
 
 .input:focus,
 .select:focus,
 .textarea:focus {
-  background: rgba(165, 180, 252, 0.05);
+  background: var(--input-bg);
   border-color: var(--color-primary-dark);
-  box-shadow: 0 0 0 3px rgba(165, 180, 252, 0.15), inset 0 1px 2px rgba(0,0,0,0.15);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle), inset 0 1px 2px rgba(0,0,0,0.15);
 }
 
 .input:disabled,

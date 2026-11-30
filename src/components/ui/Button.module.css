@@ -96,3 +96,56 @@
   background: var(--color-surface-hover);
   color: var(--color-text-primary);
 }
+
+:global(html[data-theme^="retro-"]) .btn {
+  border-radius: 0;
+  box-shadow: var(--retro-button-shadow);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: 0;
+  overflow: visible;
+  transform: none;
+}
+
+:global(html[data-theme^="retro-"]) .btn::after { display: none; }
+:global(html[data-theme^="retro-"]) .btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+:global(html[data-theme^="retro-"]) .primary {
+  background: var(--color-primary);
+  border: 2px solid var(--color-primary-dark);
+  color: var(--color-text-inverse);
+  box-shadow: var(--retro-button-shadow);
+}
+:global(html[data-theme^="retro-"]) .primary:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  box-shadow: var(--retro-button-shadow);
+  transform: translate(-1px, -1px);
+}
+
+:global(html[data-theme^="retro-"]) .secondary {
+  background: var(--control-surface);
+  border: 2px solid var(--control-border);
+  color: var(--color-text-primary);
+}
+:global(html[data-theme^="retro-"]) .secondary:hover:not(:disabled) {
+  background: var(--control-hover);
+  border-color: var(--color-text-primary);
+}
+
+:global(html[data-theme^="retro-"]) .danger {
+  background: var(--color-danger-subtle);
+  border: 2px solid var(--color-danger);
+  color: var(--color-danger);
+}
+:global(html[data-theme^="retro-"]) .success {
+  background: var(--color-success-subtle);
+  border: 2px solid var(--color-success);
+  color: var(--color-success);
+}
+:global(html[data-theme^="retro-"]) .ghost:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}

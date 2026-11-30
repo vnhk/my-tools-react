@@ -28,6 +28,103 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html[data-theme^="retro-"] body {
+  background-image:
+    linear-gradient(var(--retro-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--retro-grid-line) 1px, transparent 1px),
+    radial-gradient(var(--retro-grid-dot) 0.8px, transparent 0.9px);
+  background-size: 32px 32px, 32px 32px, 8px 8px;
+  background-position: -1px -1px, -1px -1px, 3px 3px;
+  background-attachment: fixed;
+}
+
+html[data-theme^="retro-"] h1,
+html[data-theme^="retro-"] h2,
+html[data-theme^="retro-"] h3,
+html[data-theme^="retro-"] h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+html[data-theme^="retro-"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-theme^="retro-"] select,
+html[data-theme^="retro-"] textarea {
+  background-color: var(--input-bg);
+  border-color: var(--input-border);
+  border-radius: 0;
+  color: var(--input-color);
+  font-family: var(--font-sans);
+}
+
+html[data-theme^="retro-"] input:focus,
+html[data-theme^="retro-"] select:focus,
+html[data-theme^="retro-"] textarea:focus {
+  border-color: var(--input-border-focus);
+  box-shadow: 0 0 0 2px var(--color-primary-subtle);
+}
+
+html[data-theme^="retro-"] button {
+  border-radius: 0;
+  font-family: var(--font-sans);
+}
+
+html[data-theme^="retro-"] button:not([class*="primary"]):not([class*="danger"]):not([class*="success"]):not([class*="ghost"]) {
+  background: var(--control-surface);
+  border: 1px solid var(--control-border);
+  color: var(--color-text-primary);
+  box-shadow: var(--retro-button-shadow);
+}
+
+html[data-theme^="retro-"] button:not([class*="primary"]):not([class*="danger"]):not([class*="success"]):not([class*="ghost"]):hover:not(:disabled) {
+  background: var(--control-hover);
+  border-color: var(--color-text-primary);
+}
+
+html[data-theme^="retro-"] button[class*="primary"],
+html[data-theme^="retro-"] a[class*="primary"] {
+  background: var(--color-primary);
+  border: 2px solid var(--color-primary-dark);
+  border-radius: 0;
+  color: var(--color-text-inverse);
+  box-shadow: var(--retro-button-shadow);
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+html[data-theme^="retro-"] button[class*="primary"]:hover:not(:disabled),
+html[data-theme^="retro-"] a[class*="primary"]:hover {
+  background: var(--color-primary-dark);
+  color: var(--color-text-inverse);
+}
+
+html[data-theme^="retro-"] button[class*="danger"] {
+  background: var(--color-danger-subtle);
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+html[data-theme^="retro-"] button[class*="success"] {
+  background: var(--color-success-subtle);
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+}
+
+html[data-theme^="retro-"] table {
+  font-family: var(--font-sans);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme^="retro-"] *,
+  html[data-theme^="retro-"] *::before,
+  html[data-theme^="retro-"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 a {
   color: var(--color-primary);
   text-decoration: none;
@@ -36,7 +133,7 @@ a {
 a:hover { color: var(--color-primary-hover); }
 
 ::selection {
-  background: rgba(165, 180, 252, 0.25);
+  background: var(--color-primary-subtle);
   color: var(--color-text-primary);
 }
 
@@ -44,11 +141,11 @@ a:hover { color: var(--color-primary-hover); }
 ::-webkit-scrollbar       { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(165, 180, 252, 0.2);
+  background: rgba(var(--color-primary-rgb), 0.2);
   border-radius: var(--radius-pill);
   transition: background var(--transition);
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(165, 180, 252, 0.4); }
+::-webkit-scrollbar-thumb:hover { background: rgba(var(--color-primary-rgb), 0.42); }
 
 /* ── Focus visible ── */
 :focus-visible {

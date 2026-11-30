@@ -22,7 +22,7 @@
 }
 
 .dialog {
-  background: rgba(10, 12, 22, 0.97);
+  background: var(--glass-bg, rgba(10, 12, 22, 0.97));
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   max-height: 95vh;
@@ -30,8 +30,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 0 0 1px rgba(165, 180, 252, 0.06),
-    0 24px 80px rgba(0, 0, 0, 0.75), 0 8px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-xl);
   animation: dialogIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -54,7 +53,7 @@
   border-bottom: 1px solid var(--color-border);
   background: linear-gradient(
     135deg,
-    rgba(165, 180, 252, 0.04) 0%,
+    var(--color-surface-hover) 0%,
     transparent 60%
   );
   flex-shrink: 0;
@@ -68,7 +67,7 @@
 }
 
 .closeBtn {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--control-surface, rgba(255, 255, 255, 0.05));
   border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
   font-size: 14px;
@@ -82,7 +81,7 @@
   line-height: 1;
 }
 .closeBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--control-hover, rgba(255, 255, 255, 0.1));
   color: var(--color-text-primary);
   border-color: var(--color-border-strong);
 }
@@ -99,7 +98,7 @@
 .footer {
   padding: var(--space-md) var(--space-lg);
   border-top: 1px solid var(--color-border);
-  background: rgba(255, 255, 255, 0.015);
+  background: var(--glass-surface);
   display: flex;
   align-items: center;
   justify-content: space-between;

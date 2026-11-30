@@ -171,6 +171,44 @@
     gap: var(--space-sm);
 }
 
+:global(html[data-theme^="retro-"]) .sidebar {
+    background: var(--color-bg-elevated);
+    box-shadow: inset -1px 0 0 var(--color-border);
+}
+
+:global(html[data-theme^="retro-"]) .sidebar::before {
+    height: 3px;
+    background: var(--color-primary);
+}
+
+:global(html[data-theme^="retro-"]) .logo {
+    background: none;
+    color: var(--color-text-primary);
+    -webkit-text-fill-color: currentColor;
+    font-family: var(--font-display);
+    font-size: 11px;
+    letter-spacing: 0;
+}
+
+:global(html[data-theme^="retro-"]) .navItem.active .navIcon {
+    filter: none;
+}
+
+:global(html[data-theme^="retro-"]) .main {
+    background: transparent;
+}
+
+:global(html[data-theme^="retro-"]) .shell {
+    background-color: var(--color-bg);
+    background-image:
+        linear-gradient(var(--retro-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--retro-grid-line) 1px, transparent 1px),
+        radial-gradient(var(--retro-grid-dot) 0.8px, transparent 0.9px);
+    background-size: 32px 32px, 32px 32px, 8px 8px;
+    background-position: -1px -1px, -1px -1px, 3px 3px;
+    background-attachment: fixed;
+}
+
 .username {
     font-size: var(--font-size-xs);
     color: var(--color-text-tertiary);
