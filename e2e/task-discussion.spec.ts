@@ -1,4 +1,4 @@
-import { test, expect, setupAuth } from './fixtures'
+import { test, expect, setupAuth, MOCK_CONFIG } from './fixtures'
 
 const TASK = {
   id: 't1', name: 'Fix login bug', number: 'TSK-001', status: 'Open', type: 'Bug', priority: 'High',
@@ -27,6 +27,7 @@ test('adds a plain-text comment with server-provided author and time', async ({ 
   })
 
   await page.goto('/projects/tasks/t1')
+  await expect(page.getByLabel('Add a comment')).toHaveAttribute('maxlength', '5000')
   const comment = '<img src=x onerror=alert(1)>'
   await page.getByLabel('Add a comment').fill(comment)
   await page.getByRole('button', { name: 'Add Comment' }).click()
@@ -63,6 +64,7 @@ test('records close and reopen reasons in the status timeline', async ({ page })
   await page.goto('/projects/tasks/t1')
   await page.getByText('Open').first().click()
   await page.getByRole('option', { name: 'Done' }).click()
+  await expect(page.getByLabel('Reason (optional)')).toHaveAttribute('maxlength', '2000')
   await page.getByLabel('Reason (optional)').fill('Acceptance criteria passed.')
   await page.getByRole('button', { name: 'Save Status' }).click()
   await expect(page.getByText('Acceptance criteria passed.')).toBeVisible()
@@ -115,4 +117,20 @@ test('retries an uncertain status response with the same idempotency key', async
   expect(requests).toHaveLength(2)
   expect(requests[0].idempotencyKey).toBe(requests[1].idempotencyKey)
   expect(page.locator('[aria-label="Task discussion timeline"] li')).toHaveCount(1)
+})
+
+test('uses configured task statuses instead of a frontend copy', async ({ page }) => {
+  await setupAuth(page, {
+    ...MOCK_CONFIG,
+    Task: {
+      ...MOCK_CONFIG.Task,
+      status: { ...MOCK_CONFIG.Task.status, strValues: ['Open', 'Review'] },
+    },
+  })
+  await page.route('**/api/project-management/tasks/t1', (route) => route.fulfill({ json: TASK }))
+  await page.route('**/api/project-management/tasks/t1/comments', (route) => route.fulfill({ json: [] }))
+
+  await page.goto('/projects/tasks/t1')
+  await page.getByText('Open').first().click()
+  await expect(page.getByRole('option', { name: 'Review' })).toBeVisible()
 })

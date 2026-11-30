@@ -8,10 +8,11 @@ import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { CustomSelect } from '../../components/fields/CustomSelect'
 import { TextArea } from '../../components/fields/TextArea'
 import { RichTextEditor } from '../../components/ui/RichTextEditor'
+import { getEntityConfig, getEntityConfigs, validateFields } from '../../api/entityConfig'
 import fieldStyles from '../../components/fields/Field.module.css'
 import {
   tasksApi,
-  TASK_STATUSES, TASK_TYPES, TASK_PRIORITIES, RELATION_TYPES,
+  TASK_TYPES, TASK_PRIORITIES, RELATION_TYPES,
   type TaskDetailDto, type TaskRelationDto, type TaskSearchResult, type TaskTimelineEntryDto,
 } from '../../api/projects'
 import styles from './TaskDetailsPage.module.css'
@@ -47,8 +48,16 @@ export function TaskDetailsPage() {
   const [pendingStatusChange, setPendingStatusChange] = useState<{ status: string } | null>(null)
   const [statusReason, setStatusReason] = useState('')
   const [savingStatus, setSavingStatus] = useState(false)
+  const [configLoaded, setConfigLoaded] = useState(false)
+  const [commentError, setCommentError] = useState<string>()
+  const [statusReasonError, setStatusReasonError] = useState<string>()
   const commentRequestRef = useRef<{ body: string; idempotencyKey: string } | null>(null)
   const statusRequestRef = useRef<{ status: string; reason: string; idempotencyKey: string } | null>(null)
+
+  const taskStatusField = getEntityConfig('Task')?.status
+  const commentBodyField = getEntityConfig('TaskCommentRequest')?.body
+  const statusReasonField = getEntityConfig('TaskStatusChangeRequest')?.reason
+  const taskStatuses = taskStatusField?.strValues ?? []
 
   const [tagInput, setTagInput] = useState('')
 
@@ -69,6 +78,10 @@ export function TaskDetailsPage() {
 
   useEffect(() => { load(); loadTimeline() }, [load, loadTimeline])
 
+  useEffect(() => {
+    getEntityConfigs().then(() => setConfigLoaded(true)).catch(() => setConfigLoaded(false))
+  }, [])
+
   const patch = async (fields: Partial<TaskDetailDto>) => {
     if (!task) return
     await tasksApi.patchUpdate(task.id, fields).catch(() => showError('Save failed'))
@@ -86,12 +99,19 @@ export function TaskDetailsPage() {
     setPendingStatusChange({ status: nextStatus })
     statusRequestRef.current = null
     setStatusReason('')
+    setStatusReasonError(undefined)
   }
 
   const saveStatusChange = async () => {
     if (!task || !pendingStatusChange || savingStatus) return
-    setSavingStatus(true)
     const reason = statusReason.trim()
+    const reasonErrors = validateFields('TaskStatusChangeRequest', { reason }, 'save')
+    if (reasonErrors.reason) {
+      setStatusReasonError(reasonErrors.reason)
+      return
+    }
+    setStatusReasonError(undefined)
+    setSavingStatus(true)
     if (!statusRequestRef.current
       || statusRequestRef.current.status !== pendingStatusChange.status
       || statusRequestRef.current.reason !== reason) {
@@ -121,8 +141,14 @@ export function TaskDetailsPage() {
   }
 
   const addComment = async () => {
-    if (!task || !commentDraft.trim() || savingComment) return
+    if (!task || !commentBodyField || !commentDraft.trim() || savingComment) return
     const body = commentDraft.trim()
+    const errors = validateFields('TaskCommentRequest', { body }, 'save')
+    if (errors.body) {
+      setCommentError(errors.body)
+      return
+    }
+    setCommentError(undefined)
     if (!commentRequestRef.current || commentRequestRef.current.body !== body) {
       commentRequestRef.current = { body, idempotencyKey: crypto.randomUUID() }
     }
@@ -229,10 +255,11 @@ export function TaskDetailsPage() {
         </div>
         <div className={styles.inlineFields}>
           <InlineEditableField
-            label="Status"
+            label={taskStatusField?.displayName ?? ''}
             value={task.status}
             fieldType="COMBOBOX"
-            options={TASK_STATUSES}
+            options={taskStatuses}
+            readOnly={!configLoaded || taskStatuses.length === 0}
             onSave={requestStatusChange}
           />
           <InlineEditableField
@@ -425,16 +452,20 @@ export function TaskDetailsPage() {
         </div>
         <div className={styles.commentComposer}>
           <TextArea
-            label="Add a comment"
+            label={commentBodyField?.displayName ?? ''}
             value={commentDraft}
-            maxLength={5000}
+            maxLength={commentBodyField?.max}
             rows={3}
-            onChange={(event) => setCommentDraft(event.target.value)}
+            onChange={(event) => {
+              setCommentDraft(event.target.value)
+              setCommentError(undefined)
+            }}
+            error={commentError}
             placeholder="Share an update or explain a decision…"
           />
           <div className={styles.commentComposerFooter}>
-            <span className={styles.descEmpty}>{commentDraft.length}/5000</span>
-            <Button variant="primary" size="sm" disabled={!commentDraft.trim() || savingComment} onClick={addComment}>
+            <span className={styles.descEmpty}>{commentDraft.length}/{commentBodyField?.max ?? '—'}</span>
+            <Button variant="primary" size="sm" disabled={!configLoaded || !commentBodyField || !commentDraft.trim() || savingComment} onClick={addComment}>
               {savingComment ? 'Adding…' : 'Add Comment'}
             </Button>
           </div>
@@ -480,11 +511,15 @@ export function TaskDetailsPage() {
           <strong>{pendingStatusChange?.status}</strong>
         </div>
         <TextArea
-          label="Reason (optional)"
+          label={statusReasonField?.displayName ?? ''}
           value={statusReason}
-          maxLength={2000}
+          maxLength={statusReasonField?.max}
           rows={4}
-          onChange={(event) => setStatusReason(event.target.value)}
+          onChange={(event) => {
+            setStatusReason(event.target.value)
+            setStatusReasonError(undefined)
+          }}
+          error={statusReasonError}
           placeholder="Explain why the status is changing…"
         />
       </DynamicFormDialog>

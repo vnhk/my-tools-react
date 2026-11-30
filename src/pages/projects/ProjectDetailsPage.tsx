@@ -16,7 +16,7 @@ import { useEntityFilters } from '../../hooks/useEntityFilters'
 import {
   projectsApi, tasksApi,
   type ProjectDto, type ProjectStats, type TaskDto, type TaskCreateRequest,
-  TASK_STATUSES, TASK_PRIORITIES,
+  PROJECT_STATUSES, TASK_PRIORITIES,
 } from '../../api/projects'
 import { toPage } from '../../api/crud'
 import styles from './ProjectDetailsPage.module.css'
@@ -150,7 +150,7 @@ export function ProjectDetailsPage() {
             label="Status"
             value={project.status}
             fieldType="COMBOBOX"
-            options={TASK_STATUSES}
+            options={PROJECT_STATUSES}
             onSave={(v) => patchProject({ status: String(v ?? '') })}
           />
           <InlineEditableField

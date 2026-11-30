@@ -67,7 +67,11 @@ export function getFilterableFields(entityName: string): FieldConfig[] {
     return Object.values(config).filter((f) => f.filterable)
 }
 
-export function validateFields(entityName: string, values: Record<string, unknown>, mode?: 'save' | 'edit'): Record<string, string> {
+export function validateFields(
+    entityName: string,
+    values: Record<string, unknown>,
+    mode?: 'save' | 'edit',
+): Record<string, string> {
     const config = cache?.[entityName]
     if (!config) return {}
     const errors: Record<string, string> = {}
@@ -78,6 +82,10 @@ export function validateFields(entityName: string, values: Record<string, unknow
         const str = val != null ? String(val) : ''
         if (col.required && !str.trim()) {
             errors[fieldName] = `${col.displayName} is required`
+            continue
+        }
+        if (str.trim() && col.strValues?.length && !col.strValues.includes(str)) {
+            errors[fieldName] = `${col.displayName} must be one of: ${col.strValues.join(', ')}`
             continue
         }
         if (col.dataType.toLowerCase() === 'number') {

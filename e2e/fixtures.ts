@@ -7,7 +7,7 @@ const col = (field: string, displayName: string, extras: object = {}) => ({
   inSaveForm: false, inEditForm: false, inTable: false,
   required: false, min: 0, max: 0, wysiwyg: false, sortable: true,
   filterable: false, fetchable: false, strValues: null,
-  dynamicStrValues: false, dynamicStrValuesList: null,
+  dataType: 'TEXT', dynamicStrValues: false, dynamicStrValuesList: null,
   ...extras,
 })
 
@@ -31,6 +31,12 @@ export const MOCK_CONFIG = {
     estimatedHours:       col('estimatedHours', 'Est. Hours', { inSaveForm: true, inEditForm: true, inTable: true }),
     completionPercentage: col('completionPercentage', 'Progress', { inSaveForm: false, inEditForm: true, inTable: true }),
     tags:                 col('tags', 'Tags', { inSaveForm: true, inEditForm: true, inTable: false }),
+  },
+  TaskCommentRequest: {
+    body: col('body', 'Add a comment', { required: true, min: 1, max: 5000, inSaveForm: true }),
+  },
+  TaskStatusChangeRequest: {
+    reason: col('reason', 'Reason (optional)', { min: 0, max: 2000, inSaveForm: true }),
   },
   Pocket: {
     name: {
@@ -63,10 +69,10 @@ export function pageResponse<T>(content: T[]) {
   return { content, totalElements: content.length, totalPages: 1, number: 0, size: 20 }
 }
 
-export async function setupAuth(page: Page) {
+export async function setupAuth(page: Page, config: object = MOCK_CONFIG) {
   await page.addInitScript(() => localStorage.setItem('token', 'test-token'))
   await page.route('**/api/auth/me', (route) => route.fulfill({ json: MOCK_USER }))
-  await page.route('**/api/config', (route) => route.fulfill({ json: MOCK_CONFIG }))
+  await page.route('**/api/config', (route) => route.fulfill({ json: config }))
 }
 
 export const test = base.extend<{ authedPage: Page }>({
