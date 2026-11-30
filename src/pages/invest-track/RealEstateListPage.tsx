@@ -9,6 +9,7 @@ import styles from "./AssetsPage.module.css";
 import { AssetCard } from "./AssetCard";
 import { FaBuilding, FaHome, FaPlus, FaWarehouse } from "react-icons/fa";
 import { calculateValue } from "./AssetsPage";
+import {AssetTypeFilter} from "./components/AssetTypeFilter";
 
 export function RealEstateListPage() {
   const navigate = useNavigate();
@@ -17,6 +18,9 @@ export function RealEstateListPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<Partial<RealEstate>>(empty());
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(() => new Set());
+  const typeOptions = [...new Set(rows.map((property) => property.realEstateType).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const visibleRows = rows.filter((property) => !hiddenTypes.has(property.realEstateType));
 
   const load = () => {
     realEstateApi
@@ -92,8 +96,20 @@ export function RealEstateListPage() {
 
   return (
     <div className={styles.page}>
+      <AssetTypeFilter
+        label="Property types"
+        options={typeOptions}
+        hiddenTypes={hiddenTypes}
+        onToggle={(type) => setHiddenTypes((previous) => {
+          const next = new Set(previous);
+          if (next.has(type)) next.delete(type);
+          else next.add(type);
+          return next;
+        })}
+        onSelectAll={() => setHiddenTypes(new Set())}
+      />
       <div className={styles.cardContainer}>
-        {rows.map((key) => (
+        {visibleRows.map((key) => (
           <AssetCard
             key={key.id}
             icon={renderIcon(key)}

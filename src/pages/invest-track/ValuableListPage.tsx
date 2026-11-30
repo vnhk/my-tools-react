@@ -10,6 +10,7 @@ import { FaLaptop, FaPlus } from "react-icons/fa";
 import { FaShield } from "react-icons/fa6";
 import { AssetCard } from "./AssetCard";
 import { calculateValue } from "./AssetsPage";
+import {AssetTypeFilter} from "./components/AssetTypeFilter";
 
 export function ValuableListPage() {
   const navigate = useNavigate();
@@ -18,6 +19,9 @@ export function ValuableListPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<Partial<Valuable>>(empty());
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(() => new Set());
+  const typeOptions = [...new Set(rows.map((valuable) => valuable.valuableType).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const visibleRows = rows.filter((valuable) => !hiddenTypes.has(valuable.valuableType));
 
   const renderIcon = (item: Valuable) => {
     switch (item.valuableType) {
@@ -90,8 +94,20 @@ export function ValuableListPage() {
 
   return (
     <div className={styles.page}>
+      <AssetTypeFilter
+        label="Valuable types"
+        options={typeOptions}
+        hiddenTypes={hiddenTypes}
+        onToggle={(type) => setHiddenTypes((previous) => {
+          const next = new Set(previous);
+          if (next.has(type)) next.delete(type);
+          else next.add(type);
+          return next;
+        })}
+        onSelectAll={() => setHiddenTypes(new Set())}
+      />
       <div className={styles.cardContainer}>
-        {rows.map((key) => (
+        {visibleRows.map((key) => (
           <AssetCard
             key={key.id}
             icon={renderIcon(key)}

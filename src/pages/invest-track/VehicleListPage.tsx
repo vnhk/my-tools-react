@@ -15,6 +15,7 @@ import {
   FaPlus,
 } from "react-icons/fa";
 import { calculateValue } from "./AssetsPage";
+import {AssetTypeFilter} from "./components/AssetTypeFilter";
 
 export function VehicleListPage() {
   const navigate = useNavigate();
@@ -23,6 +24,9 @@ export function VehicleListPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState<Partial<Vehicle>>(empty());
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(() => new Set());
+  const typeOptions = [...new Set(rows.map((vehicle) => vehicle.vehicleType).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const visibleRows = rows.filter((vehicle) => !hiddenTypes.has(vehicle.vehicleType));
 
   const load = () => {
     vehicleApi
@@ -98,8 +102,20 @@ export function VehicleListPage() {
 
   return (
     <div className={styles.page}>
+      <AssetTypeFilter
+        label="Vehicle types"
+        options={typeOptions}
+        hiddenTypes={hiddenTypes}
+        onToggle={(type) => setHiddenTypes((previous) => {
+          const next = new Set(previous);
+          if (next.has(type)) next.delete(type);
+          else next.add(type);
+          return next;
+        })}
+        onSelectAll={() => setHiddenTypes(new Set())}
+      />
       <div className={styles.cardContainer}>
-        {rows.map((key) => (
+        {visibleRows.map((key) => (
           <AssetCard
             key={key.id}
             icon={renderIcon(key)}

@@ -10,6 +10,7 @@ import { AssetCard } from './AssetCard.tsx'
 import { FaChartLine, FaChartPie, FaMoneyBill, FaPiggyBank, FaPlus, FaUserShield } from 'react-icons/fa'
 import { FcDataEncryption } from 'react-icons/fc'
 import { calculateValue } from './AssetsPage.tsx'
+import {AssetTypeFilter} from './components/AssetTypeFilter'
 
 
 const EMPTY_WALLET: Partial<Wallet> = {
@@ -24,6 +25,9 @@ export function WalletListPage() {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editItem, setEditItem] = useState<Partial<Wallet>>(EMPTY_WALLET)
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+  const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(() => new Set())
+  const typeOptions = [...new Set(rows.map((wallet) => wallet.walletType).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+  const visibleRows = rows.filter((wallet) => !hiddenTypes.has(wallet.walletType))
 
   const load = () => {
     walletsApi
@@ -122,8 +126,20 @@ export function WalletListPage() {
 
   return (
     <div className={styles.page}>
+      <AssetTypeFilter
+        label="Wallet types"
+        options={typeOptions}
+        hiddenTypes={hiddenTypes}
+        onToggle={(type) => setHiddenTypes((previous) => {
+          const next = new Set(previous)
+          if (next.has(type)) next.delete(type)
+          else next.add(type)
+          return next
+        })}
+        onSelectAll={() => setHiddenTypes(new Set())}
+      />
       <div className={styles.cardContainer}>
-        {rows.map((key) => (
+        {visibleRows.map((key) => (
           <AssetCard
             key={key.id}
             icon={renderIcon(key)}
