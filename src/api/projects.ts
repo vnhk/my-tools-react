@@ -152,6 +152,7 @@ export const tasksApi = {
 
 export const TASK_TYPES = ['Task', 'Bug', 'Story', 'Feature', 'Objective']
 export const TASK_PRIORITIES = ['Low', 'Medium', 'High', 'Critical']
+export const DEFAULT_TASK_STATUSES = ['Open', 'In Progress', 'Testing']
 export const PROJECT_STATUSES = ['Open', 'In Progress', 'Done', 'Canceled']
 export const PROJECT_PRIORITIES = ['Low', 'Medium', 'High', 'Critical']
 

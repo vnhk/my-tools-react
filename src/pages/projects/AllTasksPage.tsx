@@ -13,7 +13,7 @@ import { useTableState } from '../../hooks/useTableState'
 import { useTableActions } from '../../hooks/useTableActions'
 import { useEntityFilters } from '../../hooks/useEntityFilters'
 import { useNotification } from '../../components/ui/Notification'
-import { tasksApi, type TaskDto } from '../../api/projects'
+import { DEFAULT_TASK_STATUSES, tasksApi, type TaskDto } from '../../api/projects'
 import { toPage } from '../../api/crud'
 import styles from './AllTasksPage.module.css'
 
@@ -31,7 +31,7 @@ export function AllTasksPage() {
   const { showSuccess, showError } = useNotification()
   const table = useTableState({ sortBy: 'number', sortDir: 'asc' }, 'all-tasks')
   const requestedStatuses = searchParams.getAll('status').filter(Boolean)
-  const defaultFilters = { status: requestedStatuses.length ? requestedStatuses : ['Open', 'In Progress'] }
+  const defaultFilters = { status: requestedStatuses.length ? requestedStatuses : DEFAULT_TASK_STATUSES }
   const { filters, setFilter, clearFilters } = useEntityFilters(defaultFilters)
   const [rows, setRows] = useState<TaskDto[]>([])
   const [total, setTotal] = useState(0)

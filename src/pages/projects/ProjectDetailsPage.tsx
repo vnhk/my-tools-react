@@ -16,7 +16,7 @@ import { useEntityFilters } from '../../hooks/useEntityFilters'
 import {
   projectsApi, tasksApi,
   type ProjectDto, type ProjectStats, type TaskDto, type TaskCreateRequest,
-  PROJECT_STATUSES, TASK_PRIORITIES,
+  DEFAULT_TASK_STATUSES, PROJECT_STATUSES, TASK_PRIORITIES,
 } from '../../api/projects'
 import { toPage } from '../../api/crud'
 import styles from './ProjectDetailsPage.module.css'
@@ -36,7 +36,7 @@ export function ProjectDetailsPage() {
   const { showSuccess, showError } = useNotification()
   const table = useTableState({ sortBy: 'number', sortDir: 'asc' }, `project-tasks-${projectId}`)
   const requestedStatuses = searchParams.getAll('status').filter(Boolean)
-  const defaultFilters = { status: requestedStatuses.length ? requestedStatuses : ['Open', 'In Progress'] }
+  const defaultFilters = { status: requestedStatuses.length ? requestedStatuses : DEFAULT_TASK_STATUSES }
   const { filters, setFilter, clearFilters } = useEntityFilters(defaultFilters)
 
   const [project, setProject] = useState<ProjectDto | null>(null)
