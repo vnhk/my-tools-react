@@ -5,7 +5,7 @@ import { InlineEditableField } from '../../components/ui/InlineEditableField'
 import { Button } from '../../components/ui/Button'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { CustomSelect } from '../../components/fields/CustomSelect'
-import { TextArea } from '../../components/fields/TextArea'
+import { RichTextEditor } from '../../components/ui/RichTextEditor'
 import fieldStyles from '../../components/fields/Field.module.css'
 import {
   tasksApi,
@@ -256,9 +256,10 @@ export function TaskDetailsPage() {
         </div>
         {editingDesc ? (
           <>
-            <TextArea
+            <RichTextEditor
               value={descDraft}
-              onChange={(e) => setDescDraft(e.target.value)}
+              onChange={setDescDraft}
+              placeholder="Task description"
             />
             <div className={styles.editorActions}>
               <Button variant="success" size="sm" onClick={saveDesc}>Save</Button>

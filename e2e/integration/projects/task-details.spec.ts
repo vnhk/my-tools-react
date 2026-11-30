@@ -2,7 +2,7 @@ import { test, expect, setupAuth } from '../fixtures'
 
 const TASK = {
   id: 't1', name: 'Fix login bug', number: 'TSK-001', status: 'Open', type: 'Bug', priority: 'High',
-  description: 'Steps to reproduce...', dueDate: '2024-02-01', assignee: 'Alice',
+  description: '<p>Steps to <strong>reproduce</strong>...</p>', dueDate: '2024-02-01', assignee: 'Alice',
   estimatedHours: 4, completionPercentage: 25, tags: 'frontend,auth',
   modificationDate: '2024-01-15', projectId: 'p1', projectNumber: 'PRJ-001',
   projectName: 'Alpha',
@@ -68,23 +68,30 @@ test.describe('Task details', () => {
     await expect(page).not.toHaveURL(/\/projects\/tasks\/t1/)
   })
 
-  test('edits description', async ({ page }) => {
-    let patched = false
+  test('edits formatted description with the rich text editor', async ({ page }) => {
+    let description = TASK.description
     await page.route('**/api/project-management/tasks/t1', (route) => {
       if (route.request().method() === 'PATCH') {
-        patched = true
-        route.fulfill({ json: { ...TASK, description: 'New description' } })
-      } else {
-        route.fulfill({ json: patched ? { ...TASK, description: 'New description' } : TASK })
+        description = route.request().postDataJSON().description
       }
+      return route.fulfill({ json: { ...TASK, description } })
     })
 
     await page.goto('/projects/tasks/t1')
-    await page.getByRole('button', { name: 'Edit' }).click()
-    await page.locator('textarea').fill('New description')
-    await page.getByRole('button', { name: 'Save' }).click()
-
-    await expect(page.getByText('New description')).toBeVisible()
+    await page.getByRole('button', { name: 'Edit', exact: true }).click()
+    const editor = page.locator('.ql-editor[contenteditable="true"]')
+    await expect(editor.locator('strong')).toHaveText('reproduce')
+    await expect(editor).not.toContainText('<p>')
+    await editor.fill('New description')
+    const saved = page.waitForRequest((request) =>
+      request.method() === 'PATCH' && request.url().endsWith('/api/project-management/tasks/t1'))
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    const request = await saved
+    expect(request.postDataJSON().description).toContain('<p>New description</p>')
+    await expect(editor).toHaveCount(0)
+    await expect(page.getByText('New description', { exact: true })).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('New description', { exact: true })).toBeVisible()
   })
 
   test('edits status via inline field', async ({ page }) => {
@@ -280,9 +287,12 @@ test.describe('Task details', () => {
   test('cancels description edit', async ({ page }) => {
     await page.goto('/projects/tasks/t1')
     await page.getByRole('button', { name: 'Edit' }).click()
-    await expect(page.locator('textarea')).toBeVisible()
+    const editor = page.locator('.ql-editor[contenteditable="true"]')
+    await expect(editor).toBeVisible()
+    await editor.fill('Unsaved description')
     await page.getByRole('button', { name: 'Cancel' }).click()
-    await expect(page.locator('textarea')).not.toBeVisible()
+    await expect(editor).toHaveCount(0)
+    await expect(page.getByText('Unsaved description')).toHaveCount(0)
     await expect(page.getByText('Steps to reproduce...')).toBeVisible()
   })
 
