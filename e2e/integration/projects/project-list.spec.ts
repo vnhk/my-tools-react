@@ -24,7 +24,7 @@ test.describe('Project list', () => {
       route.fulfill({ json: PROJECTS[0] })
     )
     await page.route('**/api/project-management/projects/p1/stats', (route) =>
-      route.fulfill({ json: { total: 0, open: 0, inProgress: 0, done: 0, overdue: 0 } })
+      route.fulfill({ json: { total: 0, open: 0, inProgress: 0, testing: 0, done: 0, canceled: 0, overdue: 0 } })
     )
     await page.route('**/api/project-management/tasks**', (route) =>
       route.fulfill({ json: pageResponse([]) })

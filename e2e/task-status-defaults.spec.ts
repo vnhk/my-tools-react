@@ -49,7 +49,7 @@ test('explicit status links are preserved in both task views', async ({ page }) 
   await page.route('**/api/project-management/projects/p1', (route) => route.fulfill({ json: {
     id: 'p1', name: 'Alpha', number: 'PRJ-001', status: 'Open', priority: 'High', description: null,
   } }))
-  await page.route('**/api/project-management/projects/p1/stats', (route) => route.fulfill({ json: { total: 1, open: 1, inProgress: 0, done: 0, overdue: 0 } }))
+  await page.route('**/api/project-management/projects/p1/stats', (route) => route.fulfill({ json: { total: 1, open: 1, inProgress: 0, testing: 0, done: 0, canceled: 0, overdue: 0 } }))
 
   await page.goto('/projects/all-tasks?status=Done')
   await expect.poll(() => allTaskStatuses.at(-1)).toEqual(['Done'])

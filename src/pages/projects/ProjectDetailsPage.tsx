@@ -169,7 +169,9 @@ export function ProjectDetailsPage() {
             { label: 'Total', value: stats.total },
             { label: 'Open', value: stats.open },
             { label: 'In Progress', value: stats.inProgress },
+            { label: 'Testing', value: stats.testing },
             { label: 'Done', value: stats.done },
+            { label: 'Canceled', value: stats.canceled },
             { label: 'Overdue', value: stats.overdue, danger: true },
           ].map((s) => (
             <div key={s.label} className={`${styles.stat} ${s.danger && s.value > 0 ? styles.statOverdue : ''}`}>

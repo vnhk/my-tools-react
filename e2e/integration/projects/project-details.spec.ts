@@ -4,7 +4,7 @@ const PROJECT = {
   id: 'p1', name: 'Alpha', number: 'PRJ-001', status: 'Open', priority: 'High',
   description: 'Project description', modificationDate: '2024-01-10',
 }
-const STATS = { total: 2, open: 1, inProgress: 1, done: 0, overdue: 0 }
+const STATS = { total: 5, open: 1, inProgress: 1, testing: 1, done: 1, canceled: 1, overdue: 0 }
 const TASKS = [
   { id: 't1', name: 'Fix login bug', number: 'TSK-001', status: 'Open', type: 'Bug', priority: 'High', description: null, dueDate: null, assignee: null, estimatedHours: null, completionPercentage: null, tags: null, modificationDate: null, projectId: 'p1', projectNumber: 'PRJ-001' },
 ]
@@ -27,8 +27,9 @@ test.describe('Project details', () => {
     await page.goto('/projects/p1')
     await expect(page.getByText('PRJ-001')).toBeVisible()
     await expect(page.getByText('Alpha')).toBeVisible()
-    // exact: true avoids matching '2' inside pagination buttons like '25 / page'
-    await expect(page.getByText('2', { exact: true })).toBeVisible()
+    await expect(page.getByText('Testing', { exact: true })).toBeVisible()
+    await expect(page.getByText('Canceled', { exact: true })).toBeVisible()
+    await expect(page.getByText('5', { exact: true })).toBeVisible()
   })
 
   test('shows task list', async ({ page }) => {
@@ -189,7 +190,7 @@ test.describe('Project details', () => {
 
   test('shows overdue stat', async ({ page }) => {
     await page.route('**/api/project-management/projects/p1/stats', (route) =>
-      route.fulfill({ json: { total: 5, open: 2, inProgress: 1, done: 2, overdue: 3 } })
+      route.fulfill({ json: { total: 5, open: 2, inProgress: 1, testing: 0, done: 2, canceled: 1, overdue: 3 } })
     )
 
     await page.goto('/projects/p1')

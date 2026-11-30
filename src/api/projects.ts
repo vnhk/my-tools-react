@@ -15,7 +15,9 @@ export interface ProjectStats {
     total: number
     open: number
     inProgress: number
+    testing: number
     done: number
+    canceled: number
     overdue: number
 }
 

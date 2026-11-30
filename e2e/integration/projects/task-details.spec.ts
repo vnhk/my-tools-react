@@ -315,7 +315,7 @@ test.describe('Task details', () => {
       route.fulfill({ json: { id: 'p1', name: 'Alpha', number: 'PRJ-001', status: 'Open', priority: 'High', description: null, modificationDate: null } })
     )
     await page.route('**/api/project-management/projects/p1/stats', (route) =>
-      route.fulfill({ json: { total: 0, open: 0, inProgress: 0, done: 0, overdue: 0 } })
+      route.fulfill({ json: { total: 0, open: 0, inProgress: 0, testing: 0, done: 0, canceled: 0, overdue: 0 } })
     )
     // Regex matches /tasks with optional query string but NOT /tasks/t1, so the beforeEach
     // route for /tasks/t1 still handles the task detail fetch without being shadowed

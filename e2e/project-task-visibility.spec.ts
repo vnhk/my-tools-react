@@ -13,10 +13,14 @@ const TASK = {
 test('project task list can be shown and hidden', async ({ page }) => {
   await setupAuth(page)
   await page.route('**/api/project-management/projects/p1', (route) => route.fulfill({ json: PROJECT }))
-  await page.route('**/api/project-management/projects/p1/stats', (route) => route.fulfill({ json: { total: 1, open: 1, inProgress: 0, done: 0, overdue: 0 } }))
+  await page.route('**/api/project-management/projects/p1/stats', (route) => route.fulfill({ json: {
+    total: 5, open: 1, inProgress: 1, testing: 1, done: 1, canceled: 1, overdue: 0,
+  } }))
   await page.route('**/api/project-management/tasks**', (route) => route.fulfill({ json: pageResponse([TASK]) }))
 
   await page.goto('/projects/p1')
+  await expect(page.getByText('Testing', { exact: true })).toBeVisible()
+  await expect(page.getByText('Canceled', { exact: true })).toBeVisible()
   const hideButton = page.getByRole('button', { name: 'Hide Tasks' })
   await expect(hideButton).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByRole('cell', { name: /Fix login bug/ })).toBeVisible()
