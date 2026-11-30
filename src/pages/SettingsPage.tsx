@@ -91,14 +91,9 @@ export function SettingsPage() {
               key={value}
               type="button"
               aria-pressed={activeTheme === value}
-              className={`${styles.themeBtn} ${value.startsWith('retro-') ? styles.retroThemeBtn : ''} ${activeTheme === value ? styles.themeBtnActive : ''}`}
+              className={`${styles.themeBtn} ${activeTheme === value ? styles.themeBtnActive : ''}`}
               onClick={() => selectTheme(value)}
             >
-              {value.startsWith('retro-') && (
-                <span className={`${styles.themePreview} ${value === 'retro-light' ? styles.lightPreview : styles.darkPreview}`} aria-hidden="true">
-                  <span /><span /><span /><span /><span /><span /><span />
-                </span>
-              )}
               {label}
             </button>
           ))}
