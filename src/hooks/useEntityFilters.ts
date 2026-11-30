@@ -3,8 +3,8 @@ import { useState } from 'react'
 export type FilterValue = string | string[]
 export type FilterValues = Record<string, FilterValue | undefined>
 
-export function useEntityFilters() {
-  const [filters, setFilters] = useState<FilterValues>({})
+export function useEntityFilters(initialFilters: FilterValues = {}) {
+  const [filters, setFilters] = useState<FilterValues>(initialFilters)
 
   const setFilter = (key: string, value: FilterValue | undefined) => {
     setFilters((prev) => {
@@ -18,7 +18,7 @@ export function useEntityFilters() {
     })
   }
 
-  const clearFilters = () => setFilters({})
+  const clearFilters = () => setFilters(initialFilters)
 
   const hasFilters = Object.keys(filters).length > 0
 

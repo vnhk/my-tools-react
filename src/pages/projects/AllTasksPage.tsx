@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { DataTable } from '../../components/table/DataTable'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { DynamicForm, validateFields } from '../../components/ui/DynamicForm'
@@ -27,9 +27,12 @@ const TYPE_ICONS: Record<string, string> = {
 
 export function AllTasksPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { showSuccess, showError } = useNotification()
   const table = useTableState({ sortBy: 'number', sortDir: 'asc' }, 'all-tasks')
-  const { filters, setFilter, clearFilters } = useEntityFilters()
+  const requestedStatuses = searchParams.getAll('status').filter(Boolean)
+  const defaultFilters = { status: requestedStatuses.length ? requestedStatuses : ['Open', 'In Progress'] }
+  const { filters, setFilter, clearFilters } = useEntityFilters(defaultFilters)
   const [rows, setRows] = useState<TaskDto[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -56,6 +59,16 @@ export function AllTasksPage() {
       .getAll({ page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, search: table.search || undefined, ...filters })
       .then((res) => { const p = toPage(res.data); setRows(p.content); setTotal(p.totalElements) })
       .finally(() => setLoading(false))
+  }
+
+  const handleFilterChange = (key: string, value: string | string[] | undefined) => {
+    table.setPage(0)
+    setFilter(key, value)
+  }
+
+  const resetFilters = () => {
+    table.setPage(0)
+    clearFilters()
   }
 
   useEffect(load, [table.page, table.pageSize, table.sortBy, table.sortDir, table.search, JSON.stringify(filters)])
@@ -97,8 +110,8 @@ export function AllTasksPage() {
         <EntityFilters
           entityName="Task"
           filters={filters}
-          onFiltersChange={setFilter}
-          onClear={clearFilters}
+          onFiltersChange={handleFilterChange}
+          onClear={resetFilters}
         />
       </Toolbar>
       <DataTable

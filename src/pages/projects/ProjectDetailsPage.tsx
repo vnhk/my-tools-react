@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useNotification } from '../../components/ui/Notification'
 import { DataTable } from '../../components/table/DataTable'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
@@ -9,8 +9,10 @@ import { InlineEditableField } from '../../components/ui/InlineEditableField'
 import { Button } from '../../components/ui/Button'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import { TextArea } from '../../components/fields/TextArea'
+import { EntityFilters } from '../../components/ui/EntityFilters'
 import { useTableState } from '../../hooks/useTableState'
 import { useTableActions } from '../../hooks/useTableActions'
+import { useEntityFilters } from '../../hooks/useEntityFilters'
 import {
   projectsApi, tasksApi,
   type ProjectDto, type ProjectStats, type TaskDto, type TaskCreateRequest,
@@ -30,8 +32,12 @@ const DEFAULT_TASK: Partial<TaskCreateRequest> = {
 export function ProjectDetailsPage() {
   const { projectId } = useParams<{ projectId: string }>()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { showSuccess, showError } = useNotification()
   const table = useTableState({ sortBy: 'number', sortDir: 'asc' }, `project-tasks-${projectId}`)
+  const requestedStatuses = searchParams.getAll('status').filter(Boolean)
+  const defaultFilters = { status: requestedStatuses.length ? requestedStatuses : ['Open', 'In Progress'] }
+  const { filters, setFilter, clearFilters } = useEntityFilters(defaultFilters)
 
   const [project, setProject] = useState<ProjectDto | null>(null)
   const [stats, setStats] = useState<ProjectStats | null>(null)
@@ -56,13 +62,23 @@ export function ProjectDetailsPage() {
     if (!projectId) return
     setLoadingTasks(true)
     tasksApi
-      .getByProject(projectId, { page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, search: table.search || undefined })
+      .getByProject(projectId, { page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, search: table.search || undefined, ...filters })
       .then((r) => { const p = toPage(r.data); setTasks(p.content); setTaskTotal(p.totalElements) })
       .finally(() => setLoadingTasks(false))
   }
 
-  useEffect(() => { loadProject(); loadTasks() }, [projectId])
-  useEffect(loadTasks, [table.page, table.pageSize, table.sortBy, table.sortDir, table.search])
+  useEffect(() => { loadProject() }, [projectId])
+  useEffect(loadTasks, [projectId, table.page, table.pageSize, table.sortBy, table.sortDir, table.search, JSON.stringify(filters)])
+
+  const handleTaskFilterChange = (key: string, value: string | string[] | undefined) => {
+    table.setPage(0)
+    setFilter(key, value)
+  }
+
+  const resetTaskFilters = () => {
+    table.setPage(0)
+    clearFilters()
+  }
 
   const patchProject = async (fields: Partial<ProjectDto>) => {
     if (!project) return
@@ -195,14 +211,17 @@ export function ProjectDetailsPage() {
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <span className={styles.sectionTitle}>Tasks</span>
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-expanded={tasksVisible}
-            onClick={() => setTasksVisible((visible) => !visible)}
-          >
-            {tasksVisible ? 'Hide Tasks' : 'Show Tasks'}
-          </Button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
+            <EntityFilters entityName="Task" filters={filters} onFiltersChange={handleTaskFilterChange} onClear={resetTaskFilters} />
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-expanded={tasksVisible}
+              onClick={() => setTasksVisible((visible) => !visible)}
+            >
+              {tasksVisible ? 'Hide Tasks' : 'Show Tasks'}
+            </Button>
+          </div>
         </div>
         {tasksVisible && <DataTable
           columns={taskColumns}

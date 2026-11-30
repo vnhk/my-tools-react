@@ -22,7 +22,7 @@ export const MOCK_CONFIG = {
   Task: {
     name:                 col('name', 'Name', { inSaveForm: true, inEditForm: true, inTable: true, required: true }),
     number:               col('number', 'Number', { inSaveForm: false, inEditForm: false, inTable: true, required: true }),
-    status:               col('status', 'Status', { inSaveForm: true, inEditForm: true, inTable: true, required: true, strValues: ['Open', 'In Progress', 'Done', 'Canceled'] }),
+    status:               col('status', 'Status', { inSaveForm: true, inEditForm: true, inTable: true, required: true, filterable: true, strValues: ['Open', 'In Progress', 'Done', 'Canceled'] }),
     type:                 col('type', 'Type', { inSaveForm: true, inEditForm: true, inTable: true, required: true, strValues: ['Task', 'Bug', 'Story', 'Objective', 'Feature'] }),
     priority:             col('priority', 'Priority', { inSaveForm: true, inEditForm: true, inTable: true, required: true, strValues: ['Low', 'Medium', 'High', 'Critical'] }),
     description:          col('description', 'Description', { inSaveForm: true, inEditForm: true, inTable: true, wysiwyg: true }),
