@@ -287,6 +287,12 @@ export const shoppingCartsApi = {
 }
 
 export const fridgeSearchApi = {
-    search: (ingredients: string[], minCoverage = 50) =>
-        client.post<RecipeMatchDto[]>('/cook-book/search', {ingredients, minCoverage}),
+    search: (ingredients: string[], minCoverage = 50, filters: {
+        maxPrepTime?: number
+        maxCookTime?: number
+        maxCalories?: number
+        requiredEquipment?: string
+        minRating?: number
+    } = {}) =>
+        client.post<RecipeMatchDto[]>('/cook-book/search', {ingredients, minCoverage, ...filters}),
 }

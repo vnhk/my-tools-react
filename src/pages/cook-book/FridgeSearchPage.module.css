@@ -68,6 +68,13 @@
 }
 .chip:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: var(--color-danger, #ef4444); }
 
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.filterInput { box-sizing: border-box; width: 100%; }
+
 .controls {
   display: flex;
   flex-wrap: wrap;

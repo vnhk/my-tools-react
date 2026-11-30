@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useNotification } from '../../components/ui/Notification'
+import { TextField } from '../../components/fields/TextField'
 import { fridgeSearchApi, type RecipeMatchDto } from '../../api/cookBook'
 import styles from './FridgeSearchPage.module.css'
 
@@ -15,6 +16,11 @@ export function FridgeSearchPage() {
   const [input, setInput] = useState('')
   const [ingredients, setIngredients] = useState<string[]>([])
   const [minCoverage, setMinCoverage] = useState(50)
+  const [maxPrepTime, setMaxPrepTime] = useState('')
+  const [maxCookTime, setMaxCookTime] = useState('')
+  const [maxCalories, setMaxCalories] = useState('')
+  const [requiredEquipment, setRequiredEquipment] = useState('')
+  const [minRating, setMinRating] = useState('')
   const [results, setResults] = useState<RecipeMatchDto[] | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -30,7 +36,13 @@ export function FridgeSearchPage() {
   const handleSearch = () => {
     if (!ingredients.length) { showError('Add at least one ingredient'); return }
     setLoading(true)
-    fridgeSearchApi.search(ingredients, minCoverage)
+    fridgeSearchApi.search(ingredients, minCoverage, {
+      ...(maxPrepTime !== '' ? { maxPrepTime: Number(maxPrepTime) } : {}),
+      ...(maxCookTime !== '' ? { maxCookTime: Number(maxCookTime) } : {}),
+      ...(maxCalories !== '' ? { maxCalories: Number(maxCalories) } : {}),
+      ...(requiredEquipment.trim() ? { requiredEquipment: requiredEquipment.trim() } : {}),
+      ...(minRating !== '' ? { minRating: Number(minRating) } : {}),
+    })
       .then(r => setResults(r.data))
       .catch(() => showError('Search failed'))
       .finally(() => setLoading(false))
@@ -64,6 +76,14 @@ export function FridgeSearchPage() {
               ))}
             </div>
           )}
+
+          <div className={styles.filterGrid}>
+            <TextField className={styles.filterInput} label="Max prep time (min)" type="number" min="0" value={maxPrepTime} onChange={e => setMaxPrepTime(e.target.value)} />
+            <TextField className={styles.filterInput} label="Max cook time (min)" type="number" min="0" value={maxCookTime} onChange={e => setMaxCookTime(e.target.value)} />
+            <TextField className={styles.filterInput} label="Max calories" type="number" min="0" value={maxCalories} onChange={e => setMaxCalories(e.target.value)} />
+            <TextField className={styles.filterInput} label="Required equipment" type="text" value={requiredEquipment} onChange={e => setRequiredEquipment(e.target.value)} />
+            <TextField className={styles.filterInput} label="Minimum rating" type="number" min="0" max="5" step="0.1" value={minRating} onChange={e => setMinRating(e.target.value)} />
+          </div>
 
           <div className={styles.controls}>
             <div className={styles.controlGroup}>
