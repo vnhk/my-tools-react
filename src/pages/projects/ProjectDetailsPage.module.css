@@ -63,6 +63,23 @@
   min-width: 90px;
 }
 
+.statButton {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.statButton:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.statSelected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
 .statValue {
   font-size: 1.6rem;
   font-weight: 700;

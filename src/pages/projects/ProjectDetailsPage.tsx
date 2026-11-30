@@ -167,18 +167,39 @@ export function ProjectDetailsPage() {
         <div className={styles.statsRow}>
           {[
             { label: 'Total', value: stats.total },
-            { label: 'Open', value: stats.open },
-            { label: 'In Progress', value: stats.inProgress },
-            { label: 'Testing', value: stats.testing },
-            { label: 'Done', value: stats.done },
-            { label: 'Canceled', value: stats.canceled },
+            { label: 'Open', value: stats.open, status: 'Open' },
+            { label: 'In Progress', value: stats.inProgress, status: 'In Progress' },
+            { label: 'Testing', value: stats.testing, status: 'Testing' },
+            { label: 'Done', value: stats.done, status: 'Done' },
+            { label: 'Canceled', value: stats.canceled, status: 'Canceled' },
             { label: 'Overdue', value: stats.overdue, danger: true },
-          ].map((s) => (
-            <div key={s.label} className={`${styles.stat} ${s.danger && s.value > 0 ? styles.statOverdue : ''}`}>
+          ].map((s) => {
+            const selectedStatuses = filters.status
+            const selected = Boolean(s.status && Array.isArray(selectedStatuses) && selectedStatuses.length === 1 && selectedStatuses[0] === s.status)
+            const className = `${styles.stat} ${s.status ? styles.statButton : ''} ${selected ? styles.statSelected : ''} ${s.danger && s.value > 0 ? styles.statOverdue : ''}`
+            const content = <>
               <span className={styles.statValue}>{s.value}</span>
               <span className={styles.statLabel}>{s.label}</span>
-            </div>
-          ))}
+            </>
+
+            return s.status ? (
+              <button
+                key={s.label}
+                type="button"
+                className={className}
+                aria-pressed={selected}
+                onClick={() => {
+                  table.setPage(0)
+                  setFilter('status', selected ? DEFAULT_TASK_STATUSES : [s.status])
+                }}
+                title={`Show ${s.label} tasks`}
+              >
+                {content}
+              </button>
+            ) : (
+              <div key={s.label} className={className}>{content}</div>
+            )
+          })}
         </div>
       )}
 
