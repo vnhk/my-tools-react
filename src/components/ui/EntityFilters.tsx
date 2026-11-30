@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getFilterableFields } from '../../api/entityConfig'
 import type { FilterValues } from '../../hooks/useEntityFilters'
 import styles from './EntityFilters.module.css'
@@ -23,9 +23,32 @@ export function EntityFilters({
                                   dynamicOptions,
                               }: EntityFiltersProps) {
     const [open, setOpen] = useState(false)
+    const [panelLeftOffset, setPanelLeftOffset] = useState<number>()
     const [draftFilters, setDraftFilters] = useState<FilterValues>(filters)
     const fields = getFilterableFields(entityName)
     const rootRef = useRef<HTMLDivElement>(null)
+    const panelRef = useRef<HTMLDivElement>(null)
+
+    const updatePanelPosition = useCallback(() => {
+        const panel = panelRef.current
+        const root = rootRef.current
+        if (!panel || !root) return
+        const panelWidth = panel.getBoundingClientRect().width
+        const rootLeft = root.getBoundingClientRect().left
+        const maxLeft = Math.max(8, document.documentElement.clientWidth - panelWidth - 8)
+        const viewportLeft = Math.max(8, Math.min(rootLeft, maxLeft))
+        setPanelLeftOffset(viewportLeft - rootLeft)
+    }, [])
+
+    useLayoutEffect(() => {
+        if (open) updatePanelPosition()
+    }, [open, updatePanelPosition])
+
+    useEffect(() => {
+        if (!open) return
+        window.addEventListener('resize', updatePanelPosition)
+        return () => window.removeEventListener('resize', updatePanelPosition)
+    }, [open, updatePanelPosition])
 
     // Panel floats as a dropdown, so a click outside (not just the toggle) closes it —
     // same pattern as CustomSelect/JsonFieldsMenu elsewhere in this app.
@@ -98,7 +121,11 @@ export function EntityFilters({
             )}
 
             {open && (
-                <div className={styles.panel}>
+                <div
+                    ref={panelRef}
+                    className={styles.panel}
+                    style={panelLeftOffset === undefined ? undefined : {left: panelLeftOffset}}
+                >
                     <div className={styles.filterGroup}>
                         <label className={styles.label}>Search all fields</label>
                         <input
