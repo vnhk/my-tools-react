@@ -7,6 +7,34 @@ import styles from './FlashcardsPage.module.css'
 
 const ALL_LEVELS = ['N/A', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
+function getHintText(answer: string, cardId: string, hiddenPercentage: number): string {
+    const characters = Array.from(answer)
+    const letterPositions = characters
+        .map((character, index) => /\p{L}/u.test(character) ? index : -1)
+        .filter((index) => index >= 0)
+    const positions = new Set(letterPositions)
+    let seed = 2166136261
+    for (const character of cardId) {
+        seed = Math.imul(seed ^ character.charCodeAt(0), 16777619)
+    }
+    const revealOrder = letterPositions
+        .map((position) => {
+            let score = seed
+            for (const character of String(position)) {
+                score = Math.imul(score ^ character.charCodeAt(0), 16777619)
+            }
+            return {position, score: score >>> 0}
+        })
+        .sort((a, b) => a.score - b.score)
+    const visibleCount = Math.floor(letterPositions.length * (100 - hiddenPercentage) / 100)
+    const visible = new Set(revealOrder.slice(0, visibleCount).map(({position}) => position))
+
+    return characters.map((character, index) => {
+        if (!positions.has(index)) return character
+        return visible.has(index) ? character : '•'
+    }).join('')
+}
+
 function playBase64Audio(base64: string) {
     const audio = new Audio(`data:audio/mp3;base64,${base64}`)
     audio.play().catch(() => {})
@@ -21,6 +49,7 @@ export function FlashcardsPage() {
     const [cards, setCards] = useState<TranslationRecordDetail[]>([])
     const [index, setIndex] = useState(0)
     const [flipped, setFlipped] = useState(false)
+    const [hiddenPercentage, setHiddenPercentage] = useState(90)
     const [loading, setLoading] = useState(false)
     const [loaded, setLoaded] = useState(false)
 
@@ -35,6 +64,7 @@ export function FlashcardsPage() {
             setCards(shuffled)
             setIndex(0)
             setFlipped(false)
+            setHiddenPercentage(90)
             setLoaded(true)
         } catch {
             showError('Failed to load flashcards')
@@ -51,6 +81,7 @@ export function FlashcardsPage() {
             showError('Failed to save rating')
         }
         setFlipped(false)
+        setHiddenPercentage(90)
         setTimeout(() => setIndex((i) => i + 1), 50)
     }, [currentCard, showError])
 
@@ -144,6 +175,28 @@ export function FlashcardsPage() {
                             </div>
                         </div>
                     </div>
+
+                    {!flipped && (
+                        <div className={styles.hintPanel}>
+                            <div className={styles.hintLabel}>Hint — {hiddenPercentage}% hidden</div>
+                            <div className={styles.hintText} aria-label="Translation hint">
+                                {getHintText(currentCard.textTranslation ?? '', currentCard.id, hiddenPercentage)}
+                            </div>
+                            <div className={styles.hintActions}>
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => setHiddenPercentage((value) => Math.max(0, value - 10))}
+                                    disabled={hiddenPercentage === 0}
+                                >
+                                    Reveal 10% more
+                                </Button>
+                                <Button variant="primary" size="sm" onClick={() => setFlipped(true)}>
+                                    Show complete answer
+                                </Button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Rating buttons (only shown after flip) */}
                     {flipped && (
