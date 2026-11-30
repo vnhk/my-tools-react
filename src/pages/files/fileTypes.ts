@@ -12,6 +12,7 @@ export interface FileItem {
 export const IMAGE_EXT = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif'])
 export const VIDEO_EXT = new Set(['mp4', 'webm', 'mov', 'mkv'])
 export const PDF_EXT = new Set(['pdf'])
+export const AUDIO_EXT = new Set(['wav'])
 
 const TEXT_EXT = new Set([
     'txt', 'md', 'markdown', 'rst', 'adoc', 'log',
@@ -30,11 +31,12 @@ export function isTextFile(item: Pick<FileItem, 'filename' | 'extension'>): bool
     return TEXT_EXT.has(ext) || TEXT_FILENAMES.has(filename)
 }
 
-export function getViewerType(item: FileItem): 'image' | 'video' | 'pdf' | 'text' | null {
+export function getViewerType(item: FileItem): 'image' | 'video' | 'audio' | 'pdf' | 'text' | null {
     if (item.directory) return null
     const ext = (item.extension ?? '').toLowerCase()
     if (IMAGE_EXT.has(ext)) return 'image'
     if (VIDEO_EXT.has(ext)) return 'video'
+    if (AUDIO_EXT.has(ext)) return 'audio'
     if (PDF_EXT.has(ext)) return 'pdf'
     if (isTextFile(item)) return 'text'
     return null

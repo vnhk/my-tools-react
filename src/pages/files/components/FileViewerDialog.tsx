@@ -84,7 +84,7 @@ export function FileViewerDialog({item, onClose, onUnlockNeeded}: {
 
     const [streamUrl, setStreamUrl] = useState<string>()
     useEffect(() => {
-        if (vtype === 'video' || vtype === 'pdf') {
+        if (vtype === 'video' || vtype === 'audio' || vtype === 'pdf') {
             createStreamUrl(item.id)
                 .then(setStreamUrl)
                 .catch(() => setTextError(true))
@@ -127,6 +127,17 @@ export function FileViewerDialog({item, onClose, onUnlockNeeded}: {
                         className={styles.viewerVideo}
                         src={streamUrl}
                     />
+                )}
+
+                {vtype === 'audio' && streamUrl && (
+                    <audio
+                        controls
+                        preload="metadata"
+                        className={styles.viewerAudio}
+                        src={streamUrl}
+                    >
+                        Your browser does not support audio playback.
+                    </audio>
                 )}
 
                 {vtype === 'pdf' && streamUrl && (
