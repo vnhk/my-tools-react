@@ -38,6 +38,7 @@ export function ProjectDetailsPage() {
   const [tasks, setTasks] = useState<TaskDto[]>([])
   const [taskTotal, setTaskTotal] = useState(0)
   const [loadingTasks, setLoadingTasks] = useState(false)
+  const [tasksVisible, setTasksVisible] = useState(true)
 
   const [editingDesc, setEditingDesc] = useState(false)
   const [descDraft, setDescDraft] = useState('')
@@ -194,8 +195,16 @@ export function ProjectDetailsPage() {
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <span className={styles.sectionTitle}>Tasks</span>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-expanded={tasksVisible}
+            onClick={() => setTasksVisible((visible) => !visible)}
+          >
+            {tasksVisible ? 'Hide Tasks' : 'Show Tasks'}
+          </Button>
         </div>
-        <DataTable
+        {tasksVisible && <DataTable
           columns={taskColumns}
           rows={tasks}
           rowKey={(r) => r.id}
@@ -214,7 +223,7 @@ export function ProjectDetailsPage() {
           onRowClick={(row) => navigate(`/projects/tasks/${row.id}`)}
           onAdd={() => { setEditTask({ ...DEFAULT_TASK }); setTaskErrors({}); setTaskDialog(true) }}
           addLabel="New Task"
-        />
+        />}
       </div>
 
       <DynamicFormDialog
