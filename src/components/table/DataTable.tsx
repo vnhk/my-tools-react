@@ -22,6 +22,7 @@ export interface TableAction<T> {
 interface DataTableProps<T> {
   columns: Column<T>[]
   rows: T[]
+  pinnedRows?: T[]
   rowKey: (row: T) => string
   actions?: TableAction<T>[]
   onRowClick?: (row: T) => void
@@ -50,6 +51,7 @@ const PAGE_SIZES = [10, 25, 50, 100]
 export function DataTable<T>({
   columns,
   rows: rowsProp,
+  pinnedRows = [],
   rowKey,
   actions = [],
   onRowClick,
@@ -162,6 +164,19 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
+            {pinnedRows.map((row) => {
+              const id = rowKey(row)
+              return (
+                <tr key={`pinned-${id}`} className={styles.pinnedRow}>
+                  <td className={styles.checkCell} aria-hidden="true" />
+                  {columns.map((col) => (
+                    <td key={col.key} style={col.width ? { width: col.width, maxWidth: col.width } : undefined}>
+                      {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '')}
+                    </td>
+                  ))}
+                </tr>
+              )
+            })}
             {loading ? (
               <tr>
                 <td colSpan={columns.length + 1} className={styles.empty}>Loading…</td>

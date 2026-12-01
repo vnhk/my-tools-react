@@ -65,6 +65,7 @@ export function BudgetEntriesPage() {
     const [entries, setEntries] = useState<BudgetEntry[]>([])
     const [firstLoading, setFirstLoading] = useState(true)
     const [moneyFlowData, setMoneyFlowData] = useState<MoneyFlow>()
+    const [monthlyMoneyFlows, setMonthlyMoneyFlows] = useState<{ current?: MoneyFlow; previous?: MoneyFlow }>({})
     const [categories, setCategories] = useState<string[]>([])
     const [activeTab, setActiveTab] = useState<BudgetTab>('Budget Tree')
     const {filters, setFilter, clearFilters} = useEntityFilters()
@@ -98,6 +99,27 @@ export function BudgetEntriesPage() {
 
     useEffect(() => {
         load()
+    }, [JSON.stringify(filters)])
+
+    useEffect(() => {
+        const now = new Date()
+        const formatDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+        const currentStart = new Date(now.getFullYear(), now.getMonth(), 1)
+        const currentEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+        const previousStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+        const previousEnd = new Date(now.getFullYear(), now.getMonth(), 0)
+        let active = true
+
+        Promise.all([
+            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: formatDate(currentStart), entryDate_to: formatDate(currentEnd) }),
+            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: formatDate(previousStart), entryDate_to: formatDate(previousEnd) }),
+        ]).then(([current, previous]) => {
+            if (active) setMonthlyMoneyFlows({ current: current.data, previous: previous.data })
+        }).catch(() => {
+            if (active) setMonthlyMoneyFlows({})
+        })
+
+        return () => { active = false }
     }, [JSON.stringify(filters)])
 
     const loadCategories = () => {
@@ -144,7 +166,7 @@ export function BudgetEntriesPage() {
                     )}
 
                     {activeTab === 'Charts' && (
-                        <BudgetAnalyticsTab entries={entries}/>
+                        <BudgetAnalyticsTab entries={entries} monthlyMoneyFlows={monthlyMoneyFlows}/>
                     )}
 
                     {activeTab === 'Money Flow' && (

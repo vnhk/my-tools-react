@@ -1,0 +1,99 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+  padding: var(--space-4, 16px);
+  border: 1px solid var(--glass-border, var(--color-border));
+  border-radius: var(--radius-md, 10px);
+  background: var(--glass-bg, var(--color-bg-elevated));
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+}
+
+.heading h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 1rem;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+
+.ruleTable {
+  display: flex;
+  flex-direction: column;
+}
+
+.ruleRow {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(240px, 1.5fr);
+  align-items: center;
+  gap: var(--space-3, 12px);
+  padding: var(--space-2, 8px) 0;
+  border-top: 1px solid var(--glass-border, var(--color-border));
+}
+
+.ruleLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.ruleLabel small {
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.help {
+  position: relative;
+  color: var(--color-text-primary);
+}
+
+.help summary {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+
+.help summary::-webkit-details-marker { display: none; }
+
+.helpContent {
+  position: absolute;
+  z-index: 4;
+  top: 30px;
+  right: 0;
+  width: min(360px, 80vw);
+  padding: var(--space-3, 12px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-md);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.helpContent p { margin: 0 0 var(--space-2, 8px); }
+.helpContent p:last-child { margin-bottom: 0; }
+.helpContent code { color: var(--color-primary); }
+
+@media (max-width: 640px) {
+  .ruleRow { grid-template-columns: 1fr; gap: var(--space-1, 4px); }
+}

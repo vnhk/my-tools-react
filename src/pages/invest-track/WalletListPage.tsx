@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog.tsx'
 import { DynamicForm, validateFields } from '../../components/ui/DynamicForm'
 import { useNotification } from '../../components/ui/Notification'
-import { walletsApi, validateWalletAutoSnapshot, type Wallet } from '../../api/investments'
+import { walletsApi, type Wallet } from '../../api/investments'
 import { toPage } from '../../api/crud'
 import styles from './AssetsPage.module.css'
 import { AssetCard } from './AssetCard.tsx'
@@ -105,10 +105,7 @@ export function WalletListPage() {
   useEffect(load, []);
 
   const handleSave = async () => {
-    const errors = {
-      ...validateFields('Wallet', editItem as Record<string, unknown>),
-      ...validateWalletAutoSnapshot(editItem),
-    }
+    const errors = validateFields('Wallet', editItem as Record<string, unknown>)
     if (Object.keys(errors).length > 0) { setFormErrors(errors); return }
     try {
       if (editItem.id) {
@@ -179,7 +176,6 @@ export function WalletListPage() {
           onChange={(field, value) => setEditItem((s) => ({ ...s, [field]: value }))}
           errors={formErrors}
         />
-        <p>Automatic snapshots apply the monthly rate to the latest portfolio snapshot.</p>
       </DynamicFormDialog>
     </div>
   )

@@ -59,6 +59,11 @@ export interface Wallet {
   autoSnapshotDayOfMonth?: number | null;
   autoSnapshotEndDate?: string | null;
   autoSnapshotRatePercent?: number | null;
+  autoSnapshotPortfolioValueRule?: string | null;
+  autoSnapshotEarningsRule?: string | null;
+  autoSnapshotDepositRule?: string | null;
+  autoSnapshotWithdrawalRule?: string | null;
+  autoSnapshotNotesRule?: string | null;
   createdDate: string | null;
   modificationDate: string | null;
   currentValue: number;
@@ -68,24 +73,32 @@ export interface Wallet {
   returnRate: number;
 }
 
-export function validateWalletAutoSnapshot(values: Partial<Wallet>): Record<string, string> {
-  if (values.enableAutoSnapshot !== true) return {}
+export interface AutoSnapshotRules {
+  enabled?: boolean;
+  startDate?: string | null;
+  dayOfMonth?: number | null;
+  endDate?: string | null;
+  portfolioValue?: string | null;
+  earnings?: string | null;
+  deposit?: string | null;
+  withdrawal?: string | null;
+  notes?: string | null;
+}
 
-  const errors: Record<string, string> = {}
-  if (!values.autoSnapshotStartDate) {
-    errors.autoSnapshotStartDate = 'Start date is required when automatic snapshots are enabled'
-  }
-  if (values.autoSnapshotDayOfMonth == null) {
-    errors.autoSnapshotDayOfMonth = 'Day of month is required when automatic snapshots are enabled'
-  }
-  if (values.autoSnapshotRatePercent == null) {
-    errors.autoSnapshotRatePercent = 'Monthly rate is required when automatic snapshots are enabled'
-  }
-  if (values.autoSnapshotStartDate && values.autoSnapshotEndDate
-    && values.autoSnapshotEndDate < values.autoSnapshotStartDate) {
-    errors.autoSnapshotEndDate = 'End date must not be before the start date'
-  }
-  return errors
+export interface AutoSnapshotValidation {
+  valid: boolean;
+  errors: Record<string, string>;
+  calculatedValues: Partial<Record<'portfolioValue' | 'earnings' | 'deposit' | 'withdrawal', number>>;
+  notes: string;
+}
+
+export interface WalletAutoSnapshotPreview {
+  snapshotDate: string;
+  portfolioValue: number;
+  monthlyDeposit: number;
+  monthlyWithdrawal: number;
+  monthlyEarnings: number;
+  notes: string;
 }
 
 export interface WalletSnapshot {
@@ -199,6 +212,12 @@ export const walletsApi = {
 
   getMetrics: (id: string) =>
     client.get<Record<string, unknown>>(`/invest-track/wallets/${id}/metrics`),
+
+  validateAutoSnapshot: (id: string, rules: AutoSnapshotRules) =>
+    client.post<AutoSnapshotValidation>(`/invest-track/wallets/${id}/auto-snapshot/validate`, rules),
+
+  getAutoSnapshotPreview: (id: string) =>
+    client.get<WalletAutoSnapshotPreview>(`/invest-track/wallets/${id}/auto-snapshot/preview`),
 
   create: (data: Partial<Wallet>) =>
     client.post<Wallet>("/invest-track/wallets", data),

@@ -1,4 +1,4 @@
-import type {BudgetEntry} from "../../api/investments.ts";
+import type {BudgetEntry, MoneyFlow} from "../../api/investments.ts";
 import {useEffect, useMemo, useState} from "react";
 import styles from "./BudgetEntriesPage.module.css";
 import {
@@ -15,6 +15,7 @@ import {
     YAxis
 } from "recharts";
 import {fmt, getCategoryIcon, toPln} from "./BudgetEntriesPage.tsx";
+import { MonthlyMoneyFlowCharts } from "./components/MonthlyMoneyFlowCharts";
 
 
 
@@ -179,7 +180,10 @@ function RankingList({title, items, isIncome}: {
     )
 }
 
-export function BudgetAnalyticsTab({entries}: { entries: BudgetEntry[] }) {
+export function BudgetAnalyticsTab({entries, monthlyMoneyFlows}: {
+    entries: BudgetEntry[];
+    monthlyMoneyFlows?: { current?: MoneyFlow; previous?: MoneyFlow };
+}) {
     const now = new Date()
     const defaultFrom = new Date(now.getFullYear(), now.getMonth() - 11, 1).toISOString().slice(0, 10)
     const defaultTo = now.toISOString().slice(0, 10)
@@ -245,6 +249,8 @@ export function BudgetAnalyticsTab({entries}: { entries: BudgetEntry[] }) {
                            onChange={e => setToDate(e.target.value)}/>
                 </div>
             </div>
+
+            <MonthlyMoneyFlowCharts current={monthlyMoneyFlows?.current} previous={monthlyMoneyFlows?.previous}/>
 
             {/* Category filter */}
             <div className={styles.catFilterWrap}>

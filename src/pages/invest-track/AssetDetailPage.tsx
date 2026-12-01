@@ -11,7 +11,6 @@ import {
 } from "recharts";
 import { DataTable, type Column } from "../../components/table/DataTable";
 import { DynamicFormDialog } from "../../components/ui/DynamicFormDialog";
-import { NumberField } from "../../components/fields/NumberField";
 import { TextField } from "../../components/fields/TextField";
 import { TabNav } from "../../components/layout/TabNav";
 import { useTableState } from "../../hooks/useTableState";
@@ -29,6 +28,8 @@ import {
 import styles from "./WalletDetailPage.module.css";
 import { DynamicForm, validateFields } from "../../components/ui/DynamicForm";
 import { Button } from "../../components/ui/Button";
+import { ExpressionNumberField } from "./components/ExpressionNumberField";
+import { evaluateSnapshotExpression } from "./snapshotExpressions";
 
 type AssetType = "Valuable" | "Vehicle" | "RealEstate";
 
@@ -142,10 +143,14 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
   const handleSnapshotSave = async () => {
     if (!id) return;
     try {
+      const normalizedSnapshot = {
+        ...editSnapshotItem,
+        assetValue: evaluateSnapshotExpression(String(editSnapshotItem.assetValue ?? 0)),
+      };
       if (editSnapshotItem.id) {
-        await api.updateSnapshot(id, editSnapshotItem.id, editSnapshotItem);
+        await api.updateSnapshot(id, editSnapshotItem.id, normalizedSnapshot);
       } else {
-        await api.createSnapshot(id, editSnapshotItem);
+        await api.createSnapshot(id, normalizedSnapshot);
       }
       showSuccess("Saved");
       setSnapshotDialogOpen(false);
@@ -435,13 +440,13 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
               }))
             }
           />
-          <NumberField
+          <ExpressionNumberField
             label="Asset Value (PLN)"
             value={editSnapshotItem.assetValue ?? 0}
             onChange={(v) =>
               setEditSnapshotItem((s) => ({
                 ...s,
-                assetValue: v === "" ? 0 : v,
+                assetValue: v as number,
               }))
             }
           />

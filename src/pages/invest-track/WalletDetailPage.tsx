@@ -11,17 +11,19 @@ import {
 } from "recharts";
 import { DataTable } from "../../components/table/DataTable";
 import { DynamicFormDialog } from "../../components/ui/DynamicFormDialog";
-import { NumberField } from "../../components/fields/NumberField";
 import { TextField } from "../../components/fields/TextField";
 import { TabNav } from "../../components/layout/TabNav";
 import { useTableState } from "../../hooks/useTableState";
 import { useTableActions } from "../../hooks/useTableActions";
 import { useNotification } from "../../components/ui/Notification";
-import { walletsApi, validateWalletAutoSnapshot, Wallet, WalletSnapshot } from "../../api/investments";
+import { walletsApi, Wallet, WalletSnapshot, AutoSnapshotValidation, WalletAutoSnapshotPreview } from "../../api/investments";
 import type { Column } from "../../components/table/DataTable";
 import styles from "./WalletDetailPage.module.css";
 import { DynamicForm, validateFields } from "../../components/ui/DynamicForm";
 import { Button } from "../../components/ui/Button";
+import { ExpressionNumberField } from "./components/ExpressionNumberField";
+import { AutoSnapshotRulesEditor, autoSnapshotRulesFingerprint, toAutoSnapshotRules } from "./components/AutoSnapshotRulesEditor";
+import { evaluateSnapshotExpression } from "./snapshotExpressions";
 
 const SNAPSHOT_COLUMNS: Column<WalletSnapshot>[] = [
   { key: "snapshotDate", header: "Date", sortable: true },
@@ -61,7 +63,13 @@ const SNAPSHOT_COLUMNS: Column<WalletSnapshot>[] = [
       );
     },
   },
-  { key: "notes", header: "Notes" },
+  {
+    key: "notes",
+    header: "Notes",
+    render: (row) => row.id === "__automatic_snapshot_preview__"
+      ? <span>Future snapshot{row.notes ? ` — ${row.notes}` : ""}</span>
+      : row.notes,
+  },
 ];
 
 const EMPTY_SNAPSHOT: Partial<WalletSnapshot> = {
@@ -87,6 +95,7 @@ export function WalletDetailPage() {
 
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [snapshots, setSnapshots] = useState<WalletSnapshot[]>([]);
+  const [autoSnapshotPreview, setAutoSnapshotPreview] = useState<WalletAutoSnapshotPreview | null>(null);
   const [metrics, setMetrics] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -99,6 +108,21 @@ export function WalletDetailPage() {
   const [editWalletItem, setEditWalletItem] = useState<Partial<Wallet>>(
     EMPTY_WALLET
   );
+  const [autoSnapshotValidation, setAutoSnapshotValidation] = useState<{
+    fingerprint: string;
+    result: AutoSnapshotValidation;
+  } | null>(null);
+  const [validatingAutoSnapshot, setValidatingAutoSnapshot] = useState(false);
+
+  const currentAutoSnapshotFingerprint = autoSnapshotRulesFingerprint(editWalletItem);
+  const autoSnapshotValidationIsCurrent = autoSnapshotValidation?.fingerprint === currentAutoSnapshotFingerprint;
+  const requiresAutoSnapshotValidation = editWalletItem.enableAutoSnapshot === true || [
+    editWalletItem.autoSnapshotPortfolioValueRule,
+    editWalletItem.autoSnapshotEarningsRule,
+    editWalletItem.autoSnapshotDepositRule,
+    editWalletItem.autoSnapshotWithdrawalRule,
+    editWalletItem.autoSnapshotNotesRule,
+  ].some((rule) => Boolean(rule?.trim()));
 
   const load = () => {
     if (!walletId) return;
@@ -108,6 +132,9 @@ export function WalletDetailPage() {
         setWallet(res.data);
       })
       .catch(() => {});
+    walletsApi.getAutoSnapshotPreview(walletId)
+      .then((res) => setAutoSnapshotPreview(res.data ?? null))
+      .catch(() => setAutoSnapshotPreview(null));
     walletsApi
       .getMetrics(walletId)
       .then((res) => setMetrics(res.data))
@@ -143,8 +170,24 @@ export function WalletDetailPage() {
       monthlyEarnings: Number(s.monthlyEarnings),
     }));
 
+  const pinnedPreviewRow: WalletSnapshot[] = autoSnapshotPreview && walletId ? [{
+    id: "__automatic_snapshot_preview__",
+    walletId,
+    snapshotDate: autoSnapshotPreview.snapshotDate,
+    portfolioValue: autoSnapshotPreview.portfolioValue,
+    monthlyDeposit: autoSnapshotPreview.monthlyDeposit,
+    monthlyWithdrawal: autoSnapshotPreview.monthlyWithdrawal,
+    monthlyEarnings: autoSnapshotPreview.monthlyEarnings,
+    notes: autoSnapshotPreview.notes,
+  }] : [];
+
   const openSnapshotEdit = (item: Partial<WalletSnapshot>) => {
-    setEditSnapshotItem(item);
+    if (!item.id) {
+      const latest = [...snapshots].sort((a, b) => b.snapshotDate.localeCompare(a.snapshotDate))[0];
+      setEditSnapshotItem({ ...item, portfolioValue: latest?.portfolioValue ?? 0 });
+    } else {
+      setEditSnapshotItem(item);
+    }
     setSnapshotDialogOpen(true);
   };
 
@@ -160,18 +203,26 @@ export function WalletDetailPage() {
   const handleSnapshotSave = async () => {
     if (!walletId) return;
     try {
+      const normalizedSnapshot = {
+        ...editSnapshotItem,
+        portfolioValue: evaluateSnapshotExpression(String(editSnapshotItem.portfolioValue ?? 0)),
+        monthlyDeposit: evaluateSnapshotExpression(String(editSnapshotItem.monthlyDeposit ?? 0)),
+        monthlyWithdrawal: evaluateSnapshotExpression(String(editSnapshotItem.monthlyWithdrawal ?? 0)),
+        monthlyEarnings: evaluateSnapshotExpression(String(editSnapshotItem.monthlyEarnings ?? 0)),
+      };
       if (editSnapshotItem.id) {
         await walletsApi.updateSnapshot(
           walletId,
           editSnapshotItem.id,
-          editSnapshotItem
+          normalizedSnapshot
         );
       } else {
-        await walletsApi.createSnapshot(walletId, editSnapshotItem);
+        await walletsApi.createSnapshot(walletId, normalizedSnapshot);
       }
       showSuccess("Saved");
       setSnapshotDialogOpen(false);
       loadSnapshots();
+      walletsApi.getAutoSnapshotPreview(walletId).then((res) => setAutoSnapshotPreview(res.data ?? null)).catch(() => setAutoSnapshotPreview(null));
       walletsApi
         .getMetrics(walletId)
         .then((res) => setMetrics(res.data))
@@ -182,12 +233,13 @@ export function WalletDetailPage() {
   };
 
   const handleWalletSave = async () => {
-    const errors = {
-      ...validateFields("Wallet", editWalletItem as Record<string, unknown>),
-      ...validateWalletAutoSnapshot(editWalletItem),
-    };
+    const errors = validateFields("Wallet", editWalletItem as Record<string, unknown>);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
+      return;
+    }
+    if (requiresAutoSnapshotValidation && (!autoSnapshotValidationIsCurrent || !autoSnapshotValidation?.result.valid)) {
+      showError("Validate the current automatic snapshot rules before saving.");
       return;
     }
     try {
@@ -196,10 +248,35 @@ export function WalletDetailPage() {
       }
       showSuccess("Saved");
       setWalletDialogOpen(false);
+      setAutoSnapshotValidation(null);
       load();
     } catch {
       showError("Failed to save wallet");
     }
+  };
+
+  const handleAutoSnapshotValidate = async () => {
+    if (!walletId) return;
+    const valuesToValidate = { ...editWalletItem };
+    const fingerprint = autoSnapshotRulesFingerprint(valuesToValidate);
+    setValidatingAutoSnapshot(true);
+    setAutoSnapshotValidation(null);
+    try {
+      const response = await walletsApi.validateAutoSnapshot(walletId, toAutoSnapshotRules(valuesToValidate));
+      setAutoSnapshotValidation({ fingerprint, result: response.data });
+      setFormErrors(response.data.errors);
+      if (!response.data.valid) showError("Some automatic snapshot rules could not be calculated.");
+    } catch {
+      showError("Automatic snapshot validation failed.");
+    } finally {
+      setValidatingAutoSnapshot(false);
+    }
+  };
+
+  const updateAutoSnapshotValue = (key: string, value: unknown) => {
+    setEditWalletItem((current) => ({ ...current, [key]: value }));
+    setAutoSnapshotValidation(null);
+    setFormErrors({});
   };
 
   const tabs = [
@@ -398,6 +475,7 @@ export function WalletDetailPage() {
       <DataTable
         columns={SNAPSHOT_COLUMNS}
         rows={sortedSnapshots}
+        pinnedRows={pinnedPreviewRow}
         rowKey={(r) => r.id}
         loading={loading}
         page={table.page}
@@ -433,43 +511,44 @@ export function WalletDetailPage() {
               }))
             }
           />
-          <NumberField
+          <ExpressionNumberField
             label="Portfolio Value"
             value={editSnapshotItem.portfolioValue ?? 0}
+            hint="You can enter a calculation using +, -, *, or /; the result is applied when you leave this field."
             onChange={(v) =>
               setEditSnapshotItem((s) => ({
                 ...s,
-                portfolioValue: v === "" ? 0 : v,
+                portfolioValue: v as number,
               }))
             }
           />
-          <NumberField
+          <ExpressionNumberField
             label="Monthly Deposit"
             value={editSnapshotItem.monthlyDeposit ?? 0}
             onChange={(v) =>
               setEditSnapshotItem((s) => ({
                 ...s,
-                monthlyDeposit: v === "" ? 0 : v,
+                monthlyDeposit: v as number,
               }))
             }
           />
-          <NumberField
+          <ExpressionNumberField
             label="Monthly Withdrawal"
             value={editSnapshotItem.monthlyWithdrawal ?? 0}
             onChange={(v) =>
               setEditSnapshotItem((s) => ({
                 ...s,
-                monthlyWithdrawal: v === "" ? 0 : v,
+                monthlyWithdrawal: v as number,
               }))
             }
           />
-          <NumberField
+          <ExpressionNumberField
             label="Monthly Earnings"
             value={editSnapshotItem.monthlyEarnings ?? 0}
             onChange={(v) =>
               setEditSnapshotItem((s) => ({
                 ...s,
-                monthlyEarnings: v === "" ? 0 : v,
+                monthlyEarnings: v as number,
               }))
             }
           />
@@ -487,6 +566,21 @@ export function WalletDetailPage() {
         title={"Edit Wallet"}
         onClose={() => setWalletDialogOpen(false)}
         onConfirm={handleWalletSave}
+        leftAdditionalButton={requiresAutoSnapshotValidation ? (
+          <Button variant="secondary" onClick={handleAutoSnapshotValidate} disabled={validatingAutoSnapshot}>
+            {validatingAutoSnapshot ? "Validating..." : "Validate"}
+          </Button>
+        ) : undefined}
+        footer={(
+          <>
+            <Button variant="ghost" onClick={() => setWalletDialogOpen(false)}>Cancel</Button>
+            <Button
+              variant="primary"
+              onClick={handleWalletSave}
+              disabled={requiresAutoSnapshotValidation && (!autoSnapshotValidationIsCurrent || !autoSnapshotValidation?.result.valid)}
+            >Save</Button>
+          </>
+        )}
         width="min(90vw, 720px)"
       >
         <DynamicForm
@@ -494,11 +588,15 @@ export function WalletDetailPage() {
           mode={"edit"}
           values={editWalletItem}
           onChange={(field, value) =>
-            setEditWalletItem((s) => ({ ...s, [field]: value }))
+            updateAutoSnapshotValue(field, value)
           }
           errors={formErrors}
         />
-        <p>Automatic snapshots apply the monthly rate to the latest portfolio snapshot.</p>
+        <AutoSnapshotRulesEditor
+          values={editWalletItem}
+          errors={autoSnapshotValidationIsCurrent ? autoSnapshotValidation?.result.errors : {}}
+          onChange={(key, value) => updateAutoSnapshotValue(key, value)}
+        />
       </DynamicFormDialog>
     </div>
   );
