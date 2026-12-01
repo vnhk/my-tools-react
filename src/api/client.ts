@@ -31,9 +31,22 @@ const sessionChecks = new Map<string, Promise<unknown>>()
 client.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (!axios.isCancel(error) && (!error.response || error.response.status >= 500)) {
-      reportClientError('api.request', {url: error.config?.url, status: error.response?.status,
-        code: error.code, message: error.message})
+    if (!axios.isCancel(error)) {
+      const responseData = error.response?.data
+      const responseMessage = typeof responseData === 'string'
+        ? responseData
+        : responseData && typeof responseData === 'object'
+          ? [responseData.message, responseData.error].find(value => typeof value === 'string')
+          : undefined
+      const status = error.response?.status
+      reportClientError('api.request', {
+        method: error.config?.method?.toUpperCase(),
+        url: error.config?.url,
+        status,
+        code: error.code,
+        message: error.message,
+        responseMessage,
+      }, status && status < 500 ? 'WARN' : 'ERROR')
     }
     const token = localStorage.getItem('token')
     const requestToken = error.config?.headers?.Authorization

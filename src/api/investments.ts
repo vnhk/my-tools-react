@@ -263,13 +263,13 @@ export const budgetEntriesApi = {
     client.post<BudgetEntry>("/invest-track/budget-entries", data),
 
   createWithAttachments: (data: Partial<BudgetEntry>, files: File[]) =>
-    client.post<BudgetEntry>("/invest-track/budget-entries/with-attachments", createBudgetEntryFormData(data, files)),
+    client.post<BudgetEntry>("/invest-track/budget-entries", createBudgetEntryFormData(data, files)),
 
   update: (id: string, data: Partial<BudgetEntry>) =>
     client.put<BudgetEntry>(`/invest-track/budget-entries/${id}`, data),
 
   updateWithAttachments: (id: string, data: Partial<BudgetEntry>, files: File[]) =>
-    client.put<BudgetEntry>(`/invest-track/budget-entries/${id}/with-attachments`, createBudgetEntryFormData(data, files)),
+    client.put<BudgetEntry>(`/invest-track/budget-entries/${id}`, createBudgetEntryFormData(data, files)),
 
   delete: (id: string) => client.delete(`/invest-track/budget-entries/${id}`),
 
