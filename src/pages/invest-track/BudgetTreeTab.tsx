@@ -7,6 +7,7 @@ import {DynamicFormDialog} from '../../components/ui/DynamicFormDialog.tsx'
 import {DynamicForm} from '../../components/ui/DynamicForm'
 import {fmt, getCategoryIcon, toPln} from "./BudgetEntriesPage.tsx";
 import {ScanReceipt} from "./ScanReceipt";
+import {BudgetEntryAttachments} from "./components/BudgetEntryAttachments";
 import type React from "react";
 import {LuBanknote, LuCreditCard, LuLandmark} from "react-icons/lu";
 
@@ -122,6 +123,7 @@ export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
     const [bulkEditField, setBulkEditField] = useState<keyof BudgetEntry>("id")
     const [bulkEditValue, setBulkEditValue] = useState<unknown>(null)
     const [editItem, setEditItem] = useState<Partial<BudgetEntry>>(EMPTY_ENTRY)
+    const [pendingAttachments, setPendingAttachments] = useState<File[]>([])
     const [bulkEditItems, setBulkEditItems] = useState<Array<BudgetEntry>>([])
     const [formErrors, setFormErrors] = useState<Record<string, string>>({})
 
@@ -178,6 +180,7 @@ export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
             category: category || null
         })
         setFormErrors({})
+        setPendingAttachments([])
         setEditOpen(true)
     }
 
@@ -186,6 +189,7 @@ export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
         if (!e) return
         setEditItem({...e})
         setFormErrors({})
+        setPendingAttachments([])
         setEditOpen(true)
     }
 
@@ -238,8 +242,8 @@ export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
             setSelectedIds(new Set())
             onReload()
 
-        } catch {
-            showError('Failed to save')
+        } catch (error: any) {
+            showError(error?.response?.data?.message ?? error?.response?.data?.error ?? 'Failed to save')
         }
     }
 
@@ -251,15 +255,24 @@ export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
             return
         }
         try {
-            editItem.id
-                ? await budgetEntriesApi.update(editItem.id, editItem)
-                : await budgetEntriesApi.create(editItem)
+            if (editItem.id) {
+                if (pendingAttachments.length) {
+                    await budgetEntriesApi.updateWithAttachments(editItem.id, editItem, pendingAttachments)
+                } else {
+                    await budgetEntriesApi.update(editItem.id, editItem)
+                }
+            } else if (pendingAttachments.length) {
+                await budgetEntriesApi.createWithAttachments(editItem, pendingAttachments)
+            } else {
+                await budgetEntriesApi.create(editItem)
+            }
             showSuccess('Saved')
             setEditOpen(false)
+            setPendingAttachments([])
             setSelectedIds(new Set())
             onReload()
-        } catch {
-            showError('Failed to save')
+        } catch (error: any) {
+            showError(error?.response?.data?.message ?? error?.response?.data?.error ?? 'Failed to save')
         }
     }
 
@@ -454,6 +467,7 @@ export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
                         setEditOpen(false)
                         setFormErrors({})
                         setEditItem(EMPTY_ENTRY)
+                        setPendingAttachments([])
                     }} onConfirm={handleSave} width="min(90vw, 720px)">
                 <div className={styles.dialogField}>
                     <label className={styles.dialogLabel} htmlFor="entry-category">Category</label>
@@ -475,6 +489,11 @@ export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
                              values={editItem as Record<string, unknown>}
                              onChange={(field, value) => setEditItem(s => ({...s, [field]: value}))}
                              errors={formErrors} dynamicOptions={{category: categories}}/>
+                <BudgetEntryAttachments
+                    entryId={editItem.id}
+                    pendingFiles={pendingAttachments}
+                    onPendingFilesChange={setPendingAttachments}
+                />
             </DynamicFormDialog>
 
             <DynamicFormDialog open={bulkEditOpen} title={'Bulk Update'}

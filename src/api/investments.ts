@@ -122,6 +122,33 @@ export interface BudgetEntry {
   modificationDate: string | null;
 }
 
+export interface BudgetEntryAttachment {
+  id: string;
+  fileName: string;
+  contentType: string;
+  fileSize: number;
+  createdAt: string;
+}
+
+export interface BudgetAttachmentSummary {
+  attachments: BudgetEntryAttachment[];
+  totalSizeBytes: number;
+  maximumEntrySizeBytes: number;
+  maximumAttachmentCount: number;
+}
+
+export interface BudgetAttachmentLimits {
+  maximumEntrySizeBytes: number;
+  maximumAttachmentCount: number;
+}
+
+function createBudgetEntryFormData(data: Partial<BudgetEntry>, files: File[]): FormData {
+  const formData = new FormData();
+  formData.append('entry', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  files.forEach(file => formData.append('files', file, file.name));
+  return formData;
+}
+
 export interface MoneyFlow {
   bankFlow: number;
   cashFlow: number;
@@ -216,8 +243,14 @@ export const budgetEntriesApi = {
   create: (data: Partial<BudgetEntry>) =>
     client.post<BudgetEntry>("/invest-track/budget-entries", data),
 
+  createWithAttachments: (data: Partial<BudgetEntry>, files: File[]) =>
+    client.post<BudgetEntry>("/invest-track/budget-entries/with-attachments", createBudgetEntryFormData(data, files)),
+
   update: (id: string, data: Partial<BudgetEntry>) =>
     client.put<BudgetEntry>(`/invest-track/budget-entries/${id}`, data),
+
+  updateWithAttachments: (id: string, data: Partial<BudgetEntry>, files: File[]) =>
+    client.put<BudgetEntry>(`/invest-track/budget-entries/${id}/with-attachments`, createBudgetEntryFormData(data, files)),
 
   delete: (id: string) => client.delete(`/invest-track/budget-entries/${id}`),
 
@@ -226,6 +259,24 @@ export const budgetEntriesApi = {
       base64Image,
       entryDate,
     }),
+
+  getAttachments: (entryId: string) =>
+    client.get<BudgetAttachmentSummary>(`/invest-track/budget-entries/${entryId}/attachments`),
+
+  getAttachmentLimits: () =>
+    client.get<BudgetAttachmentLimits>('/invest-track/budget-entries/attachment-limits'),
+
+  addAttachments: (entryId: string, files: File[]) => {
+    const formData = new FormData();
+    files.forEach(file => formData.append('files', file, file.name));
+    return client.post<BudgetAttachmentSummary>(`/invest-track/budget-entries/${entryId}/attachments`, formData);
+  },
+
+  getAttachmentContent: (entryId: string, attachmentId: string) =>
+    client.get<Blob>(`/invest-track/budget-entries/${entryId}/attachments/${attachmentId}`, { responseType: 'blob' }),
+
+  deleteAttachment: (entryId: string, attachmentId: string) =>
+    client.delete(`/invest-track/budget-entries/${entryId}/attachments/${attachmentId}`),
 };
 
 export const realEstateApi = {

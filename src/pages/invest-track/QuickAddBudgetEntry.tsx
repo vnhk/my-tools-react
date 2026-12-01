@@ -5,6 +5,7 @@ import { validateFields } from "../../api/entityConfig.ts";
 import { DynamicFormDialog } from "../../components/ui/DynamicFormDialog.tsx";
 import { DynamicForm } from "../../components/ui/DynamicForm.tsx";
 import styles from "./BudgetEntriesPage.module.css";
+import { BudgetEntryAttachments } from './components/BudgetEntryAttachments'
 
 interface Props {
   categoryV: string;
@@ -29,9 +30,11 @@ export function QuickAddBudgetEntry({
 }: Props) {
   const [defaultEntry, setDefaultEntry] = useState<Partial<BudgetEntry>>();
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [pendingAttachments, setPendingAttachments] = useState<File[]>([])
   const { showSuccess, showError } = useNotification();
 
   const handleSave = async () => {
+    if (!defaultEntry) return
     const errors = validateFields(
       "BudgetEntry",
       defaultEntry as Record<string, unknown>,
@@ -42,11 +45,15 @@ export function QuickAddBudgetEntry({
       return;
     }
     try {
-      await budgetEntriesApi.create(defaultEntry as Record<string, undefined>);
+      if (pendingAttachments.length) {
+        await budgetEntriesApi.createWithAttachments(defaultEntry, pendingAttachments)
+      } else {
+        await budgetEntriesApi.create(defaultEntry as Record<string, undefined>);
+      }
       showSuccess("Saved");
       onFinish();
-    } catch {
-      showError("Failed to save");
+    } catch (error: any) {
+      showError(error?.response?.data?.message ?? error?.response?.data?.error ?? "Failed to save");
     }
   };
 
@@ -98,6 +105,7 @@ export function QuickAddBudgetEntry({
             errors={formErrors}
             skip={["category", "entryType", "isRecurring", "tags"]}
           />
+          <BudgetEntryAttachments pendingFiles={pendingAttachments} onPendingFilesChange={setPendingAttachments} />
         </div>
       </DynamicFormDialog>
     </div>

@@ -25,6 +25,7 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
 
     const [scanOpen, setScanOpen] = useState(false)
     const [scanPreview, setScanPreview] = useState<string | null>(null)
+    const [receiptFile, setReceiptFile] = useState<File | null>(null)
     const [scanDate] = useState(new Date().toISOString().slice(0, 10))
 
     const [items, setItems] = useState<ScannedItem[]>([])
@@ -33,6 +34,7 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
     const handleCaptureImage = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (!file) return
+        setReceiptFile(file)
 
         const reader = new FileReader()
         reader.onload = event => {
@@ -141,7 +143,11 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
 
         try {
             for (const {item} of activeItemsWithIndex) {
-                await budgetEntriesApi.create(item.entry)
+                if (receiptFile) {
+                    await budgetEntriesApi.createWithAttachments(item.entry, [receiptFile])
+                } else {
+                    await budgetEntriesApi.create(item.entry)
+                }
             }
 
             const skippedCount = items.length - activeItemsWithIndex.length
@@ -153,8 +159,9 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
             setScanOpen(false)
             setItems([])
             setCurrentIndex(0)
-        } catch {
-            showError("Failed to save scanned entries")
+            setReceiptFile(null)
+        } catch (error: any) {
+            showError(error?.response?.data?.message ?? error?.response?.data?.error ?? "Failed to save scanned entries")
         }
     }
 
@@ -170,6 +177,7 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
                     setScanOpen(true)
                     setItems([])
                     setScanPreview(null)
+                    setReceiptFile(null)
                     setCurrentIndex(0)
                     scanInputRef.current?.click()
                 }}
@@ -204,11 +212,17 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
                     setScanOpen(false)
                     setItems([])
                     setCurrentIndex(0)
+                    setReceiptFile(null)
                 }}
                 onConfirm={handleSaveAll}
                 width="min(90vw, 760px)">
                 {current && (
                     <div className={styles.dialogField} style={{maxHeight: '65vh', overflowY: 'auto'}}>
+                        {receiptFile && (
+                            <p style={{fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)'}}>
+                                The scanned receipt will be attached to each saved entry.
+                            </p>
+                        )}
                         {/* Stepper / Navigation controls */}
                         <div className={styles.scanNavRow}>
                             <div className={styles.scanNavLeft}>
