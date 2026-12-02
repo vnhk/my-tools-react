@@ -2,6 +2,7 @@ import {useRef} from 'react'
 import {FaDownload, FaUpload} from 'react-icons/fa'
 import client from '../../api/client'
 import {useNotification} from './Notification'
+import {Button} from './Button'
 import styles from './ImportExportBar.module.css'
 import {FilterValues} from "../../hooks/useEntityFilters.ts";
 
@@ -60,17 +61,16 @@ export function ImportExportBar({exportUrl, importUrl, entityLabel, onImportSucc
 
     return (
         <div className={styles.bar}>
-            <button className={styles.btn} onClick={handleExport} title={`Export ${entityLabel} as JSON`}>
-                <FaDownload/>
-                <span>Export</span>
-            </button>
+            <Button type="button" variant="secondary" size="sm" icon={<FaDownload/>}
+                    onClick={handleExport} title={`Export ${entityLabel} as JSON`}>
+                Export
+            </Button>
             {importUrl && (
                 <>
-                    <button className={styles.btn} onClick={() => fileRef.current?.click()}
-                            title={`Import ${entityLabel} from JSON`}>
-                        <FaUpload/>
-                        <span>Import</span>
-                    </button>
+                    <Button type="button" variant="secondary" size="sm" icon={<FaUpload/>}
+                            onClick={() => fileRef.current?.click()} title={`Import ${entityLabel} from JSON`}>
+                        Import
+                    </Button>
                     <input ref={fileRef} type="file" accept=".json" style={{display: 'none'}} onChange={handleFileChange}/>
                 </>
             )}

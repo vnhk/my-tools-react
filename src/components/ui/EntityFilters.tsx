@@ -3,6 +3,7 @@ import { getFilterableFields } from '../../api/entityConfig'
 import type { FilterValues } from '../../hooks/useEntityFilters'
 import styles from './EntityFilters.module.css'
 import { FaFilter, FaTimes } from 'react-icons/fa'
+import { Button } from './Button'
 
 interface EntityFiltersProps {
     entityName: string
@@ -110,14 +111,22 @@ export function EntityFilters({
 
     return (
         <div className={styles.root} ref={rootRef}>
-            <button className={`${styles.toggleBtn} ${hasActiveFilters ? styles.active : ''}`} onClick={() => setOpen(o => !o)} title="Toggle Filters">
-                <FaFilter />
-                {hasActiveFilters && <span className={styles.badge} />}
-            </button>
+            <Button
+                type="button"
+                size="sm"
+                variant={hasActiveFilters ? 'primary' : 'secondary'}
+                icon={<FaFilter />}
+                aria-expanded={open}
+                onClick={() => setOpen(o => !o)}
+                title={hasActiveFilters ? 'Toggle Filters (active)' : 'Toggle Filters'}
+            >
+                Filters
+            </Button>
             {hasActiveFilters && (
-                <button className={styles.clearBtn} onClick={onClear} title="Clear all filters">
-                    <FaTimes /> Clear
-                </button>
+                <Button type="button" size="sm" variant="ghost" icon={<FaTimes />} className={styles.clearBtn}
+                        onClick={onClear} title="Clear all filters">
+                    Clear
+                </Button>
             )}
 
             {open && (
