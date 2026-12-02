@@ -133,46 +133,96 @@
     bottom: auto;
     left: 0;
     display: block;
-    width: 100vw;
     height: var(--mobile-visual-viewport-height, 100dvh);
     padding: 0;
     overflow: hidden;
     background: var(--glass-bg, var(--color-bg));
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    touch-action: pan-y;
+    overscroll-behavior-x: none;
   }
 
   .backdrop[data-mobile-form="true"] .dialog {
     position: absolute;
     inset: 0;
-    width: 100vw !important;
+    width: auto !important;
     height: var(--mobile-visual-viewport-height, 100dvh) !important;
+    min-width: 0;
     max-width: none;
     max-height: none;
     border: 0;
     border-radius: 0;
     box-shadow: none;
     animation: none;
-    touch-action: pan-x pan-y;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    overscroll-behavior-x: none;
   }
 
   .backdrop[data-mobile-form="true"] .header {
+    width: 100%;
+    min-width: 0;
+    gap: var(--space-sm);
     padding-top: calc(var(--space-md) + env(safe-area-inset-top, 0px));
   }
 
+  .backdrop[data-mobile-form="true"] .title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .backdrop[data-mobile-form="true"] .closeBtn {
+    flex-shrink: 0;
+  }
+
   .backdrop[data-mobile-form="true"] .body {
+    width: 100%;
     min-height: 0;
+    min-width: 0;
     padding: var(--space-md);
     padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    touch-action: pan-x pan-y;
+    touch-action: pan-y;
+    overscroll-behavior-x: none;
   }
 
   .backdrop[data-mobile-form="true"] .formContents {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    align-items: stretch;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .backdrop[data-mobile-form="true"] .formContents > * {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .backdrop[data-mobile-form="true"] .formContents :where(
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select,
+    [contenteditable="true"]
+  ) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .backdrop[data-mobile-form="true"] .formContents :where(button[aria-haspopup="listbox"]) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    white-space: normal;
   }
 
   .backdrop[data-mobile-form="true"] .footer {
@@ -189,6 +239,12 @@
   .backdrop[data-mobile-form="true"] .primaryButtons {
     flex-wrap: wrap;
     width: 100%;
+  }
+
+  .backdrop[data-mobile-form="true"] .primaryButtons button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .backdrop[data-mobile-form="true"] .dialog input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),

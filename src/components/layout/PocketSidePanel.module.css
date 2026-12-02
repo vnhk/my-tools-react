@@ -8,6 +8,7 @@
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 18px;
+  color: var(--color-text-primary);
   cursor: pointer;
   backdrop-filter: blur(8px);
   transition: background 0.2s;

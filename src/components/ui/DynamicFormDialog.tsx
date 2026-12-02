@@ -65,7 +65,9 @@ export function DynamicFormDialog({
     viewportMeta?.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
 
     const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
 
     const visualViewport = window.visualViewport;
     const updateViewportBounds = () => {
@@ -100,6 +102,7 @@ export function DynamicFormDialog({
       if (previousViewportContent == null) viewportMeta?.removeAttribute("content");
       else viewportMeta?.setAttribute("content", previousViewportContent);
       document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
       visualViewport?.removeEventListener("resize", updateViewportBounds);
       visualViewport?.removeEventListener("scroll", updateViewportBounds);
       window.removeEventListener("resize", updateViewportBounds);
