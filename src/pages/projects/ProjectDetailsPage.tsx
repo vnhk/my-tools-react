@@ -192,8 +192,9 @@ export function ProjectDetailsPage() {
                   table.setPage(0)
                   setFilter('status', selected ? DEFAULT_TASK_STATUSES : [s.status])
                 }}
-                title={`Show ${s.label} tasks`}
+                title={selected ? `Clear ${s.label} filter` : `Show ${s.label} tasks`}
               >
+                {selected && <span className={styles.statSelectedMarker} aria-hidden="true">✓</span>}
                 {content}
               </button>
             ) : (

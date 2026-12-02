@@ -52,6 +52,7 @@
 }
 
 .stat {
+  position: relative;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-sm);
@@ -76,8 +77,25 @@
 }
 
 .statSelected {
-  border-color: var(--color-primary);
-  background: var(--color-primary-subtle);
+  border: 2px solid var(--color-primary-dark, var(--color-primary));
+  padding: 11px 17px;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: 0 0 0 2px var(--color-primary-subtle), var(--shadow-sm);
+}
+
+.statSelected .statValue,
+.statSelected .statLabel {
+  color: var(--color-text-inverse);
+}
+
+.statSelectedMarker {
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  line-height: 1;
 }
 
 .statValue {
