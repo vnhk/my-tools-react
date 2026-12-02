@@ -92,7 +92,7 @@ export function FileViewerDialog({item, onClose, onUnlockNeeded}: {
     }, [item.id, vtype])
 
     return (
-        <DynamicFormDialog open title={item.filename} onClose={onClose} width="min(95vw, 900px)"
+        <DynamicFormDialog open title={item.filename} onClose={onClose} width="min(95vw, 900px)" mobileForm={false}
                 footer={
                     <>
                         <div>

@@ -36,6 +36,24 @@
 
 .icon { display: flex; align-items: center; }
 
+.spinner {
+  width: 0.9em;
+  height: 0.9em;
+  flex: 0 0 0.9em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: buttonSpin 0.7s linear infinite;
+}
+
+@keyframes buttonSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 1.5s; }
+}
+
 /* ── Sizes ── */
 .sm { padding: 5px 12px; font-size: var(--font-size-xs); border-radius: 6px; }
 .md { padding: 9px 18px; }

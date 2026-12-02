@@ -93,6 +93,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+  min-height: 0;
+}
+
+.formContents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
 }
 
 .footer {
@@ -113,4 +124,77 @@
   gap: var(--space-sm);
   justify-content: flex-end;
   flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .backdrop[data-mobile-form="true"] {
+    top: var(--mobile-visual-viewport-top, 0px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    display: block;
+    width: 100vw;
+    height: var(--mobile-visual-viewport-height, 100dvh);
+    padding: 0;
+    overflow: hidden;
+    background: var(--glass-bg, var(--color-bg));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .backdrop[data-mobile-form="true"] .dialog {
+    position: absolute;
+    inset: 0;
+    width: 100vw !important;
+    height: var(--mobile-visual-viewport-height, 100dvh) !important;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+    touch-action: pan-x pan-y;
+  }
+
+  .backdrop[data-mobile-form="true"] .header {
+    padding-top: calc(var(--space-md) + env(safe-area-inset-top, 0px));
+  }
+
+  .backdrop[data-mobile-form="true"] .body {
+    min-height: 0;
+    padding: var(--space-md);
+    padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+  }
+
+  .backdrop[data-mobile-form="true"] .formContents {
+    width: 100%;
+  }
+
+  .backdrop[data-mobile-form="true"] .footer {
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .backdrop[data-mobile-form="true"] .leftAdditionalButton {
+    max-width: none;
+  }
+
+  .backdrop[data-mobile-form="true"] .primaryButtons {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .backdrop[data-mobile-form="true"] .dialog input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .backdrop[data-mobile-form="true"] .dialog textarea,
+  .backdrop[data-mobile-form="true"] .dialog select,
+  .backdrop[data-mobile-form="true"] .dialog [contenteditable="true"] {
+    font-size: max(16px, 1em);
+  }
 }
