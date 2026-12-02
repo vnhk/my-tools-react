@@ -89,6 +89,19 @@
   color: var(--color-text-inverse);
 }
 
+:global(html[data-theme^="retro-"] button[aria-pressed="true"]).statButton.statSelected,
+:global(html[data-theme^="retro-"] button[aria-pressed="true"]).statButton.statSelected:hover {
+  border: 2px solid var(--color-primary-dark);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--retro-button-shadow);
+}
+
+:global(html[data-theme^="retro-"] button[aria-pressed="true"]).statButton.statSelected .statValue,
+:global(html[data-theme^="retro-"] button[aria-pressed="true"]).statButton.statSelected .statLabel {
+  color: var(--color-text-inverse);
+}
+
 .statSelectedMarker {
   position: absolute;
   top: 4px;
