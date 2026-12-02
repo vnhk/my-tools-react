@@ -18,6 +18,10 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1_000_000).toFixed(1)} MB`
 }
 
+function isImageFile(file: File): boolean {
+  return file.type.toLowerCase().startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|bmp|tif|tiff|heic|heif)$/i.test(file.name)
+}
+
 export function BudgetEntryAttachments({ entryId, pendingFiles, onPendingFilesChange }: Props) {
   const { showError } = useNotification()
   const [summary, setSummary] = useState<BudgetAttachmentSummary | null>(null)
@@ -55,6 +59,14 @@ export function BudgetEntryAttachments({ entryId, pendingFiles, onPendingFilesCh
     const maximumCount = summary?.maximumAttachmentCount ?? limits.maximumAttachmentCount
     if (savedCount + pendingFiles.length >= maximumCount) {
       showError(`A budget entry can have no more than ${maximumCount} attachments`)
+      return
+    }
+    const maximumBytes = summary?.maximumEntrySizeBytes ?? limits.maximumEntrySizeBytes
+    const knownPendingBytes = pendingFiles
+      .filter(file => !isImageFile(file))
+      .reduce((total, file) => total + file.size, 0)
+    if (!isImageFile(selectedFile) && (summary?.totalSizeBytes ?? 0) + knownPendingBytes + selectedFile.size > maximumBytes) {
+      showError('Saved attachments and selected non-image files exceed the 5 MB limit per entry.')
       return
     }
     onPendingFilesChange([...pendingFiles, selectedFile])
@@ -103,6 +115,7 @@ export function BudgetEntryAttachments({ entryId, pendingFiles, onPendingFilesCh
 
   const totalCount = (summary?.attachments.length ?? 0) + pendingFiles.length
   const totalBytes = summary?.totalSizeBytes ?? 0
+  const pendingRawBytes = pendingFiles.reduce((total, file) => total + file.size, 0)
 
   return (
     <section className={styles.section}>
@@ -116,6 +129,11 @@ export function BudgetEntryAttachments({ entryId, pendingFiles, onPendingFilesCh
       <p className={styles.hint}>
         Up to {limits.maximumAttachmentCount} files and {formatBytes(limits.maximumEntrySizeBytes)} total per entry. Images are compressed on the server before saving.
       </p>
+      {pendingFiles.length > 0 && (
+        <p className={styles.hint}>
+          {formatBytes(totalBytes)} saved; {formatBytes(pendingRawBytes)} selected before image compression. The server checks the final combined size before saving.
+        </p>
+      )}
 
       <div className={styles.addRow}>
         <FileField
