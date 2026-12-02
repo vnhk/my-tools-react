@@ -52,6 +52,7 @@ export function AutoSnapshotRulesEditor({ values, errors = {}, onChange }: AutoS
         </details>
       </div>
       <p className={styles.description}>Each rule sets the value recorded in the next snapshot. Leave a numeric rule blank to use its default.</p>
+      <p className={styles.validationGuidance}>Click Validate before saving. Saving is enabled after the backend confirms these rules can be calculated.</p>
       <div className={styles.ruleTable}>
         {RULES.map((rule) => (
           <div className={styles.ruleRow} key={rule.key}>

@@ -37,8 +37,8 @@
 
 .legend span { display: inline-flex; align-items: center; gap: var(--space-1, 4px); }
 .legend i { width: 10px; height: 10px; border-radius: 2px; }
-.cash { background: var(--color-primary); }
-.bank { background: var(--color-success); }
+.positive { background: var(--color-success); }
+.negative { background: var(--color-danger); }
 
 @media (max-width: 700px) {
   .grid { grid-template-columns: 1fr; }

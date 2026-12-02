@@ -11,6 +11,7 @@ import { FaShield } from "react-icons/fa6";
 import { AssetCard } from "./AssetCard";
 import { calculateValue } from "./AssetsPage";
 import {AssetTypeFilter} from "./components/AssetTypeFilter";
+import {FilteredAssetTotal} from "./components/FilteredAssetTotal";
 
 export function ValuableListPage() {
   const navigate = useNavigate();
@@ -104,7 +105,7 @@ export function ValuableListPage() {
           else next.add(type);
           return next;
         })}
-        onSelectAll={() => setHiddenTypes(new Set())}
+        onToggleAll={(selectAll) => setHiddenTypes(selectAll ? new Set() : new Set(typeOptions))}
       />
       <div className={styles.cardContainer}>
         {visibleRows.map((key) => (
@@ -132,6 +133,7 @@ export function ValuableListPage() {
           }}
         />
       </div>
+      <FilteredAssetTotal items={visibleRows.map(valuable => ({value: valuable.currentValue, currency: "PLN"}))} />
 
       <DynamicFormDialog
         open={dialogOpen}

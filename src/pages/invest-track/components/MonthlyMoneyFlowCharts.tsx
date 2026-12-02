@@ -9,8 +9,8 @@ interface MonthlyMoneyFlowChartsProps {
 
 function MonthlyFlowChart({ title, data }: { title: string; data?: MoneyFlow }) {
   const rows = [
-    { name: 'Cash', value: Number(data?.cashFlow ?? 0), color: 'var(--color-primary)' },
-    { name: 'Card + Bank', value: Number(data?.bankFlow ?? 0), color: 'var(--color-success)' },
+    { name: 'Cash', value: Number(data?.cashFlow ?? 0) },
+    { name: 'Card + Bank', value: Number(data?.bankFlow ?? 0) },
   ]
 
   return (
@@ -25,14 +25,19 @@ function MonthlyFlowChart({ title, data }: { title: string; data?: MoneyFlow }) 
             <ReferenceLine y={0} stroke="var(--color-text-tertiary)" />
             <Tooltip formatter={(value) => `${Number(value).toFixed(2)} PLN`} />
             <Bar dataKey="value" name="Net Flow" radius={[4, 4, 0, 0]} isAnimationActive={false}>
-              {rows.map((row) => <Cell key={row.name} fill={row.color} />)}
+              {rows.map((row) => (
+                <Cell
+                  key={row.name}
+                  fill={row.value > 0 ? 'var(--color-success)' : row.value < 0 ? 'var(--color-danger)' : 'var(--color-text-tertiary)'}
+                />
+              ))}
             </Bar>
           </BarChart>
         </ResponsiveContainer> : <div className={styles.noData}>Loading monthly flow…</div>}
       </div>
       <div className={styles.legend}>
-        <span><i className={styles.cash} /> Cash</span>
-        <span><i className={styles.bank} /> Card + Bank</span>
+        <span><i className={styles.positive} /> Positive</span>
+        <span><i className={styles.negative} /> Negative</span>
       </div>
     </article>
   )

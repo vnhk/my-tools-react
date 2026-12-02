@@ -567,9 +567,14 @@ export function WalletDetailPage() {
         onClose={() => setWalletDialogOpen(false)}
         onConfirm={handleWalletSave}
         leftAdditionalButton={requiresAutoSnapshotValidation ? (
-          <Button variant="secondary" onClick={handleAutoSnapshotValidate} disabled={validatingAutoSnapshot}>
-            {validatingAutoSnapshot ? "Validating..." : "Validate"}
-          </Button>
+          <div className={styles.autoSnapshotValidationActions}>
+            <Button variant="secondary" onClick={handleAutoSnapshotValidate} disabled={validatingAutoSnapshot}>
+              {validatingAutoSnapshot ? "Validating..." : "Validate"}
+            </Button>
+            {autoSnapshotValidationIsCurrent && autoSnapshotValidation?.result.valid && (
+              <span className={styles.autoSnapshotValidationSuccess} role="status">Validation successful</span>
+            )}
+          </div>
         ) : undefined}
         footer={(
           <>

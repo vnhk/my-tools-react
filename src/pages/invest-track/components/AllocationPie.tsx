@@ -40,7 +40,7 @@ export function AllocationPie({data}: {data: AllocationEntry[]}) {
                         cx="50%"
                         cy="50%"
                         innerRadius={58}
-                        outerRadius={100}
+                        outerRadius={95}
                         paddingAngle={2}
                         label={({percent}) => `${((percent ?? 0) * 100).toFixed(0)}%`}
                         labelLine={false}

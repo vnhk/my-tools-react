@@ -6,7 +6,6 @@ import {BudgetTreeTab} from "./BudgetTreeTab.tsx";
 import {EntityFilters} from "../../components/ui/EntityFilters.tsx";
 import {useEntityFilters} from "../../hooks/useEntityFilters.ts";
 import {BudgetAnalyticsTab} from "./BudgetAnalyticsTab.tsx";
-import { MoneyFlowTab } from './MoneyFlowTab.tsx';
 
 
 import type React from 'react'
@@ -58,13 +57,12 @@ export function fmt(amount: number, currency = 'PLN'): string {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 
-type BudgetTab = 'Budget Tree' | 'Charts' | 'Money Flow'
-const TABS: BudgetTab[] = ['Budget Tree', 'Charts', 'Money Flow']
+type BudgetTab = 'Budget Tree' | 'Charts'
+const TABS: BudgetTab[] = ['Budget Tree', 'Charts']
 
 export function BudgetEntriesPage() {
     const [entries, setEntries] = useState<BudgetEntry[]>([])
     const [firstLoading, setFirstLoading] = useState(true)
-    const [moneyFlowData, setMoneyFlowData] = useState<MoneyFlow>()
     const [monthlyMoneyFlows, setMonthlyMoneyFlows] = useState<{ current?: MoneyFlow; previous?: MoneyFlow }>({})
     const [categories, setCategories] = useState<string[]>([])
     const [activeTab, setActiveTab] = useState<BudgetTab>('Budget Tree')
@@ -89,8 +87,6 @@ export function BudgetEntriesPage() {
         budgetEntriesApi
             .getAll({page: 0, size: 100000, ...filters})
             .then(res => setEntries((res.data as any).content ?? []))
-            .then( _ => budgetEntriesApi.getMoneyFlow(filters)
-                .then(res => setMoneyFlowData(res.data)))
             .finally(() => {
                 setLoading(false)
                 setInitialLoading(false)
@@ -169,9 +165,6 @@ export function BudgetEntriesPage() {
                         <BudgetAnalyticsTab entries={entries} monthlyMoneyFlows={monthlyMoneyFlows}/>
                     )}
 
-                    {activeTab === 'Money Flow' && (
-                        <MoneyFlowTab data={moneyFlowData}/>
-                    )}
                 </>
             )}
         </div>

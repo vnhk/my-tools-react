@@ -6,14 +6,14 @@ interface AssetTypeFilterProps {
     options: string[]
     hiddenTypes: ReadonlySet<string>
     onToggle: (type: string) => void
-    onSelectAll: () => void
+    onToggleAll: (selectAll: boolean) => void
 }
 
 function formatType(type: string): string {
     return type.toLowerCase().replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
-export function AssetTypeFilter({label, options, hiddenTypes, onToggle, onSelectAll}: AssetTypeFilterProps) {
+export function AssetTypeFilter({label, options, hiddenTypes, onToggle, onToggleAll}: AssetTypeFilterProps) {
     if (options.length === 0) return null
 
     const allSelected = options.every((type) => !hiddenTypes.has(type))
@@ -26,7 +26,7 @@ export function AssetTypeFilter({label, options, hiddenTypes, onToggle, onSelect
                 size="sm"
                 variant={allSelected ? 'primary' : 'secondary'}
                 aria-pressed={allSelected}
-                onClick={onSelectAll}
+                onClick={() => onToggleAll(!allSelected)}
             >
                 All
             </Button>

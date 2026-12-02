@@ -11,6 +11,7 @@ import { FaChartLine, FaChartPie, FaMoneyBill, FaPiggyBank, FaPlus, FaUserShield
 import { FcDataEncryption } from 'react-icons/fc'
 import { calculateValue } from './AssetsPage.tsx'
 import {AssetTypeFilter} from './components/AssetTypeFilter'
+import {FilteredAssetTotal} from './components/FilteredAssetTotal'
 
 
 const EMPTY_WALLET: Partial<Wallet> = {
@@ -133,7 +134,7 @@ export function WalletListPage() {
           else next.add(type)
           return next
         })}
-        onSelectAll={() => setHiddenTypes(new Set())}
+        onToggleAll={(selectAll) => setHiddenTypes(selectAll ? new Set() : new Set(typeOptions))}
       />
       <div className={styles.cardContainer}>
         {visibleRows.map((key) => (
@@ -161,6 +162,7 @@ export function WalletListPage() {
           }}
         />
       </div>
+      <FilteredAssetTotal items={visibleRows.map(wallet => ({value: wallet.currentValue, currency: wallet.currency}))} />
 
       <DynamicFormDialog
         open={dialogOpen}
