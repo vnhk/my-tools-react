@@ -7,10 +7,13 @@ export default defineConfig({
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  reporter: [['html', { outputFolder: 'playwright-report-integration' }]],
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'playwright-report-integration', open: 'never' }],
+  ],
   use: {
     baseURL: 'http://localhost:5173',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
   },
   projects: [
     {

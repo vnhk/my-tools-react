@@ -50,7 +50,7 @@ test.describe('All tasks', () => {
         updated = true
         route.fulfill({ json: { ...TASKS[0], name: 'Fix login bug (updated)' } })
       } else {
-        route.continue()
+        route.fallback()
       }
     })
 
@@ -73,7 +73,7 @@ test.describe('All tasks', () => {
         deleted = true
         route.fulfill({ status: 204, body: '' })
       } else {
-        route.continue()
+        route.fallback()
       }
     })
 
