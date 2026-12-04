@@ -1,4 +1,5 @@
 import client from '../../../api/client'
+import {reportClientError} from '../../../diagnostics/clientLogs'
 import {Button} from '../../../components/ui/Button'
 import {DynamicFormDialog} from '../../../components/ui/DynamicFormDialog'
 import {useNotification} from '../../../components/ui/Notification'
@@ -50,6 +51,14 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
             onUploaded()
             onClose()
         } catch (e: any) {
+            reportClientError('files.upload', {
+                path: currentPath,
+                files: files.map(f => ({name: f.name, size: f.size, type: f.type})),
+                status: e?.response?.status,
+                code: e?.code,
+                message: e?.message,
+                response: e?.response?.data,
+            }, e?.response?.status && e.response.status < 500 ? 'WARN' : 'ERROR')
             if (e?.response?.status === 409 && e?.response?.data?.conflict) {
                 setTrashConflictData(e.response.data as TrashConflictData)
             } else {

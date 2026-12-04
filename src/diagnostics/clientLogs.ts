@@ -32,6 +32,8 @@ export function reportClientError(source: string, value: unknown, level: Level =
     queue.push({level, message, source: source.slice(0, 80), route: location.pathname.slice(0, 500),
         userAgent: navigator.userAgent.slice(0, 500), deviceId, occurredAt: new Date().toISOString()})
     persist()
+    // Send immediately so short-lived pages and upload dialogs do not lose their diagnostics.
+    void flush()
 }
 async function flush() {
     let token: string | null
