@@ -102,6 +102,15 @@
   color: var(--color-text-inverse);
 }
 
+/* Outrank the generic Retro button reset so a selected tile stays unmistakable. */
+:global(html[data-theme="retro-light"] button[aria-pressed="true"]:not([class*="primary"]):not([class*="danger"]):not([class*="success"]):not([class*="ghost"])).statButton.statSelected,
+:global(html[data-theme="retro-light"] button[aria-pressed="true"]:not([class*="primary"]):not([class*="danger"]):not([class*="success"]):not([class*="ghost"])).statButton.statSelected:hover {
+  border: 2px solid #d52d25;
+  background: #171819;
+  color: #ffffff;
+  box-shadow: 3px 3px 0 #d52d25, 0 0 0 2px #171819;
+}
+
 .statSelectedMarker {
   position: absolute;
   top: 4px;
