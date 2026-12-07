@@ -83,7 +83,7 @@ test.describe('Invest Track — Wallets integration', () => {
 
     await page.getByRole('row', { name: /2025-01-01/ }).getByRole('checkbox').check()
     page.once('dialog', dialog => dialog.accept())
-    await page.getByRole('button', { name: 'Delete' }).first().click()
+    await page.getByRole('button', { name: 'Delete', exact: true }).last().click()
     await expect(page.getByRole('cell', { name: '2025-01-01' })).not.toBeVisible()
 
     await deleteCurrentWallet(page)
