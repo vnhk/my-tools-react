@@ -26,7 +26,7 @@ export function NumberField({
         return prev === '-' || prev === '.' ? prev : ''
       }
       const parsed = Number(prev)
-      if (isNaN(parsed) || Number(value) !== parsed) {
+      if (prev === '' || isNaN(parsed) || Number(value) !== parsed) {
         return String(value)
       }
       return prev

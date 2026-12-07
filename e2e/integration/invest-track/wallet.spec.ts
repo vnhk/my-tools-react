@@ -38,7 +38,7 @@ test.describe('Invest Track — Wallets integration', () => {
     await page.getByRole('button', { name: 'Edit', exact: true }).click()
     await page.getByLabel('Name').fill('E2EWalletRenamed')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
-    await expect(page.getByText('E2EWalletRenamed', { exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'E2EWalletRenamed', exact: true })).toBeVisible()
     await deleteCurrentWallet(page)
     await expect(page.getByRole('button', { name: /E2EWalletRenamed/ })).toHaveCount(0)
   })
@@ -76,8 +76,8 @@ test.describe('Invest Track — Wallets integration', () => {
     await page.getByRole('button', { name: 'Save' }).click()
     await expect(page.getByRole('cell', { name: '2025-01-01' })).toBeVisible()
 
-    await page.getByRole('row', { name: /2025-01-01/ }).getByRole('checkbox').check()
-    await page.getByRole('button', { name: 'Edit' }).first().click()
+    await page.getByRole('row', { name: /2025-01-01/ }).click()
+    await expect(page.getByRole('dialog', { name: 'Edit Snapshot' })).toBeVisible()
     await page.locator('label:has-text("Monthly Deposit") + input').fill('999')
     await page.getByRole('button', { name: 'Save' }).click()
 

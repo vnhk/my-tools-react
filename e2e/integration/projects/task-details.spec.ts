@@ -133,7 +133,7 @@ test.describe('Task details', () => {
     await page.getByLabel('Reason (optional)').fill('Acceptance criteria passed.')
     await page.getByRole('button', { name: 'Save Status' }).click()
 
-    await expect(page.getByText('Done')).toBeVisible()
+    await expect(page.getByLabel('Task discussion timeline').getByText('Done', { exact: true })).toBeVisible()
     await expect(page.getByText('Acceptance criteria passed.')).toBeVisible()
   })
 
