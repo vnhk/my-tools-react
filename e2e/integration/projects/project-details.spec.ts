@@ -183,7 +183,7 @@ test.describe('Project details', () => {
     await page.goto('/projects/p1')
     await page.getByRole('button', { name: 'Edit' }).click()
     await expect(page.locator('textarea')).toBeVisible()
-    await page.getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(page.locator('textarea')).not.toBeVisible()
     await expect(page.getByText('Project description')).toBeVisible()
   })

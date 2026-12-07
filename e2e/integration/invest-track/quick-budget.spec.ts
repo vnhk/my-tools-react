@@ -27,7 +27,7 @@ test.describe('Mobile quick budget presets', () => {
         await page.getByRole('button', {name: 'Shopping - Card', exact: true}).click()
         const dialog = page.getByRole('dialog')
         await expect(dialog.getByLabel('Name', {exact: true})).toHaveValue('Shopping')
-        await expect(dialog.getByLabel('Value', {exact: true})).toHaveValue('0')
+        await expect(dialog.locator('input[inputmode="decimal"]')).toHaveValue('0')
         await expect(dialog).toContainText('PLN')
         await expect(dialog.getByLabel('Tags', {exact: true})).toHaveCount(0)
     })

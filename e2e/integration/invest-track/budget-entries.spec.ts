@@ -38,7 +38,7 @@ test.describe('Invest Track — Budget Entries integration', () => {
         await expect(page.getByText('E2EBudgetEntry')).toBeVisible()
         await expect(page.getByTitle(/E2EBudgetTag/)).toContainText('E2ESecondTag')
 
-        await page.getByRole('button', {name: 'Toggle Filters'}).click()
+        await page.getByTitle('Toggle Filters').click()
         await page.getByRole('checkbox', {name: 'E2ECategory'}).check()
         const tagsFilter = page.getByRole('textbox', {name: 'Tags'})
         await tagsFilter.fill('E2ENonexistentTag')
@@ -48,7 +48,7 @@ test.describe('Invest Track — Budget Entries integration', () => {
         await tagsFilter.fill('E2EBudgetTag')
         await tagsFilter.press('Enter')
         await expect(page.getByTitle(/E2EBudgetTag/)).toBeVisible()
-        await page.getByRole('button', {name: 'Toggle Filters'}).click()
+        await page.getByTitle('Toggle Filters').click()
 
         await page.getByText('E2EBudgetEntry').click()
         page.once('dialog', (d) => d.accept())

@@ -96,10 +96,32 @@ test.describe('Task details', () => {
 
   test('edits status via inline field', async ({ page }) => {
     let status = 'Open'
+    let timeline: Array<{
+      id: string
+      type: 'STATUS_CHANGE'
+      body: string
+      previousStatus: string
+      newStatus: string
+      authorName: string
+      createdAt: string
+    }> = []
     await page.route('**/api/project-management/tasks/t1/status', (route) => {
-      status = route.request().postDataJSON().status
+      const request = route.request().postDataJSON()
+      status = request.status
+      timeline = [{
+        id: 'status-change-1',
+        type: 'STATUS_CHANGE',
+        body: request.reason,
+        previousStatus: 'Open',
+        newStatus: status,
+        authorName: 'Test User',
+        createdAt: '2026-12-07T12:00:00Z',
+      }]
       route.fulfill({ json: { status, newStatus: status, previousStatus: 'Open', type: 'STATUS_CHANGE' } })
     })
+    await page.route('**/api/project-management/tasks/t1/comments', (route) =>
+      route.fulfill({ json: timeline })
+    )
     await page.route('**/api/project-management/tasks/t1', (route) => {
       route.fulfill({ json: { ...TASK, status } })
     })

@@ -7,9 +7,11 @@ test.describe('Cook Book — fridge search integration', () => {
   test('ranks matches correctly and applies recipe filters in the UI and API', async ({ page }) => {
     const token = await loginViaApi(page)
     const suffix = randomUUID()
-    const commonIngredient = `Integration Common ${suffix}`
-    const secondIngredient = `Integration Second ${suffix}`
-    const missingIngredient = `Integration Missing ${suffix}`
+    // Keep ingredient names unrelated so fuzzy normalization cannot treat the
+    // shared test prefix as a match for every ingredient.
+    const commonIngredient = `olive-${suffix}`
+    const secondIngredient = `pear-${randomUUID()}`
+    const missingIngredient = `kiwi-${randomUUID()}`
     const createdRecipes: CreatedRecipe[] = []
 
     const createRecipe = async (name: string, fields: Record<string, unknown>, ingredients: string[], rating: number) => {
