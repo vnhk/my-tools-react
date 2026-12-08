@@ -1,4 +1,4 @@
-type Level = 'ERROR' | 'WARN'
+type Level = 'DEBUG' | 'ERROR' | 'WARN'
 interface ClientLog {level: Level; message: string; source: string; route: string; userAgent: string; deviceId: string; occurredAt: string}
 const storageKey = 'pending-client-diagnostics'
 const queue: ClientLog[] = []
@@ -8,6 +8,7 @@ let sending = false
 let nextAttempt = 0
 let failures = 0
 let deviceId = ''
+const rawConsoleWarn = console.warn.bind(console)
 
 export function sanitizeDiagnostic(value: string): string {
     return value.replace(/Bearer\s+[^\s"']+/gi, 'Bearer [redacted]')
@@ -17,7 +18,7 @@ export function sanitizeDiagnostic(value: string): string {
 function persist() {
     try { sessionStorage.setItem(storageKey, JSON.stringify(queue)) } catch { /* Storage may be unavailable on TVs. */ }
 }
-export function reportClientError(source: string, value: unknown, level: Level = 'ERROR') {
+export function reportClientLog(source: string, value: unknown, level: Level = 'ERROR') {
     let text: string
     if (value instanceof Error) text = `${value.name}: ${value.message}\n${value.stack ?? ''}`
     else if (typeof value === 'string') text = value
@@ -25,7 +26,7 @@ export function reportClientError(source: string, value: unknown, level: Level =
     const message = sanitizeDiagnostic(text).slice(0, 3000)
     const key = `${source}:${message}`
     const now = Date.now()
-    if (now - (recent.get(key) ?? 0) < 60_000) return
+    if (level !== 'DEBUG' && now - (recent.get(key) ?? 0) < 60_000) return
     if (recent.size >= 100) recent.delete(recent.keys().next().value!)
     recent.set(key, now)
     if (queue.length >= 50) queue.shift()
@@ -34,6 +35,9 @@ export function reportClientError(source: string, value: unknown, level: Level =
     persist()
     // Send immediately so short-lived pages and upload dialogs do not lose their diagnostics.
     void flush()
+}
+export function reportClientError(source: string, value: unknown, level: Exclude<Level, 'DEBUG'> = 'ERROR') {
+    reportClientLog(source, value, level)
 }
 async function flush() {
     let token: string | null
@@ -47,9 +51,10 @@ async function flush() {
         // Use fetch directly: diagnostic delivery must never trigger auth redirects or log itself.
         const response = await fetch('/api/client-logs', {method: 'POST', signal: controller.signal,
             headers: {'Content-Type': 'application/json', Authorization: `Bearer ${token}`}, body: JSON.stringify({entries: batch})})
-        if (!response.ok) throw new Error('Diagnostic delivery failed')
+        if (!response.ok) throw new Error(`Diagnostic delivery failed with HTTP ${response.status}`)
         failures = 0
-    } catch {
+    } catch (error) {
+        rawConsoleWarn('Client diagnostic delivery failed; entries will be retried while this tab is open.', error)
         queue.unshift(...batch)
         queue.splice(50)
         failures++
