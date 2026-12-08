@@ -110,7 +110,6 @@ import { useEffect, useState } from "react";
 import { BudgetMobileScanPage } from "./pages/invest-track/BudgetMobileScanPage.tsx";
 import { LoginTvPage } from "./pages/LoginTvPage.tsx";
 import { BudgetMobileQuickAdd } from "./pages/invest-track/BudgetMobileQuickAdd.tsx";
-import { NavigationDiagnostics } from "./diagnostics/NavigationDiagnostics";
 
 const mobileCards: HomePageCard[] = [
   {
@@ -298,7 +297,6 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <NavigationDiagnostics />
       <NotificationProvider>
         <AuthProvider>
           <Routes>

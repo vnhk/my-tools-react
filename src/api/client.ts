@@ -1,4 +1,4 @@
-import {reportClientError} from '../diagnostics/clientLogs'
+import {reportClientError, reportClientLog} from '../diagnostics/clientLogs'
 import axios from 'axios'
 
 const client = axios.create({
@@ -29,7 +29,17 @@ client.interceptors.request.use((config) => {
 const sessionChecks = new Map<string, Promise<unknown>>()
 
 client.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const method = response.config.method?.toUpperCase()
+    if (method === 'POST' || method === 'PUT') {
+      reportClientLog('api.mutation.succeeded', {
+        method,
+        url: response.config.url?.split(/[?#]/, 1)[0],
+        status: response.status,
+      }, 'DEBUG')
+    }
+    return response
+  },
   async (error) => {
     if (!axios.isCancel(error)) {
       const responseData = error.response?.data
