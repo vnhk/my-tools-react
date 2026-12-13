@@ -7,7 +7,6 @@ import {
   isSafariOrApple,
   convertHeicToJpegUrl,
   captureVideoThumbnail,
-  persistThumbnailToServer,
 } from '../../utils/mediaUtils'
 import { FaFileVideo, FaImage } from 'react-icons/fa'
 
@@ -28,7 +27,7 @@ export function PhotoCardImage({ photo, className }: Props) {
   const isVideo = photo.mediaType === 'VIDEO'
   const isSafari = isSafariOrApple()
 
-  // Only request thumbnails when cards enter the viewport; the queue fetches one at a time.
+  // Only request thumbnails when cards enter the viewport; the queue batches up to ten IDs.
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -40,10 +39,10 @@ export function PhotoCardImage({ photo, className }: Props) {
         if (entries[0].isIntersecting) {
           setIsVisible(true)
           observer.disconnect()
-          cancelQueue = thumbnailQueue.enqueue(photo.id, (thumbnailSrc, retryAfterMs) => {
+          cancelQueue = thumbnailQueue.enqueue(photo.id, (thumbnailSrc) => {
             if (thumbnailSrc) {
               setSrc(thumbnailSrc)
-            } else if (retryAfterMs === undefined) {
+            } else {
               void fallbackRef.current?.()
             }
           })
@@ -71,8 +70,6 @@ export function PhotoCardImage({ photo, className }: Props) {
         setSrc(thumbUrl)
         setFailed(false)
         thumbnailQueue.cacheResult(photo.id, thumbUrl)
-        // Persist thumbnail on server so it is generated only once ever
-        persistThumbnailToServer(photo.id, thumbUrl)
       } else if (isHeic) {
         if (isSafari) {
           // Safari has native HEIC decoding built-in
@@ -92,7 +89,6 @@ export function PhotoCardImage({ photo, className }: Props) {
           setSrc(converted)
           setFailed(false)
           thumbnailQueue.cacheResult(photo.id, converted)
-          persistThumbnailToServer(photo.id, converted)
         } else {
           setFailed(true)
         }

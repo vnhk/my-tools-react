@@ -1,7 +1,8 @@
 import {useEffect, useState} from 'react'
 import {Button} from '../../components/ui/Button'
 import {TextField} from '../../components/fields/TextField'
-import {fetchAlbums, fetchPhotos, getPhotoThumbnailUrl} from '../photo-library/api'
+import {fetchAlbums, fetchPhotos} from '../photo-library/api'
+import {PhotoThumbnailImage} from '../photo-library/PhotoThumbnailImage'
 import type {PhotoAlbum, PhotoItem} from '../photo-library/types'
 import styles from './PhotosRemoteTab.module.css'
 
@@ -91,7 +92,7 @@ export function PhotosRemoteTab({connected, send}: Props) {
             {loading ? <p>Loading photos…</p> : <div className={styles.photos}>
                 {matchingPhotos.slice(0, visibleCount).map(photo => <Button className={styles.photo} key={photo.id}
                     disabled={!connected} onClick={() => send('NAVIGATE', {url: path + '?photo=' + encodeURIComponent(photo.id)})}>
-                    <img loading="lazy" src={getPhotoThumbnailUrl(photo.id)} alt=""/>
+                    <PhotoThumbnailImage id={photo.id} loading="lazy" alt=""/>
                     <span>{photo.filename}</span>
                 </Button>)}
             </div>}

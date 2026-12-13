@@ -9,6 +9,13 @@ export interface PhotoQueryParams {
   query?: string
 }
 
+export interface PhotoThumbnailBatchItem {
+  id: string
+  status: 'READY' | 'PENDING' | 'REJECTED' | 'NOT_FOUND'
+  thumbnailBytes: string | null
+  retryAfterSeconds: number | null
+}
+
 export function getPhotoFileUrl(id: string): string {
   const token = localStorage.getItem('token')
   const base = `/api/photos/${encodeURIComponent(id)}/file`
@@ -41,10 +48,11 @@ export async function downloadPhotosZip(ids: string[]) {
   window.URL.revokeObjectURL(url)
 }
 
-export function getPhotoThumbnailUrl(id: string): string {
-  const token = localStorage.getItem('token')
-  const base = `/api/photos/${encodeURIComponent(id)}/thumbnail`
-  return token ? `${base}?token=${encodeURIComponent(token)}` : base
+export async function fetchPhotoThumbnailBatch(ids: string[]): Promise<PhotoThumbnailBatchItem[]> {
+  const response = await client.get<PhotoThumbnailBatchItem[]>('/photos/thumbnails/batch', {
+    params: { ids },
+  })
+  return response.data
 }
 
 export async function fetchPhotos(params?: PhotoQueryParams) {

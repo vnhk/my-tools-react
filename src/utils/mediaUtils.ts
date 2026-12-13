@@ -172,25 +172,3 @@ export function captureVideoThumbnail(videoUrl: string, seekTime: number = 1): P
   pendingVideoCaptures.set(videoUrl, promise)
   return promise
 }
-
-/**
- * Asynchronously persists a client-captured thumbnail to the backend disk cache (.thumbnails/{id}.jpg).
- * Fire-and-forget: does not block the UI.
- */
-export async function persistThumbnailToServer(photoId: string, dataUrl: string) {
-  try {
-    const res = await fetch(dataUrl)
-    const blob = await res.blob()
-    const token = localStorage.getItem('token')
-    await fetch(`/api/photos/${encodeURIComponent(photoId)}/thumbnail`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/octet-stream',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: blob,
-    })
-  } catch {
-    // Non-critical background save failure
-  }
-}

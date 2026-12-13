@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FaFolder, FaPlus, FaImages, FaTrash } from 'react-icons/fa'
 import type { PhotoAlbum } from './types'
-import { fetchAlbums, saveAlbum, deleteAlbum, getPhotoThumbnailUrl } from './api'
+import { fetchAlbums, saveAlbum, deleteAlbum } from './api'
+import { PhotoThumbnailImage } from './PhotoThumbnailImage'
 import styles from './AlbumsPage.module.css'
 
 export function AlbumsPage() {
@@ -75,12 +76,11 @@ export function AlbumsPage() {
 
       <div className={styles.grid}>
         {albums.map((album) => {
-          const coverUrl = album.coverPhotoId ? getPhotoThumbnailUrl(album.coverPhotoId) : null
           return (
             <Link key={album.id} to={`/photos/albums/${album.id}`} className={styles.albumCard}>
               <div className={styles.coverWrap}>
-                {coverUrl ? (
-                  <img src={coverUrl} alt={album.name} className={styles.coverImg} loading="lazy" />
+                {album.coverPhotoId ? (
+                  <PhotoThumbnailImage id={album.coverPhotoId} alt={album.name} className={styles.coverImg} />
                 ) : (
                   <FaFolder className={styles.coverPlaceholder} />
                 )}
