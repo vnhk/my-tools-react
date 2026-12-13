@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { PhotoItem } from './types'
-import { getPhotoThumbnailUrl, getPhotoFileUrl } from './api'
+import { getPhotoFileUrl } from './api'
 import { thumbnailQueue } from './thumbnailQueue'
 import {
   isHeicFormat,
@@ -22,26 +22,13 @@ export function PhotoCardImage({ photo, className }: Props) {
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
-  const slotAcquired = useRef(false)
-  const safetyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const fallbackRef = useRef<(() => Promise<void>) | null>(null)
 
   const isHeic = isHeicFormat(photo.filename)
   const isVideo = photo.mediaType === 'VIDEO'
   const isSafari = isSafariOrApple()
 
-  const releaseSlot = useCallback(() => {
-    if (safetyTimeoutRef.current) {
-      clearTimeout(safetyTimeoutRef.current)
-      safetyTimeoutRef.current = null
-    }
-    if (slotAcquired.current) {
-      slotAcquired.current = false
-      thumbnailQueue.release()
-    }
-  }, [])
-
-  // Only request resources when the card actually enters the viewport (rootMargin 200px)
-  // Loads via concurrency queue (max 6 parallel requests) to avoid flooding backend
+  // Only request thumbnails when cards enter the viewport; the queue fetches one at a time.
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -53,12 +40,12 @@ export function PhotoCardImage({ photo, className }: Props) {
         if (entries[0].isIntersecting) {
           setIsVisible(true)
           observer.disconnect()
-          cancelQueue = thumbnailQueue.enqueue(photo.id, () => {
-            slotAcquired.current = true
-            setSrc(getPhotoThumbnailUrl(photo.id))
-            safetyTimeoutRef.current = setTimeout(() => {
-              releaseSlot()
-            }, 8000)
+          cancelQueue = thumbnailQueue.enqueue(photo.id, (thumbnailSrc, retryAfterMs) => {
+            if (thumbnailSrc) {
+              setSrc(thumbnailSrc)
+            } else if (retryAfterMs === undefined) {
+              void fallbackRef.current?.()
+            }
           })
         }
       },
@@ -69,16 +56,10 @@ export function PhotoCardImage({ photo, className }: Props) {
     return () => {
       observer.disconnect()
       if (cancelQueue) cancelQueue()
-      releaseSlot()
     }
-  }, [photo.id, releaseSlot])
-
-  const handleLoad = () => {
-    releaseSlot()
-  }
+  }, [photo.id])
 
   const handleFallback = async () => {
-    releaseSlot()
     if (loading) return
     setLoading(true)
 
@@ -89,6 +70,7 @@ export function PhotoCardImage({ photo, className }: Props) {
         const thumbUrl = await captureVideoThumbnail(fileUrl)
         setSrc(thumbUrl)
         setFailed(false)
+        thumbnailQueue.cacheResult(photo.id, thumbUrl)
         // Persist thumbnail on server so it is generated only once ever
         persistThumbnailToServer(photo.id, thumbUrl)
       } else if (isHeic) {
@@ -109,6 +91,7 @@ export function PhotoCardImage({ photo, className }: Props) {
         if (converted) {
           setSrc(converted)
           setFailed(false)
+          thumbnailQueue.cacheResult(photo.id, converted)
           persistThumbnailToServer(photo.id, converted)
         } else {
           setFailed(true)
@@ -123,6 +106,7 @@ export function PhotoCardImage({ photo, className }: Props) {
       setLoading(false)
     }
   }
+  fallbackRef.current = handleFallback
 
   return (
     <div
@@ -136,7 +120,7 @@ export function PhotoCardImage({ photo, className }: Props) {
         background: 'rgba(255, 255, 255, 0.03)',
       }}
     >
-      {!isVisible || !src ? (
+      {!isVisible ? (
         <div
           style={{
             width: '100%',
@@ -166,6 +150,18 @@ export function PhotoCardImage({ photo, className }: Props) {
         >
           {isVideo ? <FaFileVideo size={36} color="#ef4444" /> : <FaImage size={36} />}
         </div>
+      ) : !src ? (
+        <div
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {isVideo ? <FaFileVideo size={28} color="#ef4444" opacity={0.35} /> : <FaImage size={28} opacity={0.2} />}
+        </div>
       ) : (
         <img
           src={src}
@@ -177,7 +173,6 @@ export function PhotoCardImage({ photo, className }: Props) {
             display: 'block',
           }}
           loading="lazy"
-          onLoad={handleLoad}
           onError={handleFallback}
         />
       )}
