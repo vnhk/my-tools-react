@@ -59,6 +59,10 @@ export async function fetchPhotos(params?: PhotoQueryParams) {
   return client.get<PhotoItem[]>('/photos', { params })
 }
 
+export async function fetchPhotoYears(params?: PhotoQueryParams) {
+  return client.get<number[]>('/photos/years', { params })
+}
+
 export async function fetchPhoto(id: string) {
   return client.get<PhotoItem>(`/photos/${encodeURIComponent(id)}`)
 }

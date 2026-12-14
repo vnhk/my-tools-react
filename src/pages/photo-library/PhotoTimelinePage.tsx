@@ -13,8 +13,10 @@ import {
   FaCloudUploadAlt,
 } from 'react-icons/fa'
 import type { PhotoItem } from './types'
+import type { PhotoQueryParams } from './api'
 import {
   fetchPhotos,
+  fetchPhotoYears,
   fetchTags,
   toggleFavorite,
   deletePhoto,
@@ -24,6 +26,7 @@ import {
 } from './api'
 import { PhotoLightboxModal } from './PhotoLightboxModal'
 import { PhotoCardImage } from './PhotoCardImage'
+import { SelectField } from '../../components/fields/SelectField'
 import styles from './PhotoTimelinePage.module.css'
 
 interface Props {
@@ -36,6 +39,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedPhoto = searchParams.get("photo")
   const [photos, setPhotos] = useState<PhotoItem[]>([])
+  const [availableYears, setAvailableYears] = useState<number[]>([])
   useEffect(() => {
     if (!requestedPhoto) return
     const index = photos.findIndex(photo => photo.id === requestedPhoto)
@@ -49,10 +53,15 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
   const [tagsMap, setTagsMap] = useState<Record<string, number>>({})
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedYear, setSelectedYear] = useState('')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [isDragOver, setIsDragOver] = useState(false)
+
+  const filteredPhotos = useMemo(() => selectedYear
+    ? photos.filter((photo) => photo.dateTaken && new Date(photo.dateTaken).getFullYear() === Number(selectedYear))
+    : photos, [photos, selectedYear])
 
   const handleBatchDownload = async () => {
     if (selectedIds.size === 0) return
@@ -95,18 +104,21 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
   const loadData = useCallback(async () => {
     setIsLoading(true)
     try {
-      const [photosRes, tagsRes] = await Promise.all([
-        fetchPhotos({
-          albumId,
-          tag: selectedTag || undefined,
-          mediaType: videoOnly ? 'VIDEO' : undefined,
-          favorite: favoriteOnly ? true : undefined,
-          query: searchQuery || undefined,
-        }),
+      const filters: PhotoQueryParams = {
+        albumId,
+        tag: selectedTag || undefined,
+        mediaType: videoOnly ? 'VIDEO' : undefined,
+        favorite: favoriteOnly ? true : undefined,
+        query: searchQuery || undefined,
+      }
+      const [photosRes, tagsRes, yearsRes] = await Promise.all([
+        fetchPhotos(filters),
         fetchTags(),
+        fetchPhotoYears(filters),
       ])
       setPhotos(photosRes.data)
       setTagsMap(tagsRes.data)
+      setAvailableYears(yearsRes.data)
     } catch (e) {
       console.error('Failed to load photos:', e)
     } finally {
@@ -140,7 +152,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          setVisibleCount((prev) => Math.min(prev + CHUNK_STEP, photos.length))
+          setVisibleCount((prev) => Math.min(prev + CHUNK_STEP, filteredPhotos.length))
         }
       },
       { rootMargin: '300px' }
@@ -148,12 +160,12 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [photos.length])
+  }, [filteredPhotos.length])
 
   // Group photos by Month / Year (only up to visibleCount to prevent flooding backend)
   const groupedPhotos = useMemo(() => {
     const groups: { [key: string]: PhotoItem[] } = {}
-    const visiblePhotos = photos.slice(0, visibleCount)
+    const visiblePhotos = filteredPhotos.slice(0, visibleCount)
     visiblePhotos.forEach((photo) => {
       let groupKey = 'Undated'
       if (photo.dateTaken) {
@@ -169,7 +181,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
       groups[groupKey].push(photo)
     })
     return groups
-  }, [photos, visibleCount])
+  }, [filteredPhotos, visibleCount])
 
   const handleToggleSelect = (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
@@ -217,7 +229,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
   }
 
   const handleCardClick = (photo: PhotoItem) => {
-    const idx = photos.findIndex((p) => p.id === photo.id)
+    const idx = filteredPhotos.findIndex((p) => p.id === photo.id)
     if (idx >= 0) setLightboxIndex(idx)
   }
 
@@ -266,6 +278,16 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
           />
         </div>
 
+        {availableYears.length > 0 && (
+          <SelectField
+            label="Year"
+            value={selectedYear}
+            placeholder="All years"
+            options={availableYears.map((year) => ({ value: year, label: String(year) }))}
+            onChange={(event) => setSelectedYear(event.target.value)}
+          />
+        )}
+
         {sortedTags.length > 0 && (
           <div className={styles.tagCloud}>
             <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
@@ -305,7 +327,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
           <FaImages className={styles.emptyIcon} />
           <span>Loading photos...</span>
         </div>
-      ) : photos.length === 0 ? (
+      ) : filteredPhotos.length === 0 ? (
         <div className={styles.emptyState}>
           <FaImages className={styles.emptyIcon} />
           <h3>No photos found</h3>
@@ -375,7 +397,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
       )}
 
       {/* Infinite scroll sentinel */}
-      {visibleCount < photos.length && (
+      {visibleCount < filteredPhotos.length && (
         <div
           ref={sentinelRef}
           style={{
@@ -388,7 +410,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
             fontSize: 'var(--font-size-sm, 13px)',
           }}
         >
-          Loading more photos ({visibleCount} of {photos.length})…
+          Loading more photos ({visibleCount} of {filteredPhotos.length})…
         </div>
       )}
 
@@ -418,8 +440,8 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
       {/* Lightbox Modal */}
       {lightboxIndex !== null && (
         <PhotoLightboxModal
-          key={photos[lightboxIndex]?.id}
-          items={photos}
+          key={filteredPhotos[lightboxIndex]?.id}
+          items={filteredPhotos}
           initialIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)}
           onItemUpdated={(updated) => {
