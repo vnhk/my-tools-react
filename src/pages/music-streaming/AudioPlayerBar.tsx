@@ -18,6 +18,7 @@ import {
 import { useAudioPlayer } from './AudioPlayerContext'
 import { getCoverUrl } from './api'
 import { AudioVisualizer } from './AudioVisualizer'
+import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
 import styles from './AudioPlayerBar.module.css'
 
 function formatSeconds(secs: number): string {
@@ -73,7 +74,7 @@ export function AudioPlayerBar() {
         <div className={styles.trackInfo}>
           <div className={styles.coverThumb}>
             {coverSrc ? (
-              <img src={coverSrc} alt={currentAlbum?.title || currentTrack.album} />
+              <AuthenticatedImage src={coverSrc} alt={currentAlbum?.title || currentTrack.album} />
             ) : (
               <div className={styles.coverPlaceholder}>
                 <FaMusic />

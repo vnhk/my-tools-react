@@ -4,6 +4,8 @@ import { useAudioPlayer } from './AudioPlayerContext'
 import { AudioVisualizer } from './AudioVisualizer'
 import { getCoverUrl } from './api'
 import { useOptionalRemoteControlContext } from '../../components/layout/RemoteControlProvider'
+import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
+import { useAuthenticatedImage } from '../../common/hooks/useAuthenticatedImage'
 import styles from './TvMusicNowPlaying.module.css'
 
 function formatSeconds(secs: number): string {
@@ -147,10 +149,6 @@ export function TvMusicNowPlaying() {
     setIsTvViewOpen,
   ])
 
-  if (!isTvViewOpen || !currentTrack) {
-    return null
-  }
-
   // Resolve album metadata and cover even when playing from a mixed playlist
   const effectiveAlbum =
     currentAlbum ||
@@ -163,7 +161,15 @@ export function TvMusicNowPlaying() {
         )
       : null)
 
-  const coverUrl = effectiveAlbum?.hasCover ? getCoverUrl(effectiveAlbum.id) : null
+  const coverUrl = isTvViewOpen && currentTrack && effectiveAlbum?.hasCover
+    ? getCoverUrl(effectiveAlbum.id)
+    : null
+  const authenticatedCoverUrl = useAuthenticatedImage(coverUrl)
+
+  if (!isTvViewOpen || !currentTrack) {
+    return null
+  }
+
   const nextTrackItem =
     queueIndex >= 0 && queueIndex + 1 < queue.length ? queue[queueIndex + 1] : null
 
@@ -173,7 +179,7 @@ export function TvMusicNowPlaying() {
       {coverUrl ? (
         <div
           className={styles.backdrop}
-          style={{ backgroundImage: `url(${coverUrl})` }}
+          style={{ backgroundImage: authenticatedCoverUrl ? `url(${authenticatedCoverUrl})` : undefined }}
         />
       ) : (
         <div
@@ -209,7 +215,7 @@ export function TvMusicNowPlaying() {
           {/* Album Cover Art / Poster */}
           <div className={styles.coverWrap}>
             {coverUrl ? (
-              <img
+              <AuthenticatedImage
                 src={coverUrl}
                 alt={currentTrack.title}
                 className={styles.coverImg}

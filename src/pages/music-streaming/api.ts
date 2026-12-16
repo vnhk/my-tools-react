@@ -42,7 +42,7 @@ export function fetchAlbum(albumId: string) {
 }
 
 export function getCoverUrl(albumId: string): string {
-  return appendToken(`/api/audio/albums/${encodeURIComponent(albumId)}/cover`)
+  return `/api/audio/albums/${encodeURIComponent(albumId)}/cover`
 }
 
 export function getTrackStreamUrl(trackId: string): string {

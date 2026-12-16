@@ -27,6 +27,7 @@ import {
   aiEnrichAlbum,
   aiEnrichTrack,
 } from './api'
+import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
 import type { AudioAlbum, AudioTrack } from './types'
 import { useAudioPlayer } from './AudioPlayerContext'
 import { useNotification } from '../../components/ui/Notification'
@@ -210,7 +211,7 @@ export default function AlbumDetailPage() {
       <div className={styles.albumBanner}>
         <div className={styles.coverWrapper}>
           {album.hasCover ? (
-            <img src={getCoverUrl(album.id)} alt={album.title} className={styles.coverImage} />
+            <AuthenticatedImage src={getCoverUrl(album.id)} alt={album.title} className={styles.coverImage} />
           ) : (
             <div className={styles.coverPlaceholder}>
               <FaMusic />

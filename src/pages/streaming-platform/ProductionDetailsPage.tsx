@@ -16,6 +16,7 @@ import { useNotification } from '../../components/ui/Notification'
 import { Button } from '../../components/ui/Button'
 import { NumberField } from '../../components/fields/NumberField'
 import styles from './ProductionDetailsPage.module.css'
+import { useAuthenticatedImage } from '../../common/hooks/useAuthenticatedImage'
 
 // ---- Admin section ----
 function AdminSection({
@@ -170,6 +171,9 @@ export default function ProductionDetailsPage() {
   const [openSeasons, setOpenSeasons] = useState<Set<string>>(new Set())
   const [showAdmin, setShowAdmin] = useState(false)
   const [posterKey, setPosterKey] = useState(Date.now())
+  const posterSrc = useAuthenticatedImage(
+    details?.summary.posterUrl ? `${details.summary.posterUrl}?t=${posterKey}` : null
+  )
 
   const loadDetails = () => {
     if (!name) return
@@ -221,7 +225,7 @@ export default function ProductionDetailsPage() {
           <div className={styles.heroPoster}>
             <img
               key={posterKey}
-              src={summary.posterUrl ? `${summary.posterUrl}?t=${posterKey}` : undefined}
+              src={posterSrc}
               alt={summary.title ?? name}
               onError={(e) => { e.currentTarget.style.display = 'none' }}
             />

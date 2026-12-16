@@ -18,6 +18,7 @@ import {
   getLibraryZipDownloadUrl,
   getMasterPlaylistDownloadUrl,
 } from './api'
+import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
 import { useAudioPlayer } from './AudioPlayerContext'
 import { useNotification } from '../../components/ui/Notification'
 import { AddAlbumDialog } from './AddAlbumDialog'
@@ -303,7 +304,7 @@ export default function MusicDashboardPage() {
               >
                 <div className={styles.coverContainer}>
                   {coverSrc ? (
-                    <img src={coverSrc} alt={album.title} className={styles.coverImg} />
+                    <AuthenticatedImage src={coverSrc} alt={album.title} className={styles.coverImg} />
                   ) : (
                     <div className={styles.coverFallback}>
                       <FaMusic />

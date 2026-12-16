@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
+import {useAuthenticatedImage} from '../../common/hooks/useAuthenticatedImage'
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
     // How far outside the viewport (in the scroll container) to start loading —
@@ -15,6 +16,7 @@ interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
 export function LazyImage({src, rootMargin = '200px', onError, ...imgProps}: LazyImageProps) {
     const ref = useRef<HTMLImageElement>(null)
     const [shouldLoad, setShouldLoad] = useState(false)
+    const authenticatedSrc = useAuthenticatedImage(shouldLoad ? src : undefined)
 
     useEffect(() => {
         const el = ref.current
@@ -35,7 +37,7 @@ export function LazyImage({src, rootMargin = '200px', onError, ...imgProps}: Laz
     return (
         <img
             ref={ref}
-            src={shouldLoad ? src : undefined}
+            src={authenticatedSrc}
             onError={onError}
             {...imgProps}
         />

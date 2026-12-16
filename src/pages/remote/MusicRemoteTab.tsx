@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { RemoteStatus } from '../../common/hooks/useRemoteControl'
 import { fetchAlbums, fetchPlaylists, getCoverUrl } from '../music-streaming/api'
 import type { AudioAlbum, AudioPlaylist } from '../music-streaming/types'
+import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
 import styles from './RemoteControlPage.module.css'
 
 function fmtTime(secs: number) {
@@ -37,13 +38,6 @@ export function MusicRemoteTab({ connected, send, status }: Props) {
       .then((res) => {
         if (mounted) {
           setAlbums(res.data)
-          // Preload album covers into phone browser memory cache
-          res.data.forEach((alb) => {
-            if (alb.hasCover) {
-              const img = new Image()
-              img.src = getCoverUrl(alb.id)
-            }
-          })
         }
       })
       .catch(() => {})
@@ -148,7 +142,7 @@ export function MusicRemoteTab({ connected, send, status }: Props) {
         <div className={styles.nowPlaying}>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             {coverSrc ? (
-              <img
+              <AuthenticatedImage
                 src={coverSrc}
                 alt="Album Cover"
                 style={{
@@ -368,7 +362,7 @@ export function MusicRemoteTab({ connected, send, status }: Props) {
                 <div key={alb.id} className={styles.resultItem}>
                   <div className={styles.resultRow}>
                     {albCover ? (
-                      <img
+                      <AuthenticatedImage
                         src={albCover}
                         alt={alb.title}
                         style={{
