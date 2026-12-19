@@ -10,7 +10,7 @@ import { getTrackStreamUrl, getCoverUrl, fetchAlbum, fetchPlaylist } from './api
 import type { VisualizerMode } from './AudioVisualizer'
 import { useIsTv } from '../../common/hooks/useIsTv'
 import { useOptionalRemoteControlContext } from '../../components/layout/RemoteControlProvider'
-import { pickHarmonicCandidate } from './harmonicMixing'
+import { useShuffleQueueOrder } from './hooks/shuffleQueueOrder'
 
 const AudioPlayerContext = createContext<AudioPlayerContextType | null>(null)
 
@@ -53,6 +53,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   queueRef.current = queue
   const queueIndexRef = useRef(queueIndex)
   queueIndexRef.current = queueIndex
+  const shuffleOrder = useShuffleQueueOrder()
   const isMixerEnabledRef = useRef(isMixerEnabled)
   isMixerEnabledRef.current = isMixerEnabled && !isTv
   const repeatModeRef = useRef(repeatMode)
@@ -172,17 +173,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     let nextIdx: number
 
     if (shuffle) {
-      // Harmonic & genre matching from queue candidates
-      const candidates = currentQ
-        .map((trk, idx) => ({ track: trk, originalIndex: idx }))
-        .filter((item) => item.originalIndex !== currentIdx)
-
-      if (curTrack && candidates.length > 0) {
-        const chosen = pickHarmonicCandidate(curTrack, candidates)
-        nextIdx = chosen !== null ? chosen : Math.floor(Math.random() * currentQ.length)
-      } else {
-        nextIdx = Math.floor(Math.random() * currentQ.length)
-      }
+      const chosenIndex = shuffleOrder.next(currentQ, currentIdx, repeat === 'all')
+      if (chosenIndex === null) return null
+      nextIdx = chosenIndex
     } else {
       nextIdx = currentIdx + 1
       if (nextIdx >= currentQ.length) {
@@ -276,8 +269,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     // Switch active deck pointer so UI instantly tracks the incoming track
     activeDeckRef.current = incomingId
     audioRef.current = inDeck.audio
+    currentTrackRef.current = nextTrk
+    currentAlbumRef.current = nextAlb
     setCurrentTrack(nextTrk)
     setCurrentAlbum(nextAlb)
+    queueIndexRef.current = nextIdx
     setQueueIndex(nextIdx)
 
     updateAudioMediaSession(nextTrk, nextAlb)
@@ -453,14 +449,23 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   }, [isTv])
 
   // Play track immediately
-  const playTrack = (track: AudioTrack, album: AudioAlbum | null, fullQueue?: AudioTrack[]) => {
+  const playTrack = (track: AudioTrack, album: AudioAlbum | null, fullQueue?: AudioTrack[], preserveShuffleOrder = false) => {
+    currentTrackRef.current = track
+    currentAlbumRef.current = album
     setCurrentTrack(track)
     setCurrentAlbum(album)
 
     const newQueue = fullQueue && fullQueue.length > 0 ? fullQueue : (album ? album.tracks : [track])
+    queueRef.current = newQueue
     setQueue(newQueue)
-    const idx = newQueue.findIndex((t) => t.id === track.id)
-    setQueueIndex(idx >= 0 ? idx : 0)
+    const objectIndex = newQueue.indexOf(track)
+    const idx = objectIndex >= 0 ? objectIndex : newQueue.findIndex((t) => t.id === track.id)
+    const selectedIndex = idx >= 0 ? idx : 0
+    queueIndexRef.current = selectedIndex
+    setQueueIndex(selectedIndex)
+    if (!preserveShuffleOrder) {
+      shuffleOrder.reset(newQueue, selectedIndex)
+    }
 
     // Cancel any running crossfade
     if (crossfadeTimerRef.current) {
@@ -553,7 +558,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
     const nextItem = pickNextTrackCandidate()
     if (nextItem) {
-      playTrack(nextItem.track, nextItem.album, queueRef.current)
+      playTrack(nextItem.track, nextItem.album, queueRef.current, true)
     } else {
       const activeDeck = activeDeckRef.current === 'A' ? deckARef.current : deckBRef.current
       if (activeDeck) activeDeck.audio.pause()
@@ -580,7 +585,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
     const q = queueRef.current
     const qIdx = queueIndexRef.current
-    if (q.length === 0 || qIdx <= 0) {
+    const previousShuffleIndex = isShuffleRef.current ? shuffleOrder.previous() : null
+    if (q.length === 0 || (isShuffleRef.current ? previousShuffleIndex === null : qIdx <= 0)) {
       if (activeAudio) {
         activeAudio.currentTime = 0
         setCurrentTime(0)
@@ -588,10 +594,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       return
     }
 
-    const prevIdx = qIdx - 1
+    const prevIdx = isShuffleRef.current ? previousShuffleIndex! : qIdx - 1
     const prevTrk = q[prevIdx]
     if (prevTrk) {
-      playTrack(prevTrk, currentAlbumRef.current, q)
+      playTrack(prevTrk, currentAlbumRef.current, q, true)
     }
   }
 
@@ -635,29 +641,79 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   }
 
   const toggleShuffle = () => {
-    setIsShuffle((prev) => !prev)
+    const enabled = !isShuffleRef.current
+    isShuffleRef.current = enabled
+    setIsShuffle(enabled)
+    if (enabled) {
+      const currentQueue = queueRef.current
+      const currentIndex = queueIndexRef.current
+      shuffleOrder.reset(currentQueue, currentIndex)
+    }
   }
 
   const addToQueue = (track: AudioTrack) => {
-    setQueue((prev) => [...prev, track])
+    const currentQueue = queueRef.current
+    const newIndex = currentQueue.length
+    const newQueue = [...currentQueue, track]
+    queueRef.current = newQueue
+    setQueue(newQueue)
+    if (isShuffleRef.current) shuffleOrder.append(currentQueue, queueIndexRef.current, newIndex)
   }
 
   const removeFromQueue = (index: number) => {
-    setQueue((prev) => prev.filter((_, i) => i !== index))
-    if (index === queueIndex) {
-      nextTrack()
-    } else if (index < queueIndex) {
-      setQueueIndex((prev) => prev - 1)
+    const currentQueue = queueRef.current
+    if (index < 0 || index >= currentQueue.length) return
+
+    const currentIndex = queueIndexRef.current
+    const removedCurrent = index === currentIndex
+    const newQueue = currentQueue.filter((_, queueIndex) => queueIndex !== index)
+    queueRef.current = newQueue
+    setQueue(newQueue)
+    if (isShuffleRef.current) shuffleOrder.remove(index)
+
+    if (removedCurrent) {
+      const nextIndex = isShuffleRef.current
+        ? shuffleOrder.next(newQueue, -1, repeatModeRef.current === 'all')
+        : index < newQueue.length
+          ? index
+          : repeatModeRef.current === 'all' && newQueue.length > 0 ? 0 : null
+
+      if (nextIndex !== null) {
+        const next = newQueue[nextIndex]
+        if (next) {
+          playTrack(next, getAlbumById(next.album) || null, newQueue, true)
+          return
+        }
+      }
+
+      const activeDeck = activeDeckRef.current === 'A' ? deckARef.current : deckBRef.current
+      activeDeck?.audio.pause()
+      setCurrentTrack(null)
+      currentTrackRef.current = null
+      setCurrentAlbum(null)
+      currentAlbumRef.current = null
+      queueIndexRef.current = -1
+      setQueueIndex(-1)
+      setIsPlaying(false)
+    } else if (index < currentIndex) {
+      queueIndexRef.current = currentIndex - 1
+      setQueueIndex(currentIndex - 1)
     }
   }
 
   const clearQueue = () => {
     if (currentTrack) {
-      setQueue([currentTrack])
+      queueRef.current = [currentTrack]
+      setQueue(queueRef.current)
+      queueIndexRef.current = 0
       setQueueIndex(0)
+      shuffleOrder.reset([currentTrack], 0)
     } else {
+      queueRef.current = []
       setQueue([])
+      queueIndexRef.current = -1
       setQueueIndex(-1)
+      shuffleOrder.reset([], -1)
     }
   }
 
