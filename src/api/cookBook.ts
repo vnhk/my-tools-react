@@ -121,8 +121,8 @@ export const recipesApi = {
     removeIngredient: (id: string, riId: string) =>
         client.delete(`/cook-book/recipes/${id}/ingredients/${riId}`),
 
-    importHtml: (scraperName: string, html: string) =>
-        client.post<RecipeDto>('/cook-book/recipes/import-html', {scraperName, html}),
+    importRecipe: (scraperName: string, content: string) =>
+        client.post<RecipeDto>('/cook-book/recipes/import-recipe', {scraperName, content}),
 }
 
 export const ingredientsApi = {

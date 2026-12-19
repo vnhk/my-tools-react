@@ -18,38 +18,43 @@ function Stars({ rating, count }: { rating: number | null; count: number | null 
 
 function ImportDialog({ scrapers, onImport, onClose }: {
   scrapers: string[]
-  onImport: (scraperName: string, html: string) => void
+  onImport: (mode: 'ag' | 'ai', scraperName: string, content: string) => void
   onClose: () => void
 }) {
-  const [scraper, setScraper] = useState(scrapers[0] ?? '')
-  const [html, setHtml] = useState('')
+  const [mode, setMode] = useState<'ag' | 'ai'>('ag')
+  const agScrapers = scrapers.filter(name => name !== 'AI Resolver')
+  const [scraper, setScraper] = useState(agScrapers[0] ?? '')
+  const [content, setContent] = useState('')
 
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div className={styles.dialog} onClick={e => e.stopPropagation()}>
         <div className={styles.dialogHeader}>
-          <span className={styles.dialogTitle}>Import Recipe from HTML</span>
+          <span className={styles.dialogTitle}>Import Recipe</span>
           <button className={styles.closeBtn} onClick={onClose}>×</button>
         </div>
         <div className={styles.dialogBody}>
-          <label className={styles.dialogLabel}>Scraper</label>
-          <CustomSelect
-            className={styles.dialogSelect}
-            options={scrapers.map(s => ({ value: s, label: s }))}
-            value={scraper}
-            onChange={setScraper}
-          />
-          <label className={styles.dialogLabel}>HTML Content</label>
+          <label className={styles.dialogLabel}>Import method</label>
+          <CustomSelect className={styles.dialogSelect}
+            options={[{ value: 'ag', label: 'AG (Aniagotuje)' }, { value: 'ai', label: 'AI Resolver' }]}
+            value={mode} onChange={value => setMode(value as 'ag' | 'ai')} />
+          {mode === 'ag' && <>
+            <label className={styles.dialogLabel}>Scraper</label>
+            <CustomSelect className={styles.dialogSelect}
+              options={agScrapers.map(s => ({ value: s, label: s }))}
+              value={scraper || agScrapers[0] || ''} onChange={setScraper} />
+          </>}
+          <label className={styles.dialogLabel}>{mode === 'ag' ? 'HTML Content' : 'Recipe content'}</label>
           <textarea
             className={styles.dialogTextarea}
-            value={html}
-            onChange={e => setHtml(e.target.value)}
-            placeholder="Paste full HTML of the recipe page here..."
+            value={content}
+            onChange={e => setContent(e.target.value)}
+            placeholder={mode === 'ag' ? 'Paste full HTML of the recipe page here...' : 'Paste recipe text, copied recipe content, or other source material here...'}
             rows={10}
           />
         </div>
         <div className={styles.dialogFooter}>
-          <button className={`${styles.btn} ${styles.primary}`} onClick={() => onImport(scraper, html)}>
+          <button className={`${styles.btn} ${styles.primary}`} onClick={() => onImport(mode, scraper || agScrapers[0] || '', content)}>
             Import
           </button>
           <button className={styles.btn} onClick={onClose}>Cancel</button>
@@ -110,11 +115,13 @@ export function RecipeListPage() {
     load()
   }
 
-  const handleImport = (scraperName: string, html: string) => {
-    if (!scraperName || !html.trim()) { showError('Select scraper and paste HTML'); return }
-    recipesApi.importHtml(scraperName, html)
+  const handleImport = (mode: 'ag' | 'ai', scraperName: string, content: string) => {
+    if (!content.trim()) { showError(mode === 'ag' ? 'Paste HTML content to import' : 'Paste recipe content to import'); return }
+    if (mode === 'ag' && !scraperName) { showError('Select a scraper'); return }
+    const selectedScraper = mode === 'ag' ? scraperName : 'AI Resolver'
+    recipesApi.importRecipe(selectedScraper, content)
       .then(() => { showSuccess('Recipe imported'); setShowImport(false); load() })
-      .catch(() => showError('Import failed'))
+      .catch(error => showError(error?.response?.data?.message ?? 'Import failed'))
   }
 
   const totalPages = Math.ceil(total / PAGE_SIZE)
@@ -139,7 +146,7 @@ export function RecipeListPage() {
           onClick={() => setFilterFav(f => !f)}
         >★ Favorites</button>
         <button className={`${styles.btn} ${styles.accent}`} onClick={() => setShowImport(true)}>
-          Import HTML
+          Import
         </button>
         <Link to="/cook-book/recipes/new" className={`${styles.btn} ${styles.primary}`}>
           + New Recipe
@@ -197,7 +204,7 @@ export function RecipeListPage() {
         </div>
       )}
 
-      {showImport && scrapers.length > 0 && (
+      {showImport && (
         <ImportDialog scrapers={scrapers} onImport={handleImport} onClose={() => setShowImport(false)} />
       )}
     </div>
