@@ -42,6 +42,7 @@ export function AsyncTaskListPage() {
     <div>
       <h2>Async Tasks</h2>
       <DataTable
+        tableId="async-tasks"
         columns={COLUMNS}
         rows={rows}
         rowKey={(r) => r.id}

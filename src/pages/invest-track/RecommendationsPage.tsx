@@ -91,6 +91,7 @@ export function RecommendationsPage() {
   return (
     <div className={styles.page}>
       <DataTable
+        tableId="recommendations"
         columns={COLUMNS}
         rows={rows}
         rowKey={(r) => r.id}

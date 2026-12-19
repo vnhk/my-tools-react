@@ -17,10 +17,18 @@ import {
 } from 'react-icons/fa'
 import client from '../../api/client'
 import { Button } from '../../components/ui/Button'
+import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { useNotification } from '../../components/ui/Notification'
+import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
 import { isTextFile } from './fileTypes'
 import styles from './FilesPage.module.css'
+
+const TRASH_COLUMNS: ColumnVisibilityOption[] = [
+    {key: 'name', label: 'Name'}, {key: 'path', label: 'Original Path'},
+    {key: 'deletedDate', label: 'Deleted Date'}, {key: 'autoDelete', label: 'Auto-delete in'},
+    {key: 'size', label: 'Size'}, {key: 'actions', label: 'Actions', required: true},
+]
 
 export interface TrashItem {
     id: string
@@ -89,6 +97,7 @@ interface TrashViewProps {
 }
 
 export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
+    const columnVisibility = useColumnVisibility('files-trash', TRASH_COLUMNS)
     const { showNotification } = useNotification()
     const [items, setItems] = useState<TrashItem[]>([])
     const [loading, setLoading] = useState(true)
@@ -280,6 +289,7 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
 
             {/* Trash table */}
             <div className={styles.tableWrap}>
+                <ColumnVisibilityChooser columns={TRASH_COLUMNS} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
                 {loading ? (
                     <div className={styles.empty}>Loading trash items…</div>
                 ) : filtered.length === 0 ? (
@@ -299,11 +309,11 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
                                         {allSelected ? <FaCheckSquare color="var(--color-primary)" /> : <FaSquare />}
                                     </button>
                                 </th>
-                                <th className={styles.th}>Name</th>
-                                <th className={styles.th}>Original Path</th>
-                                <th className={styles.th}>Deleted Date</th>
-                                <th className={styles.th}>Auto-delete in</th>
-                                <th className={styles.th} style={{ textAlign: 'right' }}>Size</th>
+                                {columnVisibility.isVisible(TRASH_COLUMNS[0]) && <th className={styles.th}>Name</th>}
+                                {columnVisibility.isVisible(TRASH_COLUMNS[1]) && <th className={styles.th}>Original Path</th>}
+                                {columnVisibility.isVisible(TRASH_COLUMNS[2]) && <th className={styles.th}>Deleted Date</th>}
+                                {columnVisibility.isVisible(TRASH_COLUMNS[3]) && <th className={styles.th}>Auto-delete in</th>}
+                                {columnVisibility.isVisible(TRASH_COLUMNS[4]) && <th className={styles.th} style={{ textAlign: 'right' }}>Size</th>}
                                 <th className={styles.th} style={{ textAlign: 'center', width: 140 }}>Actions</th>
                             </tr>
                         </thead>
@@ -325,26 +335,26 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
                                                 onChange={() => toggleSelect(item.id)}
                                             />
                                         </td>
-                                        <td className={styles.cell}>
+                                        {columnVisibility.isVisible(TRASH_COLUMNS[0]) && <td className={styles.cell}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                                 <FileIcon item={item} size={16} />
                                                 <span style={{ fontWeight: 500, color: 'var(--color-text-primary)' }}>
                                                     {item.filename}
                                                 </span>
                                             </div>
-                                        </td>
-                                        <td className={styles.cell} style={{ fontFamily: 'monospace', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
+                                        </td>}
+                                        {columnVisibility.isVisible(TRASH_COLUMNS[1]) && <td className={styles.cell} style={{ fontFamily: 'monospace', fontSize: 'var(--font-size-xs)', color: 'var(--color-text-secondary)' }}>
                                             {item.path}
-                                        </td>
-                                        <td className={styles.cell} style={{ fontSize: 'var(--font-size-xs)' }}>
+                                        </td>}
+                                        {columnVisibility.isVisible(TRASH_COLUMNS[2]) && <td className={styles.cell} style={{ fontSize: 'var(--font-size-xs)' }}>
                                             {formatDate(item.inTrashStartDate)}
-                                        </td>
-                                        <td className={styles.cell} style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-warning, #f59e0b)' }}>
+                                        </td>}
+                                        {columnVisibility.isVisible(TRASH_COLUMNS[3]) && <td className={styles.cell} style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-warning, #f59e0b)' }}>
                                             {getDaysRemaining(item.inTrashStartDate)}
-                                        </td>
-                                        <td className={styles.cell} style={{ textAlign: 'right', fontSize: 'var(--font-size-xs)' }}>
+                                        </td>}
+                                        {columnVisibility.isVisible(TRASH_COLUMNS[4]) && <td className={styles.cell} style={{ textAlign: 'right', fontSize: 'var(--font-size-xs)' }}>
                                             {formatSize(item.fileSize)}
-                                        </td>
+                                        </td>}
                                         <td className={styles.cell}>
                                             <div style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
                                                 <button

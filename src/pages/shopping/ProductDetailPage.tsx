@@ -1,14 +1,21 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
+import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
 import { useNotification } from '../../components/ui/Notification'
+import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
 import { shoppingApi, type ProductDto } from '../../api/shopping'
 import styles from './shopping.module.css'
+
+const PRICE_COLUMNS: ColumnVisibilityOption[] = [
+  { key: 'date', label: 'Date' }, { key: 'price', label: 'Price (PLN)' }, { key: 'average', label: 'vs Avg' },
+]
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const { showError } = useNotification()
+  const visibility = useColumnVisibility(`shopping-product-price-history-${id ?? 'unknown'}`, PRICE_COLUMNS)
   const [product, setProduct] = useState<ProductDto | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -108,13 +115,14 @@ export function ProductDetailPage() {
       {product.prices?.length > 0 && (
         <div className={styles.card}>
           <h2>Price History</h2>
+          <ColumnVisibilityChooser columns={PRICE_COLUMNS} isVisible={visibility.isVisible} onToggle={visibility.toggle} onReset={visibility.reset} />
           <div className={styles.tableWrapper}>
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Price (PLN)</th>
-                  <th>vs Avg</th>
+                  {visibility.isVisible(PRICE_COLUMNS[0]) && <th>Date</th>}
+                  {visibility.isVisible(PRICE_COLUMNS[1]) && <th>Price (PLN)</th>}
+                  {visibility.isVisible(PRICE_COLUMNS[2]) && <th>vs Avg</th>}
                 </tr>
               </thead>
               <tbody>
@@ -124,13 +132,13 @@ export function ProductDetailPage() {
                     : null
                   return (
                     <tr key={i}>
-                      <td>{p.formattedDate ?? p.date ?? '—'}</td>
-                      <td style={{ fontWeight: i === 0 ? 600 : 400 }}>
+                      {visibility.isVisible(PRICE_COLUMNS[0]) && <td>{p.formattedDate ?? p.date ?? '—'}</td>}
+                      {visibility.isVisible(PRICE_COLUMNS[1]) && <td style={{ fontWeight: i === 0 ? 600 : 400 }}>
                         {p.price != null ? p.price.toFixed(2) : '—'}
-                      </td>
-                      <td style={{ color: diff != null ? (diff < 0 ? 'var(--color-success)' : 'var(--color-danger)') : undefined }}>
+                      </td>}
+                      {visibility.isVisible(PRICE_COLUMNS[2]) && <td style={{ color: diff != null ? (diff < 0 ? 'var(--color-success)' : 'var(--color-danger)') : undefined }}>
                         {diff != null ? `${diff > 0 ? '+' : ''}${diff.toFixed(1)}%` : '—'}
-                      </td>
+                      </td>}
                     </tr>
                   )
                 })}

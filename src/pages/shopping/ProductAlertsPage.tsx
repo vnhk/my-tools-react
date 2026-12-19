@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/Button'
+import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { useNotification } from '../../components/ui/Notification'
+import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
 import { shoppingApi, type ProductAlertDto } from '../../api/shopping'
 import styles from './shopping.module.css'
 
@@ -9,8 +11,16 @@ const EMPTY: ProductAlertDto = {
   name: '', priceMin: null, priceMax: null, discountMin: null, discountMax: null,
   productName: null, productCategories: [], emails: [],
 }
+const TABLE_COLUMNS: ColumnVisibilityOption[] = [
+  { key: 'name', label: 'Name' }, { key: 'product', label: 'Product' },
+  { key: 'priceRange', label: 'Price Range' }, { key: 'discountRange', label: 'Discount Range' },
+  { key: 'categories', label: 'Categories' }, { key: 'emails', label: 'Emails' },
+  { key: 'actions', label: 'Actions', required: true },
+]
 
 export function ProductAlertsPage() {
+  const visibility = useColumnVisibility('shopping-product-alerts', TABLE_COLUMNS)
+  const visibleCount = TABLE_COLUMNS.filter(visibility.isVisible).length
   const { showSuccess, showError } = useNotification()
   const [rows, setRows] = useState<ProductAlertDto[]>([])
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -64,33 +74,34 @@ export function ProductAlertsPage() {
     <div className={styles.page}>
       <div className={styles.toolbar}>
         <Button variant="primary" size="sm" onClick={openCreate}>+ New Alert</Button>
+        <ColumnVisibilityChooser columns={TABLE_COLUMNS} isVisible={visibility.isVisible} onToggle={visibility.toggle} onReset={visibility.reset} />
       </div>
 
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Product</th>
-              <th>Price Range</th>
-              <th>Discount Range</th>
-              <th>Categories</th>
-              <th>Emails</th>
+              {visibility.isVisible(TABLE_COLUMNS[0]) && <th>Name</th>}
+              {visibility.isVisible(TABLE_COLUMNS[1]) && <th>Product</th>}
+              {visibility.isVisible(TABLE_COLUMNS[2]) && <th>Price Range</th>}
+              {visibility.isVisible(TABLE_COLUMNS[3]) && <th>Discount Range</th>}
+              {visibility.isVisible(TABLE_COLUMNS[4]) && <th>Categories</th>}
+              {visibility.isVisible(TABLE_COLUMNS[5]) && <th>Emails</th>}
               <th></th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={7} style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>No alerts configured.</td></tr>
+              <tr><td colSpan={visibleCount} style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>No alerts configured.</td></tr>
             )}
             {rows.map((r) => (
               <tr key={r.id}>
-                <td style={{ fontWeight: 600 }}>{r.name}</td>
-                <td>{r.productName ?? '—'}</td>
-                <td>{r.priceMin ?? '—'} – {r.priceMax ?? '—'}</td>
-                <td>{r.discountMin ?? '—'}% – {r.discountMax ?? '—'}%</td>
-                <td>{r.productCategories?.join(', ') || '—'}</td>
-                <td>{r.emails?.join(', ') || '—'}</td>
+                {visibility.isVisible(TABLE_COLUMNS[0]) && <td style={{ fontWeight: 600 }}>{r.name}</td>}
+                {visibility.isVisible(TABLE_COLUMNS[1]) && <td>{r.productName ?? '—'}</td>}
+                {visibility.isVisible(TABLE_COLUMNS[2]) && <td>{r.priceMin ?? '—'} – {r.priceMax ?? '—'}</td>}
+                {visibility.isVisible(TABLE_COLUMNS[3]) && <td>{r.discountMin ?? '—'}% – {r.discountMax ?? '—'}%</td>}
+                {visibility.isVisible(TABLE_COLUMNS[4]) && <td>{r.productCategories?.join(', ') || '—'}</td>}
+                {visibility.isVisible(TABLE_COLUMNS[5]) && <td>{r.emails?.join(', ') || '—'}</td>}
                 <td>
                   <div style={{ display: 'flex', gap: 6 }}>
                     <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>Edit</Button>

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/Button'
+import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { useNotification } from '../../components/ui/Notification'
+import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
 import { shoppingApi, type ProductConfigDto, type ShopConfigDto } from '../../api/shopping'
 import styles from './shopping.module.css'
 
@@ -9,8 +11,15 @@ const EMPTY: ProductConfigDto = {
   name: '', url: null, minPrice: null, maxPrice: null,
   scrapTime: null, categories: [], shopId: null, shopName: null,
 }
+const TABLE_COLUMNS: ColumnVisibilityOption[] = [
+  { key: 'name', label: 'Name' }, { key: 'shop', label: 'Shop' },
+  { key: 'scrapTime', label: 'Scrap Time' }, { key: 'priceRange', label: 'Price Range' },
+  { key: 'categories', label: 'Categories' }, { key: 'actions', label: 'Actions', required: true },
+]
 
 export function ProductConfigPage() {
+  const visibility = useColumnVisibility('shopping-product-configs', TABLE_COLUMNS)
+  const visibleCount = TABLE_COLUMNS.filter(visibility.isVisible).length
   const { showSuccess, showError } = useNotification()
   const [rows, setRows] = useState<ProductConfigDto[]>([])
   const [shops, setShops] = useState<ShopConfigDto[]>([])
@@ -83,31 +92,32 @@ export function ProductConfigPage() {
           </select>
         </label>
         <Button variant="primary" size="sm" onClick={openCreate}>+ New Config</Button>
+        <ColumnVisibilityChooser columns={TABLE_COLUMNS} isVisible={visibility.isVisible} onToggle={visibility.toggle} onReset={visibility.reset} />
       </div>
 
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Shop</th>
-              <th>Scrap Time</th>
-              <th>Price Range</th>
-              <th>Categories</th>
+              {visibility.isVisible(TABLE_COLUMNS[0]) && <th>Name</th>}
+              {visibility.isVisible(TABLE_COLUMNS[1]) && <th>Shop</th>}
+              {visibility.isVisible(TABLE_COLUMNS[2]) && <th>Scrap Time</th>}
+              {visibility.isVisible(TABLE_COLUMNS[3]) && <th>Price Range</th>}
+              {visibility.isVisible(TABLE_COLUMNS[4]) && <th>Categories</th>}
               <th></th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>No configs.</td></tr>
+              <tr><td colSpan={visibleCount} style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>No configs.</td></tr>
             )}
             {rows.map((r) => (
               <tr key={r.id}>
-                <td style={{ fontWeight: 600 }}>{r.name}</td>
-                <td>{r.shopName ?? '—'}</td>
-                <td>{r.scrapTime ?? '—'}</td>
-                <td>{r.minPrice ?? '—'} – {r.maxPrice ?? '—'}</td>
-                <td>{r.categories?.join(', ') || '—'}</td>
+                {visibility.isVisible(TABLE_COLUMNS[0]) && <td style={{ fontWeight: 600 }}>{r.name}</td>}
+                {visibility.isVisible(TABLE_COLUMNS[1]) && <td>{r.shopName ?? '—'}</td>}
+                {visibility.isVisible(TABLE_COLUMNS[2]) && <td>{r.scrapTime ?? '—'}</td>}
+                {visibility.isVisible(TABLE_COLUMNS[3]) && <td>{r.minPrice ?? '—'} – {r.maxPrice ?? '—'}</td>}
+                {visibility.isVisible(TABLE_COLUMNS[4]) && <td>{r.categories?.join(', ') || '—'}</td>}
                 <td>
                   <div style={{ display: 'flex', gap: 6 }}>
                     <Button variant="ghost" size="sm" onClick={() => openEdit(r)}>Edit</Button>

@@ -113,6 +113,7 @@ export function QuestionListPage() {
                 />
             </Toolbar>
             <DataTable
+                tableId="interview-questions-list"
                 columns={columns}
                 rows={displayedRows}
                 rowKey={(r) => r.id}

@@ -92,6 +92,7 @@ export function PocketListPage() {
         />
       </Toolbar>
       <DataTable
+        tableId="pocket-list"
         columns={columns}
         rows={rows}
         rowKey={(r) => r.id}

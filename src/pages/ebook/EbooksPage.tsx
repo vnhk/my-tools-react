@@ -54,6 +54,7 @@ export function EbooksPage() {
   return (
     <div className={styles.page}>
       <DataTable
+        tableId="ebooks"
         columns={columns}
         rows={rows}
         rowKey={(r) => r.id}

@@ -115,6 +115,7 @@ export function AllTasksPage() {
         />
       </Toolbar>
       <DataTable
+        tableId="all-tasks"
         columns={columns}
         rows={rows}
         rowKey={(r) => r.id}

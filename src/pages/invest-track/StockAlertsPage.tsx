@@ -130,6 +130,7 @@ export function StockAlertsPage() {
         <EntityFilters entityName="StockPriceAlert" filters={filters} onFiltersChange={setFilter} onClear={clearFilters} />
       </Toolbar>
       <DataTable
+        tableId="stock-alerts"
         columns={COLUMNS}
         rows={rows}
         rowKey={(r) => r.id}

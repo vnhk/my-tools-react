@@ -80,6 +80,7 @@ export function CodingTaskListPage() {
                 onImportSuccess={load}
             />
             <DataTable
+                tableId="interview-coding-tasks"
                 columns={COLUMNS}
                 rows={rows}
                 rowKey={r => r.id}

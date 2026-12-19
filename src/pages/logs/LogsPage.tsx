@@ -2,12 +2,14 @@ import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from
 import {type LogEntry, logsApi} from '../../api/logs'
 import {type Column} from '../../components/table/DataTable'
 import tableStyles from '../../components/table/DataTable.module.css'
+import {ColumnVisibilityChooser} from '../../components/table/ColumnVisibilityChooser'
 import {EntityFilters} from '../../components/ui/EntityFilters'
 import {ImportExportBar} from '../../components/ui/ImportExportBar'
 import {Toolbar} from '../../components/ui/Toolbar'
 import {buildColumnsFromConfig} from '../../components/table/configColumns'
 import {useEntityFilters} from '../../hooks/useEntityFilters'
 import {useAutoRefresh} from '../../common/hooks/useAutoRefresh'
+import {useColumnVisibility} from '../../hooks/useColumnVisibility'
 import {toPage} from '../../api/crud'
 import styles from './LogsPage.module.css'
 import {formatLog, type LogFormat} from './formatLog'
@@ -239,6 +241,8 @@ export function LogsPage() {
             width: '480px',
         },
     })
+    const columnVisibility = useColumnVisibility('application-logs', columns.map(col => ({key: col.key, label: col.header})))
+    const visibleColumns = columns.filter(col => columnVisibility.isVisible({key: col.key, label: col.header}))
 
     useEffect(() => {
         logsApi.getAppNames().then((res) => {
@@ -474,6 +478,7 @@ export function LogsPage() {
                     {logFormat === 'json' ? 'View as text' : 'View as JSON'}
                 </Button>
                 <JsonFieldsMenu fields={knownJsonFields} hidden={hiddenJsonFields} onToggle={toggleJsonField}/>
+                <ColumnVisibilityChooser columns={columns.map(col => ({key: col.key, label: col.header}))} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
                 {selectedIds.size > 0 && (
                     <Button variant="secondary" size="sm" onClick={handleCopySelected}>
                         Copy ({selectedIds.size})
@@ -500,7 +505,7 @@ export function LogsPage() {
                                 onChange={toggleSelectAll}
                             />
                         </th>
-                        {columns.map((col) => (
+                        {visibleColumns.map((col) => (
                             <th key={col.key} style={{width: col.width}}>{col.header}</th>
                         ))}
                     </tr>
@@ -508,21 +513,21 @@ export function LogsPage() {
                     <tbody>
                     {loadingOlder && (
                         <tr>
-                            <td colSpan={columns.length + 1} className={styles.loadingRow}>Loading earlier
+                            <td colSpan={visibleColumns.length + 1} className={styles.loadingRow}>Loading earlier
                                 logs…
                             </td>
                         </tr>
                     )}
                     {!hasMoreOlder && rows.length > 0 && (
                         <tr>
-                            <td colSpan={columns.length + 1} className={styles.beginningRow}>— Beginning of
+                            <td colSpan={visibleColumns.length + 1} className={styles.beginningRow}>— Beginning of
                                 results —
                             </td>
                         </tr>
                     )}
                     {displayedRows.length === 0 ? (
                         <tr>
-                            <td colSpan={columns.length + 1} className={tableStyles.empty}>
+                            <td colSpan={visibleColumns.length + 1} className={tableStyles.empty}>
                                 {initialLoading ? 'Loading…' : 'No data'}
                             </td>
                         </tr>
@@ -539,7 +544,7 @@ export function LogsPage() {
                                         onChange={() => toggleSelect(row.id)}
                                     />
                                 </td>
-                                {columns.map((col) => (
+                                {visibleColumns.map((col) => (
                                     <td
                                         key={col.key}
                                         style={col.width ? {width: col.width, maxWidth: col.width} : undefined}

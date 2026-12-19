@@ -403,6 +403,7 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
       )}
 
       <DataTable
+        tableId={`${assetType.toLowerCase()}-snapshots-${id ?? 'unknown'}`}
         columns={SNAPSHOT_COLUMNS}
         rows={sortedSnapshots}
         rowKey={(r) => r.id}

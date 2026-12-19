@@ -1,16 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNotification } from '../../components/ui/Notification'
+import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
+import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
 import { stockReportApi, type StockDto, type StockReportDto } from '../../api/investments'
 import { CustomSelect } from '../../components/fields/CustomSelect'
 import styles from './StockReportPage.module.css'
 
 type Tab = 'best' | 'good' | 'risky'
 
-function StockTable({ title, stocks, morningMap }: {
+const STOCK_COLUMNS: ColumnVisibilityOption[] = [
+  { key: 'symbol', label: 'Symbol' }, { key: 'change', label: 'Change %' },
+  { key: 'transactions', label: 'Transactions' }, { key: 'morningDiff', label: 'Diff vs Morning (%)' },
+]
+
+function StockTable({ tableId, title, stocks, morningMap }: {
+  tableId: string
   title: string
   stocks: StockDto[]
   morningMap?: Record<string, number>
 }) {
+  const columns = morningMap ? STOCK_COLUMNS : STOCK_COLUMNS.slice(0, 3)
+  const visibility = useColumnVisibility(tableId, columns)
   const [search, setSearch] = useState('')
   const filtered = search
     ? stocks.filter(s => s.symbol.toLowerCase().includes(search.toLowerCase()))
@@ -19,7 +29,7 @@ function StockTable({ title, stocks, morningMap }: {
 
   return (
     <div className={styles.tableBlock}>
-      <div className={styles.tableTitle}>{title}</div>
+      <div className={styles.tableTitle}>{title}<ColumnVisibilityChooser columns={columns} isVisible={visibility.isVisible} onToggle={visibility.toggle} onReset={visibility.reset} /></div>
       <input
         className={styles.searchInput}
         placeholder="Search symbol..."
@@ -30,26 +40,26 @@ function StockTable({ title, stocks, morningMap }: {
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Symbol</th>
-              <th>Change %</th>
-              <th>Transactions</th>
-              {morningMap && <th>Diff vs Morning (%)</th>}
+              {visibility.isVisible(STOCK_COLUMNS[0]) && <th>Symbol</th>}
+              {visibility.isVisible(STOCK_COLUMNS[1]) && <th>Change %</th>}
+              {visibility.isVisible(STOCK_COLUMNS[2]) && <th>Transactions</th>}
+              {morningMap && visibility.isVisible(STOCK_COLUMNS[3]) && <th>Diff vs Morning (%)</th>}
             </tr>
           </thead>
           <tbody>
             {sorted.length === 0 ? (
-              <tr><td colSpan={morningMap ? 4 : 3} className={styles.empty}>No data</td></tr>
+              <tr><td colSpan={columns.filter(visibility.isVisible).length} className={styles.empty}>No data</td></tr>
             ) : sorted.map(s => {
               const pct = Number(s.changePercent ?? 0)
               const diff = morningMap ? (morningMap[s.symbol] != null ? pct - morningMap[s.symbol] : null) : null
               return (
                 <tr key={s.symbol}>
-                  <td className={styles.symbol}>{s.symbol}</td>
-                  <td className={pct >= 0 ? styles.positive : styles.negative}>
+                  {visibility.isVisible(STOCK_COLUMNS[0]) && <td className={styles.symbol}>{s.symbol}</td>}
+                  {visibility.isVisible(STOCK_COLUMNS[1]) && <td className={pct >= 0 ? styles.positive : styles.negative}>
                     {pct >= 0 ? '+' : ''}{pct.toFixed(2)}%
-                  </td>
-                  <td>{s.transactions ?? '—'}</td>
-                  {morningMap && (
+                  </td>}
+                  {visibility.isVisible(STOCK_COLUMNS[2]) && <td>{s.transactions ?? '—'}</td>}
+                  {morningMap && visibility.isVisible(STOCK_COLUMNS[3]) && (
                     <td className={diff == null ? '' : diff >= 0 ? styles.positive : styles.negative}>
                       {diff == null ? '—' : (diff >= 0 ? '+' : '') + diff.toFixed(2) + '%'}
                     </td>
@@ -100,7 +110,7 @@ function TabContent({ report, tab }: { report: StockReportDto; tab: Tab }) {
 
   return (
     <div className={styles.tabContent}>
-      <StockTable title={`${label} to invest today`} stocks={main} />
+      <StockTable tableId={`stock-report-main-${tab}`} title={`${label} to invest today`} stocks={main} />
       {good.length > 0 && (
         <>
           {probability != null && (
@@ -109,11 +119,13 @@ function TabContent({ report, tab }: { report: StockReportDto; tab: Tab }) {
             </div>
           )}
           <StockTable
+            tableId={`stock-report-morning-${tab}`}
             title="Good investments based on recommendations"
             stocks={good}
             morningMap={morningMap}
           />
           <StockTable
+            tableId={`stock-report-evening-${tab}`}
             title="Bad investments based on recommendations"
             stocks={bad}
             morningMap={morningMap}

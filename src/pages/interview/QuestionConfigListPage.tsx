@@ -93,6 +93,7 @@ export function QuestionConfigListPage() {
                 <EntityFilters entityName="QuestionConfig" filters={filters} onFiltersChange={setFilter} onClear={clearFilters} />
             </Toolbar>
             <DataTable
+                tableId="interview-question-configs"
                 columns={COLUMNS}
                 rows={rows}
                 rowKey={r => r.id}

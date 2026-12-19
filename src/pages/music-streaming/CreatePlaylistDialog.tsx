@@ -1,12 +1,20 @@
 import { useState, useMemo } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
+import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
 import { TextField } from '../../components/fields/TextField'
 import { TextArea } from '../../components/fields/TextArea'
 import { useNotification } from '../../components/ui/Notification'
 import { savePlaylist } from './api'
 import type { AudioPlaylist, AudioTrack } from './types'
+import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
 import { FaTrash, FaUndo, FaFilter } from 'react-icons/fa'
 import styles from './CreatePlaylistDialog.module.css'
+
+const PLAYLIST_COLUMNS: ColumnVisibilityOption[] = [
+  { key: 'number', label: 'Track Number' }, { key: 'title', label: 'Track Title & Artist' },
+  { key: 'album', label: 'Album' }, { key: 'genre', label: 'Genre' },
+  { key: 'duration', label: 'Duration' }, { key: 'action', label: 'Action', required: true },
+]
 
 interface Props {
   onClose: () => void
@@ -31,6 +39,7 @@ export function CreatePlaylistDialog({
   initialPlaylist,
 }: Props) {
   const { showNotification } = useNotification()
+  const columnVisibility = useColumnVisibility('playlist-track-curation', PLAYLIST_COLUMNS)
   const [saving, setSaving] = useState(false)
 
   // Basic metadata
@@ -319,6 +328,7 @@ export function CreatePlaylistDialog({
             </div>
 
             <div style={{ display: 'flex', gap: 8 }}>
+              <ColumnVisibilityChooser columns={PLAYLIST_COLUMNS} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
               {activeTab === 'included' && includedTracks.length > 0 && (
                 <button type="button" className={styles.linkBtn} onClick={handleExcludeAll}>
                   Exclude All
@@ -342,32 +352,32 @@ export function CreatePlaylistDialog({
                 <table className={styles.tracksTable}>
                   <thead>
                     <tr>
-                      <th style={{ width: 36 }}>#</th>
-                      <th>Track Title & Artist</th>
-                      <th>Album</th>
-                      <th>Genre</th>
-                      <th style={{ width: 60, textAlign: 'right' }}>Duration</th>
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[0]) && <th style={{ width: 36 }}>#</th>}
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[1]) && <th>Track Title & Artist</th>}
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[2]) && <th>Album</th>}
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[3]) && <th>Genre</th>}
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[4]) && <th style={{ width: 60, textAlign: 'right' }}>Duration</th>}
                       <th style={{ width: 80, textAlign: 'center' }}>Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {includedTracks.map((track, idx) => (
                       <tr key={track.id} className={styles.trackRow}>
-                        <td style={{ color: 'var(--color-text-tertiary)' }}>{idx + 1}</td>
-                        <td>
+                        {columnVisibility.isVisible(PLAYLIST_COLUMNS[0]) && <td style={{ color: 'var(--color-text-tertiary)' }}>{idx + 1}</td>}
+                        {columnVisibility.isVisible(PLAYLIST_COLUMNS[1]) && <td>
                           <div className={styles.trackTitleCell} title={track.title}>
                             {track.title}
                           </div>
                           <div className={styles.trackSubText} title={track.artist}>
                             {track.artist}
                           </div>
-                        </td>
-                        <td>
+                        </td>}
+                        {columnVisibility.isVisible(PLAYLIST_COLUMNS[2]) && <td>
                           <div className={styles.trackSubText} title={track.album}>
                             {track.album}
                           </div>
-                        </td>
-                        <td>
+                        </td>}
+                        {columnVisibility.isVisible(PLAYLIST_COLUMNS[3]) && <td>
                           {track.genres && track.genres.length > 0 ? (
                             track.genres.slice(0, 2).map((g) => (
                               <span key={g} className={styles.genreBadge}>
@@ -377,10 +387,10 @@ export function CreatePlaylistDialog({
                           ) : (
                             <span className={styles.trackSubText}>-</span>
                           )}
-                        </td>
-                        <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                        </td>}
+                        {columnVisibility.isVisible(PLAYLIST_COLUMNS[4]) && <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                           {formatDuration(track.durationSeconds)}
-                        </td>
+                        </td>}
                         <td style={{ textAlign: 'center' }}>
                           <button
                             type="button"
@@ -402,32 +412,32 @@ export function CreatePlaylistDialog({
               <table className={styles.tracksTable}>
                 <thead>
                   <tr>
-                    <th style={{ width: 36 }}>#</th>
-                    <th>Track Title & Artist</th>
-                    <th>Album</th>
-                    <th>Genre</th>
-                    <th style={{ width: 60, textAlign: 'right' }}>Duration</th>
+                    {columnVisibility.isVisible(PLAYLIST_COLUMNS[0]) && <th style={{ width: 36 }}>#</th>}
+                    {columnVisibility.isVisible(PLAYLIST_COLUMNS[1]) && <th>Track Title & Artist</th>}
+                    {columnVisibility.isVisible(PLAYLIST_COLUMNS[2]) && <th>Album</th>}
+                    {columnVisibility.isVisible(PLAYLIST_COLUMNS[3]) && <th>Genre</th>}
+                    {columnVisibility.isVisible(PLAYLIST_COLUMNS[4]) && <th style={{ width: 60, textAlign: 'right' }}>Duration</th>}
                     <th style={{ width: 80, textAlign: 'center' }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {excludedTracks.map((track, idx) => (
                     <tr key={track.id} className={styles.trackRow}>
-                      <td style={{ color: 'var(--color-text-tertiary)' }}>{idx + 1}</td>
-                      <td>
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[0]) && <td style={{ color: 'var(--color-text-tertiary)' }}>{idx + 1}</td>}
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[1]) && <td>
                         <div className={styles.trackTitleCell} title={track.title}>
                           {track.title}
                         </div>
                         <div className={styles.trackSubText} title={track.artist}>
                           {track.artist}
                         </div>
-                      </td>
-                      <td>
+                      </td>}
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[2]) && <td>
                         <div className={styles.trackSubText} title={track.album}>
                           {track.album}
                         </div>
-                      </td>
-                      <td>
+                      </td>}
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[3]) && <td>
                         {track.genres && track.genres.length > 0 ? (
                           track.genres.slice(0, 2).map((g) => (
                             <span key={g} className={styles.genreBadge}>
@@ -437,10 +447,10 @@ export function CreatePlaylistDialog({
                         ) : (
                           <span className={styles.trackSubText}>-</span>
                         )}
-                      </td>
-                      <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                      </td>}
+                      {columnVisibility.isVisible(PLAYLIST_COLUMNS[4]) && <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                         {formatDuration(track.durationSeconds)}
-                      </td>
+                      </td>}
                       <td style={{ textAlign: 'center' }}>
                         <button
                           type="button"

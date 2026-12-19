@@ -1,6 +1,8 @@
 import { ReactNode, useEffect, useState } from 'react'
 import { Button } from '../ui/Button'
 import { CustomSelect } from '../fields/CustomSelect'
+import { ColumnVisibilityChooser } from './ColumnVisibilityChooser'
+import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
 import styles from './DataTable.module.css'
 
 export interface Column<T> {
@@ -9,6 +11,8 @@ export interface Column<T> {
   render?: (row: T) => ReactNode
   sortable?: boolean
   width?: string
+  visibleByDefault?: boolean
+  required?: boolean
 }
 
 export interface TableAction<T> {
@@ -20,6 +24,7 @@ export interface TableAction<T> {
 }
 
 interface DataTableProps<T> {
+  tableId: string
   columns: Column<T>[]
   rows: T[]
   pinnedRows?: T[]
@@ -49,6 +54,7 @@ interface DataTableProps<T> {
 const PAGE_SIZES = [10, 25, 50, 100]
 
 export function DataTable<T>({
+  tableId,
   columns,
   rows: rowsProp,
   pinnedRows = [],
@@ -72,6 +78,14 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   const rows = Array.isArray(rowsProp) ? rowsProp : []
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const visibilityOptions: ColumnVisibilityOption[] = columns.map(column => ({
+    key: column.key,
+    label: column.header,
+    visibleByDefault: column.visibleByDefault,
+    required: column.required,
+  }))
+  const columnVisibility = useColumnVisibility(tableId, visibilityOptions)
+  const visibleColumns = columns.filter((_, index) => columnVisibility.isVisible(visibilityOptions[index]))
 
   const toggleAll = () => {
     if (selected.size === rows.length) {
@@ -115,6 +129,12 @@ export function DataTable<T>({
           )}
         </div>
         <div className={styles.toolbarRight}>
+          <ColumnVisibilityChooser
+            columns={visibilityOptions}
+            isVisible={columnVisibility.isVisible}
+            onToggle={columnVisibility.toggle}
+            onReset={columnVisibility.reset}
+          />
           {actions
             .filter((a) => !a.requiresSelection || selected.size > 0)
             .map((a) => (
@@ -148,7 +168,7 @@ export function DataTable<T>({
                   onChange={toggleAll}
                 />
               </th>
-              {columns.map((col) => (
+              {visibleColumns.map((col) => (
                 <th
                   key={col.key}
                   style={{ width: col.width }}
@@ -169,7 +189,7 @@ export function DataTable<T>({
               return (
                 <tr key={`pinned-${id}`} className={styles.pinnedRow}>
                   <td className={styles.checkCell} aria-hidden="true" />
-                  {columns.map((col) => (
+                  {visibleColumns.map((col) => (
                     <td key={col.key} style={col.width ? { width: col.width, maxWidth: col.width } : undefined}>
                       {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '')}
                     </td>
@@ -179,11 +199,11 @@ export function DataTable<T>({
             })}
             {loading ? (
               <tr>
-                <td colSpan={columns.length + 1} className={styles.empty}>Loading…</td>
+                      <td colSpan={visibleColumns.length + 1} className={styles.empty}>Loading…</td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={columns.length + 1} className={styles.empty}>No data</td>
+                <td colSpan={visibleColumns.length + 1} className={styles.empty}>No data</td>
               </tr>
             ) : (
               rows.map((row) => {
@@ -197,7 +217,7 @@ export function DataTable<T>({
                     <td className={styles.checkCell} onClick={(e) => { e.stopPropagation(); toggleRow(id) }}>
                       <input type="checkbox" checked={selected.has(id)} onChange={() => toggleRow(id)} />
                     </td>
-                    {columns.map((col) => (
+                    {visibleColumns.map((col) => (
                       <td key={col.key} style={col.width ? { width: col.width, maxWidth: col.width } : undefined}>
                         {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '')}
                       </td>

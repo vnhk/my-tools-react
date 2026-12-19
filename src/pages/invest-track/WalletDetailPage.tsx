@@ -473,6 +473,7 @@ export function WalletDetailPage() {
       )}
 
       <DataTable
+        tableId={`wallet-snapshots-${walletId ?? 'unknown'}`}
         columns={SNAPSHOT_COLUMNS}
         rows={sortedSnapshots}
         pinnedRows={pinnedPreviewRow}

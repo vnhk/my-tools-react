@@ -250,6 +250,7 @@ export function IngredientsPage() {
             </Toolbar>
 
             <DataTable
+                tableId="cook-book-ingredients"
                 columns={COLUMNS}
                 rows={rows}
                 rowKey={(r) => r.id}

@@ -10,7 +10,9 @@ import {
   serializeRows,
 } from '../../api/spreadsheetTypes'
 import { useNotification } from '../../components/ui/Notification'
+import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
 import { Button } from '../../components/ui/Button'
+import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
 import styles from './SpreadsheetEditorPage.module.css'
 
 const MIN_COLS = 5
@@ -61,6 +63,10 @@ export function SpreadsheetEditorPage() {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const numCols = rows[0]?.cells.length ?? MIN_COLS
+  const sheetColumns: ColumnVisibilityOption[] = Array.from({ length: numCols }, (_, index) => ({
+    key: String(index + 1), label: getColumnHeader(index + 1),
+  }))
+  const columnVisibility = useColumnVisibility(`spreadsheet-grid-${id ?? 'unknown'}`, sheetColumns)
 
   const load = useCallback(() => {
     if (!id) return
@@ -244,6 +250,7 @@ export function SpreadsheetEditorPage() {
         </Button>
         <span className={styles.sheetName}>{name}</span>
         <div className={styles.headerActions}>
+          <ColumnVisibilityChooser columns={sheetColumns} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
           <Button variant="secondary" size="sm" onClick={() => setFindOpen(true)}>
             Find &amp; Replace
           </Button>
@@ -285,7 +292,7 @@ export function SpreadsheetEditorPage() {
                 <th
                   key={ci}
                   className={styles.colHeader}
-                  style={columnWidths[ci + 1] ? { width: `${columnWidths[ci + 1]}px` } : undefined}
+                  style={{ ...(columnWidths[ci + 1] ? { width: `${columnWidths[ci + 1]}px` } : {}), display: columnVisibility.isVisible(sheetColumns[ci]) ? undefined : 'none' }}
                   onContextMenu={(e) => {
                     e.preventDefault()
                     e.stopPropagation()
@@ -317,6 +324,7 @@ export function SpreadsheetEditorPage() {
                   return (
                     <td
                       key={cell.cellId}
+                      style={{ display: columnVisibility.isVisible(sheetColumns[cell.columnNumber - 1]) ? undefined : 'none' }}
                       className={[
                         styles.cell,
                         isActive ? styles.cellActive : '',

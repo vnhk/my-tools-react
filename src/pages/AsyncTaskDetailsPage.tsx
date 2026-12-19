@@ -75,6 +75,7 @@ export function AsyncTaskDetailsPage() {
       <div className={styles.history}>
         <h3>History</h3>
         <DataTable
+          tableId={`async-task-history-${id ?? 'unknown'}`}
           columns={HISTORY_COLUMNS}
           rows={history}
           rowKey={(r) => r.id}

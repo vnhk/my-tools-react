@@ -87,6 +87,7 @@ export function ProjectListPage() {
         <EntityFilters entityName="Project" filters={filters} onFiltersChange={setFilter} onClear={clearFilters} />
       </Toolbar>
       <DataTable
+        tableId="project-list"
         columns={columns}
         rows={rows}
         rowKey={(r) => r.id}

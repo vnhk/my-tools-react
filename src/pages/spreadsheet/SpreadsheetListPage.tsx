@@ -59,6 +59,7 @@ export function SpreadsheetListPage() {
   return (
     <div className={styles.page}>
       <DataTable
+        tableId="spreadsheets"
         columns={columns}
         rows={rows}
         rowKey={(r) => r.id}

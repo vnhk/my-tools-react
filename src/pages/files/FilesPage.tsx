@@ -20,9 +20,11 @@ import {
 import client from '../../api/client'
 import {captureVideoThumbnail} from '../../utils/mediaUtils'
 import {Button} from '../../components/ui/Button'
+import {ColumnVisibilityChooser} from '../../components/table/ColumnVisibilityChooser'
 import {DynamicFormDialog} from '../../components/ui/DynamicFormDialog'
 import {TextField} from '../../components/fields/TextField'
 import {useNotification} from '../../components/ui/Notification'
+import {useColumnVisibility, type ColumnVisibilityOption} from '../../hooks/useColumnVisibility'
 import styles from './FilesPage.module.css'
 import {AxiosError} from "axios";
 import {useSearchParams} from 'react-router-dom'
@@ -33,6 +35,11 @@ import {createStreamUrl} from './fileStream'
 import {useSecureFileUrl} from './hooks/useSecureFileUrl'
 import {UploadDialog} from './components/UploadDialog'
 import {MoveDialog} from './components/MoveDialog'
+
+const FILE_COLUMNS: ColumnVisibilityOption[] = [
+    {key: 'name', label: 'Name'}, {key: 'size', label: 'Size'}, {key: 'modified', label: 'Modified'},
+    {key: 'actions', label: 'Actions', required: true},
+]
 import {UntrackedFilesNotice} from './components/UntrackedFilesNotice'
 import {FileViewerDialog} from './components/FileViewerDialog'
 
@@ -122,6 +129,7 @@ function UnlockDialog({item, onClose, onUnlocked}: {
 
 // ---- Main Page ----
 export function FilesPage() {
+    const columnVisibility = useColumnVisibility('files-list', FILE_COLUMNS)
     const {showNotification} = useNotification()
     const [path, setPath] = useState('/')
     const [items, setItems] = useState<FileItem[]>([])
@@ -489,6 +497,7 @@ export function FilesPage() {
 
             {/* File list / grid */}
             <div className={styles.scrollArea}>
+                {viewMode === 'list' && <ColumnVisibilityChooser columns={FILE_COLUMNS} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />}
                 {loading ? (
                     <div className={styles.loading}>Loading…</div>
                 ) : filtered.length === 0 && !showParent ? (
@@ -507,9 +516,9 @@ export function FilesPage() {
                                     onChange={selectAll}
                                 />
                             </th>
-                            <th className={styles.colName}>Name</th>
-                            <th className={styles.colSize}>Size</th>
-                            <th className={styles.colDate}>Modified</th>
+                            {columnVisibility.isVisible(FILE_COLUMNS[0]) && <th className={styles.colName}>Name</th>}
+                            {columnVisibility.isVisible(FILE_COLUMNS[1]) && <th className={styles.colSize}>Size</th>}
+                            {columnVisibility.isVisible(FILE_COLUMNS[2]) && <th className={styles.colDate}>Modified</th>}
                             <th className={styles.colActions}/>
                         </tr>
                         </thead>
@@ -517,15 +526,15 @@ export function FilesPage() {
                         {showParent && (
                             <tr className={styles.row} onClick={goUp} style={{cursor: 'pointer'}}>
                                 <td className={styles.cell}/>
-                                <td>
+                                {columnVisibility.isVisible(FILE_COLUMNS[0]) && <td>
                                     <div className={styles.cellName}>
                                         <span className={styles.fileIcon}><FaFolderOpen size={16}
                                                                                         color="var(--color-warning, #f59e0b)"/></span>
                                         <span className={styles.fileName}>../</span>
                                     </div>
-                                </td>
-                                <td className={styles.cell}>—</td>
-                                <td className={styles.cell}>—</td>
+                                </td>}
+                                {columnVisibility.isVisible(FILE_COLUMNS[1]) && <td className={styles.cell}>—</td>}
+                                {columnVisibility.isVisible(FILE_COLUMNS[2]) && <td className={styles.cell}>—</td>}
                                 <td className={styles.cell}/>
                             </tr>
                         )}
@@ -541,7 +550,7 @@ export function FilesPage() {
                                         onClick={(e) => e.stopPropagation()}
                                     />
                                 </td>
-                                <td>
+                                {columnVisibility.isVisible(FILE_COLUMNS[0]) && <td>
                                     {renaming === item.id ? (
                                         <input
                                             autoFocus
@@ -562,11 +571,14 @@ export function FilesPage() {
                                             {item.encrypted && <span className={styles.encBadge}>ENC</span>}
                                         </div>
                                     )}
-                                </td>
-                                <td className={styles.cell} style={{textAlign: 'right'}}>
-                                    {item.directory ? (
-                                        <span style={{display: 'inline-flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end'}}>
-                                            <span>{item.fileSize != null ? formatSize(item.fileSize) : '—'}</span>
+                                </td>}
+                                {columnVisibility.isVisible(FILE_COLUMNS[1]) && <td className={styles.cell} style={{textAlign: 'right'}}>
+                                    {item.fileSize != null ? formatSize(item.fileSize) : '—'}
+                                </td>}
+                                {columnVisibility.isVisible(FILE_COLUMNS[2]) && <td className={styles.cell}>{formatDate(item.modificationDate)}</td>}
+                                <td className={styles.cell}>
+                                    <div className={styles.rowActions}>
+                                        {item.directory && (
                                             <button
                                                 className={styles.actionBtn}
                                                 title="Calculate folder size"
@@ -576,20 +588,9 @@ export function FilesPage() {
                                                     handleCalculateFolderSize(item)
                                                 }}
                                             >
-                                                {calculatingFolderId === item.id ? (
-                                                    <FaSync className={styles.spinning} size={11} />
-                                                ) : (
-                                                    <FaCalculator size={11} />
-                                                )}
+                                                {calculatingFolderId === item.id ? <FaSync className={styles.spinning} size={11} /> : <FaCalculator size={11} />}
                                             </button>
-                                        </span>
-                                    ) : (
-                                        formatSize(item.fileSize)
-                                    )}
-                                </td>
-                                <td className={styles.cell}>{formatDate(item.modificationDate)}</td>
-                                <td className={styles.cell}>
-                                    <div className={styles.rowActions}>
+                                        )}
                                         {!item.directory && (
                                             <button
                                                 className={styles.actionBtn}

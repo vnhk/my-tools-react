@@ -28,13 +28,21 @@ import {
   aiEnrichTrack,
 } from './api'
 import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
+import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
 import type { AudioAlbum, AudioTrack } from './types'
 import { useAudioPlayer } from './AudioPlayerContext'
 import { useNotification } from '../../components/ui/Notification'
+import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
 import { EditAlbumDialog } from './EditAlbumDialog'
 import { AddTrackDialog } from './AddTrackDialog'
 import { EditTrackDialog } from './EditTrackDialog'
 import styles from './AlbumDetailPage.module.css'
+
+const TRACK_COLUMNS: ColumnVisibilityOption[] = [
+  { key: 'number', label: 'Track Number' }, { key: 'title', label: 'Title' },
+  { key: 'artist', label: 'Artist' }, { key: 'time', label: 'Time' },
+  { key: 'actions', label: 'Actions', required: true },
+]
 
 function formatDuration(secs?: number): string {
   if (!secs || isNaN(secs) || secs < 0) return '0:00'
@@ -64,6 +72,7 @@ export default function AlbumDetailPage() {
 
   const cachedAlbum = albumId ? getAlbumById(albumId) : undefined
   const [album, setAlbum] = useState<AudioAlbum | null>(cachedAlbum || null)
+  const columnVisibility = useColumnVisibility(`album-tracks-${albumId ?? 'unknown'}`, TRACK_COLUMNS)
   const [loading, setLoading] = useState(!cachedAlbum)
 
   const [showEditAlbum, setShowEditAlbum] = useState(false)
@@ -342,13 +351,14 @@ export default function AlbumDetailPage() {
       )}
 
       {/* Tracks Table */}
+      <ColumnVisibilityChooser columns={TRACK_COLUMNS} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
       <table className={styles.trackTable}>
         <thead>
           <tr>
-            <th style={{ width: 44, textAlign: 'center' }}>#</th>
-            <th>Title</th>
-            <th>Artist</th>
-            <th style={{ width: 80 }}>Time</th>
+            {columnVisibility.isVisible(TRACK_COLUMNS[0]) && <th style={{ width: 44, textAlign: 'center' }}>#</th>}
+            {columnVisibility.isVisible(TRACK_COLUMNS[1]) && <th>Title</th>}
+            {columnVisibility.isVisible(TRACK_COLUMNS[2]) && <th>Artist</th>}
+            {columnVisibility.isVisible(TRACK_COLUMNS[3]) && <th style={{ width: 80 }}>Time</th>}
             <th style={{ width: 120, textAlign: 'right' }}>Actions</th>
           </tr>
         </thead>
@@ -364,7 +374,7 @@ export default function AlbumDetailPage() {
                 onMouseEnter={() => setHoveredRow(track.id)}
                 onMouseLeave={() => setHoveredRow(null)}
               >
-                <td className={styles.trackCell} style={{ textAlign: 'center' }}>
+                {columnVisibility.isVisible(TRACK_COLUMNS[0]) && <td className={styles.trackCell} style={{ textAlign: 'center' }}>
                   {isHovered || isPlayingThis ? (
                     <button
                       className={styles.rowPlayBtn}
@@ -379,9 +389,9 @@ export default function AlbumDetailPage() {
                   ) : (
                     track.trackNumber || i + 1
                   )}
-                </td>
+                </td>}
 
-                <td className={styles.trackCell}>
+                {columnVisibility.isVisible(TRACK_COLUMNS[1]) && <td className={styles.trackCell}>
                   <div className={styles.trackTitleArea}>
                     <span className={styles.trackTitleText}>
                       {track.title}
@@ -407,15 +417,15 @@ export default function AlbumDetailPage() {
                       </div>
                     )}
                   </div>
-                </td>
+                </td>}
 
-                <td className={styles.trackCell}>
+                {columnVisibility.isVisible(TRACK_COLUMNS[2]) && <td className={styles.trackCell}>
                   <span className={styles.trackArtistText}>{track.artist || album.artist}</span>
-                </td>
+                </td>}
 
-                <td className={styles.trackCell}>
+                {columnVisibility.isVisible(TRACK_COLUMNS[3]) && <td className={styles.trackCell}>
                   {formatDuration(track.durationSeconds)}
-                </td>
+                </td>}
 
                 <td className={styles.trackCell}>
                   <div className={styles.trackActions}>

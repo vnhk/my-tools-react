@@ -11,6 +11,8 @@ import {
     unitsApi,
 } from '../../api/cookBook'
 import {CustomSelect} from '../../components/fields/CustomSelect'
+import {ColumnVisibilityChooser} from '../../components/table/ColumnVisibilityChooser'
+import {useColumnVisibility, type ColumnVisibilityOption} from '../../hooks/useColumnVisibility'
 import {IngredientDialog} from './IngredientDialog'
 import {RecipeServingsScaler} from './RecipeServingsScaler'
 import {RecipeVariablesHelp} from './RecipeVariablesHelp'
@@ -20,6 +22,13 @@ import {
     interpolateInstructionVariables,
 } from './recipeVariableUtils'
 import styles from './RecipeDetailPage.module.css'
+
+const INGREDIENT_COLUMNS: ColumnVisibilityOption[] = [
+    {key: 'quantity', label: 'Qty'}, {key: 'ingredient', label: 'Ingredient'},
+    {key: 'variable', label: 'Variable'}, {key: 'original', label: 'Original'},
+    {key: 'optional', label: 'Optional'}, {key: 'edit', label: 'Edit', required: true},
+    {key: 'remove', label: 'Remove', required: true},
+]
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -229,6 +238,7 @@ function RateDialog({recipeId, onRated, onClose}: { recipeId: string; onRated: (
 
 export function RecipeDetailPage() {
     const {id} = useParams<{ id: string }>()
+    const columnVisibility = useColumnVisibility(`recipe-ingredients-${id ?? 'new'}`, INGREDIENT_COLUMNS)
     const navigate = useNavigate()
     const {showSuccess, showError} = useNotification()
     const [recipe, setRecipe] = useState<RecipeDto | null>(null)
@@ -452,6 +462,7 @@ export function RecipeDetailPage() {
                             <button className={`${styles.btn} ${styles.primary}`} onClick={() => setShowAddIng(true)}>
                                 + Add
                             </button>
+                            <ColumnVisibilityChooser columns={INGREDIENT_COLUMNS} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
                         </div>
                         {recipe.ingredients.length === 0
                             ? <div className={styles.emptyMsg}>No ingredients yet.</div>
@@ -459,11 +470,11 @@ export function RecipeDetailPage() {
                                 <table className={styles.ingTable}>
                                     <thead>
                                     <tr>
-                                        <th>Qty</th>
-                                        <th>Ingredient</th>
-                                        <th>Variable</th>
-                                        <th>Original</th>
-                                        <th></th>
+                                        {columnVisibility.isVisible(INGREDIENT_COLUMNS[0]) && <th>Qty</th>}
+                                        {columnVisibility.isVisible(INGREDIENT_COLUMNS[1]) && <th>Ingredient</th>}
+                                        {columnVisibility.isVisible(INGREDIENT_COLUMNS[2]) && <th>Variable</th>}
+                                        {columnVisibility.isVisible(INGREDIENT_COLUMNS[3]) && <th>Original</th>}
+                                        {columnVisibility.isVisible(INGREDIENT_COLUMNS[4]) && <th>Optional</th>}
                                         <th></th>
                                         <th></th>
                                     </tr>
@@ -474,7 +485,7 @@ export function RecipeDetailPage() {
                                         const scaledQtyStr = formatScaledQuantity(ri.quantity, scaleMultiplier)
                                         return (
                                             <tr key={ri.id} className={ri.optional ? styles.optionalRow : ''}>
-                                                <td className={styles.qtyCell}>
+                                                {columnVisibility.isVisible(INGREDIENT_COLUMNS[0]) && <td className={styles.qtyCell}>
                                                     <span className={isScaled ? styles.scaledQty : ''}>
                                                         {scaledQtyStr} {ri.unitDisplayName ?? ''}
                                                     </span>
@@ -483,13 +494,13 @@ export function RecipeDetailPage() {
                                                             (base: {ri.quantity})
                                                         </span>
                                                     )}
-                                                </td>
-                                                <td>
+                                                </td>}
+                                                {columnVisibility.isVisible(INGREDIENT_COLUMNS[1]) && <td>
                                                     {ri.ingredientIcon && <span>{ri.ingredientIcon} </span>}
                                                     {ri.ingredientName}
                                                     {ri.category && <span className={styles.cat}> · {ri.category}</span>}
-                                                </td>
-                                                <td>
+                                                </td>}
+                                                {columnVisibility.isVisible(INGREDIENT_COLUMNS[2]) && <td>
                                                     <span
                                                         className={styles.varPill}
                                                         onClick={() => copyVariableTag(primaryVar)}
@@ -497,9 +508,9 @@ export function RecipeDetailPage() {
                                                     >
                                                         &#123;{primaryVar}&#125; <span className={styles.copyIcon}>📋</span>
                                                     </span>
-                                                </td>
-                                                <td className={styles.origCell}>{ri.originalText ?? ''}</td>
-                                                <td>{ri.optional && <span className={styles.optBadge}>optional</span>}</td>
+                                                </td>}
+                                                {columnVisibility.isVisible(INGREDIENT_COLUMNS[3]) && <td className={styles.origCell}>{ri.originalText ?? ''}</td>}
+                                                {columnVisibility.isVisible(INGREDIENT_COLUMNS[4]) && <td>{ri.optional && <span className={styles.optBadge}>optional</span>}</td>}
                                                 <td>
                                                     <button
                                                         className={styles.editRiBtn}

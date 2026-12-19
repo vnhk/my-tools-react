@@ -248,6 +248,7 @@ export function ProjectDetailsPage() {
           </div>
         </div>
         {tasksVisible && <DataTable
+          tableId={`project-tasks-${projectId ?? 'unknown'}`}
           columns={taskColumns}
           rows={tasks}
           rowKey={(r) => r.id}

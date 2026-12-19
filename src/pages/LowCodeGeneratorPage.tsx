@@ -112,6 +112,7 @@ export function LowCodeGeneratorPage() {
       <h2>Low Code Generator</h2>
 
       <DataTable
+        tableId="low-code-classes"
         columns={COLUMNS}
         rows={rows}
         rowKey={(r) => r.id}
@@ -154,6 +155,7 @@ export function LowCodeGeneratorPage() {
             <div className={styles.details}>
               <h4>Fields</h4>
               <DataTable
+                tableId="low-code-class-fields"
                 columns={DETAILS_COLUMNS}
                 rows={editItem.lowCodeClassDetails}
                 rowKey={(r) => r.id}

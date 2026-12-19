@@ -217,6 +217,7 @@ export function PocketItemsPage() {
         />
       </Toolbar>
       <DataTable
+        tableId={`pocket-items-${decodedName}`}
         columns={columns}
         rows={rows}
         rowKey={(r) => r.id}

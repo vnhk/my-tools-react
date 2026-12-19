@@ -116,6 +116,7 @@ export function WordListPage() {
                 />
             </Toolbar>
             <DataTable
+                tableId={`lang-words-${language}`}
                 columns={columns}
                 rows={displayedRows}
                 rowKey={(r) => r.id}
