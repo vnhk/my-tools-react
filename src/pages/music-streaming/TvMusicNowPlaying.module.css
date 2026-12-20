@@ -1,8 +1,11 @@
 .tvOverlay {
+  --artwork-accent: #8b5cf6;
+  --artwork-deep: #0d0b18;
+  --artwork-glow: #28133e;
   position: fixed;
   inset: 0;
   z-index: 1500;
-  background: #08090e;
+  background: var(--artwork-deep);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -30,12 +33,23 @@
   inset: -60px;
   background-size: cover;
   background-position: center;
+  background-color: var(--artwork-deep);
   filter: blur(48px) saturate(1.8) brightness(0.28);
   opacity: 0.9;
   pointer-events: none;
   transform: translateZ(0) scale(1.08);
   will-change: transform;
   transition: background-image 0.8s ease-in-out;
+}
+
+.paletteGlow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at 24% 38%, var(--artwork-glow) 0%, transparent 58%);
+  opacity: 0.72;
+  pointer-events: none;
+  mix-blend-mode: screen;
 }
 
 .vignette {
@@ -254,10 +268,10 @@
 .visualizerContainer {
   margin-top: 6px;
   padding: 14px 18px;
-  background: rgba(10, 14, 26, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--artwork-deep) 72%, rgba(10, 14, 26, 0.75));
+  border: 1px solid color-mix(in srgb, var(--artwork-accent) 32%, transparent);
   border-radius: 18px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 24px color-mix(in srgb, var(--artwork-accent) 14%, transparent);
   transform: translateZ(0);
   display: flex;
   align-items: center;

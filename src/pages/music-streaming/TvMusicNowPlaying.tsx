@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useState, useRef } from 'react'
+import { useEffect, useCallback, useState, useRef, type CSSProperties } from 'react'
 import { FaMusic, FaCompress } from 'react-icons/fa'
 import { useAudioPlayer } from './AudioPlayerContext'
 import { AudioVisualizer } from './AudioVisualizer'
@@ -6,6 +6,7 @@ import { getCoverUrl } from './api'
 import { useOptionalRemoteControlContext } from '../../components/layout/RemoteControlProvider'
 import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
 import { useAuthenticatedImage } from '../../common/hooks/useAuthenticatedImage'
+import { extractArtworkPalette, type ArtworkPalette } from './artworkPalette'
 import styles from './TvMusicNowPlaying.module.css'
 
 function formatSeconds(secs: number): string {
@@ -165,6 +166,22 @@ export function TvMusicNowPlaying() {
     ? getCoverUrl(effectiveAlbum.id)
     : null
   const authenticatedCoverUrl = useAuthenticatedImage(coverUrl)
+  const [artworkPalette, setArtworkPalette] = useState<ArtworkPalette | null>(null)
+
+  useEffect(() => {
+    let active = true
+    setArtworkPalette(null)
+
+    if (authenticatedCoverUrl) {
+      extractArtworkPalette(authenticatedCoverUrl).then((palette) => {
+        if (active) setArtworkPalette(palette)
+      })
+    }
+
+    return () => {
+      active = false
+    }
+  }, [authenticatedCoverUrl])
 
   if (!isTvViewOpen || !currentTrack) {
     return null
@@ -172,9 +189,14 @@ export function TvMusicNowPlaying() {
 
   const nextTrackItem =
     queueIndex >= 0 && queueIndex + 1 < queue.length ? queue[queueIndex + 1] : null
+  const overlayStyle = {
+    '--artwork-accent': artworkPalette?.accent ?? '#8b5cf6',
+    '--artwork-deep': artworkPalette?.deep ?? '#0d0b18',
+    '--artwork-glow': artworkPalette?.glow ?? '#28133e',
+  } as CSSProperties
 
   return (
-    <div className={`${styles.tvOverlay} ${isIdle ? styles.idleCursor : ''}`}>
+    <div className={`${styles.tvOverlay} ${isIdle ? styles.idleCursor : ''}`} style={overlayStyle}>
       {/* Dynamic blurred ambient album art background */}
       {coverUrl ? (
         <div
@@ -189,6 +211,7 @@ export function TvMusicNowPlaying() {
           }}
         />
       )}
+      {artworkPalette && <div className={styles.paletteGlow} />}
 
       {/* Radial vignette overlay */}
       <div className={styles.vignette} />
@@ -268,6 +291,7 @@ export function TvMusicNowPlaying() {
                 barCount={32}
                 mode={visualizerMode}
                 isPlaying={isPlaying}
+                accentColor={artworkPalette?.accent}
               />
             </div>
 
