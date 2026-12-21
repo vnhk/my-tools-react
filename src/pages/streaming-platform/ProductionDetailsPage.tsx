@@ -9,7 +9,7 @@ import {
   uploadSubtitles,
   uploadPoster,
   searchPoster,
-  downloadFoundPoster,
+  savePosterByUrl,
   reloadConfig,
 } from './api'
 import type { ProductionDetails } from './types'
@@ -166,7 +166,7 @@ function AdminSection({
                 const hasPoster = Boolean(details.summary.posterUrl)
                 if (hasPoster && !window.confirm('A poster already exists. Replace it with this image?')) return
                 wrap('Poster download', async () => {
-                  await downloadFoundPoster(productionName, posterCandidate, hasPoster)
+                  await savePosterByUrl(productionName, posterCandidate, hasPoster)
                   setPosterCandidate(null)
                   onReload?.()
                 })

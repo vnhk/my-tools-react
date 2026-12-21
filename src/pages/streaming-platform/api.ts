@@ -93,9 +93,9 @@ export function searchPoster(productionName: string) {
   )
 }
 
-export function downloadFoundPoster(productionName: string, imageUrl: string, replaceExisting: boolean) {
+export function savePosterByUrl(productionName: string, imageUrl: string, replaceExisting: boolean) {
   return client.post(
-    `/streaming/admin/productions/${encodeURIComponent(productionName)}/poster/download`,
+    `/streaming/admin/productions/${encodeURIComponent(productionName)}/poster/by-url`,
     { imageUrl, replaceExisting }
   )
 }
