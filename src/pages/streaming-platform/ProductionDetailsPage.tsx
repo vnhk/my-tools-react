@@ -8,6 +8,8 @@ import {
   uploadMovieMP4,
   uploadSubtitles,
   uploadPoster,
+  searchPoster,
+  downloadFoundPoster,
   reloadConfig,
 } from './api'
 import type { ProductionDetails } from './types'
@@ -36,6 +38,7 @@ function AdminSection({
   const [episodeNum, setEpisodeNum] = useState(1)
   const [hlsSeasonNum, setHlsSeasonNum] = useState(nextSeason)
   const [busy, setBusy] = useState(false)
+  const [posterCandidate, setPosterCandidate] = useState<string | null>(null)
 
   const mp4EpRef = useRef<HTMLInputElement>(null)
   const hlsRef = useRef<HTMLInputElement>(null)
@@ -141,7 +144,36 @@ function AdminSection({
               onReload?.()
             })
           }}>Upload</Button>
+          <Button variant="secondary" disabled={busy} onClick={async () => {
+            setBusy(true)
+            setPosterCandidate(null)
+            try {
+              const result = await searchPoster(productionName)
+              setPosterCandidate(result.data.imageUrl)
+            } catch {
+              showNotification('No poster found or web search failed', 'error')
+            } finally {
+              setBusy(false)
+            }
+          }}>Find with OpenAI</Button>
         </div>
+        {posterCandidate && (
+          <div className={styles.posterCandidate}>
+            <img src={posterCandidate} alt={`Poster found for ${productionName}`} />
+            <div className={styles.posterCandidateActions}>
+              <span>Found on IMDb via OpenAI web search</span>
+              <Button variant="secondary" disabled={busy} onClick={() => {
+                const hasPoster = Boolean(details.summary.posterUrl)
+                if (hasPoster && !window.confirm('A poster already exists. Replace it with this image?')) return
+                wrap('Poster download', async () => {
+                  await downloadFoundPoster(productionName, posterCandidate, hasPoster)
+                  setPosterCandidate(null)
+                  onReload?.()
+                })
+              }}>{details.summary.posterUrl ? 'Replace poster' : 'Save poster'}</Button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className={styles.adminDivider} />

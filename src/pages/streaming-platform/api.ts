@@ -86,3 +86,16 @@ export function uploadPoster(productionName: string, file: File) {
     fd
   )
 }
+
+export function searchPoster(productionName: string) {
+  return client.post<{ imageUrl: string }>(
+    `/streaming/admin/productions/${encodeURIComponent(productionName)}/poster/search`
+  )
+}
+
+export function downloadFoundPoster(productionName: string, imageUrl: string, replaceExisting: boolean) {
+  return client.post(
+    `/streaming/admin/productions/${encodeURIComponent(productionName)}/poster/download`,
+    { imageUrl, replaceExisting }
+  )
+}
