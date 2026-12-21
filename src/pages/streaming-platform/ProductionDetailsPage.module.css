@@ -287,6 +287,11 @@
   margin-right: 8px;
 }
 
+.posterResults {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
 .posterCandidate {
   display: flex;
   align-items: flex-start;
@@ -296,9 +301,9 @@
   border-radius: var(--radius-sm);
 }
 .posterCandidate img {
-  width: 84px;
+  width: 120px;
   aspect-ratio: 2 / 3;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: var(--radius-sm);
   background: rgba(255,255,255,0.04);
 }

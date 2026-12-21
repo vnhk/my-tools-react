@@ -87,8 +87,13 @@ export function uploadPoster(productionName: string, file: File) {
   )
 }
 
-export function searchPoster(productionName: string) {
-  return client.post<{ imageUrl: string }>(
+export interface PosterCandidate {
+  source: 'IMDb' | 'Filmweb'
+  imageUrl: string
+}
+
+export function searchPosters(productionName: string) {
+  return client.post<{ posters: PosterCandidate[] }>(
     `/streaming/admin/productions/${encodeURIComponent(productionName)}/poster/search`
   )
 }

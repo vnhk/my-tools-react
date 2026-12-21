@@ -8,7 +8,8 @@ import {
   uploadMovieMP4,
   uploadSubtitles,
   uploadPoster,
-  searchPoster,
+  searchPosters,
+  type PosterCandidate,
   savePosterByUrl,
   reloadConfig,
 } from './api'
@@ -38,7 +39,7 @@ function AdminSection({
   const [episodeNum, setEpisodeNum] = useState(1)
   const [hlsSeasonNum, setHlsSeasonNum] = useState(nextSeason)
   const [busy, setBusy] = useState(false)
-  const [posterCandidate, setPosterCandidate] = useState<string | null>(null)
+  const [posters, setPosters] = useState<PosterCandidate[]>([])
 
   const mp4EpRef = useRef<HTMLInputElement>(null)
   const hlsRef = useRef<HTMLInputElement>(null)
@@ -146,32 +147,37 @@ function AdminSection({
           }}>Upload</Button>
           <Button variant="secondary" disabled={busy} onClick={async () => {
             setBusy(true)
-            setPosterCandidate(null)
+            setPosters([])
             try {
-              const result = await searchPoster(productionName)
-              setPosterCandidate(result.data.imageUrl)
+              const { data } = await searchPosters(productionName)
+              if (!data.posters.length) showNotification('No poster found on IMDb or Filmweb', 'error')
+              setPosters(data.posters)
             } catch {
-              showNotification('No poster found or web search failed', 'error')
+              showNotification('Poster search failed. Please try again later.', 'error')
             } finally {
               setBusy(false)
             }
           }}>Find with OpenAI</Button>
         </div>
-        {posterCandidate && (
-          <div className={styles.posterCandidate}>
-            <img src={posterCandidate} alt={`Poster found for ${productionName}`} />
-            <div className={styles.posterCandidateActions}>
-              <span>Found on IMDb via OpenAI web search</span>
-              <Button variant="secondary" disabled={busy} onClick={() => {
-                const hasPoster = details.summary.hasPoster
-                if (hasPoster && !window.confirm('A poster already exists. Replace it with this image?')) return
-                wrap('Poster download', async () => {
-                  await savePosterByUrl(productionName, posterCandidate, hasPoster)
-                  setPosterCandidate(null)
-                  onReload?.()
-                })
-              }}>{details.summary.hasPoster ? 'Replace poster' : 'Save poster'}</Button>
-            </div>
+        {posters.length > 0 && (
+          <div className={styles.posterResults}>
+            {posters.map(({ source, imageUrl }) => (
+              <div key={source} className={styles.posterCandidate}>
+                <img src={imageUrl} alt={`${productionName} poster from ${source}`} />
+                <div className={styles.posterCandidateActions}>
+                  <strong>{source}</strong>
+                  <Button variant="secondary" disabled={busy} onClick={() => {
+                    const hasPoster = details.summary.hasPoster
+                    if (hasPoster && !window.confirm(`Replace the current poster with the one from ${source}?`)) return
+                    wrap('Save poster', async () => {
+                      await savePosterByUrl(productionName, imageUrl, hasPoster)
+                      setPosters([])
+                      onReload?.()
+                    })
+                  }}>{details.summary.hasPoster ? 'Replace poster' : 'Save poster'}</Button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
