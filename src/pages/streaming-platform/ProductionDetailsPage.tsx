@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -20,6 +21,7 @@ import { Button } from '../../components/ui/Button'
 import { NumberField } from '../../components/fields/NumberField'
 import styles from './ProductionDetailsPage.module.css'
 import { useAuthenticatedImage } from '../../common/hooks/useAuthenticatedImage'
+import { reportClientError, reportClientLog } from '../../diagnostics/clientLogs'
 
 // ---- Admin section ----
 function AdminSection({
@@ -150,10 +152,15 @@ function AdminSection({
             setPosters([])
             try {
               const { data } = await searchPosters(productionName)
+              reportClientLog('poster.search', { productionName, sources: data.posters.map(p => p.source) }, 'DEBUG')
               if (!data.posters.length) showNotification('No poster found on IMDb or Filmweb', 'error')
               setPosters(data.posters)
-            } catch {
-              showNotification('Poster search failed. Please try again later.', 'error')
+            } catch (error) {
+              const response = isAxiosError(error) ? error.response : undefined
+              const message = response?.status === 502 && typeof response.data?.message === 'string'
+                ? response.data.message : 'Poster search failed. Please try again later.'
+              reportClientError('poster.search', { productionName, status: response?.status, message })
+              showNotification(message, 'error')
             } finally {
               setBusy(false)
             }
@@ -163,7 +170,15 @@ function AdminSection({
           <div className={styles.posterResults}>
             {posters.map(({ source, imageUrl }) => (
               <div key={source} className={styles.posterCandidate}>
-                <img src={imageUrl} alt={`${productionName} poster from ${source}`} />
+                <img src={imageUrl} alt={`${productionName} poster from ${source}`}
+                  referrerPolicy="no-referrer"
+                  onLoad={({ currentTarget }) => reportClientLog('poster.preview', {
+                    productionName, source, imageUrl, width: currentTarget.naturalWidth, height: currentTarget.naturalHeight,
+                  }, 'DEBUG')}
+                  onError={() => {
+                    reportClientError('poster.preview', { productionName, source, imageUrl, message: 'Poster preview failed to load' }, 'WARN')
+                    showNotification(`Could not load the ${source} poster preview`, 'error')
+                  }} />
                 <div className={styles.posterCandidateActions}>
                   <strong>{source}</strong>
                   <Button variant="secondary" disabled={busy} onClick={() => {
