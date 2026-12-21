@@ -216,43 +216,10 @@
 .pageInfo { font-size: 12px; color: var(--color-text-secondary); }
 
 /* ── Import Dialog ── */
-.overlay {
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(4px);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.dialog {
-  background: var(--glass-bg, rgba(20,20,35,0.95));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
-  border-radius: 14px;
-  width: 640px;
-  max-width: 95vw;
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-}
-.dialogHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
-}
-.dialogTitle { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
-.closeBtn {
-  background: none; border: none; color: var(--color-text-secondary);
-  font-size: 20px; cursor: pointer; line-height: 1;
-}
 .dialogBody {
-  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  overflow-y: auto;
 }
 .dialogLabel { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; }
 .dialogSelect {
@@ -272,11 +239,4 @@
   font-size: 12px;
   font-family: monospace;
   resize: vertical;
-}
-.dialogFooter {
-  display: flex;
-  gap: 8px;
-  padding: 12px 18px;
-  border-top: 1px solid var(--glass-border, rgba(255,255,255,0.08));
-  justify-content: flex-end;
 }
