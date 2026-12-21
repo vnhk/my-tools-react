@@ -214,8 +214,9 @@ export default function ProductionDetailsPage() {
         const d = res.data
         setDetails(d)
         setPosterKey(Date.now())
-        if (d?.seasons && d.seasons.length > 0 && d.seasons[0]?.name) {
-          const firstSeasonName = d.seasons[0].name
+        const firstSeasonName = [...(d?.seasons ?? [])]
+          .sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true, sensitivity: 'base' }))[0]?.name
+        if (firstSeasonName) {
           setOpenSeasons((prev) => (prev.size === 0 ? new Set([firstSeasonName]) : prev))
         }
       })
@@ -231,6 +232,15 @@ export default function ProductionDetailsPage() {
   if (!details) return null
 
   const { summary } = details
+  // Episode names often contain SxxExx tokens. Numeric collation keeps those
+  // in viewing order even when the API returns files in arbitrary order.
+  const sortedSeasons = [...(details.seasons ?? [])].sort((a, b) =>
+    b.name.localeCompare(a.name, undefined, { numeric: true, sensitivity: 'base' })
+  )
+  const sortEpisodes = (episodes: typeof details.episodes) =>
+    [...(episodes ?? [])].sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+    )
 
   const toggleSeason = (seasonName: string) => {
     setOpenSeasons((prev) => {
@@ -290,7 +300,7 @@ export default function ProductionDetailsPage() {
       <div className={styles.episodesSection}>
         {details.seasons && (
           <>
-            {details.seasons.map((season) => (
+            {sortedSeasons.map((season) => (
               <div key={season.name} className={styles.seasonAccordion}>
                 <button
                   className={styles.seasonHeader}
@@ -303,7 +313,7 @@ export default function ProductionDetailsPage() {
                 </button>
                 {openSeasons.has(season.name) && (
                   <div className={styles.episodesList}>
-                    {season.episodes.map((ep) => (
+                    {sortEpisodes(season.episodes).map((ep) => (
                       <Link
                         key={ep.id}
                         to={`/streaming/player/${encodeURIComponent(name!)}/${ep.id}`}
@@ -322,7 +332,7 @@ export default function ProductionDetailsPage() {
 
         {details.episodes && (
           <div className={styles.episodesFlat}>
-            {details.episodes.map((ep) => (
+            {sortEpisodes(details.episodes).map((ep) => (
               <Link
                 key={ep.id}
                 to={`/streaming/player/${encodeURIComponent(name!)}/${ep.id}`}
