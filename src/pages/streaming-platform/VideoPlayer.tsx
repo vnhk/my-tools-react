@@ -2,6 +2,7 @@ import {hlsBufferConfig, monitorHlsBuffer} from './hooks/hlsBuffering'
 import {reportClientError} from '../../diagnostics/clientLogs'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import Hls from 'hls.js'
+import { HlsPlaylistLoader } from './HlsPlaylistLoader'
 import { Button } from '../../components/ui/Button'
 import styles from './VideoPlayer.module.css'
 
@@ -227,6 +228,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
       if (hlsSupported) {
         const hls = new Hls({
           ...hlsBufferConfig,
+          pLoader: HlsPlaylistLoader,
           enableWorker: true,
           xhrSetup: (xhr) => {
             const currentToken = localStorage.getItem('token')
