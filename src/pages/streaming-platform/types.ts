@@ -11,6 +11,7 @@ export interface ProductionSummary {
   audioLang: string[]
   country: string | null
   posterUrl: string
+  hasPoster: boolean
   videoFormat: 'MP4' | 'HLS'
 }
 

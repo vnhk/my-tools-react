@@ -163,14 +163,14 @@ function AdminSection({
             <div className={styles.posterCandidateActions}>
               <span>Found on IMDb via OpenAI web search</span>
               <Button variant="secondary" disabled={busy} onClick={() => {
-                const hasPoster = Boolean(details.summary.posterUrl)
+                const hasPoster = details.summary.hasPoster
                 if (hasPoster && !window.confirm('A poster already exists. Replace it with this image?')) return
                 wrap('Poster download', async () => {
                   await savePosterByUrl(productionName, posterCandidate, hasPoster)
                   setPosterCandidate(null)
                   onReload?.()
                 })
-              }}>{details.summary.posterUrl ? 'Replace poster' : 'Save poster'}</Button>
+              }}>{details.summary.hasPoster ? 'Replace poster' : 'Save poster'}</Button>
             </div>
           </div>
         )}
