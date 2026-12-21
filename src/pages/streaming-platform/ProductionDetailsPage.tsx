@@ -215,7 +215,7 @@ export default function ProductionDetailsPage() {
         setDetails(d)
         setPosterKey(Date.now())
         const firstSeasonName = [...(d?.seasons ?? [])]
-          .sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true, sensitivity: 'base' }))[0]?.name
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))[0]?.name
         if (firstSeasonName) {
           setOpenSeasons((prev) => (prev.size === 0 ? new Set([firstSeasonName]) : prev))
         }
@@ -235,7 +235,7 @@ export default function ProductionDetailsPage() {
   // Episode names often contain SxxExx tokens. Numeric collation keeps those
   // in viewing order even when the API returns files in arbitrary order.
   const sortedSeasons = [...(details.seasons ?? [])].sort((a, b) =>
-    b.name.localeCompare(a.name, undefined, { numeric: true, sensitivity: 'base' })
+    a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
   )
   const sortEpisodes = (episodes: typeof details.episodes) =>
     [...(episodes ?? [])].sort((a, b) =>
