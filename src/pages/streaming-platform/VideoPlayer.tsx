@@ -5,6 +5,15 @@ import Hls from 'hls.js'
 import { Button } from '../../components/ui/Button'
 import styles from './VideoPlayer.module.css'
 
+function playlistResponseFormat(body: unknown) {
+  if (typeof body !== 'string') return undefined
+  const start = body.slice(0, 128).trimStart()
+  if (start.startsWith('#EXTM3U')) return 'HLS'
+  if (start.startsWith('WEBVTT')) return 'WebVTT'
+  if (/^<(?:!doctype html|html)/i.test(start)) return 'HTML'
+  return body.length ? 'unknown' : 'empty'
+}
+
 export interface SubtitleTrack {
   lang: string
   label: string
@@ -284,12 +293,30 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
         })
 
         hls.on(Hls.Events.ERROR, (_evt, data) => {
-          if (!data.fatal || stopped || hlsRef.current !== hls) return
+          if (stopped || hlsRef.current !== hls) return
 
-          reportClientError('video.hls', {type: data.type, details: data.details, status: data.response?.code})
           const status = data.response?.code
           const parsingError = data.details === Hls.ErrorDetails.LEVEL_PARSING_ERROR
             || data.details === Hls.ErrorDetails.MANIFEST_PARSING_ERROR
+          if (!data.fatal && !parsingError && data.details !== Hls.ErrorDetails.LEVEL_EMPTY_ERROR) return
+
+          const url = data.response?.url || data.url || data.context?.url || data.frag?.url
+          const diagnostic = {
+            type: data.type,
+            details: data.details,
+            fatal: data.fatal,
+            status,
+            file: url?.split(/[?#]/, 1)[0].split('/').pop(),
+            playlist: data.context?.type ?? data.parent,
+            group: data.context?.groupId,
+            trackId: data.context?.id,
+            level: data.level ?? data.context?.level,
+            responseFormat: parsingError ? playlistResponseFormat(data.response?.data) : undefined,
+            reason: (data.reason || data.error?.message)?.slice(0, 500),
+          }
+          reportClientError('video.hls', diagnostic, data.fatal ? 'ERROR' : 'WARN')
+          if (!data.fatal) return
+
           const permanentHttpError = status != null && status >= 400 && status < 500
             && status !== 408 && status !== 429
           const canRetryNetwork = data.type === Hls.ErrorTypes.NETWORK_ERROR
@@ -316,11 +343,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
             return
           }
 
-          console.error('[VideoPlayer][HLS] playback stopped', {
-            type: data.type,
-            details: data.details,
-            responseCode: status,
-          })
+          console.error('[VideoPlayer][HLS] playback stopped', diagnostic)
           setPlaybackError(parsingError ? 'The HLS playlist is invalid.' : 'Playback could not start or continue.')
           retryPosition.current = { src, time: video.currentTime || resumeTime }
           hls.destroy()
