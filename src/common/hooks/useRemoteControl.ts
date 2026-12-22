@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
 import client from '../../api/client'
+import {reportClientLog} from '../../diagnostics/clientLogs'
 
 // Generic room-id WebSocket relay pairing a phone ("remote"/pilot) to this
 // browser tab (the "TV"). The backend is a dumb JSON relay (one TV session +
@@ -91,24 +92,47 @@ export function getOrCreateRoomId(): string {
 // auto-reconnect after the browser is closed/reopened or paired via QR login.
 export const REMOTE_LAST_ROOM_ID_KEY = 'remoteControl.lastRoomId'
 
-async function fetchWsKey(roomId: string): Promise<string | null> {
-    // Attempt to get a one-time WS key from the backend. The backend endpoint
-    // is expected to verify the current session (via Authorization header or cookie)
-    // and return a short-lived key that can be used during the websocket handshake.
-    try {
-        const res = await client.post<{ key: string }>('/streaming/remote-control/key', {roomId})
-        return res.data?.key ?? null
-    } catch (_e) {
-        // Request failed (no backend support / auth missing) — fall back to token usage
-        void _e
+function connectionTrace(roomId: string, deviceType: 'TV' | 'REMOTE', retry: number) {
+    const attemptId = Array.from(crypto.getRandomValues(new Uint32Array(2)), n => n.toString(16).padStart(8, '0')).join('')
+    const started = Date.now()
+    const trace = (event: string, details: Record<string, unknown> = {}, level: 'DEBUG' | 'WARN' = 'DEBUG') =>
+        reportClientLog('remote.ws.' + event, {
+            attemptId, roomId, deviceType, retry, elapsedMs: Date.now() - started,
+            online: navigator.onLine, visibility: document.visibilityState, ...details,
+        }, level)
+
+    async function fetchKey() {
+        try {
+            const res = await client.post<{ key: string }>('/streaming/remote-control/key', {roomId, attemptId, deviceType})
+            if (res.data?.key) return res.data.key
+            trace('keyMissing', {status: res.status}, 'WARN')
+        } catch (error) {
+            trace('keyFailed', {error: error instanceof Error ? error.name : 'unknown'}, 'WARN')
+        }
         return null
     }
-}
 
-function wsUrl(roomId: string, deviceType: 'TV' | 'REMOTE', keyOrToken?: string) {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const authPart = keyOrToken ? `&key=${encodeURIComponent(keyOrToken)}` : ''
-    return `${protocol}//${window.location.host}/ws/remote-control?roomId=${roomId}&deviceType=${deviceType}${authPart}`
+    function open(key: string | null) {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+        const credential = key ?? localStorage.getItem('token') ?? undefined
+        const params = new URLSearchParams({roomId, deviceType, attemptId})
+        if (credential) params.set('key', credential)
+        trace('connecting', {protocol, host: window.location.host, auth: key ? 'one-time' : credential ? 'fallback' : 'missing'})
+        try {
+            const ws = new WebSocket(`${protocol}//${window.location.host}/ws/remote-control?${params}`)
+            ws.addEventListener('open', () => trace('open'))
+            ws.addEventListener('error', () => trace('error', {readyState: ws.readyState}, 'WARN'))
+            ws.addEventListener('close', e => trace('close', {
+                code: e.code, wasClean: e.wasClean, reason: e.reason,
+            }, e.wasClean ? 'DEBUG' : 'WARN'))
+            return ws
+        } catch (error) {
+            trace('constructionFailed', {error: error instanceof Error ? error.name : 'unknown'}, 'WARN')
+            throw error
+        }
+    }
+
+    return {trace, fetchKey, open}
 }
 
 export function useRemoteControlReceiver(onCommand: (cmd: RemoteCommand) => void) {
@@ -124,12 +148,13 @@ export function useRemoteControlReceiver(onCommand: (cmd: RemoteCommand) => void
         let mounted = true
         const connect = async () => {
             if (!mounted) return
-            if (!keyRef.current) {
-                keyRef.current = await fetchWsKey(roomId)
+            const {trace, fetchKey, open} = connectionTrace(roomId, 'TV', retriesRef.current)
+            if (!keyRef.current) keyRef.current = await fetchKey()
+            if (!mounted) {
+                trace('cancelled')
+                return
             }
-            if (!mounted) return
-            const token = keyRef.current ?? localStorage.getItem('token') ?? undefined
-            const ws = new WebSocket(wsUrl(roomId, 'TV', token))
+            const ws = open(keyRef.current)
             wsRef.current = ws
             ws.onmessage = (e) => {
                 try {
@@ -152,6 +177,7 @@ export function useRemoteControlReceiver(onCommand: (cmd: RemoteCommand) => void
                 keyRef.current = null
                 retriesRef.current++
                 const delay = Math.min(30_000, 3_000 * Math.pow(2, retriesRef.current - 1))
+                trace('retry', {delayMs: delay})
                 timerRef.current = setTimeout(connect, delay)
             }
         }
@@ -195,12 +221,13 @@ export function useRemoteControlSender(roomId: string | null, onMessage?: (cmd: 
         let mounted = true
 
         const connect = async () => {
-            if (!keyRef.current) {
-                keyRef.current = await fetchWsKey(roomId)
+            const {trace, fetchKey, open} = connectionTrace(roomId, 'REMOTE', retriesRef.current)
+            if (!keyRef.current) keyRef.current = await fetchKey()
+            if (!mounted) {
+                trace('cancelled')
+                return
             }
-            if (!mounted) return
-            const token = keyRef.current ?? localStorage.getItem('token') ?? undefined
-            const ws = new WebSocket(wsUrl(roomId, 'REMOTE', token))
+            const ws = open(keyRef.current)
             wsRef.current = ws
             ws.onopen = () => {
                 setConnected(true);
@@ -240,6 +267,7 @@ export function useRemoteControlSender(roomId: string | null, onMessage?: (cmd: 
                 keyRef.current = null
                 retriesRef.current++
                 const delay = Math.min(30_000, 3_000 * Math.pow(2, retriesRef.current - 1))
+                trace('retry', {delayMs: delay})
                 reconnectTimerRef.current = setTimeout(connect, delay)
             }
         }
