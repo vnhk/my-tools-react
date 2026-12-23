@@ -8,7 +8,13 @@ export function useWatchProgress(videoId: string | null) {
     currentTimeRef.current = time
   }, [])
 
+  const resetProgress = useCallback(() => {
+    currentTimeRef.current = 0
+    if (videoId) saveWatchProgress(videoId, 0).catch(() => {})
+  }, [videoId])
+
   useEffect(() => {
+    currentTimeRef.current = 0
     if (!videoId) return
     const interval = setInterval(() => {
       if (currentTimeRef.current > 0) {
@@ -18,5 +24,5 @@ export function useWatchProgress(videoId: string | null) {
     return () => clearInterval(interval)
   }, [videoId])
 
-  return reportTime
+  return {reportTime, resetProgress}
 }

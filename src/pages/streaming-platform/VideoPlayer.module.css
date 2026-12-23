@@ -69,6 +69,12 @@
   align-items: center;
   gap: 8px;
 }
+@media (max-width: 640px) {
+  .controlsRow {
+    flex-wrap: wrap;
+  }
+}
+
 .controlsRight {
   display: flex;
   align-items: center;
@@ -76,7 +82,7 @@
   margin-left: auto;
 }
 
-.ctrlBtn {
+.controlsRow .ctrlBtn {
   background: none;
   border: none;
   color: #fff;
@@ -87,7 +93,7 @@
   line-height: 1;
   transition: background 0.15s;
 }
-.ctrlBtn:hover { background: rgba(255,255,255,0.15); }
+.controlsRow .ctrlBtn:hover { background: rgba(255,255,255,0.15); }
 .ctrlBtn.active { color: #a5b4fc; }
 
 .epNavBtn {

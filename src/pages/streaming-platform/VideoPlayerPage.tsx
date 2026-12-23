@@ -18,7 +18,7 @@ export default function VideoPlayerPage() {
     const [videoInfo, setVideoInfo] = useState<VideoInfo | null>(null)
     const [loading, setLoading] = useState(true)
 
-    const reportProgress = useWatchProgress(videoFolderId ?? null)
+    const {reportTime, resetProgress} = useWatchProgress(videoFolderId ?? null)
 
     const videoInfoRef = useRef(videoInfo)
     videoInfoRef.current = videoInfo
@@ -158,7 +158,8 @@ export default function VideoPlayerPage() {
                     format={videoInfo.videoFormat}
                     startTime={videoInfo.watchProgress}
                     subtitles={subtitles}
-                    onProgress={reportProgress}
+                    onProgress={reportTime}
+                    onStartOver={resetProgress}
                     onEnded={goNext}
                     onNavigateNext={videoInfo.nextEpisodeId ? goNext : undefined}
                     onNavigatePrev={videoInfo.prevEpisodeId ? goPrev : undefined}

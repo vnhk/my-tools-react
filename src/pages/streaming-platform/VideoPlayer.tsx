@@ -2,6 +2,7 @@ import {hlsBufferConfig, monitorHlsBuffer} from './hooks/hlsBuffering'
 import {reportClientError} from '../../diagnostics/clientLogs'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import Hls from 'hls.js'
+import { FaUndo } from 'react-icons/fa'
 import { HlsPlaylistLoader } from './HlsPlaylistLoader'
 import { Button } from '../../components/ui/Button'
 import styles from './VideoPlayer.module.css'
@@ -49,6 +50,7 @@ interface Props {
   startTime?: number
   subtitles?: SubtitleTrack[]
   onProgress?: (time: number) => void
+  onStartOver?: () => void
   onEnded?: () => void
   onNavigateNext?: () => void
   onNavigatePrev?: () => void
@@ -94,13 +96,14 @@ function fmt(secs: number) {
 
 const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
   src, format, startTime = 0, subtitles = [],
-  onProgress, onEnded, onNavigateNext, onNavigatePrev, hasNext, hasPrev,
+  onProgress, onStartOver, onEnded, onNavigateNext, onNavigatePrev, hasNext, hasPrev,
 }, ref) => {
   const videoRef = useRef<HTMLVideoElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const progressBarRef = useRef<HTMLDivElement>(null)
   const hlsRef = useRef<Hls | null>(null)
   const hideTimerRef = useRef<ReturnType<typeof setTimeout>>()
+  const restarted = useRef(false)
   const onProgressRef = useRef(onProgress)
   onProgressRef.current = onProgress
 
@@ -191,6 +194,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
     const video = videoRef.current
     if (!video || !src) return
     setPlaybackError(null)
+    restarted.current = false
     const resumeTime = retryPosition.current?.src === src ? retryPosition.current.time : startTime
     retryPosition.current = null
     hlsRef.current?.destroy()
@@ -213,7 +217,9 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
         format,
       })
     }
-    const restorePosition = () => { video.currentTime = resumeTime }
+    const restorePosition = () => {
+      if (!restarted.current && resumeTime > 5) video.currentTime = resumeTime
+    }
     video.addEventListener('error', onNativeError)
 
     if (format === 'HLS') {
@@ -261,7 +267,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
             setAudioTracks(tracks)
             setActiveAudioTrack(hls.audioTrack)
           }
-          if (resumeTime > 5) video.currentTime = resumeTime
+          restorePosition()
         })
         hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, (_evt, data) => {
           console.log('[VideoPlayer][HLS] audio tracks updated', data.audioTracks?.length)
@@ -347,7 +353,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
 
           console.error('[VideoPlayer][HLS] playback stopped', diagnostic)
           setPlaybackError(parsingError ? 'The HLS playlist is invalid.' : 'Playback could not start or continue.')
-          retryPosition.current = { src, time: video.currentTime || resumeTime }
+          retryPosition.current = { src, time: video.currentTime || (restarted.current ? 0 : resumeTime) }
           hls.destroy()
           hlsRef.current = null
         })
@@ -541,6 +547,17 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
     }
   }, [])
 
+  const startOver = () => {
+    const video = videoRef.current
+    if (!video) return
+    restarted.current = true
+    retryPosition.current = null
+    video.currentTime = 0
+    setCurrentTime(0)
+    onStartOver?.()
+    video.play()?.catch(() => setShowControls(true))
+  }
+
   const handleProgressClick = useCallback((e: React.MouseEvent) => {
     const bar = progressBarRef.current
     const v = videoRef.current
@@ -596,6 +613,11 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
           </button>
 
           {hasNext && <button className={styles.epNavBtn} onClick={onNavigateNext} title="Next episode">⏭</button>}
+
+          <Button className={styles.ctrlBtn} variant="ghost" size="sm"
+            onClick={startOver} title="Start over" aria-label="Start over">
+            <FaUndo aria-hidden="true" />
+          </Button>
 
           <span className={styles.timeDisplay}>{fmt(currentTime)} / {fmt(duration)}</span>
 
