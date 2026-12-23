@@ -1,9 +1,12 @@
 import client from '../../api/client'
 import type { PhotoItem, PhotoAlbum } from './types'
 
+export type TagMatch = 'ALL' | 'ANY'
+
 export interface PhotoQueryParams {
   albumId?: string
-  tag?: string
+  tag?: string[]
+  tagMatch?: TagMatch
   mediaType?: 'PHOTO' | 'VIDEO'
   favorite?: boolean
   query?: string

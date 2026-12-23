@@ -13,7 +13,8 @@ import {
   FaCloudUploadAlt,
 } from 'react-icons/fa'
 import type { PhotoItem } from './types'
-import type { PhotoQueryParams } from './api'
+import { PhotoTagSearch } from './PhotoTagSearch'
+import type { PhotoQueryParams, TagMatch } from './api'
 import {
   fetchPhotos,
   fetchPhotoYears,
@@ -56,7 +57,9 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     }, {replace: true})
   }, [requestedPhoto, photos, setSearchParams])
   const [tagsMap, setTagsMap] = useState<Record<string, number>>({})
-  const [selectedTag, setSelectedTag] = useState<string | null>(null)
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [tagMatch, setTagMatch] = useState<TagMatch>('ALL')
+  const activeMatch = selectedTags.length > 1 ? tagMatch : undefined
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedYear, setSelectedYear] = useState('')
   const { showNotification } = useNotification()
@@ -70,11 +73,14 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     ? photos.filter((photo) => photo.dateTaken && new Date(photo.dateTaken).getFullYear() === Number(selectedYear))
     : photos, [photos, selectedYear])
 
+  const yearOptions = selectedYear && !availableYears.includes(Number(selectedYear))
+    ? [Number(selectedYear), ...availableYears]
+    : availableYears
   const allSelected = filteredPhotos.length > 0 && selectedIds.size === filteredPhotos.length
 
   useEffect(() => {
     setSelectedIds(new Set())
-  }, [albumId, favoriteOnly, videoOnly, searchQuery, selectedTag, selectedYear])
+  }, [albumId, favoriteOnly, videoOnly, searchQuery, selectedTags, activeMatch, selectedYear])
 
   useEffect(() => {
     setSelectedIds(previous => {
@@ -137,7 +143,8 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     try {
       const filters: PhotoQueryParams = {
         albumId,
-        tag: selectedTag || undefined,
+        tag: selectedTags,
+        tagMatch: activeMatch,
         mediaType: videoOnly ? 'VIDEO' : undefined,
         favorite: favoriteOnly ? true : undefined,
         query: searchQuery || undefined,
@@ -158,7 +165,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     } finally {
       if (currentRequest === requestId.current) setIsLoading(false)
     }
-  }, [albumId, selectedTag, videoOnly, favoriteOnly, searchQuery])
+  }, [albumId, selectedTags, activeMatch, videoOnly, favoriteOnly, searchQuery])
 
   useEffect(() => {
     loadData()
@@ -177,7 +184,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
 
   useEffect(() => {
     setVisibleCount(INITIAL_CHUNK_SIZE)
-  }, [albumId, selectedTag, videoOnly, favoriteOnly, searchQuery, selectedYear])
+  }, [albumId, selectedTags, activeMatch, videoOnly, favoriteOnly, searchQuery, selectedYear])
 
   useEffect(() => {
     const el = sentinelRef.current
@@ -194,7 +201,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [filteredPhotos.length])
+  }, [filteredPhotos.length, visibleCount])
 
   // Group photos by Month / Year (only up to visibleCount to prevent flooding backend)
   const groupedPhotos = useMemo(() => {
@@ -269,10 +276,6 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     if (idx >= 0) setLightboxIndex(idx)
   }
 
-  const sortedTags = useMemo(() => {
-    return Object.entries(tagsMap).sort((a, b) => b[1] - a[1])
-  }, [tagsMap])
-
   return (
     <div
       className={styles.pageContainer}
@@ -320,47 +323,18 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
           </Button>
         </div>
 
-        {availableYears.length > 0 && (
+        {(availableYears.length > 0 || selectedYear) && (
           <SelectField
             label="Year"
             value={selectedYear}
             placeholder="All years"
-            options={availableYears.map((year) => ({ value: year, label: String(year) }))}
+            options={yearOptions.map((year) => ({ value: year, label: String(year) }))}
             onChange={(event) => setSelectedYear(event.target.value)}
           />
         )}
 
-        {sortedTags.length > 0 && (
-          <div className={styles.tagCloud}>
-            <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
-              Tags:
-            </span>
-            {sortedTags.map(([tag, count]) => {
-              const active = selectedTag === tag
-              return (
-                <Button
-                  key={tag}
-                  className={`${styles.tagFilterPill} ${active ? styles.tagFilterPillActive : ''}`}
-                  onClick={() => setSelectedTag(active ? null : tag)}
-                >
-                  <FaTag size={10} />
-                  <span>{tag}</span>
-                  <span className={styles.tagCount}>{count}</span>
-                </Button>
-              )
-            })}
-            {selectedTag && (
-              <Button
-                className={styles.tagFilterPill}
-                onClick={() => setSelectedTag(null)}
-                title="Clear tag filter"
-              >
-                <FaTimes size={10} />
-                <span>Clear filter</span>
-              </Button>
-            )}
-          </div>
-        )}
+        <PhotoTagSearch counts={tagsMap} selected={selectedTags} match={tagMatch}
+          onSelect={setSelectedTags} onMatch={setTagMatch} />
       </div>
 
       {/* Content */}
