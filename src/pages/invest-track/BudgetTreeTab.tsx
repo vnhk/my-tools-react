@@ -76,6 +76,7 @@ const MONTH_NAMES = [
 interface TreeTabProps {
     entries: BudgetEntry[]
     categories: string[]
+    loadStatus: React.ReactNode
     complete: boolean
     onReload: () => void
 }
@@ -112,7 +113,7 @@ function buildTree(entries: BudgetEntry[]): MonthGroup[] {
 }
 
 
-export function BudgetTreeTab({entries, categories, onReload, complete}: TreeTabProps) {
+export function BudgetTreeTab({entries, categories, onReload, complete, loadStatus}: TreeTabProps) {
     const {showSuccess, showError} = useNotification()
 
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -464,6 +465,7 @@ export function BudgetTreeTab({entries, categories, onReload, complete}: TreeTab
                         </div>
                     )
                 })}
+                {loadStatus}
             </div>
 
             {/* Dialogs */}

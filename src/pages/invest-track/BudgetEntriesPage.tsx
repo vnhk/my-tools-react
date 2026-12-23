@@ -81,7 +81,7 @@ export function BudgetEntriesPage() {
         }, signal)
         return data.content ?? []
     }, [filters])
-    const {rows: entries, phase, reload} = useBudgetPeriods({
+    const {rows: entries, phase, reload, pendingMonths} = useBudgetPeriods({
         from: typeof filters.entryDate_from === 'string' ? filters.entryDate_from : undefined,
         to: typeof filters.entryDate_to === 'string' ? filters.entryDate_to : undefined,
     }, fetchEntries)
@@ -119,6 +119,8 @@ export function BudgetEntriesPage() {
         return () => { active = false }
     }, [needsCategories])
 
+    const loadStatus = <BudgetLoadStatus phase={phase} pendingMonths={pendingMonths} reload={reload}
+                                         compact={activeTab === 'Budget Tree'}/>
     return (
         <div className={styles.page}>
             {/* Inner tabs */}
@@ -138,18 +140,18 @@ export function BudgetEntriesPage() {
                                    onClear={clearFilters}/>
                 </div>
             </div>
-            <BudgetLoadStatus phase={phase} reload={reload}/>
+
             {activeTab === 'Budget Tree' && (
                 <BudgetTreeTab entries={entries} categories={categories ?? []}
-                               complete={phase === 'complete'}
+                               loadStatus={loadStatus} complete={phase === 'complete'}
                                onReload={() => {
                                    setCategories(null)
                                    reload()
                                }}/>
             )}
-            {activeTab === 'Charts' && phase === 'complete' && (
-                <BudgetAnalyticsTab entries={entries} monthlyMoneyFlows={monthlyMoneyFlows}/>
-            )}
+            {activeTab === 'Charts' && (phase === 'complete'
+                ? <BudgetAnalyticsTab entries={entries} monthlyMoneyFlows={monthlyMoneyFlows}/>
+                : loadStatus)}
         </div>
     )
 }

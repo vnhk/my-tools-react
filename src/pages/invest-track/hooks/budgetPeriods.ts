@@ -24,3 +24,11 @@ export function budgetPeriods({from, to}: BudgetPeriod, today = budgetDate(new D
     if (!to) periods.push({from: budgetDate(new Date(year, month, 1))})
     return periods
 }
+
+// Bound placeholder rendering for open-ended or multi-year searches.
+export function pendingMonthCount({from, to}: BudgetPeriod, firstLoaded: boolean) {
+    if (!from || !to) return 6
+    const monthIndex = (date: string) => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7))
+    const count = monthIndex(to) - monthIndex(from) + (firstLoaded ? 0 : 1)
+    return Math.max(0, Math.min(12, count))
+}

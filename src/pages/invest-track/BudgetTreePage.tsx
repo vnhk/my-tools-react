@@ -18,7 +18,7 @@ export function BudgetTreePage() {
     const [startDate, setStartDate] = useState(firstOfYear)
     const [endDate, setEndDate] = useState(today)
     const [range, setRange] = useState({from: startDate, to: endDate})
-    const {rows: months, phase, reload} = useBudgetPeriods(range, fetchMonths)
+    const {rows: months, phase, reload, pendingMonths} = useBudgetPeriods(range, fetchMonths)
     const [expanded, setExpanded] = useState<Set<string>>(new Set())
     const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set())
 
@@ -117,7 +117,6 @@ export function BudgetTreePage() {
                 )}
             </div>
 
-            <BudgetLoadStatus phase={phase} reload={reload}/>
             {phase === 'complete' && months.length === 0 && <div className={styles.empty}>No entries in this period.</div>}
 
             <div className={styles.tree}>
@@ -132,6 +131,7 @@ export function BudgetTreePage() {
                         monthKey={month.key}
                     />
                 ))}
+                <BudgetLoadStatus phase={phase} reload={reload} pendingMonths={pendingMonths}/>
             </div>
         </div>
     )

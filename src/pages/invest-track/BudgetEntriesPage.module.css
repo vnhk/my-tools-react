@@ -519,3 +519,12 @@
   opacity: 0.55;
 }
 
+
+.treeWrap .pendingMonths {
+  gap: 0;
+}
+
+.pendingAction {
+  grid-column: -2;
+  justify-self: center;
+}

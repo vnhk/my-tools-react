@@ -208,3 +208,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.pendingLabel {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.pendingLabel > :first-child {
+  flex-shrink: 0;
+}

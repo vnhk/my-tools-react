@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useReducer, useState} from 'react'
-import {budgetPeriods, type BudgetPeriod} from './budgetPeriods'
+import {budgetPeriods, pendingMonthCount, type BudgetPeriod} from './budgetPeriods'
 
 type LoadPeriod<T> = (period: BudgetPeriod, signal: AbortSignal) => Promise<T[]>
 export type BudgetLoadPhase = 'first' | 'remaining' | 'complete' | 'failed'
@@ -41,5 +41,7 @@ export function useBudgetPeriods<T>({from, to}: BudgetPeriod, fetchPeriod: LoadP
         return () => controller.abort()
     }, [request, phase])
 
-    return {rows: result?.request === request ? result.rows : [], phase, reload}
+    const pendingMonths = phase === 'first' || phase === 'remaining'
+        ? pendingMonthCount({from, to}, phase === 'remaining') : 0
+    return {rows: result?.request === request ? result.rows : [], phase, reload, pendingMonths}
 }
