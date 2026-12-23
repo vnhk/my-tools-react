@@ -1,42 +1,38 @@
 import {useEffect, useState} from 'react'
 import {Button} from '../../components/ui/Button'
-import {useNotification} from '../../components/ui/Notification'
+import {budgetDate, type BudgetPeriod} from './hooks/budgetPeriods'
+import {useBudgetPeriods} from './hooks/useBudgetPeriods'
+import {BudgetLoadStatus} from './BudgetLoadStatus'
 import {type BudgetCategoryDto, type BudgetMonthDto, budgetTreeApi} from '../../api/investments'
 import {useRemoteControlContext} from '../../components/layout/RemoteControlProvider'
 import styles from './BudgetTreePage.module.css'
 
-function today() {
-    return new Date().toISOString().slice(0, 10)
-}
-
-function firstOfYear() {
-    return `${new Date().getFullYear()}-01-01`
+async function fetchMonths({from, to}: BudgetPeriod, signal: AbortSignal) {
+    const {data} = await budgetTreeApi.getTree(from, to, signal)
+    return Array.isArray(data) ? data : []
 }
 
 export function BudgetTreePage() {
-    const {showError} = useNotification()
-    const [months, setMonths] = useState<BudgetMonthDto[]>([])
-    const [loading, setLoading] = useState(false)
-    const [startDate, setStartDate] = useState(firstOfYear())
-    const [endDate, setEndDate] = useState(today())
+    const today = budgetDate(new Date())
+    const firstOfYear = today.slice(0, 4) + '-01-01'
+    const [startDate, setStartDate] = useState(firstOfYear)
+    const [endDate, setEndDate] = useState(today)
+    const [range, setRange] = useState({from: startDate, to: endDate})
+    const {rows: months, phase, reload} = useBudgetPeriods(range, fetchMonths)
     const [expanded, setExpanded] = useState<Set<string>>(new Set())
     const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set())
 
     const load = () => {
-        setLoading(true)
-        budgetTreeApi.getTree(startDate, endDate)
-            .then((r) => {
-                const data = Array.isArray(r.data) ? r.data : []
-                setMonths(data)
-                if (data.length > 0) {
-                    setExpanded(new Set([data[0].key]))
-                }
-            })
-            .catch(() => showError('Failed to load budget tree'))
-            .finally(() => setLoading(false))
+        const from = startDate || firstOfYear
+        const to = endDate || today
+        if (from === range.from && to === range.to) reload()
+        else setRange({from, to})
     }
 
-    useEffect(load, [])
+    const firstKey = months[0]?.key
+    useEffect(() => {
+        setExpanded(new Set(firstKey ? [firstKey] : []))
+    }, [firstKey])
 
     const toggleMonth = (key: string) =>
         setExpanded((s) => {
@@ -110,10 +106,10 @@ export function BudgetTreePage() {
                     <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)}
                            className={styles.dateInput}/>
                 </label>
-                <Button variant="primary" size="sm" onClick={load} disabled={loading}>Load</Button>
+                <Button variant="primary" size="sm" onClick={load}>Load</Button>
                 <Button variant="ghost" size="sm" onClick={expandAll}>Expand All</Button>
                 <Button variant="ghost" size="sm" onClick={collapseAll}>Collapse All</Button>
-                {months.length > 0 && (
+                {phase === 'complete' && months.length > 0 && (
                     <span className={styles.balance}
                           style={{color: totalBalance >= 0 ? 'var(--color-success)' : 'var(--color-danger)'}}>
             Balance: {totalBalance >= 0 ? '+' : ''}{totalBalance.toFixed(2)} PLN
@@ -121,8 +117,8 @@ export function BudgetTreePage() {
                 )}
             </div>
 
-            {loading && <div className={styles.empty}>Loading...</div>}
-            {!loading && months.length === 0 && <div className={styles.empty}>No entries in this period.</div>}
+            <BudgetLoadStatus phase={phase} reload={reload}/>
+            {phase === 'complete' && months.length === 0 && <div className={styles.empty}>No entries in this period.</div>}
 
             <div className={styles.tree}>
                 {months.map((month) => (

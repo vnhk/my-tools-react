@@ -1,6 +1,9 @@
-import {useEffect, useState} from 'react'
+import {useCallback, useEffect, useState} from 'react'
 
-import {budgetEntriesApi, MoneyFlow, type BudgetEntry} from '../../api/investments'
+import {budgetEntriesApi, type MoneyFlow} from '../../api/investments'
+import {budgetDate, type BudgetPeriod} from './hooks/budgetPeriods'
+import {useBudgetPeriods} from './hooks/useBudgetPeriods'
+import {BudgetLoadStatus} from './BudgetLoadStatus'
 import styles from './BudgetEntriesPage.module.css'
 import {BudgetTreeTab} from "./BudgetTreeTab.tsx";
 import {EntityFilters} from "../../components/ui/EntityFilters.tsx";
@@ -61,45 +64,32 @@ type BudgetTab = 'Budget Tree' | 'Charts'
 const TABS: BudgetTab[] = ['Budget Tree', 'Charts']
 
 export function BudgetEntriesPage() {
-    const [entries, setEntries] = useState<BudgetEntry[]>([])
-    const [firstLoading, setFirstLoading] = useState(true)
     const [monthlyMoneyFlows, setMonthlyMoneyFlows] = useState<{ current?: MoneyFlow; previous?: MoneyFlow }>({})
-    const [categories, setCategories] = useState<string[]>([])
+    const [categories, setCategories] = useState<string[] | null>(null)
     const [activeTab, setActiveTab] = useState<BudgetTab>('Budget Tree')
-    const {filters, setFilter, clearFilters} = useEntityFilters()
-
-    const [loading, setLoading] = useState(true)
-    const [initialLoading, setInitialLoading] = useState(true)
-
-    const load = () => {
-        setLoading(true)
-
+    const [defaults] = useState(() => {
         const now = new Date()
-        const defaultFrom = new Date(now.getFullYear(), now.getMonth() - 11, 1).toISOString().slice(0, 10);
-        const defaultTo = now.toISOString().slice(0, 10);
-
-        if (firstLoading) {
-            setFilter("entryDate_from", defaultFrom);
-            setFilter("entryDate_to", defaultTo);
-            setFirstLoading(false);
+        return {
+            entryDate_from: budgetDate(new Date(now.getFullYear(), now.getMonth() - 11, 1)),
+            entryDate_to: budgetDate(now),
         }
-
-        budgetEntriesApi
-            .getAll({page: 0, size: 100000, ...filters})
-            .then(res => setEntries((res.data as any).content ?? []))
-            .finally(() => {
-                setLoading(false)
-                setInitialLoading(false)
-            })
-    }
+    })
+    const {filters, setFilter, clearFilters} = useEntityFilters(defaults, {})
+    const fetchEntries = useCallback(async ({from, to}: BudgetPeriod, signal: AbortSignal) => {
+        const {data} = await budgetEntriesApi.getAll({
+            page: 0, size: 100000, ...filters, entryDate_from: from, entryDate_to: to,
+        }, signal)
+        return data.content ?? []
+    }, [filters])
+    const {rows: entries, phase, reload} = useBudgetPeriods({
+        from: typeof filters.entryDate_from === 'string' ? filters.entryDate_from : undefined,
+        to: typeof filters.entryDate_to === 'string' ? filters.entryDate_to : undefined,
+    }, fetchEntries)
 
     useEffect(() => {
-        load()
-    }, [JSON.stringify(filters)])
-
-    useEffect(() => {
+        if (activeTab !== 'Charts') return
+        setMonthlyMoneyFlows({})
         const now = new Date()
-        const formatDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
         const currentStart = new Date(now.getFullYear(), now.getMonth(), 1)
         const currentEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0)
         const previousStart = new Date(now.getFullYear(), now.getMonth() - 1, 1)
@@ -107,8 +97,8 @@ export function BudgetEntriesPage() {
         let active = true
 
         Promise.all([
-            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: formatDate(currentStart), entryDate_to: formatDate(currentEnd) }),
-            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: formatDate(previousStart), entryDate_to: formatDate(previousEnd) }),
+            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: budgetDate(currentStart), entryDate_to: budgetDate(currentEnd) }),
+            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: budgetDate(previousStart), entryDate_to: budgetDate(previousEnd) }),
         ]).then(([current, previous]) => {
             if (active) setMonthlyMoneyFlows({ current: current.data, previous: previous.data })
         }).catch(() => {
@@ -116,13 +106,18 @@ export function BudgetEntriesPage() {
         })
 
         return () => { active = false }
-    }, [JSON.stringify(filters)])
+    }, [activeTab, filters])
 
-    const loadCategories = () => {
-        budgetEntriesApi.getCategories().then(r => setCategories(r.data))
-    }
-
-    useEffect(loadCategories, [])
+    // Category suggestions are independent of date and text filters.
+    const needsCategories = categories === null && phase !== 'first'
+    useEffect(() => {
+        if (!needsCategories) return
+        let active = true
+        budgetEntriesApi.getCategories().then(({data}) => {
+            if (active) setCategories(data)
+        }).catch(() => { /* Keep existing suggestions available. */ })
+        return () => { active = false }
+    }, [needsCategories])
 
     return (
         <div className={styles.page}>
@@ -135,37 +130,25 @@ export function BudgetEntriesPage() {
                 ))}
             </div>
 
-            {initialLoading ? (
-                <div className={styles.stateMsg}>Loading…</div>
-            ) : (
-                <>
-                    {loading && <div className={styles.refreshing}>Updating...</div>}
-                    <div className={styles.filtersRow}>
-                        <div className={styles.root}>
-                            <div className={styles.toolbar}>
-                                <EntityFilters entityName="BudgetEntry" filters={filters}
-                                               dynamicOptions={{category: categories}}
-                                               onFiltersChange={setFilter}
-                                               onClear={clearFilters}/>
-                            </div>
-                        </div>
-                    </div>
-                    {activeTab === 'Budget Tree' && (
-                        <BudgetTreeTab
-                            entries={entries}
-                            categories={categories}
-                            onReload={() => {
-                                load()
-                                loadCategories()
-                            }}
-                        />
-                    )}
-
-                    {activeTab === 'Charts' && (
-                        <BudgetAnalyticsTab entries={entries} monthlyMoneyFlows={monthlyMoneyFlows}/>
-                    )}
-
-                </>
+            <div className={styles.filtersRow}>
+                <div className={styles.toolbar}>
+                    <EntityFilters entityName="BudgetEntry" filters={filters}
+                                   dynamicOptions={{category: categories ?? []}}
+                                   onFiltersChange={setFilter}
+                                   onClear={clearFilters}/>
+                </div>
+            </div>
+            <BudgetLoadStatus phase={phase} reload={reload}/>
+            {activeTab === 'Budget Tree' && (
+                <BudgetTreeTab entries={entries} categories={categories ?? []}
+                               complete={phase === 'complete'}
+                               onReload={() => {
+                                   setCategories(null)
+                                   reload()
+                               }}/>
+            )}
+            {activeTab === 'Charts' && phase === 'complete' && (
+                <BudgetAnalyticsTab entries={entries} monthlyMoneyFlows={monthlyMoneyFlows}/>
             )}
         </div>
     )

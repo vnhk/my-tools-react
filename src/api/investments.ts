@@ -248,8 +248,8 @@ export const walletsApi = {
 };
 
 export const budgetEntriesApi = {
-  getAll: (params?: Record<string, unknown>) =>
-    client.get<Page<BudgetEntry>>("/invest-track/budget-entries", { params }),
+  getAll: (params?: Record<string, unknown>, signal?: AbortSignal) =>
+    client.get<Page<BudgetEntry>>("/invest-track/budget-entries", { params, signal }),
 
   getCategories: () =>
     client.get<string[]>("/invest-track/budget-entries/categories"),
@@ -582,9 +582,9 @@ export interface BudgetMonthDto {
 }
 
 export const budgetTreeApi = {
-  getTree: (startDate?: string, endDate?: string) =>
+  getTree: (startDate?: string, endDate?: string, signal?: AbortSignal) =>
     client.get<BudgetMonthDto[]>("/invest-track/budget-tree", {
-      params: { startDate, endDate },
+      params: { startDate, endDate }, signal,
     }),
 };
 

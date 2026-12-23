@@ -76,6 +76,7 @@ const MONTH_NAMES = [
 interface TreeTabProps {
     entries: BudgetEntry[]
     categories: string[]
+    complete: boolean
     onReload: () => void
 }
 
@@ -111,7 +112,7 @@ function buildTree(entries: BudgetEntry[]): MonthGroup[] {
 }
 
 
-export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
+export function BudgetTreeTab({entries, categories, onReload, complete}: TreeTabProps) {
     const {showSuccess, showError} = useNotification()
 
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -137,9 +138,13 @@ export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
     const tree = useMemo(() => buildTree(entries), [entries])
 
     useEffect(() => {
-        if (tree.length > 0 && expandedMonths.size === 0)
-            setExpandedMonths(new Set([tree[0].key]))
-    }, [tree])
+        if (!entries.length) setSelectedIds(previous => previous.size ? new Set() : previous)
+    }, [entries.length])
+
+    const firstKey = tree[0]?.key
+    useEffect(() => {
+        if (firstKey) setExpandedMonths(previous => previous.size ? previous : new Set([firstKey]))
+    }, [firstKey])
 
     const toggle = <T, >(set: Set<T>, k: T): Set<T> => {
         const s = new Set(set);
@@ -369,7 +374,7 @@ export function BudgetTreeTab({entries, categories, onReload}: TreeTabProps) {
                     <span className={styles.colCheck}/>
                 </div>
 
-                {tree.length === 0 && <div className={styles.stateMsg}>No entries</div>}
+                {complete && tree.length === 0 && <div className={styles.stateMsg}>No entries</div>}
 
                 {tree.map(month => {
                     const mExp = expandedMonths.has(month.key)
