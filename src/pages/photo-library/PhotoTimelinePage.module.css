@@ -16,13 +16,19 @@
 }
 
 .searchRow {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
 
+.searchRow > div {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
 .searchInput {
-  flex: 1;
+  width: 100%;
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -155,14 +161,21 @@
   transition: opacity 0.15s ease;
 }
 
+.card:focus-within .overlayTop,
 .card:hover .overlayTop,
 .cardSelected .overlayTop {
   opacity: 1;
 }
 
-.checkbox {
-  width: 18px;
-  height: 18px;
+@media (hover: none), (pointer: coarse) {
+  .overlayTop {
+    opacity: 1;
+  }
+}
+
+.overlayTop input.checkbox[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
   cursor: pointer;
   accent-color: var(--color-primary);
 }
@@ -227,7 +240,12 @@
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(18, 20, 30, 0.95);
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: var(--color-surface);
   backdrop-filter: blur(16px);
   border: 1px solid var(--color-border);
   padding: 0.75rem 1.5rem;
@@ -235,7 +253,7 @@
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: var(--space-sm);
   z-index: 1000;
   color: var(--color-text-primary);
 }
@@ -245,22 +263,15 @@
   font-size: var(--font-size-sm);
 }
 
-.batchBtn {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-primary);
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  cursor: pointer;
-  transition: all var(--transition);
-}
+@media (max-width: 640px) {
+  .floatingBar {
+    bottom: calc(var(--space-sm) + env(safe-area-inset-bottom));
+    padding: var(--space-sm);
+  }
 
-.batchBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  .pageContainer {
+    padding-bottom: 10rem;
+  }
 }
 
 .emptyState {

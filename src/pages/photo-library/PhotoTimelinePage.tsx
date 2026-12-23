@@ -22,11 +22,16 @@ import {
   deletePhoto,
   batchUpdateTags,
   downloadPhotosZip,
+  getPhotoDownloadUrl,
   uploadPhoto,
 } from './api'
 import { PhotoLightboxModal } from './PhotoLightboxModal'
 import { PhotoCardImage } from './PhotoCardImage'
 import { SelectField } from '../../components/fields/SelectField'
+import { Checkbox } from '../../components/fields/Checkbox'
+import { TextField } from '../../components/fields/TextField'
+import { Button } from '../../components/ui/Button'
+import { useNotification } from '../../components/ui/Notification'
 import styles from './PhotoTimelinePage.module.css'
 
 interface Props {
@@ -54,6 +59,8 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedYear, setSelectedYear] = useState('')
+  const { showNotification } = useNotification()
+  const requestId = useRef(0)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -63,12 +70,35 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     ? photos.filter((photo) => photo.dateTaken && new Date(photo.dateTaken).getFullYear() === Number(selectedYear))
     : photos, [photos, selectedYear])
 
+  const allSelected = filteredPhotos.length > 0 && selectedIds.size === filteredPhotos.length
+
+  useEffect(() => {
+    setSelectedIds(new Set())
+  }, [albumId, favoriteOnly, videoOnly, searchQuery, selectedTag, selectedYear])
+
+  useEffect(() => {
+    setSelectedIds(previous => {
+      if (!previous.size) return previous
+      const remaining = filteredPhotos.filter(photo => previous.has(photo.id))
+      return remaining.length === previous.size ? previous : new Set(remaining.map(photo => photo.id))
+    })
+  }, [filteredPhotos])
+
   const handleBatchDownload = async () => {
     if (selectedIds.size === 0) return
+    if (selectedIds.size === 1) {
+      const photo = filteredPhotos.find(item => selectedIds.has(item.id))
+      if (!photo) return
+      const link = document.createElement('a')
+      link.href = getPhotoDownloadUrl(photo.id)
+      link.download = photo.filename
+      link.click()
+      return
+    }
     try {
       await downloadPhotosZip(Array.from(selectedIds))
-    } catch (e) {
-      console.error('Failed to download ZIP:', e)
+    } catch {
+      showNotification('Could not download the selected files. Please try again.', 'error')
     }
   }
 
@@ -102,6 +132,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
   }
 
   const loadData = useCallback(async () => {
+    const currentRequest = ++requestId.current
     setIsLoading(true)
     try {
       const filters: PhotoQueryParams = {
@@ -116,13 +147,16 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
         fetchTags(),
         fetchPhotoYears(filters),
       ])
+      if (currentRequest !== requestId.current) return
       setPhotos(photosRes.data)
       setTagsMap(tagsRes.data)
       setAvailableYears(yearsRes.data)
     } catch (e) {
+      if (currentRequest !== requestId.current) return
+      setPhotos([])
       console.error('Failed to load photos:', e)
     } finally {
-      setIsLoading(false)
+      if (currentRequest === requestId.current) setIsLoading(false)
     }
   }, [albumId, selectedTag, videoOnly, favoriteOnly, searchQuery])
 
@@ -143,7 +177,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
 
   useEffect(() => {
     setVisibleCount(INITIAL_CHUNK_SIZE)
-  }, [albumId, selectedTag, videoOnly, favoriteOnly, searchQuery])
+  }, [albumId, selectedTag, videoOnly, favoriteOnly, searchQuery, selectedYear])
 
   useEffect(() => {
     const el = sentinelRef.current
@@ -183,8 +217,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     return groups
   }, [filteredPhotos, visibleCount])
 
-  const handleToggleSelect = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation()
+  const handleToggleSelect = (id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)
@@ -197,7 +230,9 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     e.stopPropagation()
     try {
       const res = await toggleFavorite(photo.id)
-      setPhotos((prev) => prev.map((p) => (p.id === photo.id ? res.data : p)))
+      setPhotos(prev => favoriteOnly && !res.data.favorite
+        ? prev.filter(p => p.id !== photo.id)
+        : prev.map(p => p.id === photo.id ? res.data : p))
     } catch (err) {
       console.error('Failed to toggle favorite:', err)
     }
@@ -229,6 +264,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
   }
 
   const handleCardClick = (photo: PhotoItem) => {
+    if (selectedIds.size) return handleToggleSelect(photo.id)
     const idx = filteredPhotos.findIndex((p) => p.id === photo.id)
     if (idx >= 0) setLightboxIndex(idx)
   }
@@ -269,13 +305,19 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
       <div className={styles.filterBar}>
         <div className={styles.searchRow}>
           <FaSearch color="var(--color-text-tertiary)" />
-          <input
+          <TextField
             type="text"
             placeholder="Search by filename or tag..."
             className={styles.searchInput}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
+          <Button
+            disabled={isLoading || !filteredPhotos.length}
+            onClick={() => setSelectedIds(allSelected ? new Set() : new Set(filteredPhotos.map(photo => photo.id)))}
+          >
+            {allSelected ? 'Deselect all' : 'Select all'} ({filteredPhotos.length})
+          </Button>
         </div>
 
         {availableYears.length > 0 && (
@@ -296,7 +338,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
             {sortedTags.map(([tag, count]) => {
               const active = selectedTag === tag
               return (
-                <button
+                <Button
                   key={tag}
                   className={`${styles.tagFilterPill} ${active ? styles.tagFilterPillActive : ''}`}
                   onClick={() => setSelectedTag(active ? null : tag)}
@@ -304,18 +346,18 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
                   <FaTag size={10} />
                   <span>{tag}</span>
                   <span className={styles.tagCount}>{count}</span>
-                </button>
+                </Button>
               )
             })}
             {selectedTag && (
-              <button
+              <Button
                 className={styles.tagFilterPill}
                 onClick={() => setSelectedTag(null)}
                 title="Clear tag filter"
               >
                 <FaTimes size={10} />
                 <span>Clear filter</span>
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -356,21 +398,22 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
                     />
 
                     <div className={styles.overlayTop}>
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => {}}
-                        onClick={(e) => handleToggleSelect(photo.id, e)}
-                        className={styles.checkbox}
-                        title="Select photo"
-                      />
-                      <button
+                      <span onClick={event => event.stopPropagation()}>
+                        <Checkbox
+                          checked={isSelected}
+                          onChange={() => handleToggleSelect(photo.id)}
+                          className={styles.checkbox}
+                          aria-label={`Select ${photo.filename}`}
+                          title="Select photo"
+                        />
+                      </span>
+                      <Button
                         className={`${styles.favBtn} ${photo.favorite ? styles.favBtnActive : ''}`}
                         onClick={(e) => handleToggleFavorite(photo, e)}
                         title="Toggle favorite"
                       >
                         {photo.favorite ? <FaHeart /> : <FaRegHeart />}
-                      </button>
+                      </Button>
                     </div>
 
                     {photo.mediaType === 'VIDEO' && (
@@ -418,22 +461,12 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
       {selectedIds.size > 0 && (
         <div className={styles.floatingBar}>
           <span className={styles.batchCount}>Selected: {selectedIds.size}</span>
-          <button className={styles.batchBtn} onClick={handleBatchDownload} title="Download selected photos as ZIP archive">
-            <FaDownload />
-            <span>Download ZIP</span>
-          </button>
-          <button className={styles.batchBtn} onClick={handleBatchAddTag}>
-            <FaTag />
-            <span>Add Tag</span>
-          </button>
-          <button className={styles.batchBtn} onClick={handleBatchDelete}>
-            <FaTrash />
-            <span>Delete</span>
-          </button>
-          <button className={styles.batchBtn} onClick={() => setSelectedIds(new Set())}>
-            <FaTimes />
-            <span>Clear</span>
-          </button>
+          <Button size="sm" variant="primary" icon={<FaDownload />} onClick={handleBatchDownload}>
+            {selectedIds.size > 1 ? 'Download ZIP' : 'Download'}
+          </Button>
+          <Button size="sm" icon={<FaTag />} onClick={handleBatchAddTag}>Add Tag</Button>
+          <Button size="sm" icon={<FaTrash />} onClick={handleBatchDelete}>Delete</Button>
+          <Button size="sm" icon={<FaTimes />} onClick={() => setSelectedIds(new Set())}>Clear</Button>
         </div>
       )}
 
