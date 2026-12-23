@@ -1,3 +1,4 @@
+import {useFileOperationResult} from '../hooks/useFileOperationResult'
 import client from '../../../api/client'
 import {reportClientError} from '../../../diagnostics/clientLogs'
 import {Button} from '../../../components/ui/Button'
@@ -14,6 +15,8 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
     onClose: () => void
     onUploaded: () => void
 }) {
+    const reportResult = useFileOperationResult()
+    const [folderUploaded, setFolderUploaded] = useState(0)
     const {showNotification} = useNotification()
     const [tab, setTab] = useState<'file' | 'folder'>('file')
     const [file, setFile] = useState<File | null>(null)
@@ -26,6 +29,7 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
     const fileInputRef = useRef<HTMLInputElement>(null)
     const folderInputRef = useRef<HTMLInputElement>(null)
 
+    const uploaded = tab === 'folder' ? folderUploaded : 0
     const isZip = file?.name.toLowerCase().endsWith('.zip') ?? false
 
     const doUpload = async (overwriteTrash: boolean = false) => {
@@ -37,8 +41,8 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
         setBusy(true)
         try {
             const fd = new FormData()
-            files.forEach((f) => fd.append('files', f))
-            await client.post('/files/upload', fd, {
+            files.slice(uploaded).forEach((f) => fd.append('files', f))
+            const response = await client.post('/files/upload', fd, {
                 params: {
                     path: currentPath,
                     description,
@@ -46,7 +50,7 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
                     overwriteTrash,
                 },
             })
-            showNotification('Uploaded successfully', 'success')
+            reportResult('Uploaded', files.length - uploaded, response, uploaded)
             setTrashConflictData(null)
             onUploaded()
             onClose()
@@ -59,10 +63,13 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
                 message: e?.message,
                 response: e?.response?.data,
             }, e?.response?.status && e.response.status < 500 ? 'WARN' : 'ERROR')
+            const completed = reportResult('Uploaded', files.length - uploaded, e, uploaded)
+            if (tab === 'folder' && completed && completed > uploaded) {
+                setFolderUploaded(completed)
+                onUploaded()
+            }
             if (e?.response?.status === 409 && e?.response?.data?.conflict) {
                 setTrashConflictData(e.response.data as TrashConflictData)
-            } else {
-                showNotification('Upload failed', 'error')
             }
         } finally {
             setBusy(false)
@@ -156,7 +163,7 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
                             /* @ts-expect-error webkitdirectory */
                             webkitdirectory=""
                             multiple
-                            onChange={(e) => setFolderFiles(e.target.files)}
+                            onChange={(e) => { setFolderFiles(e.target.files); setFolderUploaded(0) }}
                         />
                     </div>
                 </div>

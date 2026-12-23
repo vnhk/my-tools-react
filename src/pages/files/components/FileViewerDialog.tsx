@@ -67,7 +67,7 @@ export function FileViewerDialog({item, onClose, onUnlockNeeded}: {
             })
             setTextContent(editValue)
             setEditMode(false)
-            showNotification('Saved', 'success')
+            showNotification('Saved 1/1', 'success')
         } catch {
             showNotification('Save failed', 'error')
         } finally {

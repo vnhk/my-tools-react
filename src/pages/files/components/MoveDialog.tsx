@@ -1,3 +1,4 @@
+import {useFileOperationResult} from '../hooks/useFileOperationResult'
 import client from '../../../api/client'
 import {Button} from '../../../components/ui/Button'
 import {DynamicFormDialog} from '../../../components/ui/DynamicFormDialog'
@@ -11,6 +12,7 @@ import {dirPath, pathAtIndex, pathParts} from '../filePaths'
 export function MoveDialog({
                         items, currentPath, onClose, onMoved,
                     }: { items: FileItem[]; currentPath: string; onClose: () => void; onMoved: () => void }) {
+    const reportResult = useFileOperationResult()
     const {showNotification} = useNotification()
     const [browsePath, setBrowsePath] = useState('/')
     const [dirs, setDirs] = useState<FileItem[]>([])
@@ -37,12 +39,16 @@ export function MoveDialog({
         }
         setBusy(true)
         try {
-            await client.post(`/files/move`, {ids: items.map((i) => i.id)}, {params: {destPath: browsePath}})
-            showNotification('Moved successfully', 'success')
+            const response = await client.post(`/files/move`, {ids: items.map((i) => i.id)}, {params: {destPath: browsePath}})
+            reportResult('Moved', items.length, response)
             onMoved()
             onClose()
-        } catch {
-            showNotification('Move failed', 'error')
+        } catch (error) {
+            const completed = reportResult('Moved', items.length, error)
+            if (completed) {
+                onMoved()
+                onClose()
+            }
         } finally {
             setBusy(false)
         }

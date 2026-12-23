@@ -44,7 +44,17 @@
 }
 .breadcrumbSep { color: var(--color-text-tertiary); font-size: 12px; user-select: none; }
 
+.deleteList {
+  max-height: 35vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-left: var(--space-lg);
+  color: var(--color-text-secondary);
+}
+
 .toolbarActions {
+  max-width: 100%;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 6px;

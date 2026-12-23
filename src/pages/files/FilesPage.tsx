@@ -32,6 +32,7 @@ import {TrashView} from './TrashView'
 import {type FileItem, IMAGE_EXT, VIDEO_EXT, PDF_EXT, isTextFile, getViewerType} from './fileTypes'
 import {dirPath, pathParts, pathAtIndex} from './filePaths'
 import {createStreamUrl} from './fileStream'
+import {useFileOperationResult} from './hooks/useFileOperationResult'
 import {useSecureFileUrl} from './hooks/useSecureFileUrl'
 import {UploadDialog} from './components/UploadDialog'
 import {MoveDialog} from './components/MoveDialog'
@@ -89,7 +90,7 @@ function UnlockDialog({item, onClose, onUnlocked}: {
         setBusy(true)
         try {
             await client.post(`/files/${item.id}/unlock`, null, {params: {password}})
-            showNotification('File unlocked', 'success')
+            showNotification('File unlocked 1/1', 'success')
             onUnlocked()
         } catch (e) {
             const error = e as AxiosError;
@@ -140,7 +141,8 @@ export function FilesPage() {
     const [moveTarget, setMoveTarget] = useState<FileItem[] | null>(null)
     const [newFolderDialog, setNewFolderDialog] = useState(false)
     const [newFolderName, setNewFolderName] = useState('')
-    const [deleteTarget, setDeleteTarget] = useState<FileItem | null>(null)
+    const reportResult = useFileOperationResult()
+    const [deleteTargets, setDeleteTargets] = useState<FileItem[]>([])
     const [viewMode, setViewMode] = useState<'list' | 'grid'>(() =>
         (localStorage.getItem('filesViewMode') as 'list' | 'grid') ?? 'list'
     )
@@ -166,13 +168,17 @@ export function FilesPage() {
         loadTrashCount()
     }, [loadTrashCount])
 
-    const load = useCallback((p: string) => {
+    const load = useCallback((p: string, retryIds: string[] = []) => {
         setLoading(true)
         setSearch('')
         setSelected(new Set())
         client.get<FileItem[]>('/files', {params: {path: p}})
             .then((r) => {
-                setItems(r.data);
+                setItems(r.data)
+                if (retryIds.length) {
+                    const remaining = new Set(r.data.map(item => item.id))
+                    setSelected(new Set(retryIds.filter(id => remaining.has(id))))
+                }
                 setPath(p)
             })
             .catch(() => showNotification('Failed to load files', 'error'))
@@ -252,7 +258,7 @@ export function FilesPage() {
         })
     }
     const selectAll = () => {
-        if (selected.size === filtered.length) {
+        if (allSelected) {
             setSelected(new Set())
         } else {
             setSelected(new Set(filtered.map(i => i.id)))
@@ -264,7 +270,7 @@ export function FilesPage() {
         setSyncing(true)
         try {
             await client.post('/files/sync', null, {params: {path}})
-            showNotification('Directory synchronization complete', 'success')
+            showNotification('Directories synchronized 1/1', 'success')
             load(path)
         } catch {
             showNotification('Sync failed', 'error')
@@ -278,7 +284,7 @@ export function FilesPage() {
         if (!newFolderName.trim()) return
         try {
             await client.post('/files/folder', null, {params: {path, name: newFolderName.trim()}})
-            showNotification('Folder created', 'success')
+            showNotification('Folder created 1/1', 'success')
             setNewFolderDialog(false)
             setNewFolderName('')
             load(path)
@@ -289,15 +295,19 @@ export function FilesPage() {
 
     // Delete (moves to trash)
     const doDelete = async () => {
-        if (!deleteTarget) return
+        const ids = deleteTargets.map(item => item.id)
+        if (!ids.length) return
         try {
-            await client.delete(`/files/${deleteTarget.id}`)
-            showNotification('Moved to trash', 'success')
-            setDeleteTarget(null)
-            load(path)
+            const response = ids.length === 1
+                ? await client.delete<void>(`/files/${ids[0]}`)
+                : await client.post<{failedIds: string[]}>('/files/trash', ids)
+            const failed = response.data?.failedIds ?? []
+            reportResult('Moved to trash', ids.length, response)
+            setDeleteTargets([])
+            load(path, failed)
             loadTrashCount()
-        } catch {
-            showNotification('Delete failed', 'error')
+        } catch (error) {
+            reportResult('Moved to trash', ids.length, error)
         }
     }
 
@@ -313,7 +323,7 @@ export function FilesPage() {
         }
         try {
             await client.patch(`/files/${item.id}/rename`, null, {params: {name: renameValue.trim()}})
-            showNotification('Renamed', 'success')
+            showNotification('Renamed 1/1', 'success')
             load(path)
         } catch {
             showNotification('Rename failed', 'error')
@@ -374,7 +384,7 @@ export function FilesPage() {
         }
     }
 
-    const allSelected = filtered.length > 0 && selected.size === filtered.length
+    const allSelected = filtered.length > 0 && filtered.every(item => selected.has(item.id))
 
     function handleMoveOne(item: FileItem) {
         setMoveTarget([item])
@@ -455,6 +465,12 @@ export function FilesPage() {
                         <Button variant="secondary" onClick={handleMoveMultiple}>
                             <FaLongArrowAltRight/>
                             Move ({selected.size})
+                        </Button>
+                    )}
+                    {selected.size > 0 && (
+                        <Button variant="danger" icon={<FaTrash/>}
+                                onClick={() => setDeleteTargets(items.filter(item => selected.has(item.id)))}>
+                            Delete ({selected.size})
                         </Button>
                     )}
                     {path !== '/' && <Button variant="ghost" onClick={goUp}>↑ Up</Button>}
@@ -626,7 +642,7 @@ export function FilesPage() {
                                         <button
                                             className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
                                             title="Delete"
-                                            onClick={() => setDeleteTarget(item)}
+                                            onClick={() => setDeleteTargets([item])}
                                         ><FaTrash/>
                                         </button>
                                     </div>
@@ -744,19 +760,20 @@ export function FilesPage() {
             )}
 
             {/* Delete confirm dialog */}
-            {deleteTarget && (
-                <DynamicFormDialog open title="Delete" onClose={() => setDeleteTarget(null)} width="min(90vw,360px)"
-                        footer={
-                            <>
-                                <Button variant="ghost" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-                                <Button variant="danger" onClick={doDelete}>Delete</Button>
-                            </>
-                        }
-                >
-          <span style={{color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)'}}>
-            Delete <strong style={{color: 'var(--color-text-primary)'}}>{deleteTarget.filename}</strong>?
-              {deleteTarget.directory && ' This will delete all contents.'}
-          </span>
+            {deleteTargets.length > 0 && (
+                <DynamicFormDialog open title="Move to trash" onClose={() => setDeleteTargets([])}
+                    width="min(90vw, 460px)"
+                    footer={<>
+                        <Button variant="ghost" onClick={() => setDeleteTargets([])}>Cancel</Button>
+                        <Button variant="danger" onClick={doDelete}>Delete ({deleteTargets.length})</Button>
+                    </>}>
+                    <p>Move {deleteTargets.length === 1 ? 'this item' : `these ${deleteTargets.length} items`} to trash?</p>
+                    <ul className={styles.deleteList}>
+                        {deleteTargets.map(item => (
+                            <li key={item.id}>{item.directory && <FaFolder/>} {item.filename}</li>
+                        ))}
+                    </ul>
+                    {deleteTargets.some(item => item.directory) && <p>All folder contents will also move to trash.</p>}
                 </DynamicFormDialog>
             )}
 

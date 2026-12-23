@@ -1,3 +1,4 @@
+import { useFileOperationResult } from './hooks/useFileOperationResult'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
     FaArrowLeft,
@@ -98,6 +99,7 @@ interface TrashViewProps {
 
 export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
     const columnVisibility = useColumnVisibility('files-trash', TRASH_COLUMNS)
+    const reportResult = useFileOperationResult()
     const { showNotification } = useNotification()
     const [items, setItems] = useState<TrashItem[]>([])
     const [loading, setLoading] = useState(true)
@@ -155,56 +157,47 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
         setSelected(next)
     }
 
-    // Restore actions
     const doRestore = async (ids: string[]) => {
         setBusy(true)
         try {
-            await client.post('/files/trash/restore', ids)
-            showNotification(
-                ids.length === 1 ? 'Item restored successfully' : `${ids.length} items restored successfully`,
-                'success'
-            )
-            loadTrash()
-        } catch (e: any) {
-            if (e?.response?.status === 409) {
-                showNotification('Cannot restore: an active file with the same name already exists', 'error')
-            } else {
-                showNotification('Failed to restore item(s)', 'error')
+            const response = await client.post('/files/trash/restore', ids)
+            reportResult('Restored', ids.length, response)
+            await loadTrash()
+        } catch (error: any) {
+            const detail = error?.response?.status === 409 ? '. An active item with the same name already exists.' : ''
+            if (reportResult('Restored', ids.length, error, 0, detail)) await loadTrash()
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    const doPermanentDelete = async (itemsToDelete: TrashItem[]) => {
+        setBusy(true)
+        try {
+            const ids = itemsToDelete.map(item => item.id)
+            const response = await client.post('/files/trash/permanent', ids)
+            reportResult('Permanently deleted', ids.length, response)
+            setConfirmPermanent(null)
+            await loadTrash()
+        } catch (error) {
+            if (reportResult('Permanently deleted', itemsToDelete.length, error)) {
+                setConfirmPermanent(null)
+                await loadTrash()
             }
         } finally {
             setBusy(false)
         }
     }
 
-    // Permanent delete actions
-    const doPermanentDelete = async (itemsToDelete: TrashItem[]) => {
-        setBusy(true)
-        try {
-            const ids = itemsToDelete.map((it) => it.id)
-            await client.post('/files/trash/permanent', ids)
-            showNotification(
-                ids.length === 1 ? 'Item permanently deleted' : `${ids.length} items permanently deleted`,
-                'success'
-            )
-            setConfirmPermanent(null)
-            loadTrash()
-        } catch {
-            showNotification('Failed to permanently delete item(s)', 'error')
-        } finally {
-            setBusy(false)
-        }
-    }
-
-    // Empty trash
     const doEmptyTrash = async () => {
         setBusy(true)
         try {
-            await client.delete('/files/trash/empty')
-            showNotification('Trash emptied successfully', 'success')
+            const response = await client.delete('/files/trash/empty')
+            reportResult('Permanently deleted', items.length, response)
             setConfirmEmpty(false)
-            loadTrash()
-        } catch {
-            showNotification('Failed to empty trash', 'error')
+            await loadTrash()
+        } catch (error) {
+            reportResult('Permanently deleted', items.length, error)
         } finally {
             setBusy(false)
         }
