@@ -14,10 +14,13 @@ test('Plan rotation and rest days', () => {
   assert.equal(m.advance(m.advance(p)).date, '2027-01-05')
   assert.equal(m.move(p.days, 0, 1)[0].name, 'Rest')
 })
-test('Retry and detect stale journal updates', () => {
-  const a = { data: m.initial, revision: 1 }
-  assert.equal(m.reconcile(a, { ...a, revision: 2 }), 'synced')
-  assert.equal(m.reconcile(a, { data: { ...m.initial, exercises: [] }, revision: 2 }), 'conflict')
+test('Rebasing an offline edit preserves other records', () => {
+  const pending = enqueue(hydrate({ data: m.initial, revision: 0 }), { plans: [m.plan()] })
+  const remote = { data: { ...m.initial, goals: [m.goal()] }, revision: 1 }
+  const merged = rebase(remote, pending.queue)
+  assert.deepEqual(merged.data.goals, remote.data.goals)
+  assert.deepEqual(merged.data.plans, pending.data.plans)
+  assert.equal(merged.queue[0].operation, pending.queue[0].operation)
 })
 test('Log and correct a mobile set', () => {
   const w = m.start({ name: 'A', items: [m.target(m.starters[0])] })
@@ -99,4 +102,37 @@ test('Keep Body and Health routes accessible', () => {
   assert.equal(sections[currentSection('/cook-book/recipes/42')].name, 'Nutrition')
   assert.equal(sections[currentSection('/cook-book/workouts')].name, 'Fitness')
   assert.equal(new Set(sections.flatMap((g) => g.links.map((x) => x[0]))).size, 13)
+})
+
+import { acknowledge, enqueue, hydrate, rebase } from '../src/pages/cook-book/fitness/sync'
+test('Only the active session is sent when recording a set', () => {
+  const draft = m.start({ name: 'A', items: [m.target(m.starters[0])] })
+  const base = hydrate({
+    revision: 2,
+    data: { ...m.initial, sessions: [{ ...draft, id: crypto.randomUUID(), ended: 1 }] },
+  })
+  const first = enqueue(base, { draft })
+  const second = enqueue(first, { draft: { ...draft, notes: 'edit' } })
+  const third = enqueue(second, { draft: { ...draft, notes: 'corrected' } })
+  assert.equal(third.queue.length, 2)
+  assert.deepEqual(Object.keys(first.queue[0].changes), ['draft'])
+  assert.equal(third.queue[0].operation, first.queue[0].operation)
+  assert.equal(third.queue[1].changes.draft?.notes, 'corrected')
+  const synced = acknowledge(third, { revision: 3, operation: first.queue[0].operation })
+  assert.equal(synced.revision, 3)
+  assert.equal(synced.queue.length, 1)
+  assert.throws(() => acknowledge(synced, { revision: 3, operation: first.queue[0].operation }))
+})
+test('Finishing offline is atomic and survives a reload and rebase', () => {
+  const w = m.start(m.day())
+  const base = hydrate({ revision: 2, data: { ...m.initial, draft: w } })
+  const completed = { ...w, ended: Date.now() }
+  const pending = enqueue(base, { draft: null, sessions: [completed] })
+  const cached = hydrate(JSON.parse(JSON.stringify(pending)))
+  const server = { revision: 3, data: { ...base.data, checks: [m.check('2026-01-01')] } }
+  const merged = rebase(server, cached.queue)
+  assert.equal(merged.data.draft, null)
+  assert.equal(merged.data.checks.length, 1)
+  assert.equal(merged.data.sessions[0].id, w.id)
+  assert.deepEqual(enqueue(merged, { sessions: [] }).queue[1].changes.deletedSessions, [w.id])
 })

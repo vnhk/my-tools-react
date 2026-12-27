@@ -108,10 +108,6 @@ export function move<T>(items: T[], i: number, by: number) {
 export const timed = (x: Exercise) => x.mode === 'Duration' || x.mode === 'Cardio'
 export const weighted = (x: Exercise) => !timed(x) && x.mode !== 'Reps'
 export type Snapshot = { data: Journal; revision: number }
-export function reconcile(local: Snapshot, remote: Snapshot) {
-  if (JSON.stringify(local.data) === JSON.stringify(remote.data)) return 'synced'
-  return local.revision === remote.revision ? 'pending' : 'conflict'
-}
 export const efforts = ['Easy', 'Just right', 'Hard', 'Failure']
 export type Result = {
   km?: number
