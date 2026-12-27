@@ -41,3 +41,11 @@ test('Filter history and preserve templates', () => {
   assert.equal(m.history([w], w.date, w.date, 'bench', '').length, 0)
   assert.notEqual(m.start(w).id, w.id)
 })
+test('Exclude warmups from records and volume', () => {
+  let w = m.start({ name: 'A', items: [m.target(m.starters[0])] })
+  const r = { kg: 50, reps: 10, id: 'one', seconds: 0, effort: '' }
+  w = m.record(m.record(w, r), { ...r, id: 'two', kind: 'Warm-up', kg: 60 })
+  const stats = m.stats([w], m.starters[0], 10, 50)
+  assert.equal(stats.records[0].best, 50)
+  assert.equal(stats.points[0].volume, 500)
+})

@@ -96,7 +96,7 @@ export function reconcile(local: Snapshot, remote: Snapshot) {
   return local.revision === remote.revision ? 'pending' : 'conflict'
 }
 export const efforts = ['Easy', 'Just right', 'Hard', 'Failure']
-export type Result = { id: string; kg: number; reps: number; seconds: number; effort: string }
+export type Result = { kind?: string; id: string; kg: number; reps: number; seconds: number; effort: string }
 export function activity(t: Target) {
   return { ...t, id: crypto.randomUUID(), sets: [] as Result[], skipped: false }
 }
@@ -172,4 +172,47 @@ export function history(sessions: Session[], from: string, to: string, exercise:
         (!exercise || w.items.some((a) => a.x.id === exercise)),
     )
     .sort((a, b) => b.date.localeCompare(a.date) || b.started - a.started)
+}
+export function stats(sessions: Session[], x: Exercise, reps: number, kg: number) {
+  const points: { date: string; volume: number; best: number; atLoad: number; set: number; id: string }[] = []
+  const weekly = new Map<string, number>()
+  for (const w of sessions) {
+    let volume = 0,
+      best = -1,
+      atLoad = 0,
+      set = 0
+    for (const a of w.items) {
+      a.sets.forEach((r, i) => {
+        if (r.kind === 'Warm-up') return
+        const week = plus(w.date, -((new Date(w.date + 'T12:00:00').getDay() + 6) % 7))
+        const key = week + ' · ' + (a.x.muscle || 'Other')
+        weekly.set(key, (weekly.get(key) || 0) + 1)
+        if (a.x.id !== x.id || a.x.mode !== x.mode) return
+        if (weighted(x) && x.mode !== 'Assisted kg') volume += r.kg * r.reps
+        if (!weighted(x) || r.kg === kg) atLoad = Math.max(atLoad, r.reps)
+        const result = timed(x)
+          ? r.seconds
+          : !weighted(x)
+            ? r.reps
+            : x.mode === 'Assisted kg'
+              ? r.kg === kg
+                ? r.reps
+                : -1
+              : r.reps === reps
+                ? r.kg
+                : -1
+        if (result > best) {
+          best = result
+          set = i + 1
+        }
+      })
+    }
+    if (best >= 0 || volume || atLoad) points.push({ date: w.date, volume, best, atLoad, set, id: w.id })
+  }
+  const record = Math.max(-1, ...points.map((x) => x.best))
+  return {
+    points: points.reverse(),
+    records: points.filter((x) => x.best >= 0 && x.best === record),
+    weekly: Array.from(weekly),
+  }
 }

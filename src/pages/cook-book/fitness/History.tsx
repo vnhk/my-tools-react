@@ -146,7 +146,7 @@ export function History() {
       {list
         .filter((v) => !date || v.date === date)
         .map((v) => (
-          <article key={v.id} className={s.panel}>
+          <article id={v.id} key={v.id} className={s.panel}>
             <Link to={'/cook-book/diet?date=' + v.date}>Diet · {v.date}</Link>
             <Summary w={v} />
             <p>

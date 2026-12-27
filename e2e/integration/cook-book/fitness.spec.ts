@@ -71,3 +71,9 @@ test('Filter history and preserve templates', async ({ authedPage: page }) => {
   await page.getByText('Save workout').click()
   await expect(page.getByText(/300 kcal/).first()).toBeVisible()
 })
+test('Exclude warmups from records and volume', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/progress')
+  await expect(page.getByText('Weekly working sets')).toBeVisible()
+  await page.getByLabel('Record at reps').fill('7')
+  await expect(page.getByText(/Personal records/)).toBeVisible()
+})
