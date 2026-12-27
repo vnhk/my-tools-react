@@ -18,3 +18,10 @@ test('Retry and detect stale journal updates', () => {
   assert.equal(m.reconcile(a, { ...a, revision: 2 }), 'synced')
   assert.equal(m.reconcile(a, { data: { ...m.initial, exercises: [] }, revision: 2 }), 'conflict')
 })
+test('Log and correct a mobile set', () => {
+  const w = m.start({ name: 'A', items: [m.target(m.starters[0])] })
+  const r = { id: 'a', kg: 52.5, reps: 9, seconds: 0, effort: 'Hard' }
+  const log = m.record(m.record(w, r), { ...r, reps: 8 })
+  assert.deepEqual(log.items[0].sets, [{ ...r, reps: 8 }])
+  assert.equal(w.items[0].sets.length, 0)
+})

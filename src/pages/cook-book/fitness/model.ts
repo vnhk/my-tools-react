@@ -38,7 +38,13 @@ export function matches(x: Exercise, q = '', equipment = '', muscle = '', favori
     (!favorites || x.favorite)
   )
 }
-export const initial = { exercises: starters, plans: [] as Plan[], activePlan: '', draft: null as Day | null }
+export const initial = {
+  exercises: starters,
+  plans: [] as Plan[],
+  activePlan: '',
+  draft: null as Session | null,
+  sessions: [] as Session[],
+}
 export type Journal = typeof initial
 export function upsert<T extends { id: string }>(list: T[], item: T) {
   return list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item]
@@ -88,4 +94,41 @@ export type Snapshot = { data: Journal; revision: number }
 export function reconcile(local: Snapshot, remote: Snapshot) {
   if (JSON.stringify(local.data) === JSON.stringify(remote.data)) return 'synced'
   return local.revision === remote.revision ? 'pending' : 'conflict'
+}
+export const efforts = ['Easy', 'Just right', 'Hard', 'Failure']
+export type Result = { id: string; kg: number; reps: number; seconds: number; effort: string }
+export function activity(t: Target) {
+  return { ...t, id: crypto.randomUUID(), sets: [] as Result[], skipped: false }
+}
+export type Activity = ReturnType<typeof activity>
+export function start(d: Day) {
+  return {
+    id: crypto.randomUUID(),
+    name: d.name,
+    date: today(),
+    started: Date.now(),
+    ended: 0,
+    index: 0,
+    items: d.items.map(activity),
+    kcal: '',
+    notes: '',
+  }
+}
+export type Session = ReturnType<typeof start>
+export function record(w: Session, r: Result) {
+  const items = w.items.map((a, i) => (i === w.index ? { ...a, sets: upsert(a.sets, r) } : a))
+  const a = items[w.index]
+  const next = items.findIndex((v, i) => i > w.index && !v.skipped && v.sets.length < v.count)
+  return { ...w, items, index: a.sets.length >= a.count && next >= 0 ? next : w.index }
+}
+export function previous(sessions: Session[], x: Exercise) {
+  return (
+    [...sessions]
+      .sort((a, b) => b.ended - a.ended)
+      .flatMap((w) => w.items)
+      .find((v) => v.x.id === x.id && v.x.mode === x.mode && v.sets.length)?.sets ?? []
+  )
+}
+export function resultText(x: Exercise, r: Result) {
+  return [timed(x) ? r.seconds + ' s' : (weighted(x) ? r.kg + ' kg × ' : '') + r.reps, r.effort].join(' ')
 }

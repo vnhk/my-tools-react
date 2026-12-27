@@ -27,3 +27,23 @@ test('Retry and detect stale journal updates', async ({ authedPage: page }) => {
   await page.context().setOffline(false)
   await expect(page.getByText('Synced')).toBeVisible()
 })
+test('Log and correct a mobile set', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/workouts')
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.getByText('Start empty workout').click()
+  await page.getByText('Add Bench press', { exact: true }).click()
+  for (const [n, e] of [
+    [10, 'Easy'],
+    [9, 'Just right'],
+    [8, 'Hard'],
+  ] as const) {
+    await page.getByLabel('Reps', { exact: true }).fill(String(n))
+    await page.getByText(e, { exact: true }).click()
+  }
+  await page.getByText(/^Edit 2 ·/).click()
+  await page.getByLabel('Reps', { exact: true }).fill('7')
+  await page.getByText('Save correction').click()
+  await page.getByText('Finish', { exact: true }).click()
+  await page.getByText('Confirm finish').click()
+  await expect(page.getByText(/7 Just right/)).toBeVisible()
+})

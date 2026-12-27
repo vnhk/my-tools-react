@@ -1,5 +1,270 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  activity,
+  advance,
+  day,
+  efforts,
+  move,
+  previous,
+  record,
+  Result,
+  resultText,
+  Session,
+  start,
+  target,
+  timed,
+  upsert,
+  weighted,
+} from './model'
 import { useJournal } from './Journal'
+import { Exercises } from './Exercises'
+import { Button, Field, s } from './ui'
+export function Summary({ w }: { w: Session }) {
+  return (
+    <section className={s.stack}>
+      <h3>
+        {w.name} · {Math.round(((w.ended || Date.now()) - w.started) / 60000)} min
+      </h3>
+      {w.items.map((a) => (
+        <div key={a.id}>
+          <strong>{a.x.name}</strong> · {a.skipped ? 'Skipped' : a.count + ' planned'}
+          <p>{a.sets.map((r) => resultText(a.x, r)).join(' · ') || 'No sets recorded'}</p>
+        </div>
+      ))}
+    </section>
+  )
+}
 export function Workouts() {
-  const { data } = useJournal()
-  return <h2>{data.draft ? 'Resume ' + data.draft.name : 'Workouts'}</h2>
+  const { data, save } = useJournal()
+  const { draft: w, sessions } = data
+  const [picker, pick] = useState(''),
+    [review, show] = useState(false)
+  const [editing, edit] = useState<Result>()
+  const p = data.plans.find((x) => x.id === data.activePlan)
+  const last = sessions[sessions.length - 1]
+  if (!w)
+    return (
+      <div className={s.stack}>
+        <h2>Workouts</h2>
+        {p && (
+          <Button
+            variant="primary"
+            onClick={() =>
+              save({
+                draft: p.days[p.index].items.length ? start(p.days[p.index]) : null,
+                plans: upsert(data.plans, advance(p)),
+              })
+            }
+          >
+            {p.days[p.index].items.length ? 'Start' : 'Rest'} {p.days[p.index].name} · {p.date}
+          </Button>
+        )}
+        <Button onClick={() => save({ draft: start(day('Free workout')) })}>Start empty workout</Button>
+        <Link to="/cook-book/plans">Training plans</Link>
+        {last && (
+          <>
+            <Summary w={last} />
+            <Button onClick={() => save({ draft: start(last) })}>Repeat workout</Button>
+          </>
+        )}
+      </div>
+    )
+  const set = (patch: Partial<Session>) => save({ draft: { ...w, ...patch } })
+  const a = w.items[w.index]
+  const change = (v: typeof a) => set({ items: upsert(w.items, v) })
+  if (review)
+    return (
+      <div className={s.stack}>
+        <Summary w={w} />
+        <Field label="Active calories (optional)" type="number" value={w.kcal} on={(kcal) => set({ kcal })} />
+        <Field label="Workout notes" value={w.notes} on={(notes) => set({ notes })} />
+        <Button
+          variant="primary"
+          disabled={+w.kcal < 0}
+          onClick={async () => {
+            if (await save({ draft: null, sessions: upsert(sessions, { ...w, ended: Date.now() }) }))
+              show(false)
+          }}
+        >
+          Confirm finish
+        </Button>
+        <Button onClick={() => show(false)}>Back to workout</Button>
+      </div>
+    )
+  if (picker || !a)
+    return (
+      <>
+        <Exercises
+          choose={(x) => {
+            const items = [...w.items]
+            const index = picker === 'replace' ? w.index : items.length
+            items[index] = activity(target(x))
+            set({ items, index })
+            pick('')
+          }}
+        />
+        <Button onClick={() => (a ? pick('') : save({ draft: null }))}>Cancel</Button>
+      </>
+    )
+  const prev = previous(sessions, a.x)
+  const suggestion = prev[a.sets.length] ?? a.sets[a.sets.length - 1]
+  const jump = (index: number) => {
+    edit(undefined)
+    set({ index })
+  }
+  return (
+    <div className={s.stack}>
+      <div className={s.row}>
+        <h2>{w.name}</h2>
+        <Button onClick={() => show(true)}>Finish</Button>
+      </div>
+      <div className={s.row}>
+        {w.items.map((v, i) => (
+          <Button key={v.id} aria-pressed={i === w.index} onClick={() => jump(i)}>
+            {i + 1} · {v.x.name}
+          </Button>
+        ))}
+      </div>
+      <div className={s.split}>
+        <section className={s.stack}>
+          <h2>{a.x.name}</h2>
+          <p>
+            {a.x.instructions} {a.x.notes} {a.notes}
+          </p>
+          <strong>
+            Target · {a.count} × {timed(a.x) ? a.seconds + ' s' : a.min + '–' + a.max + ' reps'}{' '}
+            {weighted(a.x) ? a.kg + ' kg' : ''}
+          </strong>
+          <p>Previous · {prev.map((r) => resultText(a.x, r)).join(' · ') || 'First session'}</p>
+          <SetEntry
+            key={a.id + ':' + (editing?.id ?? a.sets.length)}
+            w={w}
+            initial={
+              editing ?? {
+                id: crypto.randomUUID(),
+                reps: suggestion?.reps ?? a.max,
+                kg: suggestion?.kg ?? a.kg,
+                seconds: suggestion?.seconds ?? a.seconds,
+                effort: '',
+              }
+            }
+            submit={(r) => {
+              edit(undefined)
+              return save({ draft: record(w, r) })
+            }}
+          />
+          {editing && <Button onClick={() => edit(undefined)}>Cancel edit</Button>}
+        </section>
+        <section className={s.stack}>
+          <h3>Recorded sets</h3>
+          {a.sets.map((r, i) => (
+            <Button key={r.id} onClick={() => edit(r)}>
+              Edit {i + 1} · {resultText(a.x, r)}
+            </Button>
+          ))}
+          <Button
+            disabled={!a.sets.length}
+            onClick={() => {
+              edit(undefined)
+              change({ ...a, sets: a.sets.slice(0, -1) })
+            }}
+          >
+            Undo last set
+          </Button>
+          <Field label="Exercise notes" value={a.notes} on={(notes) => change({ ...a, notes })} />
+          <div className={s.row}>
+            <Button onClick={() => pick('add')}>Add exercise</Button>
+            <Button disabled={!!a.sets.length} onClick={() => pick('replace')}>
+              Replace
+            </Button>
+            <Button
+              onClick={() => {
+                edit(undefined)
+                set({
+                  items: upsert(w.items, { ...a, skipped: !a.skipped }),
+                  index: (w.index + 1) % w.items.length,
+                })
+              }}
+            >
+              {a.skipped ? 'Restore' : 'Skip'}
+            </Button>
+            {[-1, 1].map((n) => (
+              <Button
+                key={n}
+                disabled={!w.items[w.index + n]}
+                onClick={() => set({ items: move(w.items, w.index, n), index: w.index + n })}
+              >
+                {n < 0 ? 'Earlier' : 'Later'}
+              </Button>
+            ))}
+          </div>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              if (confirm('Discard workout?')) {
+                edit(undefined)
+                save({ draft: null })
+              }
+            }}
+          >
+            Discard workout
+          </Button>
+        </section>
+      </div>
+    </div>
+  )
+}
+function SetEntry({
+  w,
+  initial,
+  submit,
+}: {
+  w: Session
+  initial: Result
+  submit: (r: Result) => Promise<boolean>
+}) {
+  const [r, set] = useState(initial)
+  const a = w.items[w.index]
+  const i = a.sets.findIndex((v) => v.id === r.id)
+  const invalid = timed(a.x) ? r.seconds <= 0 : r.kg < 0 || r.reps < 1 || !Number.isInteger(r.reps)
+  return (
+    <div className={s.stack}>
+      <h3>{i >= 0 ? 'Edit set ' + (i + 1) : 'Set ' + (a.sets.length + 1)}</h3>
+      {(['kg', 'reps', 'seconds'] as const).map(
+        (k) =>
+          (k === 'kg' ? weighted(a.x) : k === 'seconds' ? timed(a.x) : !timed(a.x)) && (
+            <div key={k} className={s.step}>
+              <Button aria-label={'Decrease ' + k} onClick={() => set({ ...r, [k]: Math.max(0, r[k] - 1) })}>
+                −
+              </Button>
+              <Field
+                label={k === 'kg' ? a.x.mode + ' (kg)' : k === 'reps' ? 'Reps' : 'Seconds'}
+                type="number"
+                value={r[k]}
+                on={(v) => set({ ...r, [k]: +v })}
+              />
+              <Button aria-label={'Increase ' + k} onClick={() => set({ ...r, [k]: r[k] + 1 })}>
+                +
+              </Button>
+            </div>
+          ),
+      )}
+      <div className={s.effort}>
+        {efforts.map((e) => (
+          <Button
+            key={e}
+            disabled={invalid}
+            aria-pressed={r.effort === e}
+            onClick={() => submit({ ...r, effort: e })}
+          >
+            {e}
+          </Button>
+        ))}
+      </div>
+      <Button disabled={invalid} variant="primary" onClick={() => submit(r)}>
+        {i >= 0 ? 'Save correction' : 'Save set'}
+      </Button>
+    </div>
+  )
 }

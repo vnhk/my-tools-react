@@ -78,3 +78,32 @@
     flex: auto;
   }
 }
+.step {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  align-items: end;
+  gap: 8px;
+}
+.step input {
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: bold;
+}
+.effort {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.effort button {
+  min-height: 54px;
+  border-bottom: 3px solid var(--color-info);
+}
+.effort button:nth-child(2) {
+  border-color: var(--color-success);
+}
+.effort button:nth-child(3) {
+  border-color: var(--color-warning);
+}
+.effort button:last-child {
+  border-color: var(--color-danger);
+}

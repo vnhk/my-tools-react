@@ -1,9 +1,12 @@
+import { start } from './model'
+import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { advance, day, move, plan, Plan, target, Target, timed, upsert, weighted } from './model'
 import { Exercises } from './Exercises'
 import { useJournal } from './Journal'
 import { Button, Field, s } from './ui'
 export function Plans() {
+  const navigate = useNavigate()
   const {
     data: { plans, activePlan, draft },
     save,
@@ -42,12 +45,17 @@ export function Plans() {
                 {x.days.map((d, j) => (
                   <Button
                     key={j}
-                    onClick={() =>
-                      save({
-                        draft: structuredClone(d),
-                        plans: j === x.index ? upsert(plans, advance(x)) : plans,
-                      })
-                    }
+                    disabled={!!draft}
+                    onClick={async () => {
+                      if (
+                        (await save({
+                          draft: d.items.length ? start(d) : null,
+                          plans: j === x.index ? upsert(plans, advance(x)) : plans,
+                        })) &&
+                        d.items.length
+                      )
+                        navigate('/cook-book/workouts')
+                    }}
                   >
                     {d.items.length ? 'Start ' : 'Rest · '}
                     {d.name}
