@@ -1,3 +1,4 @@
+import {Goals} from "./pages/cook-book/fitness/Goals"
 import {Health} from "./pages/cook-book/fitness/Health"
 import {Progress} from "./pages/cook-book/fitness/Progress"
 import {History} from "./pages/cook-book/fitness/History"
@@ -379,6 +380,7 @@ export default function App() {
                   <Route path="history" element={<Fitness><History /></Fitness>} />
                   <Route path="progress" element={<Fitness><Progress /></Fitness>} />
                   <Route path="health" element={<Fitness><Health /></Fitness>} />
+                  <Route path="goals" element={<Fitness><Goals /></Fitness>} />
                   <Route path="exercises" element={<Fitness><Exercises /></Fitness>} />
                   <Route path="diet" element={<DietPage />} />
                   <Route

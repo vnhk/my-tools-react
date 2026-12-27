@@ -48,6 +48,7 @@ export const initial = {
   draft: null as Session | null,
   sessions: [] as Session[],
   checks: [] as Check[],
+  goals: [] as Goal[],
 }
 export type Journal = typeof initial
 export function upsert<T extends { id: string }>(list: T[], item: T) {
@@ -294,3 +295,36 @@ export function progression(t: Target, results: Result[]) {
 }
 export const speed = (r: Result) =>
   r.km && r.km > 0 && r.seconds > 0 ? ((3600 * r.km) / r.seconds).toFixed(1) + ' km/h' : ''
+export const directions = ['Lose weight', 'Gain weight', 'Maintain weight']
+export function goal() {
+  return {
+    id: crypto.randomUUID(),
+    direction: directions[0],
+    start: today(),
+    end: '',
+    base: '',
+    target: '',
+    upper: '',
+    status: 'Active',
+  }
+}
+export type Goal = ReturnType<typeof goal>
+export function validGoal(g: Goal) {
+  return (
+    !!g.start &&
+    (!g.end || g.end >= g.start) &&
+    +g.base > 0 &&
+    +g.target > 0 &&
+    (g.direction === directions[2]
+      ? +g.upper >= +g.target
+      : g.direction === directions[0]
+        ? +g.target < +g.base
+        : +g.target > +g.base)
+  )
+}
+export function updateGoals(goals: Goal[], g: Goal) {
+  return upsert(
+    goals.map((x) => (g.status === 'Active' && x.status === 'Active' ? { ...x, status: 'Paused' } : x)),
+    g,
+  )
+}

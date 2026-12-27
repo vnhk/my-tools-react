@@ -13,6 +13,7 @@ export function DietTraining({ day }: { day: DietDayDto }) {
   const source = day.activityKcal == null ? 'Workouts' : day.activitySource || 'Manual'
   return (
     <div className={s.line}>
+      <Link to="/cook-book/goals">Weight goals</Link>
       <Link to={'/cook-book/health?date=' + day.date}>Check in</Link>
       <div>
         <strong>
@@ -44,7 +45,7 @@ export function TrainingWeek() {
   const week = sessions.filter((w) => w.date >= plus(today(), -6) && w.date <= today())
   return (
     <p>
-      Last 7 days · {week.length} workouts ·{' '}
+      <Link to="/cook-book/goals">Weight goals</Link> · Last 7 days · {week.length} workouts ·{' '}
       {Math.round(week.reduce((n, w) => n + w.ended - w.started, 0) / 60000)} min
     </p>
   )

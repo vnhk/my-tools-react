@@ -10,6 +10,7 @@ export function Health() {
   return (
     <div className={s.stack}>
       <h2>Daily check-in</h2>
+      <Link to="/cook-book/goals">Weight goals</Link>
       <Field label="Check-in date" value={date} type="date" on={set} />
       {date && <Daily key={date} date={date} />}
     </div>

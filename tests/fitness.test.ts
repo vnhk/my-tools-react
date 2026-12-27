@@ -78,3 +78,12 @@ test('Calculate speed only with distance and time', () => {
   assert.equal(m.speed(r), '10.0 km/h')
   assert.equal(m.speed({ ...r, seconds: 0 }), '')
 })
+test('Validate weight direction and one active goal', () => {
+  const a = { ...m.goal(), base: '85', target: '78' }
+  assert.ok(m.validGoal(a))
+  const b = { ...m.goal(), base: '65', target: '70', direction: 'Gain weight' }
+  assert.ok(m.validGoal(b))
+  assert.equal(m.updateGoals([a], b)[0].status, 'Paused')
+  assert.ok(!m.validGoal({ ...b, target: '60' }))
+  assert.ok(m.validGoal({ ...b, direction: 'Maintain weight', upper: '71' }))
+})
