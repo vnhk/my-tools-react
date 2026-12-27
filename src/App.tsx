@@ -1,3 +1,5 @@
+import {Fitness} from "./pages/cook-book/fitness/Journal"
+import {Exercises} from "./pages/cook-book/fitness/Exercises"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { RequireAuth } from "./auth/RequireAuth";
@@ -253,7 +255,7 @@ const cards: HomePageCard[] = [
 const NAV_ITEMS: NavItem[] = [
   { path: "/home", label: "Home", icon: <FaHome /> },
   { path: "/pocket", label: "Pocket", icon: <FaFolder /> },
-  { path: "/cook-book", label: "Cook Book", icon: <FaBook /> },
+  { path: "/cook-book", label: "Body & Health", icon: <FaBook /> },
   { path: "/ebook", label: "Ebook", icon: <FaBookOpen /> },
   { path: "/english", label: "English", icon: <FaMicrophone /> },
   { path: "/spanish", label: "Spanish", icon: <FaFlag /> },
@@ -367,6 +369,7 @@ export default function App() {
                   <Route path="search" element={<FridgeSearchPage />} />
                   <Route path="shopping-cart" element={<ShoppingCartPage />} />
                   <Route path="ingredients" element={<IngredientsPage />} />
+                  <Route path="exercises" element={<Fitness><Exercises /></Fitness>} />
                   <Route path="diet" element={<DietPage />} />
                   <Route
                     path="diet-dashboard"
