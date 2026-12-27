@@ -3,6 +3,7 @@ import {Outlet} from 'react-router-dom'
 import {TabNav} from '../../components/layout/TabNav'
 
 const TABS = [
+    {path: '/cook-book/workouts', label: 'Workouts'},
     {path: '/cook-book/plans', label: 'Plans'},
     {path: '/cook-book/exercises', label: 'Exercises'},
     {path: '/cook-book/recipes', label: 'Recipes', icon: FaBook},

@@ -1,3 +1,4 @@
+import {OfflineWorkout} from '../pages/cook-book/fitness/OfflineWorkout'
 import {Navigate, Outlet} from 'react-router-dom'
 import {Button} from '../components/ui/Button'
 import styles from './RequireAuth.module.css'
@@ -10,6 +11,7 @@ export function RequireAuth() {
         return null
 
     if (connectionError && !user) {
+        if (!navigator.onLine && location.pathname === '/cook-book/workouts') return <OfflineWorkout/>
         return (
             <div className={styles.connectionError} role="alert">
                 <h1>Cannot connect to the server</h1>

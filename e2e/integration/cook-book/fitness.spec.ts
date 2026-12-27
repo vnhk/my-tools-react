@@ -18,3 +18,12 @@ test('Plan rotation and rest days', async ({ authedPage: page }) => {
   await page.getByText('Save plan').click()
   await expect(page.getByText('Start Day A').first()).toBeVisible()
 })
+test('Retry and detect stale journal updates', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/exercises')
+  await expect(page.getByText('Synced')).toBeVisible()
+  await page.context().setOffline(true)
+  await page.getByLabel('Favorite Bench press').click()
+  await expect(page.getByText('Offline', { exact: true })).toBeVisible()
+  await page.context().setOffline(false)
+  await expect(page.getByText('Synced')).toBeVisible()
+})

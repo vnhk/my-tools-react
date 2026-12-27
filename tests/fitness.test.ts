@@ -13,3 +13,8 @@ test('Plan rotation and rest days', () => {
   assert.equal(m.advance(m.advance(p)).date, '2027-01-05')
   assert.equal(m.move(p.days, 0, 1)[0].name, 'Rest')
 })
+test('Retry and detect stale journal updates', () => {
+  const a = { data: m.initial, revision: 1 }
+  assert.equal(m.reconcile(a, { ...a, revision: 2 }), 'synced')
+  assert.equal(m.reconcile(a, { data: { ...m.initial, exercises: [] }, revision: 2 }), 'conflict')
+})
