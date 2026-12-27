@@ -169,6 +169,7 @@ export function Plans() {
                     <Field key={k} label={label} type="number" value={t[k]} on={(v) => set({ [k]: +v })} />
                   )
                 })}
+                <Field label="Superset group" value={t.group || ''} on={(group) => set({ group })} />
                 <Field label="Notes" value={t.notes} on={(notes) => set({ notes })} />
               </div>
             </div>

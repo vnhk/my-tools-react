@@ -22,7 +22,7 @@ import {
 } from './model'
 import { useJournal } from './Journal'
 import { Exercises } from './Exercises'
-import { Button, Field, s } from './ui'
+import { Button, Field, Pick, s } from './ui'
 export function Summary({ w }: { w: Session }) {
   return (
     <section className={s.stack}>
@@ -189,6 +189,7 @@ export function Workouts() {
           >
             Undo last set
           </Button>
+          <Field label="Superset group" value={a.group || ''} on={(group) => change({ ...a, group })} />
           <Field label="Exercise notes" value={a.notes} on={(notes) => change({ ...a, notes })} />
           <div className={s.row}>
             <Button onClick={() => pick('add')}>Add exercise</Button>
@@ -267,6 +268,26 @@ function SetEntry({
             </div>
           ),
       )}
+      <details>
+        <summary>Set type and advanced effort</summary>
+        <Pick
+          label="Set type"
+          value={r.kind || 'Working'}
+          options={['Working', 'Warm-up', 'Drop']}
+          on={(kind) => set({ ...r, kind })}
+        />
+        <Pick
+          label="Effort rating"
+          options={[
+            'Unrated',
+            ...efforts,
+            ...Array.from({ length: 11 }, (_, n) => 'RIR ' + n),
+            ...Array.from({ length: 10 }, (_, n) => 'RPE ' + (n + 1)),
+          ]}
+          value={r.effort || 'Unrated'}
+          on={(effort) => set({ ...r, effort: effort === 'Unrated' ? '' : effort })}
+        />
+      </details>
       <div className={s.effort}>
         {efforts.map((e) => (
           <Button

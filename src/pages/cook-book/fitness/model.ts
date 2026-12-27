@@ -58,7 +58,7 @@ export function plus(date: string, n: number) {
   return today(d)
 }
 export function target(x: Exercise) {
-  return { x, count: 3, min: 8, max: 10, kg: 0, seconds: 60, rest: x.rest, notes: '' }
+  return { x, group: '', count: 3, min: 8, max: 10, kg: 0, seconds: 60, rest: x.rest, notes: '' }
 }
 export type Target = ReturnType<typeof target>
 export function day(name = 'Day A') {
@@ -123,13 +123,17 @@ export type Session = ReturnType<typeof start>
 export function record(w: Session, r: Result) {
   const items = w.items.map((a, i) => (i === w.index ? { ...a, sets: upsert(a.sets, r) } : a))
   const a = items[w.index]
-  const next = items.findIndex((v, i) => i > w.index && !v.skipped && v.sets.length < v.count)
-  if (w.items[w.index].sets.some((v) => v.id === r.id)) return { ...w, items }
+  if (w.items[w.index].sets.some((v) => v.id === r.id) || r.kind === 'Warm-up') return { ...w, items }
+  const count = (v: Activity) => v.sets.filter((set) => set.kind !== 'Warm-up').length
+  const unfinished = (v: Activity) => !v.skipped && count(v) < v.count
+  const group = a.group ? items.filter((v) => v.group === a.group && unfinished(v)) : []
+  const behind = group.find((v) => count(v) < count(a))
+  const next = behind ?? group[0] ?? (unfinished(a) ? a : items.find(unfinished))
   return {
     ...w,
     items,
-    deadline: w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0,
-    index: a.sets.length >= a.count && next >= 0 ? next : w.index,
+    index: next ? items.indexOf(next) : w.index,
+    deadline: !behind && w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0,
   }
 }
 export function previous(sessions: Session[], x: Exercise) {
@@ -141,7 +145,13 @@ export function previous(sessions: Session[], x: Exercise) {
   )
 }
 export function resultText(x: Exercise, r: Result) {
-  return [timed(x) ? r.seconds + ' s' : (weighted(x) ? r.kg + ' kg × ' : '') + r.reps, r.effort].join(' ')
+  return [
+    r.kind && r.kind !== 'Working' ? r.kind : '',
+    timed(x) ? r.seconds + ' s' : (weighted(x) ? r.kg + ' kg × ' : '') + r.reps,
+    r.effort,
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 export const remaining = (deadline: number, now = Date.now()) =>
   Math.max(0, Math.ceil((deadline - now) / 1000))

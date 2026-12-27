@@ -54,3 +54,15 @@ test('Check-in preserves zero and optional fields', () => {
   assert.ok(m.validCheck({ ...c, soreness: '0' }))
   assert.ok(!m.validCheck({ ...c, sleep: '25' }))
 })
+test('Alternate supersets and rest after each round', () => {
+  let w = m.start({ name: 'A', items: m.starters.slice(0, 2).map((x) => ({ ...m.target(x), group: 'A' })) })
+  for (let i = 0; i < 6; i++) {
+    w = m.record(w, { id: String(i), effort: 'RIR 2', kg: 40, reps: 9, seconds: 0 })
+    assert.equal(w.deadline > 0, i % 2 === 1)
+  }
+  assert.deepEqual(
+    w.items.map((v) => v.sets.length),
+    [3, 3],
+  )
+  assert.equal(m.record(w, w.items[1].sets[0]).items[1].sets.length, 3)
+})
