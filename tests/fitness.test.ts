@@ -66,3 +66,10 @@ test('Alternate supersets and rest after each round', () => {
   )
   assert.equal(m.record(w, w.items[1].sets[0]).items[1].sets.length, 3)
 })
+test('Progress only after complete comparable sets', () => {
+  const t = { ...m.target(m.starters[0]), increment: 2.5 }
+  const r = { kg: 50, reps: 10, id: 'one', seconds: 0, effort: 'Hard' }
+  assert.equal(m.progression(t, [r, r, r])?.kg, 52.5)
+  assert.equal(m.progression(t, [r, r, { ...r, reps: 8 }])?.kg, 50)
+  assert.equal(m.progression(t, [r, r, { ...r, effort: 'RPE 8' }]), undefined)
+})

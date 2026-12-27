@@ -58,7 +58,19 @@ export function plus(date: string, n: number) {
   return today(d)
 }
 export function target(x: Exercise) {
-  return { x, group: '', count: 3, min: 8, max: 10, kg: 0, seconds: 60, rest: x.rest, notes: '' }
+  return {
+    x,
+    increment: 0,
+    limit: 'Hard',
+    group: '',
+    count: 3,
+    min: 8,
+    max: 10,
+    kg: 0,
+    seconds: 60,
+    rest: x.rest,
+    notes: '',
+  }
 }
 export type Target = ReturnType<typeof target>
 export function day(name = 'Day A') {
@@ -99,7 +111,7 @@ export function reconcile(local: Snapshot, remote: Snapshot) {
 export const efforts = ['Easy', 'Just right', 'Hard', 'Failure']
 export type Result = { kind?: string; id: string; kg: number; reps: number; seconds: number; effort: string }
 export function activity(t: Target) {
-  return { ...t, id: crypto.randomUUID(), sets: [] as Result[], skipped: false }
+  return { ...t, decision: '', id: crypto.randomUUID(), sets: [] as Result[], skipped: false }
 }
 export type Activity = ReturnType<typeof activity>
 export function start(d: Day, planName = '') {
@@ -247,4 +259,21 @@ export function validCheck(c: Check) {
     (!c.waist || +c.waist > 0) &&
     c.measurements.every((m) => m.name.trim() && +m.cm > 0)
   )
+}
+export function progression(t: Target, results: Result[]) {
+  if (!t.increment || t.increment < 0 || !weighted(t.x) || t.x.mode === 'Assisted kg') return
+  const sets = results.filter((r) => !r.kind || r.kind === 'Working')
+  if (sets.length !== t.count || sets.some((r) => r.kg !== sets[0].kg || !efforts.includes(r.effort))) return
+  const remaining = sets.reduce((n, r) => n + Math.max(0, t.max - r.reps), 0)
+  const hard = sets.some((r) => efforts.indexOf(r.effort) > efforts.indexOf(t.limit))
+  const kg = sets[0].kg + (hard || remaining ? 0 : t.increment)
+  return {
+    kg,
+    reason: hard
+      ? 'Above effort limit'
+      : remaining
+        ? remaining + ' reps to reach target'
+        : 'All working sets reached target',
+    sets: sets.map((r) => r.reps + ' ' + r.effort).join(', '),
+  }
 }

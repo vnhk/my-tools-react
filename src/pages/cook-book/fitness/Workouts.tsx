@@ -1,3 +1,4 @@
+import { Suggestion } from './Suggestion'
 import { CreditPreview } from './DietTraining'
 import { today } from './model'
 import { Rest } from './Rest'
@@ -154,14 +155,15 @@ export function Workouts() {
             {weighted(a.x) ? a.kg + ' kg' : ''}
           </strong>
           <p>Previous · {prev.map((r) => resultText(a.x, r)).join(' · ') || 'First session'}</p>
+          <Suggestion key={a.id} a={a} prev={prev} change={change} />
           <SetEntry
-            key={a.id + ':' + (editing?.id ?? a.sets.length)}
+            key={a.id + a.decision + ':' + (editing?.id ?? a.sets.length)}
             w={w}
             initial={
               editing ?? {
                 id: crypto.randomUUID(),
                 reps: suggestion?.reps ?? a.max,
-                kg: suggestion?.kg ?? a.kg,
+                kg: a.decision === 'accepted' ? a.kg : (suggestion?.kg ?? a.kg),
                 seconds: suggestion?.seconds ?? a.seconds,
                 effort: '',
               }

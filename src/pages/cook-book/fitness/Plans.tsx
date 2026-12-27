@@ -1,10 +1,10 @@
-import { start } from './model'
+import { start, efforts } from './model'
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { advance, day, move, plan, Plan, target, Target, timed, upsert, weighted } from './model'
 import { Exercises } from './Exercises'
 import { useJournal } from './Journal'
-import { Button, Field, s } from './ui'
+import { Button, Field, Pick, s } from './ui'
 export function Plans() {
   const navigate = useNavigate()
   const {
@@ -169,6 +169,22 @@ export function Plans() {
                     <Field key={k} label={label} type="number" value={t[k]} on={(v) => set({ [k]: +v })} />
                   )
                 })}
+                {weighted(t.x) && t.x.mode !== 'Assisted kg' && (
+                  <>
+                    <Field
+                      label="Progression step (kg, 0 disables)"
+                      value={t.increment ?? 0}
+                      type="number"
+                      on={(v) => set({ increment: Math.max(0, +v) })}
+                    />
+                    <Pick
+                      label="Maximum effort"
+                      options={efforts}
+                      value={t.limit || 'Hard'}
+                      on={(limit) => set({ limit })}
+                    />
+                  </>
+                )}
                 <Field label="Superset group" value={t.group || ''} on={(group) => set({ group })} />
                 <Field label="Notes" value={t.notes} on={(notes) => set({ notes })} />
               </div>

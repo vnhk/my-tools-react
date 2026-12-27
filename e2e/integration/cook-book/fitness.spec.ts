@@ -95,3 +95,11 @@ test('Alternate supersets and rest after each round', async ({ authedPage: page 
   page.once('dialog', (d) => d.accept())
   await page.getByText('Discard workout').click()
 })
+test('Progress only after complete comparable sets', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/plans')
+  await page.getByText('New plan').click()
+  await page.getByText('Add exercise', { exact: true }).click()
+  await page.getByText('Add Bench press', { exact: true }).click()
+  await page.getByLabel(/Progression step/).fill('2.5')
+  await expect(page.getByLabel(/Progression step/)).toHaveValue('2.5')
+})
