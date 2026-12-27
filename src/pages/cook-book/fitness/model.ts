@@ -107,6 +107,9 @@ export function start(d: Day) {
     name: d.name,
     date: today(),
     started: Date.now(),
+    deadline: 0,
+    autoRest: true,
+    buzz: false,
     ended: 0,
     index: 0,
     items: d.items.map(activity),
@@ -119,7 +122,13 @@ export function record(w: Session, r: Result) {
   const items = w.items.map((a, i) => (i === w.index ? { ...a, sets: upsert(a.sets, r) } : a))
   const a = items[w.index]
   const next = items.findIndex((v, i) => i > w.index && !v.skipped && v.sets.length < v.count)
-  return { ...w, items, index: a.sets.length >= a.count && next >= 0 ? next : w.index }
+  if (w.items[w.index].sets.some((v) => v.id === r.id)) return { ...w, items }
+  return {
+    ...w,
+    items,
+    deadline: w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0,
+    index: a.sets.length >= a.count && next >= 0 ? next : w.index,
+  }
 }
 export function previous(sessions: Session[], x: Exercise) {
   return (
@@ -132,3 +141,5 @@ export function previous(sessions: Session[], x: Exercise) {
 export function resultText(x: Exercise, r: Result) {
   return [timed(x) ? r.seconds + ' s' : (weighted(x) ? r.kg + ' kg × ' : '') + r.reps, r.effort].join(' ')
 }
+export const remaining = (deadline: number, now = Date.now()) =>
+  Math.max(0, Math.ceil((deadline - now) / 1000))

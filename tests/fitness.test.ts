@@ -25,3 +25,7 @@ test('Log and correct a mobile set', () => {
   assert.deepEqual(log.items[0].sets, [{ ...r, reps: 8 }])
   assert.equal(w.items[0].sets.length, 0)
 })
+test('Rest timer uses a wall clock deadline', () => {
+  assert.equal(m.remaining(90000, 500), 90)
+  assert.equal(m.remaining(90000, 120000), 0)
+})

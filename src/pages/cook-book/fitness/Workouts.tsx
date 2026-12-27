@@ -1,3 +1,4 @@
+import { Rest } from './Rest'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -129,6 +130,7 @@ export function Workouts() {
       <div className={s.split}>
         <section className={s.stack}>
           <h2>{a.x.name}</h2>
+          <Rest w={w} set={set} />
           <p>
             {a.x.instructions} {a.x.notes} {a.notes}
           </p>
@@ -167,7 +169,7 @@ export function Workouts() {
             disabled={!a.sets.length}
             onClick={() => {
               edit(undefined)
-              change({ ...a, sets: a.sets.slice(0, -1) })
+              set({ deadline: 0, items: upsert(w.items, { ...a, sets: a.sets.slice(0, -1) }) })
             }}
           >
             Undo last set
