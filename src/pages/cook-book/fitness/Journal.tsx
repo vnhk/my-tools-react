@@ -33,6 +33,11 @@ export function JournalProvider({ children }: { children: ReactNode }) {
       const pending = () => localStorage.getItem(keyName + ':pending')
       function display(value: Snapshot) {
         current.current = { ...value, data: { ...initial, ...value.data } }
+        const existing = current.current.data.exercises
+        current.current.data.exercises = [
+          ...existing,
+          ...initial.exercises.filter((x) => !existing.some((v) => v.id === x.id)),
+        ]
         set(current.current)
       }
       const cached = pending() || localStorage.getItem(keyName)

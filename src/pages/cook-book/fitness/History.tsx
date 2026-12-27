@@ -47,6 +47,17 @@ export function History() {
                       on={(v) => patch({ kg: +v })}
                     />
                   )}
+                  {timed(a.x) && (
+                    <>
+                      <Field
+                        label="Distance (km)"
+                        value={r.km ?? ''}
+                        type="number"
+                        on={(v) => patch({ km: v ? Math.max(0, +v) : undefined })}
+                      />
+                      <Field label="Route name" value={r.route || ''} on={(route) => patch({ route })} />
+                    </>
+                  )}
                   {timed(a.x) ? (
                     <Field
                       label="Seconds"

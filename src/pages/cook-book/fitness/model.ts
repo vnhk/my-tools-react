@@ -1,4 +1,4 @@
-export const modes = ['Weight + reps', 'Reps', 'Added kg', 'Assisted kg', 'Duration']
+export const modes = ['Weight + reps', 'Reps', 'Added kg', 'Assisted kg', 'Duration', 'Cardio']
 export function exercise(
   name = '',
   muscle = '',
@@ -27,6 +27,9 @@ export const starters = [
   exercise('Deadlift', 'Back', 'Barbell', modes[0], 'deadlift'),
   exercise('Push-up', 'Chest', 'Bodyweight', 'Reps', 'push'),
   exercise('Pull-up', 'Back', 'Bar', 'Added kg', 'pull'),
+  ...['Running', 'Cycling', 'Walking', 'Mobility'].map((name) =>
+    exercise(name, 'Full body', 'Outdoor', 'Cardio', 'cardio-' + name),
+  ),
   exercise('Plank', 'Core', 'Bodyweight', 'Duration', 'plank'),
 ]
 export function matches(x: Exercise, q = '', equipment = '', muscle = '', favorites = false) {
@@ -63,7 +66,7 @@ export function target(x: Exercise) {
     increment: 0,
     limit: 'Hard',
     group: '',
-    count: 3,
+    count: x.mode === 'Cardio' ? 1 : 3,
     min: 8,
     max: 10,
     kg: 0,
@@ -101,7 +104,7 @@ export function move<T>(items: T[], i: number, by: number) {
   copy.splice(i + by, 0, ...copy.splice(i, 1))
   return copy
 }
-export const timed = (x: Exercise) => x.mode === 'Duration'
+export const timed = (x: Exercise) => x.mode === 'Duration' || x.mode === 'Cardio'
 export const weighted = (x: Exercise) => !timed(x) && x.mode !== 'Reps'
 export type Snapshot = { data: Journal; revision: number }
 export function reconcile(local: Snapshot, remote: Snapshot) {
@@ -109,7 +112,16 @@ export function reconcile(local: Snapshot, remote: Snapshot) {
   return local.revision === remote.revision ? 'pending' : 'conflict'
 }
 export const efforts = ['Easy', 'Just right', 'Hard', 'Failure']
-export type Result = { kind?: string; id: string; kg: number; reps: number; seconds: number; effort: string }
+export type Result = {
+  km?: number
+  route?: string
+  kind?: string
+  id: string
+  kg: number
+  reps: number
+  seconds: number
+  effort: string
+}
 export function activity(t: Target) {
   return { ...t, decision: '', id: crypto.randomUUID(), sets: [] as Result[], skipped: false }
 }
@@ -160,6 +172,9 @@ export function resultText(x: Exercise, r: Result) {
   return [
     r.kind && r.kind !== 'Working' ? r.kind : '',
     timed(x) ? r.seconds + ' s' : (weighted(x) ? r.kg + ' kg × ' : '') + r.reps,
+    r.route,
+    r.km ? r.km + ' km' : '',
+    speed(r),
     r.effort,
   ]
     .filter(Boolean)
@@ -277,3 +292,5 @@ export function progression(t: Target, results: Result[]) {
     sets: sets.map((r) => r.reps + ' ' + r.effort).join(', '),
   }
 }
+export const speed = (r: Result) =>
+  r.km && r.km > 0 && r.seconds > 0 ? ((3600 * r.km) / r.seconds).toFixed(1) + ' km/h' : ''

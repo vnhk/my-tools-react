@@ -1,3 +1,4 @@
+import { Cardio } from './Cardio'
 import { Suggestion } from './Suggestion'
 import { CreditPreview } from './DietTraining'
 import { today } from './model'
@@ -164,7 +165,8 @@ export function Workouts() {
                 id: crypto.randomUUID(),
                 reps: suggestion?.reps ?? a.max,
                 kg: a.decision === 'accepted' ? a.kg : (suggestion?.kg ?? a.kg),
-                seconds: suggestion?.seconds ?? a.seconds,
+                seconds: a.x.mode === 'Cardio' ? 0 : (suggestion?.seconds ?? a.seconds),
+                route: suggestion?.route,
                 effort: '',
               }
             }
@@ -247,7 +249,9 @@ function SetEntry({
   const [r, set] = useState(initial)
   const a = w.items[w.index]
   const i = a.sets.findIndex((v) => v.id === r.id)
-  const invalid = timed(a.x) ? r.seconds <= 0 : r.kg < 0 || r.reps < 1 || !Number.isInteger(r.reps)
+  const invalid = timed(a.x)
+    ? r.seconds <= 0 || (r.km ?? 0) < 0
+    : r.kg < 0 || r.reps < 1 || !Number.isInteger(r.reps)
   return (
     <div className={s.stack}>
       <h3>{i >= 0 ? 'Edit set ' + (i + 1) : 'Set ' + (a.sets.length + 1)}</h3>
@@ -270,6 +274,7 @@ function SetEntry({
             </div>
           ),
       )}
+      {timed(a.x) && <Cardio r={r} set={set} />}
       <details>
         <summary>Set type and advanced effort</summary>
         <Pick

@@ -73,3 +73,8 @@ test('Progress only after complete comparable sets', () => {
   assert.equal(m.progression(t, [r, r, { ...r, reps: 8 }])?.kg, 50)
   assert.equal(m.progression(t, [r, r, { ...r, effort: 'RPE 8' }]), undefined)
 })
+test('Calculate speed only with distance and time', () => {
+  const r = { kg: 0, reps: 0, id: 'a', effort: '', km: 5, seconds: 1800 }
+  assert.equal(m.speed(r), '10.0 km/h')
+  assert.equal(m.speed({ ...r, seconds: 0 }), '')
+})
