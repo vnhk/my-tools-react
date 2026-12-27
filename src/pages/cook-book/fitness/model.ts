@@ -123,14 +123,16 @@ export function activity(t: Target) {
   return { ...t, decision: '', id: crypto.randomUUID(), sets: [] as Result[], skipped: false }
 }
 export type Activity = ReturnType<typeof activity>
-export function start(d: Day, planName = '') {
+export function start(d: Day, planName = '', planId = '', date = today()) {
   return {
     id: crypto.randomUUID(),
     name: d.name,
     planName,
-    date: today(),
+    planId,
+    date,
     started: Date.now(),
     deadline: 0,
+    lastSetId: '',
     autoRest: true,
     buzz: false,
     ended: 0,
@@ -144,12 +146,18 @@ export type Session = ReturnType<typeof start>
 export function record(w: Session, r: Result) {
   const items = w.items.map((a, i) => (i === w.index ? { ...a, sets: upsert(a.sets, r) } : a))
   const a = items[w.index]
-  if (w.items[w.index].sets.some((v) => v.id === r.id) || r.kind === 'Warm-up') return { ...w, items }
+  if (w.items[w.index].sets.some((v) => v.id === r.id)) return { ...w, items }
+  w = { ...w, lastSetId: r.id }
+  if (r.kind === 'Warm-up')
+    return { ...w, items, deadline: w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0 }
   const count = (v: Activity) => v.sets.filter((set) => set.kind !== 'Warm-up').length
   const unfinished = (v: Activity) => !v.skipped && count(v) < v.count
   const group = a.group ? items.filter((v) => v.group === a.group && unfinished(v)) : []
   const behind = group.find((v) => count(v) < count(a))
-  const next = behind ?? group[0] ?? (unfinished(a) ? a : items.find(unfinished))
+  const next =
+    behind ??
+    group[0] ??
+    (unfinished(a) ? a : (items.slice(w.index + 1).find(unfinished) ?? items.find(unfinished)))
   return {
     ...w,
     items,
@@ -157,10 +165,11 @@ export function record(w: Session, r: Result) {
     deadline: !behind && w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0,
   }
 }
-export function previous(sessions: Session[], x: Exercise) {
+export function previous(sessions: Session[], x: Exercise, date = today()) {
   return (
-    [...sessions]
-      .sort((a, b) => b.ended - a.ended)
+    sessions
+      .filter((w) => w.ended > 0 && w.date <= date)
+      .sort((a, b) => b.date.localeCompare(a.date) || b.ended - a.ended)
       .flatMap((w) => w.items)
       .find((v) => v.x.id === x.id && v.x.mode === x.mode && v.sets.length)?.sets ?? []
   )
@@ -203,19 +212,19 @@ export function history(sessions: Session[], from: string, to: string, exercise:
       (w) =>
         w.date >= from &&
         w.date <= to &&
-        (!planName || w.planName === planName) &&
+        (!planName || (w.planId || w.planName) === planName) &&
         (!exercise || w.items.some((a) => a.x.id === exercise)),
     )
     .sort((a, b) => b.date.localeCompare(a.date) || b.started - a.started)
 }
 export function stats(sessions: Session[], x: Exercise, reps: number, kg: number) {
-  const points: { date: string; volume: number; best: number; atLoad: number; set: number; id: string }[] = []
+  const points: { date: string; volume: number; best: number; atLoad: number; id: string }[] = []
+  const candidates: { id: string; date: string; set: number; best: number; anchor: string }[] = []
   const weekly = new Map<string, number>()
   for (const w of sessions) {
     let volume = 0,
       best = -1,
-      atLoad = 0,
-      set = 0
+      atLoad = 0
     for (const a of w.items) {
       a.sets.forEach((r, i) => {
         if (r.kind === 'Warm-up') return
@@ -236,18 +245,24 @@ export function stats(sessions: Session[], x: Exercise, reps: number, kg: number
               : r.reps === reps
                 ? r.kg
                 : -1
-        if (result > best) {
-          best = result
-          set = i + 1
+        if (result >= 0) {
+          best = Math.max(best, result)
+          candidates.push({
+            id: w.id,
+            date: w.date,
+            best: result,
+            set: i + 1,
+            anchor: setAnchor(w.id, a.id, r.id),
+          })
         }
       })
     }
-    if (best >= 0 || volume || atLoad) points.push({ date: w.date, volume, best, atLoad, set, id: w.id })
+    if (best >= 0 || volume || atLoad) points.push({ date: w.date, volume, best, atLoad, id: w.id })
   }
   const record = Math.max(-1, ...points.map((x) => x.best))
   return {
     points: points.reverse(),
-    records: points.filter((x) => x.best >= 0 && x.best === record),
+    records: candidates.filter((x) => x.best === record),
     weekly: Array.from(weekly),
   }
 }
@@ -273,9 +288,20 @@ export function validCheck(c: Check) {
   )
 }
 export function progression(t: Target, results: Result[]) {
-  if (!t.increment || t.increment < 0 || !weighted(t.x) || t.x.mode === 'Assisted kg') return
+  if (
+    !t.increment ||
+    t.increment < 0 ||
+    !efforts.includes(t.limit) ||
+    !weighted(t.x) ||
+    t.x.mode === 'Assisted kg'
+  )
+    return
   const sets = results.filter((r) => !r.kind || r.kind === 'Working')
-  if (sets.length !== t.count || sets.some((r) => r.kg !== sets[0].kg || !efforts.includes(r.effort))) return
+  if (
+    sets.length !== t.count ||
+    sets.some((r) => r.kg !== sets[0].kg || r.reps <= 0 || !efforts.includes(r.effort))
+  )
+    return
   const remaining = sets.reduce((n, r) => n + Math.max(0, t.max - r.reps), 0)
   const hard = sets.some((r) => efforts.indexOf(r.effort) > efforts.indexOf(t.limit))
   const kg = sets[0].kg + (hard || remaining ? 0 : t.increment)
@@ -336,4 +362,45 @@ export function goalProgress(g: Goal, kg: number) {
     percent: Math.min(100, Math.max(0, Math.round(100 * fraction))),
     reached: fraction >= 1,
   }
+}
+
+export function setAnchor(session: string, activity: string, set: string) {
+  return ['set', session, activity, set].join('-')
+}
+
+export function comparableExercises(journal: Journal) {
+  const versions = new Map<string, Exercise>()
+  for (const x of [...journal.exercises, ...journal.sessions.flatMap((w) => w.items.map((a) => a.x))]) {
+    const key = x.id + '|' + x.mode
+    if (!versions.has(key)) versions.set(key, x)
+  }
+  return [...versions].map(([value, x]) => ({
+    value,
+    x,
+    label: x.name + ' · ' + x.mode + ' · ' + x.equipment,
+  }))
+}
+
+export function routes(sessions: Session[], exercise: Exercise) {
+  const names = sessions
+    .filter((w) => w.ended > 0)
+    .flatMap((w) =>
+      w.items
+        .filter((a) => a.x.id === exercise.id && a.x.mode === exercise.mode)
+        .flatMap((a) => a.sets.map((r) => r.route?.trim()).filter((r): r is string => !!r)),
+    )
+  return [...new Set(names)]
+}
+
+export function sessionForPlan(p: Plan, index = p.index, date = today()) {
+  const d = p.days[index]
+  return d?.items.length ? start(d, p.name, p.id, date) : null
+}
+
+export function undoSet(w: Session): Session {
+  const owner = w.items.findIndex((a) => a.sets.some((r) => r.id === w.lastSetId))
+  const index = owner < 0 ? w.index : owner
+  const a = w.items[index]
+  const sets = owner < 0 ? a.sets.slice(0, -1) : a.sets.filter((r) => r.id !== w.lastSetId)
+  return { ...w, index, deadline: 0, lastSetId: '', items: upsert(w.items, { ...a, sets }) }
 }

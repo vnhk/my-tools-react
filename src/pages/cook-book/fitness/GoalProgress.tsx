@@ -28,11 +28,13 @@ export function GoalProgress({ date = today(), refresh }: { date?: string; refre
           <div className={s.row}>
             <strong>{latest ? latest.kg + ' kg · ' + latest.date : 'No weigh-in since start'}</strong>
             {p.percent !== null && <span>{p.percent}%</span>}
-            {p.reached
-              ? p.percent === null
-                ? 'In range'
-                : 'Goal reached'
-              : p.remaining.toFixed(1) + ' kg remaining'}
+            {!latest && p.percent === null
+              ? 'Log a weight to compare with your range'
+              : p.reached
+                ? p.percent === null
+                  ? 'In range'
+                  : 'Goal reached'
+                : p.remaining.toFixed(1) + ' kg remaining'}
           </div>
         </>
       )}

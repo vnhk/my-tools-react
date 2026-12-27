@@ -1,8 +1,10 @@
+import { useJournal } from './useJournal'
 import { useEffect, useState } from 'react'
-import { Result, speed } from './model'
-import { Button, Field } from './ui'
+import { Exercise, Result, speed, routes } from './model'
+import { Button, Field, Pick } from './ui'
 import s from './fitness.module.css'
-export function Cardio({ r, set }: { r: Result; set: (r: Result) => void }) {
+export function Cardio({ r, set, exercise }: { exercise: Exercise; r: Result; set: (r: Result) => void }) {
+  const names = routes(useJournal().data.sessions, exercise)
   const [since, start] = useState(0)
   useEffect(() => {
     if (!since) return
@@ -38,6 +40,14 @@ export function Cardio({ r, set }: { r: Result; set: (r: Result) => void }) {
         value={r.km ?? ''}
         on={(v) => set({ ...r, km: v ? +v : undefined })}
       />
+      {!!names.length && (
+        <Pick
+          label="Repeat route"
+          options={names}
+          value={r.route || ''}
+          on={(route) => set({ ...r, route })}
+        />
+      )}
       <Field label="Route name" value={r.route || ''} on={(route) => set({ ...r, route })} />
     </section>
   )

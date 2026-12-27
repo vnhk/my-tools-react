@@ -1,3 +1,5 @@
+import { recoverySeries } from '../src/pages/cook-book/fitness/recovery'
+import { acknowledge, enqueue, hydrate, rebase } from '../src/pages/cook-book/fitness/sync'
 import { currentSection, sections } from '../src/pages/cook-book/fitness/navigation'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -104,7 +106,6 @@ test('Keep Body and Health routes accessible', () => {
   assert.equal(new Set(sections.flatMap((g) => g.links.map((x) => x[0]))).size, 13)
 })
 
-import { acknowledge, enqueue, hydrate, rebase } from '../src/pages/cook-book/fitness/sync'
 test('Only the active session is sent when recording a set', () => {
   const draft = m.start({ name: 'A', items: [m.target(m.starters[0])] })
   const base = hydrate({
@@ -135,4 +136,88 @@ test('Finishing offline is atomic and survives a reload and rebase', () => {
   assert.equal(merged.data.checks.length, 1)
   assert.equal(merged.data.sessions[0].id, w.id)
   assert.deepEqual(enqueue(merged, { sessions: [] }).queue[1].changes.deletedSessions, [w.id])
+})
+test('Start on the selected Diet date and keep the original plan isolated', () => {
+  const template = {
+    ...m.plan(),
+    name: 'A',
+    date: '2026-03-29',
+    days: [{ name: 'Upper', items: [m.target(m.starters[0])] }, m.day('Rest')],
+  }
+  const w = m.sessionForPlan(template, 0, template.date)!
+  assert.equal(w.date, '2026-03-29')
+  assert.equal(w.planId, template.id)
+  assert.equal(m.sessionForPlan(template, 1), null)
+  const first = m.record(w, { id: 'set', kg: 45, reps: 9, seconds: 0, effort: 'Hard' })
+  assert.equal(template.days[0].items[0].kg, 0)
+  assert.equal(first.items[0].sets.length, 1)
+  assert.equal(m.history([first], w.date, w.date, '', template.id).length, 1)
+  assert.equal(m.scheduled(template, '2026-03-30').name, 'Rest')
+})
+test('Undo after automatic advance restores the right exercise and clears the deadline', () => {
+  const w = m.start({ name: 'A', items: m.starters.slice(0, 2).map((x) => ({ ...m.target(x), count: 1 })) })
+  const logged = m.record(w, { id: 'set', kg: 45, reps: 10, seconds: 0, effort: 'Hard' })
+  assert.equal(logged.index, 1)
+  assert.ok(logged.deadline > 0)
+  const undo = m.undoSet(JSON.parse(JSON.stringify(logged)))
+  assert.equal(undo.index, 0)
+  assert.equal(undo.deadline, 0)
+  assert.equal(undo.items[0].sets.length, 0)
+})
+test('A skipped movement does not hold up the round or disable rest', () => {
+  const w = m.start({
+    name: 'A',
+    items: m.starters.slice(0, 2).map((x) => ({ ...m.target(x), group: 'pair' })),
+  })
+  w.items[1].skipped = true
+  const r = { id: 'a', kg: 40, seconds: 0, reps: 8, effort: 'RPE 8' }
+  const log = m.record(w, r)
+  assert.ok(log.deadline > 0)
+  assert.equal(log.index, 0)
+  assert.equal(m.record(log, { ...r, reps: 9 }).deadline, log.deadline)
+  assert.equal(m.record({ ...w, autoRest: false }, r).deadline, 0)
+})
+test('Keep ties and link to individual source sets after an exercise changes mode', () => {
+  const w = m.start({ name: 'A', items: [m.target(m.starters[0])] })
+  const r = { id: 'a', kg: 42.5, reps: 8, seconds: 0, effort: 'Easy' }
+  const log = { ...m.record(m.record(w, r), { ...r, id: 'b' }), ended: 1 }
+  const alternate = { ...m.starters[0], mode: 'Assisted kg' }
+  const journal = { ...m.initial, exercises: [alternate], sessions: [log] }
+  const results = m.stats([log], m.starters[0], 8, 42.5)
+  assert.equal(results.records.length, 2)
+  assert.notEqual(results.records[0].anchor, results.records[1].anchor)
+  assert.equal(m.stats([log], alternate, 8, 42.5).records.length, 0)
+  assert.equal(m.comparableExercises(journal).filter((v) => v.x.id === alternate.id).length, 2)
+})
+test('Only completed comparable routes and prior sessions are suggested', () => {
+  const run = m.starters.find((x) => x.name === 'Running')!
+  const w = m.start({ name: 'Run', items: [m.target(run)] })
+  const done = {
+    ...m.record(w, { id: 'r', seconds: 1200, reps: 0, kg: 0, km: 3, route: 'Park', effort: '' }),
+    ended: 1,
+    date: '2026-08-03',
+  }
+  assert.deepEqual(m.routes([done, done], run), ['Park'])
+  assert.deepEqual(m.routes([done], m.starters[0]), [])
+  assert.deepEqual(m.previous([done], run, '2026-08-02'), [])
+  assert.equal(m.previous([done], run, '2026-08-04')[0].route, 'Park')
+})
+test('Diet credits follow multiple workouts, a meal, deletion and manual override', () => {
+  const a = { ...m.start(m.day()), kcal: '300', ended: 1 }
+  const b = { ...m.start(m.day()), kcal: '100', ended: 1 }
+  const credit = m.activityCredit(null, 'Manual', m.burned([a, b, { ...b, ended: 0 }], a.date), 75)
+  assert.equal(2000 + credit - 1500, 800)
+  assert.equal(2000 + credit - 1700, 600)
+  assert.equal(2000 + m.activityCredit(null, 'Manual', m.burned([a], a.date), 75) - 1700, 525)
+  assert.equal(m.activityCredit(600, 'Manual', 400, 50), 300)
+  assert.equal(m.activityCredit(600, 'Workouts', 400, 50), 200)
+})
+test('Recovery includes training-only days and distinguishes missing measurements', () => {
+  const c = { ...m.check('2026-01-01'), soreness: '0' }
+  const w = { ...m.start(m.day()), ended: 1, date: '2026-01-02' }
+  const rows = recoverySeries([c], [w], '2026-01-01', '2026-01-02')
+  assert.equal(rows.length, 2)
+  assert.equal(rows[0].soreness, '0')
+  assert.equal(rows[1].soreness, '')
+  assert.equal(rows[1].training, 1)
 })

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { recoverySeries } from './recovery'
+import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
 import { dietApi, DietChartDataDto } from '../../../api/cookBook'
@@ -20,6 +21,7 @@ export function Health() {
 function Daily({ date }: { date: string }) {
   const { data, save } = useJournal()
   const [c, set] = useState(data.checks.find((v) => v.id === date) ?? check(date))
+  const dirty = useRef(false)
   const [kg, weight] = useState(''),
     [msg, message] = useState('')
   useEffect(() => {
@@ -27,7 +29,7 @@ function Daily({ date }: { date: string }) {
     dietApi
       .weights(date, date)
       .then((r) => {
-        if (active) weight(String(r.data[0]?.kg ?? ''))
+        if (active && !dirty.current) weight(String(r.data[0]?.kg ?? ''))
       })
       .catch(() => message('Unable to load weight'))
     return () => {
@@ -37,7 +39,15 @@ function Daily({ date }: { date: string }) {
   return (
     <section className={s.stack}>
       <div className={s.grid}>
-        <Field label="Weight (kg)" type="number" value={kg} on={weight} />
+        <Field
+          label="Weight (kg)"
+          type="number"
+          value={kg}
+          on={(v) => {
+            dirty.current = true
+            weight(v)
+          }}
+        />
         {(
           [
             ['sleep', 'Sleep (hours)'],
@@ -83,7 +93,7 @@ function Daily({ date }: { date: string }) {
           disabled={!validCheck(c) || (!!kg && +kg <= 0)}
           onClick={async () => {
             try {
-              if (kg) await dietApi.weigh(date, +kg)
+              if (kg && dirty.current) await dietApi.weigh(date, +kg)
               if (await save({ checks: upsert(data.checks, c) })) message('Check-in saved')
             } catch {
               message('Could not save weight. Retry when connected.')
@@ -98,21 +108,11 @@ function Daily({ date }: { date: string }) {
     </section>
   )
 }
-export function Recovery({ chart }: { chart?: DietChartDataDto }) {
+export function Recovery({ chart, from, to }: { chart?: DietChartDataDto; from: string; to: string }) {
   const { data } = useJournal()
   const [shown, toggle] = useState(['sleep', 'energy', 'training'])
-  const points = data.checks
-    .map((c) => {
-      const i = chart?.labels.indexOf(c.id) ?? -1
-      return {
-        ...c,
-        training: data.sessions.filter((w) => w.date === c.id).length,
-        calories: chart?.consumedKcal[i] ?? null,
-        ...Object.fromEntries(c.measurements.map((m) => [m.name + ' (cm)', +m.cm])),
-      }
-    })
-    .sort((a, b) => a.id.localeCompare(b.id))
-  if (!points.length) return null
+  const points = recoverySeries(data.checks, data.sessions, from, to, chart)
+  if (!data.checks.length || !points.length) return null
   return (
     <section className={s.stack}>
       <h3>Recovery trends</h3>
@@ -124,7 +124,7 @@ export function Recovery({ chart }: { chart?: DietChartDataDto }) {
             'soreness',
             'waist',
             'training',
-            'calories',
+            ...(chart ? ['calories'] : []),
             ...data.checks.flatMap((c) => c.measurements.map((m) => m.name + ' (cm)')),
           ]),
         ].map((k) => (

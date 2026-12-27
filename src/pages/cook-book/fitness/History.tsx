@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { efforts, history, plus, scheduled, Session, start, timed, today, upsert, weighted } from './model'
 import { useJournal } from './useJournal'
@@ -10,18 +10,26 @@ export function History() {
   const { data, save } = useJournal()
   const navigate = useNavigate()
   const [date, select] = useState(new URLSearchParams(location.search).get('date') || '')
-  const [from, setFrom] = useState(date || plus(today(), -27)),
-    [to, setTo] = useState(date || today())
+  const [from, setFrom] = useState(date || plus(today(), -20)),
+    [to, setTo] = useState(date || plus(today(), 7))
   const [exercise, choose] = useState('All'),
     [plan, filter] = useState('All')
   const [w, edit] = useState<Session>()
-  const p = data.plans.find((x) => x.id === data.activePlan)
+  const p = data.plans.find((x) => x.id === (plan === 'All' ? data.activePlan : plan))
+  const plans = new Map(data.plans.map((x) => [String(x.id), x.name]))
+  data.sessions.forEach((w) => {
+    if (w.planName && !plans.has(w.planId || w.planName)) plans.set(w.planId || w.planName, w.planName)
+  })
+  useEffect(() => {
+    const target = document.getElementById(location.hash.slice(1))
+    target?.focus()
+  }, [data.sessions])
   const exercises = data.exercises
   const list = history(
     data.sessions,
     from,
     to,
-    exercises.find((x) => x.name === exercise)?.id || '',
+    exercise === 'All' ? '' : exercise,
     plan === 'All' ? '' : plan,
   )
   if (w)
@@ -125,13 +133,13 @@ export function History() {
           label="Exercise"
           value={exercise}
           on={choose}
-          options={['All', ...exercises.map((x) => x.name)]}
+          options={['All', ...exercises.map((x) => ({ value: x.id, label: x.name + ' · ' + x.equipment }))]}
         />
         <Pick
           label="Plan"
           value={plan}
           on={filter}
-          options={['All', ...new Set(data.sessions.map((x) => x.planName).filter(Boolean))]}
+          options={['All', ...Array.from(plans, ([value, label]) => ({ value, label }))]}
         />
       </div>
       <div className={s.calendar}>
@@ -158,25 +166,18 @@ export function History() {
       {list
         .filter((v) => !date || v.date === date)
         .map((v) => (
-          <article id={v.id} key={v.id} className={s.panel}>
+          <article tabIndex={-1} id={v.id} key={v.id} className={s.panel}>
             <Link to={'/cook-book/diet?date=' + v.date}>Diet · {v.date}</Link>
             <Summary w={v} />
             <p>
               {v.notes} · {v.kcal ? v.kcal + ' kcal' : 'Calories missing'}
             </p>
-            {v.items.map((a) => (
-              <p key={a.id}>
-                {a.x.name} · Target {a.count} ×{' '}
-                {timed(a.x) ? a.seconds + ' s' : a.min + '–' + a.max + ' reps'} · {a.kg} kg · {a.rest}s rest ·{' '}
-                {a.notes}
-              </p>
-            ))}
             <div className={s.row}>
               <Button onClick={() => edit(v)}>Correct</Button>
               <Button
                 disabled={!!data.draft}
                 onClick={async () => {
-                  if (await save({ draft: start(v, v.planName) })) navigate('/cook-book/workouts')
+                  if (await save({ draft: start(v, v.planName, v.planId) })) navigate('/cook-book/workouts')
                 }}
               >
                 Repeat

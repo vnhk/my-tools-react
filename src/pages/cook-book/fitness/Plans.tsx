@@ -1,4 +1,4 @@
-import { start, efforts } from './model'
+import { sessionForPlan, efforts } from './model'
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { advance, day, move, plan, Plan, target, Target, timed, upsert, weighted } from './model'
@@ -50,7 +50,7 @@ export function Plans() {
                     onClick={async () => {
                       if (
                         (await save({
-                          draft: d.items.length ? start(d, x.name) : null,
+                          draft: sessionForPlan(x, j),
                           plans: j === x.index ? upsert(plans, advance(x)) : plans,
                         })) &&
                         d.items.length
@@ -120,8 +120,15 @@ export function Plans() {
               {v.name}
             </Button>
           ))}
-          <Button onClick={() => add()}>Add day</Button>
-          <Button onClick={() => add(true)}>Copy day</Button>
+          <Button disabled={i === p.index} onClick={() => edit({ ...p, index: i })}>
+            Make next
+          </Button>
+          <Button disabled={p.weekly && p.days.length >= 7} onClick={() => add()}>
+            Add day
+          </Button>
+          <Button disabled={p.weekly && p.days.length >= 7} onClick={() => add(true)}>
+            Copy day
+          </Button>
           <Button
             disabled={p.days.length === 1}
             onClick={() => {

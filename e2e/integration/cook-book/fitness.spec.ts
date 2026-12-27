@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures'
+import { test, expect, apiRequest } from '../fixtures'
 test.describe.configure({ mode: 'serial' })
 test.afterEach(async ({ page }) => {
   if (page.url().includes('/cook-book/'))
@@ -32,10 +32,17 @@ test('Retry and detect stale journal updates', async ({ authedPage: page }) => {
   await expect(page.getByText('Synced')).toBeVisible()
 })
 test('Log and correct a mobile set', async ({ authedPage: page }) => {
-  await page.goto('/cook-book/workouts')
   await page.setViewportSize({ width: 360, height: 740 })
-  await page.getByText('Start empty workout').click()
+  await page.goto('/cook-book/plans')
+  const name = 'Mobile plan ' + Date.now()
+  await page.getByText('New plan').click()
+  await page.getByLabel('Plan name').fill(name)
+  await page.getByText('Add exercise', { exact: true }).click()
   await page.getByText('Add Bench press', { exact: true }).click()
+  await page.getByLabel('Min reps').fill('10')
+  await page.getByText('Save plan').click()
+  const plan = page.locator('section').filter({ has: page.getByRole('heading', { name }) })
+  await plan.getByText('Start Day A').click()
   for (const [n, e] of [
     [10, 'Easy'],
     [9, 'Just right'],
@@ -50,6 +57,16 @@ test('Log and correct a mobile set', async ({ authedPage: page }) => {
   await page.getByText('Finish', { exact: true }).click()
   await page.getByText('Confirm finish').click()
   await expect(page.getByText(/7 Just right/)).toBeVisible()
+  await page.getByRole('link', { name: 'History', exact: true }).click()
+  const latest = page.getByRole('article').first()
+  await expect(latest).toContainText('10 Easy')
+  await expect(latest).toContainText('7 Just right')
+  await expect(latest).toContainText('8 Hard')
+  await page.getByRole('link', { name: 'Plans', exact: true }).click()
+  await plan.getByText('Edit', { exact: true }).click()
+  await expect(page.getByLabel('Sets', { exact: true })).toHaveValue('3')
+  await expect(page.getByLabel('Min reps')).toHaveValue('10')
+  await expect(page.getByLabel('Max reps')).toHaveValue('10')
 })
 test('Rest timer uses a wall clock deadline', async ({ authedPage: page }) => {
   await page.goto('/cook-book/workouts')
@@ -173,3 +190,87 @@ test('A set syncs only its draft and preserves completed history', async ({ auth
   page.once('dialog', (d) => d.accept())
   await page.getByText('Discard workout').click()
 })
+
+test('Correct a set offline and finish once after reconnecting', async ({ authedPage: page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/cook-book/workouts')
+  await page.getByText('Start empty workout').click()
+  await page.getByText('Add Bench press', { exact: true }).click()
+  await expect(page.getByText('Synced', { exact: true })).toBeVisible()
+  const note = 'Offline workout ' + Date.now()
+  await page.context().setOffline(true)
+  try {
+    await page.getByText('Hard', { exact: true }).click()
+    await page.getByText(/^Edit 1 ·/).click()
+    await page.getByLabel('Reps', { exact: true }).fill('12')
+    await page.getByText('Save correction').click()
+    await expect(page.getByText('Offline', { exact: true })).toBeVisible()
+    await page.getByText('Finish', { exact: true }).click()
+    await page.getByLabel('Workout notes').fill(note)
+    await page.getByText('Confirm finish').click()
+    await expect(page.getByText(/12 Hard/)).toBeVisible()
+  } finally {
+    await page.context().setOffline(false)
+  }
+  await expect(page.getByText('Synced', { exact: true })).toBeVisible()
+  await page.reload()
+  await page.getByRole('link', { name: 'History', exact: true }).click()
+  const saved = page.getByRole('article').filter({ hasText: note })
+  await expect(saved).toHaveCount(1)
+  await expect(saved).toContainText('12 Hard')
+})
+
+for (const width of [360, 1280]) {
+  test(
+    'Diet updates the selected day after meals and workout deletion at ' + width,
+    async ({ authedPage: page, token }) => {
+      const date = width === 360 ? '2024-02-13' : '2024-02-14'
+      await page.setViewportSize({ width, height: 820 })
+      const path = '/api/cook-book/diet/day'
+      const setup = await apiRequest(page.request, 'PUT', path + '?date=' + date, token, {
+        targetKcal: 2000,
+        activityKcalPercent: 75,
+      })
+      expect(setup.ok()).toBeTruthy()
+      const meal = await apiRequest(page.request, 'POST', path + '/' + date + '/meals/LUNCH/items', token, {
+        description: 'Initial meal',
+        kcal: 1500,
+      })
+      expect(meal.ok()).toBeTruthy()
+      await page.goto('/cook-book/workouts?date=' + date)
+      for (const kcal of ['300', '100']) {
+        await page.getByText('Start empty workout').click()
+        await page.getByText('Add Running', { exact: true }).click()
+        await page.getByLabel('Seconds', { exact: true }).fill('900')
+        await page.getByLabel('Route name').fill('River loop')
+        await page.getByText('Save set', { exact: true }).click()
+        await page.getByText('Finish', { exact: true }).click()
+        await page.getByLabel('Active calories (optional)').fill(kcal)
+        await page.getByText('Confirm finish').click()
+        await expect(page.getByText('Synced', { exact: true })).toBeVisible()
+      }
+      await page.getByRole('link', { name: 'Diet · ' + date }).click()
+      await expect(page.getByText('800 kcal left', { exact: true })).toBeVisible()
+      await page.getByRole('button', { name: '+ Add', exact: true }).first().click()
+      await page.getByText('Quick Entry', { exact: true }).click()
+      await page.getByText('Direct', { exact: true }).click()
+      await page.getByPlaceholder('e.g. Chicken breast').fill('Snack')
+      await page
+        .locator('label')
+        .filter({ hasText: /^kcal$/ })
+        .locator('..')
+        .getByRole('spinbutton')
+        .fill('200')
+      await page.getByRole('button', { name: 'Add', exact: true }).click()
+      await expect(page.getByText('600 kcal left', { exact: true })).toBeVisible()
+      await page.getByRole('link', { name: 'Free workout · 100 kcal' }).click()
+      const session = page.getByRole('article').filter({ hasText: '100 kcal' })
+      await expect(session).toContainText('River loop')
+      page.once('dialog', (dialog) => dialog.accept())
+      await session.getByText('Delete', { exact: true }).click()
+      await expect(session).toHaveCount(0)
+      await page.getByRole('link', { name: 'Diet · ' + date }).click()
+      await expect(page.getByText('525 kcal left', { exact: true })).toBeVisible()
+    },
+  )
+}

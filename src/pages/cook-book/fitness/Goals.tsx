@@ -31,7 +31,9 @@ export function Goals() {
             <Button
               key={direction}
               aria-pressed={g.direction === direction}
-              onClick={() => edit({ ...draft!, direction })}
+              onClick={() =>
+                edit({ ...draft!, direction, upper: direction === directions[2] ? draft!.upper : '' })
+              }
             >
               {direction}
             </Button>

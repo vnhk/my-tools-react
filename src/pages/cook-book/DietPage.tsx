@@ -707,7 +707,7 @@ function MealSection({meal, date, onUpdated}: {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export function DietPage() {
-    const {showError} = useNotification()
+    const {showError, showNotification} = useNotification()
     const [params, setParams] = useSearchParams()
     const date = params.get('date') || todayStr()
     const setDate = (next: string) => setParams({date: next || todayStr()}, {replace: true})
@@ -716,17 +716,17 @@ export function DietPage() {
     const [showSetData, setShowSetData] = useState(false)
     const [showAutoForm, setShowAutoForm] = useState(false)
 
-    const load = (d: string) => {
-        setLoading(true)
-        dietApi.getDay(d)
-            .then(r => setDay(r.data))
-            .catch(() => showError('Failed to load day'))
-            .finally(() => setLoading(false))
-    }
-
+    const [refresh, setRefresh] = useState(0)
     useEffect(() => {
-        load(date)
-    }, [date])
+        let current = true
+        setLoading(true)
+        setDay(null)
+        dietApi.getDay(date)
+            .then(r => { if (current) setDay(r.data) })
+            .catch(() => { if (current) showNotification('Failed to load day', 'error') })
+            .finally(() => { if (current) setLoading(false) })
+        return () => { current = false }
+    }, [date, refresh, showNotification])
 
     const nav = (delta: number) => setDate(plus(date, delta))
 
@@ -737,7 +737,7 @@ export function DietPage() {
         if (day) {
             if (confirm('Are you sure you want to recreate the day? This will delete all meals and data for the day and cannot be undone.')) {
                 dietApi.recreateDay(day.date)
-                    .then(() => load(day.date))
+                    .then(() => setRefresh(value => value + 1))
                     .catch(() => showError('Failed to recreate day'))
             }
         }

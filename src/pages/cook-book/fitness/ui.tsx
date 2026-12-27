@@ -36,14 +36,14 @@ export function Pick({
   label: string
   value: string
   on: (v: string) => void
-  options: string[]
+  options: (string | { value: string; label: string })[]
 }) {
   return (
     <SelectField
       id={useId()}
       label={label}
       value={value}
-      options={options.map((value) => ({ value, label: value }))}
+      options={options.map((value) => (typeof value === 'string' ? { value, label: value } : value))}
       onChange={(e) => on(e.target.value)}
     />
   )

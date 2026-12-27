@@ -4,6 +4,8 @@ import { Button } from './ui'
 import s from './fitness.module.css'
 export function Rest({ w, set }: { w: Session; set: (patch: Partial<Session>) => Promise<boolean> }) {
   const [now, tick] = useState(Date.now)
+  const interval =
+    w.items.find((a) => a.sets.some((r) => r.id === w.lastSetId))?.rest ?? w.items[w.index].rest
   const n = remaining(w.deadline, now)
   useEffect(() => {
     if (!w.deadline) return
@@ -34,9 +36,7 @@ export function Rest({ w, set }: { w: Session; set: (patch: Partial<Session>) =>
           <Button aria-pressed={w.autoRest} onClick={() => set({ autoRest: !w.autoRest })}>
             Auto-start
           </Button>
-          <Button onClick={() => set({ deadline: Date.now() + w.items[w.index].rest * 1000 })}>
-            Restart
-          </Button>
+          <Button onClick={() => set({ deadline: Date.now() + interval * 1000 })}>Restart</Button>
           {'vibrate' in navigator && (
             <Button aria-pressed={w.buzz} onClick={() => set({ buzz: !w.buzz })}>
               Vibration

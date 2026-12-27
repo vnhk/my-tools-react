@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { dietApi, DietDayDto } from '../../../api/cookBook'
-import { activityCredit, burned, plus, Session, today } from './model'
+import { activityCredit, burned, plus, Session, today, scheduled } from './model'
 import { useJournal } from './useJournal'
 import s from './fitness.module.css'
 export function DietTraining({ day }: { day: DietDayDto }) {
   const {
     data: { sessions, draft, plans, activePlan },
   } = useJournal()
-  const p = plans.find((x) => x.id === activePlan && x.date === day.date)
+  const p = plans.find((x) => x.id === activePlan)
+  const planDay = p && scheduled(p, day.date)
   const kcal = burned(sessions, day.date)
   const source = day.activityKcal == null ? 'Workouts' : day.activitySource || 'Manual'
   return (
@@ -27,13 +28,18 @@ export function DietTraining({ day }: { day: DietDayDto }) {
         {sessions
           .filter((w) => w.date === day.date)
           .map((w) => (
-            <Link key={w.id} to={'/cook-book/history?date=' + day.date}>
+            <Link key={w.id} to={'/cook-book/history?date=' + day.date + '#' + w.id}>
               {w.name} · {w.kcal ? w.kcal + ' kcal' : 'Add calories'}{' '}
             </Link>
           ))}
       </div>
+      {planDay && <span>{planDay.items.length ? 'Planned · ' + planDay.name : 'Rest day'}</span>}
       <Link to={'/cook-book/workouts?date=' + day.date}>
-        {draft ? 'Resume ' + draft.name : p ? 'Start ' + p.days[p.index].name : 'Start workout'}
+        {draft
+          ? 'Resume ' + draft.name + ' · ' + draft.date
+          : planDay?.items.length
+            ? 'Start ' + planDay.name
+            : 'Start workout'}
       </Link>
     </div>
   )
@@ -54,11 +60,18 @@ export function CreditPreview({ w }: { w: Session }) {
   const [d, set] = useState<DietDayDto>()
   const { data } = useJournal()
   useEffect(() => {
-    if (navigator.onLine)
+    let current = true
+    set(undefined)
+    if (navigator.onLine && w.date)
       dietApi
         .getDay(w.date)
-        .then((r) => set(r.data))
+        .then((r) => {
+          if (current) set(r.data)
+        })
         .catch(() => {})
+    return () => {
+      current = false
+    }
   }, [w.date])
   if (!d) return <p>Diet will update after sync.</p>
   const credit = activityCredit(

@@ -33,11 +33,11 @@ function ChartCard({ title, children }: { title: string; children: React.ReactNo
   )
 }
 
-const TICK_STYLE = { fill: 'rgba(255,255,255,0.45)', fontSize: 10 }
-const GRID_STYLE = { stroke: 'rgba(255,255,255,0.06)' }
+const TICK_STYLE = { fill: 'var(--color-text-secondary)', fontSize: 10 }
+const GRID_STYLE = { stroke: 'var(--color-border)' }
 const TOOLTIP_STYLE = {
-  backgroundColor: 'rgba(20,20,35,0.95)',
-  border: '1px solid rgba(255,255,255,0.12)',
+  backgroundColor: 'var(--color-bg-elevated)',
+  border: '1px solid var(--color-border-strong)',
   borderRadius: 8,
   fontSize: 12,
 }
@@ -47,29 +47,30 @@ function buildBarData(labels: string[], values: (number | null)[]): { label: str
 }
 
 export function DietDashboardPage() {
-  const {sessions,goals} = useJournal().data
+  const {data:{goals},revision} = useJournal()
   const active = goals.find(g=>g.status==='Active')
   const targets = active ? [active.target,...(active.direction==='Maintain weight'?[active.upper]:[])] : []
-  const { showError } = useNotification()
+  const { showNotification } = useNotification()
   const [from, setFrom] = useState(daysAgo(30))
   const [to, setTo] = useState(todayStr())
   const [groupBy, setGroupBy] = useState<GroupBy>('DAY')
   const [data, setData] = useState<DashboardDto | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [period, setPeriod] = useState({from,to,groupBy})
 
-  const load = (f = from, t = to, g = groupBy) => {
+  useEffect(() => {
+    let current = true
     setLoading(true)
-    dietApi.getDashboard(f, t, g)
-      .then(r => setData(r.data))
-      .catch(() => showError('Failed to load dashboard'))
-      .finally(() => setLoading(false))
-  }
+    dietApi.getDashboard(period.from, period.to, period.groupBy)
+      .then(r => { if (current) setData(r.data) })
+      .catch(() => { if (current) showNotification('Failed to load dashboard', 'error') })
+      .finally(() => { if (current) setLoading(false) })
+    return () => { current = false }
+  }, [period, revision, showNotification])
 
-  useEffect(() => { load() }, [sessions])
+  const apply = () => setPeriod({ from, to, groupBy })
 
-  const apply = () => load(from, to, groupBy)
-
-  if (!data && !loading) return null
+  if (!data && !loading) return <Button onClick={apply}>Retry dashboard</Button>
 
   const cd = data?.chartData
   const macro = data?.macroBreakdown
@@ -143,7 +144,7 @@ export function DietDashboardPage() {
         <Button className={`${styles.btn} ${styles.primary}`} onClick={apply}>Apply</Button>
       </div>
 
-      <GoalProgress/><TrainingWeek/><Recovery chart={cd}/>
+      <GoalProgress/><TrainingWeek/><Recovery from={period.from} to={period.to} chart={period.groupBy==='DAY'?cd:undefined}/>
       <div className={styles.hint}>
         Energy balance · TDEE − consumed. Positive values indicate a deficit, negative values a surplus.
       </div>
@@ -164,7 +165,7 @@ export function DietDashboardPage() {
                 <XAxis dataKey="label" tick={TICK_STYLE} interval="preserveStartEnd" />
                 <YAxis tick={TICK_STYLE} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Bar dataKey="value" name="Activity kcal" fill="#6366f1" radius={[3,3,0,0]} isAnimationActive={false} />
+                <Bar dataKey="value" name="Activity kcal" fill="var(--color-primary)" radius={[3,3,0,0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -176,8 +177,8 @@ export function DietDashboardPage() {
                 <XAxis dataKey="label" tick={TICK_STYLE} interval="preserveStartEnd" />
                 <YAxis tick={TICK_STYLE} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <ReferenceLine y={0} stroke="rgba(255,255,255,0.2)" />
-                <Bar dataKey="value" name="Deficit (kcal)" radius={[3,3,0,0]} isAnimationActive={false}>
+                <ReferenceLine y={0} stroke="var(--color-border-strong)" />
+                <Bar dataKey="value" name="Energy balance (kcal)" radius={[3,3,0,0]} isAnimationActive={false}>
                   {deficitData.map((entry, i) => (
                     <Cell key={i} fill={entry.value == null || entry.value >= 0 ? 'var(--color-info)' : 'var(--color-primary)'} />
                   ))}
@@ -194,14 +195,14 @@ export function DietDashboardPage() {
                 <YAxis tick={TICK_STYLE} />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
                 <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Line type="monotone" dataKey="consumed" name="Consumed" stroke="#6366f1" dot={false} strokeWidth={2} isAnimationActive={false} connectNulls />
-                <Line type="monotone" dataKey="target" name="Target" stroke="#f59e0b" dot={false} strokeWidth={1.5} strokeDasharray="4 3" isAnimationActive={false} connectNulls />
-                <Line type="monotone" dataKey="tdee" name="TDEE" stroke="#22c55e" dot={false} strokeWidth={1.5} strokeDasharray="2 2" isAnimationActive={false} connectNulls />
+                <Line type="monotone" dataKey="consumed" name="Consumed" stroke="var(--color-primary)" dot={false} strokeWidth={2} isAnimationActive={false} connectNulls />
+                <Line type="monotone" dataKey="target" name="Target" stroke="var(--color-warning)" dot={false} strokeWidth={1.5} strokeDasharray="4 3" isAnimationActive={false} connectNulls />
+                <Line type="monotone" dataKey="tdee" name="TDEE" stroke="var(--color-info)" dot={false} strokeWidth={1.5} strokeDasharray="2 2" isAnimationActive={false} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
 
-          <ChartCard title="Cumulative Deficit (≈ kg fat: ÷7700)">
+          <ChartCard title="Cumulative energy balance (kcal)">
             <ResponsiveContainer width="100%" height={220} minWidth={0}>
               <LineChart accessibilityLayer data={cumulData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                 <CartesianGrid {...GRID_STYLE} />
@@ -209,10 +210,10 @@ export function DietDashboardPage() {
                 <YAxis tick={TICK_STYLE} />
                 <Tooltip
                   contentStyle={TOOLTIP_STYLE}
-                  formatter={(v) => [`${Number(v)} kcal (≈${(Number(v)/7700).toFixed(2)} kg)`, 'Cumul. deficit']}
+                  formatter={(v) => [String(v) + ' kcal', 'Cumulative balance']}
                 />
-                <ReferenceLine y={0} stroke="rgba(255,255,255,0.2)" />
-                <Line type="monotone" dataKey="cumul" name="Cumulative deficit" stroke="#818cf8" dot={false} strokeWidth={2} isAnimationActive={false} connectNulls />
+                <ReferenceLine y={0} stroke="var(--color-border-strong)" />
+                <Line type="monotone" dataKey="cumul" name="Cumulative balance" stroke="var(--color-primary)" dot={false} strokeWidth={2} isAnimationActive={false} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -226,8 +227,8 @@ export function DietDashboardPage() {
                   <YAxis tick={TICK_STYLE} unit="g" />
                   <Tooltip contentStyle={TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="consumed" name="Consumed (g)" fill="#6366f1" radius={[3,3,0,0]} isAnimationActive={false} />
-                  <Bar dataKey="target" name="Target (g)" fill="#f59e0b" radius={[3,3,0,0]} isAnimationActive={false} />
+                  <Bar dataKey="consumed" name="Consumed (g)" fill="var(--color-primary)" radius={[3,3,0,0]} isAnimationActive={false} />
+                  <Bar dataKey="target" name="Target (g)" fill="var(--color-warning)" radius={[3,3,0,0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -242,7 +243,7 @@ export function DietDashboardPage() {
                   <YAxis tick={TICK_STYLE} unit=" kg" domain={['auto', 'auto']} />
                   <Tooltip contentStyle={TOOLTIP_STYLE} />
                   {targets.map((kg,i)=><ReferenceLine key={i} y={Number(kg)} ifOverflow="extendDomain" label={'Goal '+kg+' kg'} stroke="var(--color-warning)" strokeDasharray="2 4"/>)}
-                  <Line type="monotone" dataKey="weight" name="Weight (kg)" stroke="#22c55e" dot={{ r: 3 }} strokeWidth={2} connectNulls isAnimationActive={false} />
+                  <Line type="monotone" dataKey="weight" name="Weight (kg)" stroke="var(--color-info)" dot={{ r: 3 }} strokeWidth={2} connectNulls isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -258,8 +259,8 @@ export function DietDashboardPage() {
                   <Tooltip contentStyle={TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   {targets.map((kg,i)=><ReferenceLine key={i} y={Number(kg)} ifOverflow="extendDomain" label={'Goal '+kg+' kg'} stroke="var(--color-warning)" strokeDasharray="2 4"/>)}
-                  <Line type="monotone" dataKey="actual" name="Actual" stroke="#22c55e" dot={{ r: 3 }} strokeWidth={2} connectNulls isAnimationActive={false} />
-                  <Line type="monotone" dataKey="projected" name="Projected" stroke="#6366f1" strokeDasharray="5 3" dot={false} strokeWidth={1.5} connectNulls isAnimationActive={false} />
+                  <Line type="monotone" dataKey="actual" name="Actual" stroke="var(--color-info)" dot={{ r: 3 }} strokeWidth={2} connectNulls isAnimationActive={false} />
+                  <Line type="monotone" dataKey="projected" name="Projected" stroke="var(--color-primary)" strokeDasharray="5 3" dot={false} strokeWidth={1.5} connectNulls isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </ChartCard>

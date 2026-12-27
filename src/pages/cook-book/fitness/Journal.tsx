@@ -9,7 +9,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const { state, save, status, retry, resolve } = useJournalSync()
   return (
-    <Context.Provider value={{ data: state?.data ?? initial, save }}>
+    <Context.Provider value={{ data: state?.data ?? initial, revision: state?.revision, save }}>
       <div className={s.row} role="status">
         {(status !== 'Synced' ||
           location.pathname.endsWith('/workouts') ||
