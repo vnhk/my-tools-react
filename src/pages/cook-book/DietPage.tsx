@@ -1,3 +1,4 @@
+import {GoalProgress} from './fitness/GoalProgress'
 import {activityCredit,burned,today} from './fitness/model'
 import {useJournal} from './fitness/Journal'
 import {DietTraining} from './fitness/DietTraining'
@@ -821,7 +822,7 @@ export function DietPage() {
                         </div>
                     </div>
 
-                    <DietTraining day={day}/>
+                    <DietTraining day={day}/><GoalProgress date={date} refresh={day.weightKg}/>
                     {/* Meals */}
                     <div className={styles.meals}>
                         {allMealTypes.map(mt => {

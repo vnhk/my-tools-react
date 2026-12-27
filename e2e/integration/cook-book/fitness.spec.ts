@@ -123,3 +123,13 @@ test('Validate weight direction and one active goal', async ({ authedPage: page 
   await page.getByText('Gain weight', { exact: true }).click()
   await expect(page.getByText('Save goal')).toBeEnabled()
 })
+test('Show correct gain loss and maintenance progress', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/goals')
+  await page.getByText('New goal').click()
+  await page.getByLabel('Starting weight (kg)').fill('85')
+  await page.getByLabel('Target weight (kg)').fill('75')
+  page.once('dialog', (d) => d.accept())
+  await page.getByText('Save goal').click()
+  await page.getByText('Review daily targets').last().click()
+  await expect(page.getByRole('progressbar', { name: 'Weight goal progress' })).toBeVisible()
+})

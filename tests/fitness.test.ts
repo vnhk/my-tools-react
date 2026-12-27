@@ -87,3 +87,10 @@ test('Validate weight direction and one active goal', () => {
   assert.ok(!m.validGoal({ ...b, target: '60' }))
   assert.ok(m.validGoal({ ...b, direction: 'Maintain weight', upper: '71' }))
 })
+test('Show correct gain loss and maintenance progress', () => {
+  const a = { ...m.goal(), base: '85', target: '75' }
+  assert.deepEqual(m.goalProgress(a, 81), { percent: 40, remaining: 6, reached: false })
+  assert.equal(m.goalProgress({ ...a, base: '65', target: '70', direction: 'Gain weight' }, 67).percent, 40)
+  assert.equal(m.goalProgress(a, 74).remaining, 0)
+  assert.equal(m.goalProgress({ ...a, direction: 'Maintain weight', upper: '78' }, 77).reached, true)
+})

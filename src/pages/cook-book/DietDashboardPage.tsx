@@ -1,3 +1,4 @@
+import {GoalProgress} from './fitness/GoalProgress'
 import {Recovery} from './fitness/Health'
 import {TrainingWeek} from './fitness/DietTraining'
 import {useJournal} from './fitness/Journal'
@@ -43,7 +44,9 @@ function buildBarData(labels: string[], values: (number | null)[]): { label: str
 }
 
 export function DietDashboardPage() {
-  const sessions = useJournal().data.sessions
+  const {sessions,goals} = useJournal().data
+  const active = goals.find(g=>g.status==='Active')
+  const targets = active ? [active.target,...(active.direction==='Maintain weight'?[active.upper]:[])] : []
   const { showError } = useNotification()
   const [from, setFrom] = useState(daysAgo(30))
   const [to, setTo] = useState(todayStr())
@@ -137,9 +140,9 @@ export function DietDashboardPage() {
         <button className={`${styles.btn} ${styles.primary}`} onClick={apply}>Apply</button>
       </div>
 
-      <TrainingWeek/><Recovery chart={cd}/>
+      <GoalProgress/><TrainingWeek/><Recovery chart={cd}/>
       <div className={styles.hint}>
-        Net Deficit = TDEE − Consumed &nbsp;·&nbsp; Green = deficit (weight loss), Red = surplus
+        Energy balance · TDEE − consumed. Positive values indicate a deficit, negative values a surplus.
       </div>
 
       {loading && <div className={styles.loading}>Loading…</div>}
@@ -163,7 +166,7 @@ export function DietDashboardPage() {
             </ResponsiveContainer>
           </ChartCard>
 
-          <ChartCard title="Net Deficit (green = deficit, red = surplus)">
+          <ChartCard title="Energy balance (kcal)">
             <ResponsiveContainer width="100%" height={220} minWidth={0}>
               <BarChart data={deficitData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                 <CartesianGrid {...GRID_STYLE} />
@@ -173,7 +176,7 @@ export function DietDashboardPage() {
                 <ReferenceLine y={0} stroke="rgba(255,255,255,0.2)" />
                 <Bar dataKey="value" name="Deficit (kcal)" radius={[3,3,0,0]} isAnimationActive={false}>
                   {deficitData.map((entry, i) => (
-                    <Cell key={i} fill={entry.value == null || entry.value >= 0 ? '#22c55e' : '#ef4444'} />
+                    <Cell key={i} fill={entry.value == null || entry.value >= 0 ? 'var(--color-info)' : 'var(--color-primary)'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -235,6 +238,7 @@ export function DietDashboardPage() {
                   <XAxis dataKey="label" tick={TICK_STYLE} interval="preserveStartEnd" />
                   <YAxis tick={TICK_STYLE} unit=" kg" domain={['auto', 'auto']} />
                   <Tooltip contentStyle={TOOLTIP_STYLE} />
+                  {targets.map((kg,i)=><ReferenceLine key={i} y={Number(kg)} ifOverflow="extendDomain" label={'Goal '+kg+' kg'} stroke="var(--color-warning)" strokeDasharray="2 4"/>)}
                   <Line type="monotone" dataKey="weight" name="Weight (kg)" stroke="#22c55e" dot={{ r: 3 }} strokeWidth={2} connectNulls isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
@@ -242,7 +246,7 @@ export function DietDashboardPage() {
           )}
 
           {projData.length > 0 && proj && (
-            <ChartCard title={`Weight Projection — 13 weeks (avg deficit ${proj.avgDailyDeficit.toFixed(0)} kcal/day → ${proj.weeklyWeightChange >= 0 ? '-' : '+'}${Math.abs(proj.weeklyWeightChange).toFixed(2)} kg/week)`}>
+            <ChartCard title={`Estimated weight — 13 weeks (average balance ${proj.avgDailyDeficit.toFixed(0)} kcal/day → ${proj.weeklyWeightChange >= 0 ? '-' : '+'}${Math.abs(proj.weeklyWeightChange).toFixed(2)} kg/week)`}>
               <ResponsiveContainer width="100%" height={220} minWidth={0}>
                 <LineChart data={projData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                   <CartesianGrid {...GRID_STYLE} />
@@ -250,6 +254,7 @@ export function DietDashboardPage() {
                   <YAxis tick={TICK_STYLE} unit=" kg" domain={['auto', 'auto']} />
                   <Tooltip contentStyle={TOOLTIP_STYLE} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
+                  {targets.map((kg,i)=><ReferenceLine key={i} y={Number(kg)} ifOverflow="extendDomain" label={'Goal '+kg+' kg'} stroke="var(--color-warning)" strokeDasharray="2 4"/>)}
                   <Line type="monotone" dataKey="actual" name="Actual" stroke="#22c55e" dot={{ r: 3 }} strokeWidth={2} connectNulls isAnimationActive={false} />
                   <Line type="monotone" dataKey="projected" name="Projected" stroke="#6366f1" strokeDasharray="5 3" dot={false} strokeWidth={1.5} connectNulls isAnimationActive={false} />
                 </LineChart>

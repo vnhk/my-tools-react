@@ -328,3 +328,16 @@ export function updateGoals(goals: Goal[], g: Goal) {
     g,
   )
 }
+export function goalProgress(g: Goal, kg: number) {
+  const target = +g.target
+  if (g.direction === 'Maintain weight') {
+    const distance = Math.max(0, target - kg, kg - Number(g.upper))
+    return { remaining: distance, percent: null, reached: distance === 0 }
+  }
+  const fraction = (kg - Number(g.base)) / (target - Number(g.base))
+  return {
+    remaining: Math.max(0, (target - kg) * Math.sign(target - Number(g.base))),
+    percent: Math.min(100, Math.max(0, Math.round(100 * fraction))),
+    reached: fraction >= 1,
+  }
+}
