@@ -49,7 +49,7 @@ export function Plans() {
                     onClick={async () => {
                       if (
                         (await save({
-                          draft: d.items.length ? start(d) : null,
+                          draft: d.items.length ? start(d, x.name) : null,
                           plans: j === x.index ? upsert(plans, advance(x)) : plans,
                         })) &&
                         d.items.length

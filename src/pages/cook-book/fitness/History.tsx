@@ -1,0 +1,185 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { efforts, history, plus, scheduled, Session, start, timed, today, upsert, weighted } from './model'
+import { useJournal } from './Journal'
+import { Summary } from './Workouts'
+import { CreditPreview } from './DietTraining'
+import { Button, Field, Pick, s } from './ui'
+export function History() {
+  const { data, save } = useJournal()
+  const navigate = useNavigate()
+  const [date, select] = useState(new URLSearchParams(location.search).get('date') || '')
+  const [from, setFrom] = useState(date || plus(today(), -27)),
+    [to, setTo] = useState(date || today())
+  const [exercise, choose] = useState('All'),
+    [plan, filter] = useState('All')
+  const [w, edit] = useState<Session>()
+  const p = data.plans.find((x) => x.id === data.activePlan)
+  const exercises = data.exercises
+  const list = history(
+    data.sessions,
+    from,
+    to,
+    exercises.find((x) => x.name === exercise)?.id || '',
+    plan === 'All' ? '' : plan,
+  )
+  if (w)
+    return (
+      <div className={s.stack}>
+        <h2>Correct workout</h2>
+        <Field label="Workout date" type="date" value={w.date} on={(date) => edit({ ...w, date })} />
+        <Field label="Active calories" type="number" value={w.kcal} on={(kcal) => edit({ ...w, kcal })} />
+        <Field label="Workout notes" value={w.notes} on={(notes) => edit({ ...w, notes })} />
+        <CreditPreview w={w} />
+        {w.items.map((a) => (
+          <section key={a.id} className={s.stack}>
+            <h3>{a.x.name}</h3>
+            {a.sets.map((r, j) => {
+              const patch = (v: Partial<typeof r>) =>
+                edit({ ...w, items: upsert(w.items, { ...a, sets: upsert(a.sets, { ...r, ...v }) }) })
+              return (
+                <div key={r.id} className={s.grid}>
+                  {weighted(a.x) && (
+                    <Field
+                      label={'Set ' + (j + 1) + ' kg'}
+                      type="number"
+                      value={r.kg}
+                      on={(v) => patch({ kg: +v })}
+                    />
+                  )}
+                  {timed(a.x) ? (
+                    <Field
+                      label="Seconds"
+                      type="number"
+                      value={r.seconds}
+                      on={(v) => patch({ seconds: +v })}
+                    />
+                  ) : (
+                    <Field label="Reps" type="number" value={r.reps} on={(v) => patch({ reps: +v })} />
+                  )}
+                  <Pick
+                    label="Effort"
+                    value={r.effort || 'Unrated'}
+                    options={[...new Set(['Unrated', ...efforts, r.effort].filter(Boolean))]}
+                    on={(v) => patch({ effort: v === 'Unrated' ? '' : v })}
+                  />
+                </div>
+              )
+            })}
+          </section>
+        ))}
+        <Button
+          disabled={
+            !w.date ||
+            +w.kcal < 0 ||
+            w.items.some((a) =>
+              a.sets.some(
+                (r) => r.kg < 0 || (timed(a.x) ? r.seconds <= 0 : r.reps <= 0 || !Number.isInteger(r.reps)),
+              ),
+            )
+          }
+          onClick={async () => {
+            if (await save({ sessions: upsert(data.sessions, w) })) edit(undefined)
+          }}
+        >
+          Save workout
+        </Button>
+        <Button onClick={() => edit(undefined)}>Cancel</Button>
+      </div>
+    )
+  return (
+    <div className={s.stack}>
+      <h2>Training history</h2>
+      <div className={s.grid}>
+        <Field
+          label="From"
+          type="date"
+          value={from}
+          on={(v) => {
+            setFrom(v)
+            select('')
+          }}
+        />
+        <Field
+          label="To"
+          type="date"
+          value={to}
+          on={(v) => {
+            setTo(v)
+            select('')
+          }}
+        />
+        <Pick
+          label="Exercise"
+          value={exercise}
+          on={choose}
+          options={['All', ...exercises.map((x) => x.name)]}
+        />
+        <Pick
+          label="Plan"
+          value={plan}
+          on={filter}
+          options={['All', ...new Set(data.sessions.map((x) => x.planName).filter(Boolean))]}
+        />
+      </div>
+      <div className={s.calendar}>
+        {Array.from({ length: 28 }, (_, i) => to && plus(to, i - 27))
+          .filter((d) => d && d >= from)
+          .map((d) => {
+            const completed = list.some((x) => x.date === d)
+            const planned = p && scheduled(p, d)
+            return (
+              <Button
+                key={d}
+                title={planned?.name}
+                aria-pressed={d === date}
+                onClick={() => select(d === date ? '' : d)}
+              >
+                {d.slice(5)}
+                <br />
+                {completed ? 'Done' : !planned?.items.length ? 'Rest' : d < today() ? 'Missed' : 'Planned'}
+              </Button>
+            )
+          })}
+      </div>
+      {!list.length && <p>No workouts in this period.</p>}
+      {list
+        .filter((v) => !date || v.date === date)
+        .map((v) => (
+          <article key={v.id} className={s.panel}>
+            <Link to={'/cook-book/diet?date=' + v.date}>Diet · {v.date}</Link>
+            <Summary w={v} />
+            <p>
+              {v.notes} · {v.kcal ? v.kcal + ' kcal' : 'Calories missing'}
+            </p>
+            {v.items.map((a) => (
+              <p key={a.id}>
+                {a.x.name} · Target {a.count} ×{' '}
+                {timed(a.x) ? a.seconds + ' s' : a.min + '–' + a.max + ' reps'} · {a.kg} kg · {a.rest}s rest ·{' '}
+                {a.notes}
+              </p>
+            ))}
+            <div className={s.row}>
+              <Button onClick={() => edit(v)}>Correct</Button>
+              <Button
+                disabled={!!data.draft}
+                onClick={async () => {
+                  if (await save({ draft: start(v, v.planName) })) navigate('/cook-book/workouts')
+                }}
+              >
+                Repeat
+              </Button>
+              <Button
+                onClick={() => {
+                  if (confirm('Delete this workout?'))
+                    save({ sessions: data.sessions.filter((x) => x.id !== v.id) })
+                }}
+              >
+                Delete
+              </Button>
+            </div>
+          </article>
+        ))}
+    </div>
+  )
+}

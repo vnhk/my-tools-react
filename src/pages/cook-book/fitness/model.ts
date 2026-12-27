@@ -101,10 +101,11 @@ export function activity(t: Target) {
   return { ...t, id: crypto.randomUUID(), sets: [] as Result[], skipped: false }
 }
 export type Activity = ReturnType<typeof activity>
-export function start(d: Day) {
+export function start(d: Day, planName = '') {
   return {
     id: crypto.randomUUID(),
     name: d.name,
+    planName,
     date: today(),
     started: Date.now(),
     deadline: 0,
@@ -155,3 +156,20 @@ export function activityCredit(
 }
 export const burned = (sessions: Session[], date: string) =>
   sessions.filter((w) => w.date === date && w.ended).reduce((sum, w) => sum + Number(w.kcal), 0)
+export function scheduled(p: Plan, date: string) {
+  const delta = Math.round((Date.parse(date) - Date.parse(p.date)) / 86400000)
+  const size = p.weekly ? 7 : p.days.length
+  const position = (((delta + p.index) % size) + size) % size
+  return p.days[position]
+}
+export function history(sessions: Session[], from: string, to: string, exercise: string, planName: string) {
+  return sessions
+    .filter(
+      (w) =>
+        w.date >= from &&
+        w.date <= to &&
+        (!planName || w.planName === planName) &&
+        (!exercise || w.items.some((a) => a.x.id === exercise)),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date) || b.started - a.started)
+}

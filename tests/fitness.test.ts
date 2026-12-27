@@ -34,3 +34,10 @@ test('Diet applies workout credit only once', () => {
   assert.equal(m.activityCredit(0, 'Manual', 400, 75), 0)
   assert.equal(m.activityCredit(50, 'Separate', 400, 0), 0)
 })
+test('Filter history and preserve templates', () => {
+  const d = m.day()
+  const w = m.start(d, 'Plan')
+  assert.equal(m.history([w], w.date, w.date, '', 'Plan').length, 1)
+  assert.equal(m.history([w], w.date, w.date, 'bench', '').length, 0)
+  assert.notEqual(m.start(w).id, w.id)
+})

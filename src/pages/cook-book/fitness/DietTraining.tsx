@@ -62,7 +62,10 @@ export function CreditPreview({ w }: { w: Session }) {
   const credit = activityCredit(
     d.activityKcal,
     d.activitySource,
-    burned(data.sessions, w.date) + Number(w.kcal),
+    burned(
+      data.sessions.filter((v) => v.id !== w.id),
+      w.date,
+    ) + Number(w.kcal),
     d.activityKcalPercent,
   )
   return (

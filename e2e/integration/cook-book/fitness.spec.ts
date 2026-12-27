@@ -64,3 +64,10 @@ test('Diet applies workout credit only once', async ({ authedPage: page }) => {
   await expect(page.getByText(/Activity credit ·/)).toBeVisible()
   await expect(page.getByText(/Base .*Manual .*Workouts/)).toBeVisible()
 })
+test('Filter history and preserve templates', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/history')
+  await page.getByText('Correct', { exact: true }).first().click()
+  await page.getByLabel('Active calories', { exact: true }).fill('300')
+  await page.getByText('Save workout').click()
+  await expect(page.getByText(/300 kcal/).first()).toBeVisible()
+})

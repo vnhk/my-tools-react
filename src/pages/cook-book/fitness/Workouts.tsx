@@ -55,7 +55,7 @@ export function Workouts() {
             variant="primary"
             onClick={() =>
               save({
-                draft: p.days[p.index].items.length ? start(p.days[p.index]) : null,
+                draft: p.days[p.index].items.length ? start(p.days[p.index], p.name) : null,
                 plans: upsert(data.plans, advance(p)),
               })
             }
