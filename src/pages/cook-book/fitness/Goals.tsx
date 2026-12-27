@@ -1,31 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { dietApi } from '../../../api/cookBook'
+import { useWeight } from './useWeight'
 import { directions, goal, Goal, today, updateGoals, validGoal } from './model'
-import { useJournal } from './Journal'
-import { Button, Field, s } from './ui'
-export function useWeight(date: string, refresh?: number | null) {
-  const [measurement, set] = useState<{ date: string; kg: number }>()
-  const [error, fail] = useState(false)
-  useEffect(() => {
-    let active = true
-    set(undefined)
-    fail(false)
-    if (date)
-      dietApi
-        .weights('1900-01-01', date)
-        .then((r) => {
-          if (active) set(r.data[r.data.length - 1])
-        })
-        .catch(() => {
-          if (active) fail(true)
-        })
-    return () => {
-      active = false
-    }
-  }, [date, refresh])
-  return { measurement, error }
-}
+import { useJournal } from './useJournal'
+import { Button, Field } from './ui'
+import s from './fitness.module.css'
 export function Goals() {
   const {
     data: { goals },

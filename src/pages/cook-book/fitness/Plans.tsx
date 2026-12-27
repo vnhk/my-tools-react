@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { advance, day, move, plan, Plan, target, Target, timed, upsert, weighted } from './model'
 import { Exercises } from './Exercises'
-import { useJournal } from './Journal'
-import { Button, Field, Pick, s } from './ui'
+import { useJournal } from './useJournal'
+import { Button, Field, Pick } from './ui'
+import s from './fitness.module.css'
 export function Plans() {
   const navigate = useNavigate()
   const {

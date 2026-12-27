@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Result, speed } from './model'
-import { Button, Field, s } from './ui'
+import { Button, Field } from './ui'
+import s from './fitness.module.css'
 export function Cardio({ r, set }: { r: Result; set: (r: Result) => void }) {
   const [since, start] = useState(0)
   useEffect(() => {

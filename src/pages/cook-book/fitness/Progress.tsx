@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
 import { history, plus, stats, timed, today, weighted } from './model'
-import { useJournal } from './Journal'
-import { Field, Pick, s } from './ui'
+import { useJournal } from './useJournal'
+import { Field, Pick } from './ui'
+import s from './fitness.module.css'
 export function Progress() {
   const { data } = useJournal()
   const [from, setFrom] = useState(plus(today(), -90)),

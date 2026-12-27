@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { dietApi, DietDayDto } from '../../../api/cookBook'
 import { activityCredit, burned, plus, Session, today } from './model'
-import { useJournal } from './Journal'
-import { s } from './ui'
+import { useJournal } from './useJournal'
+import s from './fitness.module.css'
 export function DietTraining({ day }: { day: DietDayDto }) {
   const {
     data: { sessions, draft, plans, activePlan },

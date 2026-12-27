@@ -245,3 +245,16 @@
     display: flex;
     flex-direction: column;
 }
+
+@media (max-width: 768px) {
+    .shell:has([data-body-health]) {
+        height: 100dvh;
+    }
+    .shell:has([data-body-health]) .sidebar {
+        display: none;
+    }
+    .main:has([data-body-health]) {
+        padding: 0;
+        min-width: 0;
+    }
+}

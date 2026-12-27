@@ -1,7 +1,10 @@
+import {TextField} from '../../components/fields/TextField'
+import {Button} from '../../components/ui/Button'
+import {today} from './fitness/model'
 import {GoalProgress} from './fitness/GoalProgress'
 import {Recovery} from './fitness/Health'
 import {TrainingWeek} from './fitness/DietTraining'
-import {useJournal} from './fitness/Journal'
+import {useJournal} from './fitness/useJournal'
 import { useEffect, useState } from 'react'
 import {
   ResponsiveContainer, BarChart, Bar, LineChart, Line,
@@ -12,11 +15,11 @@ import { useNotification } from '../../components/ui/Notification'
 import { dietApi, type DashboardDto } from '../../api/cookBook'
 import styles from './DietDashboardPage.module.css'
 
-function todayStr() { return new Date().toISOString().slice(0, 10) }
+function todayStr() { return today() }
 function daysAgo(n: number) {
   const d = new Date()
   d.setDate(d.getDate() - n)
-  return d.toISOString().slice(0, 10)
+  return today(d)
 }
 
 type GroupBy = 'DAY' | 'WEEK' | 'MONTH'
@@ -131,13 +134,13 @@ export function DietDashboardPage() {
       <div className={styles.toolbar}>
         <span className={styles.groupLabel}>Group by:</span>
         {(['DAY', 'WEEK', 'MONTH'] as GroupBy[]).map(g => (
-          <button key={g} className={`${styles.groupBtn} ${groupBy === g ? styles.groupActive : ''}`}
-            onClick={() => setGroupBy(g)}>{g.charAt(0) + g.slice(1).toLowerCase()}</button>
+          <Button key={g} className={`${styles.groupBtn} ${groupBy === g ? styles.groupActive : ''}`}
+            onClick={() => setGroupBy(g)}>{g.charAt(0) + g.slice(1).toLowerCase()}</Button>
         ))}
-        <input type="date" className={styles.datePick} value={from} onChange={e => setFrom(e.target.value)} />
+        <TextField aria-label="From" type="date" className={styles.datePick} value={from} onChange={e => setFrom(e.target.value)} />
         <span className={styles.muted}>–</span>
-        <input type="date" className={styles.datePick} value={to} onChange={e => setTo(e.target.value)} />
-        <button className={`${styles.btn} ${styles.primary}`} onClick={apply}>Apply</button>
+        <TextField aria-label="To" type="date" className={styles.datePick} value={to} onChange={e => setTo(e.target.value)} />
+        <Button className={`${styles.btn} ${styles.primary}`} onClick={apply}>Apply</Button>
       </div>
 
       <GoalProgress/><TrainingWeek/><Recovery chart={cd}/>
@@ -156,7 +159,7 @@ export function DietDashboardPage() {
 
           <ChartCard title="Activity Calories Burned">
             <ResponsiveContainer width="100%" height={220} minWidth={0}>
-              <BarChart data={activityData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
+              <BarChart accessibilityLayer data={activityData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                 <CartesianGrid {...GRID_STYLE} />
                 <XAxis dataKey="label" tick={TICK_STYLE} interval="preserveStartEnd" />
                 <YAxis tick={TICK_STYLE} />
@@ -168,7 +171,7 @@ export function DietDashboardPage() {
 
           <ChartCard title="Energy balance (kcal)">
             <ResponsiveContainer width="100%" height={220} minWidth={0}>
-              <BarChart data={deficitData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
+              <BarChart accessibilityLayer data={deficitData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                 <CartesianGrid {...GRID_STYLE} />
                 <XAxis dataKey="label" tick={TICK_STYLE} interval="preserveStartEnd" />
                 <YAxis tick={TICK_STYLE} />
@@ -185,7 +188,7 @@ export function DietDashboardPage() {
 
           <ChartCard title="Calorie Intake vs Target vs TDEE">
             <ResponsiveContainer width="100%" height={220} minWidth={0}>
-              <LineChart data={calorieData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
+              <LineChart accessibilityLayer data={calorieData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                 <CartesianGrid {...GRID_STYLE} />
                 <XAxis dataKey="label" tick={TICK_STYLE} interval="preserveStartEnd" />
                 <YAxis tick={TICK_STYLE} />
@@ -200,7 +203,7 @@ export function DietDashboardPage() {
 
           <ChartCard title="Cumulative Deficit (≈ kg fat: ÷7700)">
             <ResponsiveContainer width="100%" height={220} minWidth={0}>
-              <LineChart data={cumulData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
+              <LineChart accessibilityLayer data={cumulData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                 <CartesianGrid {...GRID_STYLE} />
                 <XAxis dataKey="label" tick={TICK_STYLE} interval="preserveStartEnd" />
                 <YAxis tick={TICK_STYLE} />
@@ -217,7 +220,7 @@ export function DietDashboardPage() {
           {macro?.hasData && (
             <ChartCard title="Macro Breakdown — avg/day (Protein / Fat / Carbs)">
               <ResponsiveContainer width="100%" height={220} minWidth={0}>
-                <BarChart data={macroBarData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
+                <BarChart accessibilityLayer data={macroBarData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                   <CartesianGrid {...GRID_STYLE} />
                   <XAxis dataKey="name" tick={TICK_STYLE} />
                   <YAxis tick={TICK_STYLE} unit="g" />
@@ -233,7 +236,7 @@ export function DietDashboardPage() {
           {hasWeight && (
             <ChartCard title="Weight (kg)">
               <ResponsiveContainer width="100%" height={220} minWidth={0}>
-                <LineChart data={weightData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
+                <LineChart accessibilityLayer data={weightData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                   <CartesianGrid {...GRID_STYLE} />
                   <XAxis dataKey="label" tick={TICK_STYLE} interval="preserveStartEnd" />
                   <YAxis tick={TICK_STYLE} unit=" kg" domain={['auto', 'auto']} />
@@ -248,7 +251,7 @@ export function DietDashboardPage() {
           {projData.length > 0 && proj && (
             <ChartCard title={`Estimated weight — 13 weeks (average balance ${proj.avgDailyDeficit.toFixed(0)} kcal/day → ${proj.weeklyWeightChange >= 0 ? '-' : '+'}${Math.abs(proj.weeklyWeightChange).toFixed(2)} kg/week)`}>
               <ResponsiveContainer width="100%" height={220} minWidth={0}>
-                <LineChart data={projData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
+                <LineChart accessibilityLayer data={projData} margin={{ top: 5, right: 15, left: -10, bottom: 5 }}>
                   <CartesianGrid {...GRID_STYLE} />
                   <XAxis dataKey="label" tick={TICK_STYLE} interval="preserveStartEnd" />
                   <YAxis tick={TICK_STYLE} unit=" kg" domain={['auto', 'auto']} />

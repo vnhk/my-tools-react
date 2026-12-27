@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Activity, progression, Result } from './model'
-import { Button, Field, s } from './ui'
+import { Button, Field } from './ui'
+import s from './fitness.module.css'
 export function Suggestion({
   a,
   prev,

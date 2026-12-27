@@ -2,7 +2,6 @@ import { useId } from 'react'
 import { TextField } from '../../../components/fields/TextField'
 import { SelectField } from '../../../components/fields/SelectField'
 export { Button } from '../../../components/ui/Button'
-export { default as s } from './fitness.module.css'
 export function Field({
   label,
   value,

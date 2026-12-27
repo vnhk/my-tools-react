@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
 import { dietApi, DietChartDataDto } from '../../../api/cookBook'
 import { check, today, upsert, validCheck } from './model'
-import { useJournal } from './Journal'
-import { Button, Field, s } from './ui'
+import { useJournal } from './useJournal'
+import { Button, Field } from './ui'
+import s from './fitness.module.css'
 export function Health() {
   const [date, set] = useState(new URLSearchParams(location.search).get('date') || today())
   return (
@@ -146,7 +147,9 @@ export function Recovery({ chart }: { chart?: DietChartDataDto }) {
             <Line
               key={key}
               yAxisId={key === 'calories' ? 'kcal' : 0}
-              dataKey={(p: Record<string, string>) => (p[key] === '' ? null : Number(p[key] ?? NaN))}
+              dataKey={(p: Record<string, string>) =>
+                p[key] == null || p[key] === '' ? null : Number(p[key])
+              }
               name={key}
               stroke={'var(--color-' + ['primary', 'success', 'info', 'warning'][i % 4] + ')'}
               strokeDasharray={i % 2 ? '4 3' : undefined}

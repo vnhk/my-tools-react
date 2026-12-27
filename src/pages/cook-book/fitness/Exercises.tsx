@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { exercise, Exercise, matches, modes, upsert } from './model'
-import { useJournal } from './Journal'
-import { Field, Pick, Button, s } from './ui'
+import { useJournal } from './useJournal'
+import { Field, Pick, Button } from './ui'
+import s from './fitness.module.css'
 export function Exercises({ choose }: { choose?: (x: Exercise) => void }) {
   const {
     data: { exercises },

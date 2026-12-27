@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { efforts, history, plus, scheduled, Session, start, timed, today, upsert, weighted } from './model'
-import { useJournal } from './Journal'
+import { useJournal } from './useJournal'
 import { Summary } from './Workouts'
 import { CreditPreview } from './DietTraining'
-import { Button, Field, Pick, s } from './ui'
+import { Button, Field, Pick } from './ui'
+import s from './fitness.module.css'
 export function History() {
   const { data, save } = useJournal()
   const navigate = useNavigate()

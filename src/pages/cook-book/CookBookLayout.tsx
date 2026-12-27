@@ -1,29 +1,58 @@
-import {JournalProvider} from './fitness/Journal'
-import {FaBook, FaCarrot, FaChartBar, FaLeaf, FaSearch, FaShoppingCart} from 'react-icons/fa'
-import {Outlet} from 'react-router-dom'
-import {TabNav} from '../../components/layout/TabNav'
-
-const TABS = [
-    {path: '/cook-book/goals', label: 'Goals'},
-    {path: '/cook-book/health', label: 'Health'},
-    {path: '/cook-book/progress', label: 'Progress'},
-    {path: '/cook-book/history', label: 'History'},
-    {path: '/cook-book/workouts', label: 'Workouts'},
-    {path: '/cook-book/plans', label: 'Plans'},
-    {path: '/cook-book/exercises', label: 'Exercises'},
-    {path: '/cook-book/recipes', label: 'Recipes', icon: FaBook},
-    {path: '/cook-book/search', label: 'Fridge Search', icon: FaSearch},
-    {path: '/cook-book/shopping-cart', label: 'Shopping Cart', icon: FaShoppingCart},
-    {path: '/cook-book/ingredients', label: 'Ingredients', icon: FaCarrot},
-    {path: '/cook-book/diet', label: 'Diet', icon: FaLeaf},
-    {path: '/cook-book/diet-dashboard', label: 'Dashboard', icon: FaChartBar},
-]
-
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { FaChartLine, FaDumbbell, FaHeartbeat, FaHome, FaLeaf, FaThLarge } from 'react-icons/fa'
+import { JournalProvider } from './fitness/Journal'
+import { useJournal } from './fitness/useJournal'
+import { sections, currentSection } from './fitness/navigation'
+import s from './fitness/fitness.module.css'
+const icons = [FaThLarge, FaLeaf, FaDumbbell, FaHeartbeat, FaChartLine]
+export function HealthNav() {
+  const { pathname } = useLocation()
+  const index = currentSection(pathname)
+  const links = sections[index]?.links || []
+  const { data } = useJournal()
+  const live = !!data.draft && pathname.endsWith('/workouts')
+  return (
+    <header className={s.header}>
+      <div className={s.top}>
+        <Link className={s.brand} to="/home">
+          <FaHome /> Body &amp; Health
+        </Link>
+        {data.draft && !live && (
+          <Link className={s.resume} to="/cook-book/workouts">
+            Resume workout
+          </Link>
+        )}
+      </div>
+      <nav className={s.nav} aria-label="Body & Health">
+        {sections.map(({ name, links }, i) => {
+          const Icon = icons[i]
+          return (
+            <Link key={name} to={'/cook-book/' + links[0][0]} aria-current={index === i ? 'true' : undefined}>
+              <Icon />
+              {name}
+            </Link>
+          )
+        })}
+      </nav>
+      {links.length > 1 && !live && (
+        <nav className={s.subnav} aria-label={sections[index].name}>
+          {links.map(([route, label]) => (
+            <NavLink key={route} to={'/cook-book/' + route}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+    </header>
+  )
+}
 export function CookBookLayout() {
-    return (
-        <div style={{display: 'flex', flexDirection: 'column', height: '100%'}}>
-            <TabNav tabs={TABS}/>
-            <JournalProvider><Outlet/></JournalProvider>
-        </div>
-    )
+  return (
+    <div className={s.module} data-body-health="">
+      <JournalProvider>
+        <HealthNav />
+        <Outlet />
+      </JournalProvider>
+    </div>
+  )
 }

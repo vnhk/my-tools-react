@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Session, remaining } from './model'
-import { Button, s } from './ui'
+import { Button } from './ui'
+import s from './fitness.module.css'
 export function Rest({ w, set }: { w: Session; set: (patch: Partial<Session>) => Promise<boolean> }) {
   const [now, tick] = useState(Date.now)
   const n = remaining(w.deadline, now)

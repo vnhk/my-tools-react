@@ -1,6 +1,8 @@
+import {useSearchParams} from 'react-router-dom'
+import {TextField} from '../../components/fields/TextField'
 import {GoalProgress} from './fitness/GoalProgress'
-import {activityCredit,burned,today} from './fitness/model'
-import {useJournal} from './fitness/Journal'
+import {activityCredit,burned,plus,today} from './fitness/model'
+import {useJournal} from './fitness/useJournal'
 import {DietTraining} from './fitness/DietTraining'
 import {useEffect, useRef, useState} from 'react'
 import {useNotification} from '../../components/ui/Notification'
@@ -706,7 +708,9 @@ function MealSection({meal, date, onUpdated}: {
 // ── Main page ─────────────────────────────────────────────────────────────────
 export function DietPage() {
     const {showError} = useNotification()
-    const [date, setDate] = useState(new URLSearchParams(location.search).get('date')||todayStr())
+    const [params, setParams] = useSearchParams()
+    const date = params.get('date') || todayStr()
+    const setDate = (next: string) => setParams({date: next || todayStr()}, {replace: true})
     const [day, setDay] = useState<DietDayDto | null>(null)
     const [loading, setLoading] = useState(false)
     const [showSetData, setShowSetData] = useState(false)
@@ -724,11 +728,7 @@ export function DietPage() {
         load(date)
     }, [date])
 
-    const nav = (delta: number) => {
-        const d = new Date(date)
-        d.setDate(d.getDate() + delta)
-        setDate(d.toISOString().slice(0, 10))
-    }
+    const nav = (delta: number) => setDate(plus(date, delta))
 
     const allMealTypes = MEAL_TYPES
     const mealsMap = new Map((day?.meals ?? []).map(m => [m.mealType, m]))
@@ -778,21 +778,21 @@ export function DietPage() {
     return (
         <div className={styles.page}>
             <div className={styles.toolbar}>
-                <button className={styles.navBtn} onClick={() => nav(-1)}>‹</button>
-                <input type="date" className={styles.datePicker} value={date}
+                <Button aria-label="Previous day" className={styles.navBtn} onClick={() => nav(-1)}>‹</Button>
+                <TextField aria-label="Diet date" type="date" className={styles.datePicker} value={date}
                        onChange={e => setDate(e.target.value)}/>
-                <button className={styles.navBtn} onClick={() => nav(1)}>›</button>
-                <button className={styles.navBtn} onClick={() => setDate(todayStr())}>Today</button>
+                <Button aria-label="Next day" className={styles.navBtn} onClick={() => nav(1)}>›</Button>
+                <Button className={styles.navBtn} onClick={() => setDate(todayStr())}>Today</Button>
                 <div style={{flex: 1}}/>
-                <button className={styles.btn} onClick={handleExport}>Export</button>
-                <button className={`${styles.btn} ${styles.primary}`} onClick={() => setShowSetData(true)}>Set Data
-                </button>
-                <button className={`${styles.btn} ${styles.secondary}`} onClick={() => handleShowAutoForm(day)}>Auto
+                <Button className={styles.btn} onClick={handleExport}>Export</Button>
+                <Button className={`${styles.btn} ${styles.primary}`} onClick={() => setShowSetData(true)}>Set Data
+                </Button>
+                <Button className={`${styles.btn} ${styles.secondary}`} onClick={() => handleShowAutoForm(day)}>Auto
                     form
-                </button>
-                <button className={`${styles.btn} ${styles.secondary}`} onClick={() => handleRecreateDay(day)}>Recreate
+                </Button>
+                <Button className={`${styles.btn} ${styles.secondary}`} onClick={() => handleRecreateDay(day)}>Recreate
                     Day
-                </button>
+                </Button>
             </div>
 
             {loading && <div className={styles.loading}>Loading…</div>}

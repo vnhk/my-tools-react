@@ -109,7 +109,13 @@
 .page {
   min-height: 0;
   overflow-y: auto;
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-md);
 }
 .page > * { flex-shrink: 0; }
 .page .grid { flex: none; overflow: visible; }
+@media(max-width: 760px) {
+  .toolbar :is(button,input) {min-height:44px}
+  .toolbar {padding-inline:0}
+  .toolbar input {max-width:100%;font-size:1rem}
+  .grid {padding-inline:0;grid-template-columns:minmax(0,1fr)}
+}

@@ -1,19 +1,16 @@
-import { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react'
+import { Context } from './useJournal'
+import { useState, useEffect, useRef, ReactNode } from 'react'
 import client from '../../../api/client'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '../../../auth/AuthContext'
 import { Button } from '../../../components/ui/Button'
 import { initial, Journal, Snapshot, reconcile } from './model'
 import { identity, prepareOffline } from './offline'
 import s from './fitness.module.css'
 const url = '/cook-book/journal'
-const Context = createContext<{ data: Journal; save: (patch: Partial<Journal>) => Promise<boolean> } | null>(
-  null,
-)
-export function useJournal() {
-  return useContext(Context)!
-}
 export function JournalProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
+  const location = useLocation()
   const [state, set] = useState<Snapshot>()
   const [status, show] = useState('Loading journal…')
   const current = useRef<Snapshot>()
@@ -84,12 +81,14 @@ export function JournalProvider({ children }: { children: ReactNode }) {
     }
     const reconnect = () => retry.current()
     window.addEventListener('online', reconnect)
+    window.addEventListener('focus', reconnect)
     void start().catch(() => show('Journal unavailable'))
     return () => {
       active = false
       window.removeEventListener('online', reconnect)
+      window.removeEventListener('focus', reconnect)
     }
-  }, [user?.id])
+  }, [user])
   async function save(patch: Partial<Journal>) {
     if (!current.current) return false
     const next = { ...current.current, data: { ...current.current.data, ...patch } }
@@ -136,7 +135,9 @@ export function JournalProvider({ children }: { children: ReactNode }) {
             </Button>
           </>
         ) : (
-          status !== 'Synced' && <Button onClick={() => retry.current()}>Retry</Button>
+          ['Offline', 'Sync failed', 'Journal unavailable'].includes(status) && (
+            <Button onClick={() => retry.current()}>Retry</Button>
+          )
         )}
       </div>
       {(state || !location.pathname.match(/\/(workouts|exercises|plans|health|goals|progress|history)$/)) &&

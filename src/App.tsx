@@ -56,6 +56,7 @@ import {
   FaBarcode,
   FaBook,
   FaBookOpen,
+  FaHeartbeat,
   FaChartLine,
   FaCloudUploadAlt,
   FaCog,
@@ -119,7 +120,15 @@ import { BudgetMobileScanPage } from "./pages/invest-track/BudgetMobileScanPage.
 import { LoginTvPage } from "./pages/LoginTvPage.tsx";
 import { BudgetMobileQuickAdd } from "./pages/invest-track/BudgetMobileQuickAdd.tsx";
 
+const healthCard = {
+  title: "Body & Health",
+  description: "Track meals, workouts and weight goals.",
+  icon: <FaHeartbeat />,
+  route: "/cook-book/diet",
+};
+
 const mobileCards: HomePageCard[] = [
+  healthCard,
   {
     title: "Scan Receipt",
     description: "Scan receipts using your phone camera.",
@@ -148,6 +157,7 @@ const mobileCards: HomePageCard[] = [
 ];
 
 const cards: HomePageCard[] = [
+  healthCard,
   {
     title: "OTP",
     description: "Generate one-time passwords.",
@@ -261,7 +271,7 @@ const cards: HomePageCard[] = [
 const NAV_ITEMS: NavItem[] = [
   { path: "/home", label: "Home", icon: <FaHome /> },
   { path: "/pocket", label: "Pocket", icon: <FaFolder /> },
-  { path: "/cook-book", label: "Body & Health", icon: <FaBook /> },
+  { path: "/cook-book", label: "Body & Health", icon: <FaHeartbeat /> },
   { path: "/ebook", label: "Ebook", icon: <FaBookOpen /> },
   { path: "/english", label: "English", icon: <FaMicrophone /> },
   { path: "/spanish", label: "Spanish", icon: <FaFlag /> },

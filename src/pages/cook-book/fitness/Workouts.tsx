@@ -22,9 +22,10 @@ import {
   upsert,
   weighted,
 } from './model'
-import { useJournal } from './Journal'
+import { useJournal } from './useJournal'
 import { Exercises } from './Exercises'
-import { Button, Field, Pick, s } from './ui'
+import { Button, Field, Pick } from './ui'
+import s from './fitness.module.css'
 export function Summary({ w }: { w: Session }) {
   return (
     <section className={s.stack}>
@@ -52,6 +53,7 @@ export function Workouts() {
     return (
       <div className={s.stack}>
         <h2>Workouts</h2>
+        <p>Choose your next session or build one as you train.</p>
         {p && (
           <Button
             variant="primary"
@@ -66,6 +68,7 @@ export function Workouts() {
           </Button>
         )}
         <Button
+          variant={p ? 'secondary' : 'primary'}
           onClick={() =>
             save({
               draft: {
@@ -132,12 +135,12 @@ export function Workouts() {
     set({ index })
   }
   return (
-    <div className={s.stack}>
+    <div className={s.stack + ' ' + s.live}>
       <div className={s.row}>
         <h2>{w.name}</h2>
         <Button onClick={() => show(true)}>Finish</Button>
       </div>
-      <div className={s.row}>
+      <div className={s.strip}>
         {w.items.map((v, i) => (
           <Button key={v.id} aria-pressed={i === w.index} onClick={() => jump(i)}>
             {i + 1} · {v.x.name}
@@ -148,9 +151,11 @@ export function Workouts() {
         <section className={s.stack}>
           <h2>{a.x.name}</h2>
           <Rest w={w} set={set} />
-          <p>
-            {a.x.instructions} {a.x.notes} {a.notes}
-          </p>
+          {(a.x.instructions || a.x.notes || a.notes) && (
+            <p>
+              {a.x.instructions} {a.x.notes} {a.notes}
+            </p>
+          )}
           <strong>
             Target · {a.count} × {timed(a.x) ? a.seconds + ' s' : a.min + '–' + a.max + ' reps'}{' '}
             {weighted(a.x) ? a.kg + ' kg' : ''}
@@ -255,25 +260,38 @@ function SetEntry({
   return (
     <div className={s.stack}>
       <h3>{i >= 0 ? 'Edit set ' + (i + 1) : 'Set ' + (a.sets.length + 1)}</h3>
-      {(['kg', 'reps', 'seconds'] as const).map(
-        (k) =>
-          (k === 'kg' ? weighted(a.x) : k === 'seconds' ? timed(a.x) : !timed(a.x)) && (
-            <div key={k} className={s.step}>
-              <Button aria-label={'Decrease ' + k} onClick={() => set({ ...r, [k]: Math.max(0, r[k] - 1) })}>
-                −
-              </Button>
-              <Field
-                label={k === 'kg' ? a.x.mode + ' (kg)' : k === 'reps' ? 'Reps' : 'Seconds'}
-                type="number"
-                value={r[k]}
-                on={(v) => set({ ...r, [k]: +v })}
-              />
-              <Button aria-label={'Increase ' + k} onClick={() => set({ ...r, [k]: r[k] + 1 })}>
-                +
-              </Button>
-            </div>
-          ),
-      )}
+      <div className={s.entry}>
+        {(['kg', 'reps', 'seconds'] as const).map(
+          (k) =>
+            (k === 'kg' ? weighted(a.x) : k === 'seconds' ? timed(a.x) : !timed(a.x)) && (
+              <div key={k} className={s.step}>
+                <Button
+                  aria-label={'Decrease ' + k}
+                  onClick={() => set({ ...r, [k]: Math.max(0, r[k] - 1) })}
+                >
+                  −
+                </Button>
+                <Field
+                  label={
+                    k === 'kg'
+                      ? a.x.mode === 'Weight + reps'
+                        ? 'Kg'
+                        : a.x.mode
+                      : k === 'reps'
+                        ? 'Reps'
+                        : 'Seconds'
+                  }
+                  type="number"
+                  value={r[k]}
+                  on={(v) => set({ ...r, [k]: +v })}
+                />
+                <Button aria-label={'Increase ' + k} onClick={() => set({ ...r, [k]: r[k] + 1 })}>
+                  +
+                </Button>
+              </div>
+            ),
+        )}
+      </div>
       {timed(a.x) && <Cardio r={r} set={set} />}
       <details>
         <summary>Set type and advanced effort</summary>
@@ -307,7 +325,7 @@ function SetEntry({
           </Button>
         ))}
       </div>
-      <Button disabled={invalid} variant="primary" onClick={() => submit(r)}>
+      <Button className={s.saveSet} disabled={invalid} variant="primary" onClick={() => submit(r)}>
         {i >= 0 ? 'Save correction' : 'Save set'}
       </Button>
     </div>

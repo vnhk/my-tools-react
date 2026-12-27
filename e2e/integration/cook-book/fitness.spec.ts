@@ -1,5 +1,9 @@
 import { test, expect } from '../fixtures'
 test.describe.configure({ mode: 'serial' })
+test.afterEach(async ({ page }) => {
+  if (page.url().includes('/cook-book/'))
+    await expect(page.getByText('Pending sync', { exact: true })).toHaveCount(0)
+})
 test('create and search a custom exercise', async ({ authedPage: page }) => {
   await page.goto('/cook-book/exercises')
   await page.getByText('New exercise').click()
@@ -65,7 +69,13 @@ test('Diet applies workout credit only once', async ({ authedPage: page }) => {
   await expect(page.getByText(/Base .*Manual .*Workouts/)).toBeVisible()
 })
 test('Filter history and preserve templates', async ({ authedPage: page }) => {
-  await page.goto('/cook-book/history')
+  await page.goto('/cook-book/workouts')
+  await page.getByText('Start empty workout').click()
+  await page.getByText('Add Bench press', { exact: true }).click()
+  await page.getByText('Hard', { exact: true }).click()
+  await page.getByText('Finish', { exact: true }).click()
+  await page.getByText('Confirm finish').click()
+  await page.getByRole('link', { name: 'History', exact: true }).click()
   await page.getByText('Correct', { exact: true }).first().click()
   await page.getByLabel('Active calories', { exact: true }).fill('300')
   await page.getByText('Save workout').click()
@@ -132,4 +142,18 @@ test('Show correct gain loss and maintenance progress', async ({ authedPage: pag
   await page.getByText('Save goal').click()
   await page.getByText('Review daily targets').last().click()
   await expect(page.getByRole('progressbar', { name: 'Weight goal progress' })).toBeVisible()
+})
+test('Keep Body and Health routes accessible', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/diet')
+  for (const width of [360, 390, 768, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 850 })
+    await expect(page.getByRole('navigation', { name: 'Body & Health' })).toBeVisible()
+    await page.getByRole('link', { name: 'Fitness', exact: true }).click()
+    await expect(page.getByText('Start empty workout')).toBeVisible()
+    await page.getByRole('link', { name: 'Plans', exact: true }).click()
+    await expect(page.getByText('New plan')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.getByRole('link', { name: 'Nutrition', exact: true }).click()
+    await expect(page.getByText(/Activity credit ·/)).toBeVisible()
+  }
 })

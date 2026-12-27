@@ -1,3 +1,4 @@
+import { currentSection, sections } from '../src/pages/cook-book/fitness/navigation'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as m from '../src/pages/cook-book/fitness/model'
@@ -93,4 +94,9 @@ test('Show correct gain loss and maintenance progress', () => {
   assert.equal(m.goalProgress({ ...a, base: '65', target: '70', direction: 'Gain weight' }, 67).percent, 40)
   assert.equal(m.goalProgress(a, 74).remaining, 0)
   assert.equal(m.goalProgress({ ...a, direction: 'Maintain weight', upper: '78' }, 77).reached, true)
+})
+test('Keep Body and Health routes accessible', () => {
+  assert.equal(sections[currentSection('/cook-book/recipes/42')].name, 'Nutrition')
+  assert.equal(sections[currentSection('/cook-book/workouts')].name, 'Fitness')
+  assert.equal(new Set(sections.flatMap((g) => g.links.map((x) => x[0]))).size, 13)
 })
