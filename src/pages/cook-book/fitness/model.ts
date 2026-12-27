@@ -38,8 +38,49 @@ export function matches(x: Exercise, q = '', equipment = '', muscle = '', favori
     (!favorites || x.favorite)
   )
 }
-export const initial = { exercises: starters }
+export const initial = { exercises: starters, plans: [] as Plan[], activePlan: '', draft: null as Day | null }
 export type Journal = typeof initial
 export function upsert<T extends { id: string }>(list: T[], item: T) {
   return list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item]
 }
+export const today = (date = new Date()) =>
+  new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+export function plus(date: string, n: number) {
+  const d = new Date(date + 'T12:00:00')
+  d.setDate(d.getDate() + n)
+  return today(d)
+}
+export function target(x: Exercise) {
+  return { x, count: 3, min: 8, max: 10, kg: 0, seconds: 60, rest: x.rest, notes: '' }
+}
+export type Target = ReturnType<typeof target>
+export function day(name = 'Day A') {
+  return { name, items: [] as Target[] }
+}
+export type Day = ReturnType<typeof day>
+export function plan() {
+  return {
+    id: crypto.randomUUID(),
+    name: '',
+    days: [day()],
+    index: 0,
+    date: today(),
+    weekly: false,
+    archived: false,
+  }
+}
+export type Plan = ReturnType<typeof plan>
+export function advance(p: Plan) {
+  return {
+    ...p,
+    index: (p.index + 1) % p.days.length,
+    date: plus(p.date, p.weekly && p.index === p.days.length - 1 ? 8 - p.days.length : 1),
+  }
+}
+export function move<T>(items: T[], i: number, by: number) {
+  const copy = [...items]
+  copy.splice(i + by, 0, ...copy.splice(i, 1))
+  return copy
+}
+export const timed = (x: Exercise) => x.mode === 'Duration'
+export const weighted = (x: Exercise) => !timed(x) && x.mode !== 'Reps'

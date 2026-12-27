@@ -8,3 +8,8 @@ test('exercise filters and immutable archive', () => {
   assert.ok(!m.matches(m.upsert(m.starters, { ...x, archived: true })[0]))
   assert.ok(!x.archived)
 })
+test('Plan rotation and rest days', () => {
+  const p = { ...m.plan(), days: [m.day(), m.day('Rest')], weekly: true, date: '2026-12-29' }
+  assert.equal(m.advance(m.advance(p)).date, '2027-01-05')
+  assert.equal(m.move(p.days, 0, 1)[0].name, 'Rest')
+})

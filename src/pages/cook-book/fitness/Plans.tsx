@@ -1,0 +1,221 @@
+import { useState } from 'react'
+import { advance, day, move, plan, Plan, target, Target, timed, upsert, weighted } from './model'
+import { Exercises } from './Exercises'
+import { useJournal } from './Journal'
+import { Button, Field, s } from './ui'
+export function Plans() {
+  const {
+    data: { plans, activePlan, draft },
+    save,
+  } = useJournal()
+  const [p, edit] = useState<Plan>(),
+    [i, select] = useState(0)
+  const [picker, pick] = useState(false)
+  const update = (x: Plan) => save({ plans: upsert(plans, x) })
+  if (!p)
+    return (
+      <div className={s.stack}>
+        <div className={s.row}>
+          <h2>Training plans</h2>
+          <Button
+            variant="primary"
+            onClick={() => {
+              edit(plan())
+              select(0)
+            }}
+          >
+            New plan
+          </Button>
+        </div>
+        {draft && <p>Ready to train · {draft.name}</p>}
+        {plans
+          .filter((x) => !x.archived)
+          .map((x) => (
+            <section key={x.id} className={s.stack}>
+              <h3>
+                {x.name} {activePlan === x.id ? '· Active' : ''}
+              </h3>
+              <p>
+                Next · {x.date} · {x.days[x.index].name}
+              </p>
+              <div className={s.row}>
+                {x.days.map((d, j) => (
+                  <Button
+                    key={j}
+                    onClick={() =>
+                      save({
+                        draft: structuredClone(d),
+                        plans: j === x.index ? upsert(plans, advance(x)) : plans,
+                      })
+                    }
+                  >
+                    {d.items.length ? 'Start ' : 'Rest · '}
+                    {d.name}
+                  </Button>
+                ))}
+              </div>
+              <div className={s.row}>
+                <Button onClick={() => save({ activePlan: x.id })}>Activate</Button>
+                <Button onClick={() => update(advance(x))}>Skip day</Button>
+                <Button
+                  onClick={() => {
+                    edit(x)
+                    select(x.index)
+                  }}
+                >
+                  Edit
+                </Button>
+                <Button onClick={() => update({ ...x, id: crypto.randomUUID(), name: x.name + ' copy' })}>
+                  Duplicate
+                </Button>
+                <Button
+                  onClick={() =>
+                    save({
+                      plans: upsert(plans, { ...x, archived: true }),
+                      activePlan: activePlan === x.id ? '' : activePlan,
+                    })
+                  }
+                >
+                  Archive
+                </Button>
+              </div>
+            </section>
+          ))}
+      </div>
+    )
+  const d = p.days[i]
+  const change = (patch: Partial<typeof d>) =>
+    edit({ ...p, days: p.days.map((v, j) => (j === i ? { ...d, ...patch } : v)) })
+  const items = (items: Target[]) => change({ items })
+  const add = (copy = false) => {
+    select(p.days.length)
+    edit({
+      ...p,
+      days: [
+        ...p.days,
+        copy ? { ...structuredClone(d), name: d.name + ' copy' } : day('Day ' + (p.days.length + 1)),
+      ],
+    })
+  }
+  return (
+    <div className={picker ? s.split : s.stack}>
+      <section className={s.stack}>
+        <Field label="Plan name" value={p.name} on={(name) => edit({ ...p, name })} />
+        <Field label="Next date" type="date" value={p.date} on={(date) => edit({ ...p, date })} />
+        <div className={s.row}>
+          <Button aria-pressed={p.weekly} onClick={() => edit({ ...p, weekly: !p.weekly })}>
+            {p.weekly ? 'Weekly' : 'Rotating'}
+          </Button>
+          {p.days.map((v, j) => (
+            <Button key={j} aria-pressed={j === i} onClick={() => select(j)}>
+              {v.name}
+            </Button>
+          ))}
+          <Button onClick={() => add()}>Add day</Button>
+          <Button onClick={() => add(true)}>Copy day</Button>
+          <Button
+            disabled={p.days.length === 1}
+            onClick={() => {
+              edit({ ...p, index: 0, days: p.days.filter((_, j) => j !== i) })
+              select(0)
+            }}
+          >
+            Remove day
+          </Button>
+        </div>
+        <Field label="Day name" value={d.name} on={(name) => change({ name })} />
+        {!d.items.length && <p>Leave empty for a rest day.</p>}
+        {d.items.map((t, j) => {
+          const set = (patch: Partial<Target>) =>
+            items(d.items.map((v, k) => (k === j ? { ...v, ...patch } : v)))
+          return (
+            <div key={j} className={s.panel}>
+              <div className={s.row}>
+                <h3>{t.x.name}</h3>
+                <Button disabled={!j} onClick={() => items(move(d.items, j, -1))}>
+                  Move up
+                </Button>
+                <Button disabled={j === d.items.length - 1} onClick={() => items(move(d.items, j, 1))}>
+                  Move down
+                </Button>
+                <Button onClick={() => items(d.items.filter((_, k) => k !== j))}>Remove</Button>
+              </div>
+              <div className={s.grid}>
+                {(
+                  [
+                    ['count', 'Sets'],
+                    ['min', 'Min reps'],
+                    ['max', 'Max reps'],
+                    ['kg', t.x.mode + ' (kg)'],
+                    ['seconds', 'Seconds'],
+                    ['rest', 'Rest (s)'],
+                  ] as const
+                ).map(([k, label]) => {
+                  if (
+                    (k === 'kg' && !weighted(t.x)) ||
+                    (k === 'seconds' && !timed(t.x)) ||
+                    (['min', 'max'].includes(k) && timed(t.x))
+                  )
+                    return null
+                  return (
+                    <Field key={k} label={label} type="number" value={t[k]} on={(v) => set({ [k]: +v })} />
+                  )
+                })}
+                <Field label="Notes" value={t.notes} on={(notes) => set({ notes })} />
+              </div>
+            </div>
+          )
+        })}
+        <div className={s.row}>
+          <Button onClick={() => pick(!picker)}>{picker ? 'Close library' : 'Add exercise'}</Button>
+          <Button
+            variant="primary"
+            disabled={
+              !p.name.trim() ||
+              !p.date ||
+              (p.weekly && p.days.length > 7) ||
+              p.days.some(
+                (v) =>
+                  !v.name.trim() ||
+                  v.items.some(
+                    (t) =>
+                      t.min > t.max ||
+                      t.min < 1 ||
+                      t.count < 1 ||
+                      !Number.isInteger(t.count) ||
+                      t.rest < 0 ||
+                      t.kg < 0 ||
+                      t.seconds <= 0,
+                  ),
+              )
+            }
+            onClick={async () => {
+              if (await save({ plans: upsert(plans, p), activePlan: activePlan || p.id })) {
+                edit(undefined)
+                pick(false)
+              }
+            }}
+          >
+            Save plan
+          </Button>
+          <Button
+            onClick={() => {
+              edit(undefined)
+              pick(false)
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      </section>
+      {picker && (
+        <Exercises
+          choose={(x) => {
+            items([...d.items, target(x)])
+            pick(false)
+          }}
+        />
+      )}
+    </div>
+  )
+}

@@ -1,3 +1,4 @@
+import {Plans} from "./pages/cook-book/fitness/Plans"
 import {Fitness} from "./pages/cook-book/fitness/Journal"
 import {Exercises} from "./pages/cook-book/fitness/Exercises"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -369,6 +370,7 @@ export default function App() {
                   <Route path="search" element={<FridgeSearchPage />} />
                   <Route path="shopping-cart" element={<ShoppingCartPage />} />
                   <Route path="ingredients" element={<IngredientsPage />} />
+                  <Route path="plans" element={<Fitness><Plans /></Fitness>} />
                   <Route path="exercises" element={<Fitness><Exercises /></Fitness>} />
                   <Route path="diet" element={<DietPage />} />
                   <Route

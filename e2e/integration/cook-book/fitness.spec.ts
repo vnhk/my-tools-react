@@ -9,3 +9,12 @@ test('create and search a custom exercise', async ({ authedPage: page }) => {
   await page.getByLabel('Search exercises').fill(name)
   await expect(page.getByText(name, { exact: true })).toBeVisible()
 })
+test('Plan rotation and rest days', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/plans')
+  await page.getByText('New plan').click()
+  await page.getByLabel('Plan name').fill('Training A')
+  await page.getByText('Add exercise', { exact: true }).click()
+  await page.getByText('Add Bench press', { exact: true }).click()
+  await page.getByText('Save plan').click()
+  await expect(page.getByText('Start Day A').first()).toBeVisible()
+})
