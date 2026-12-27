@@ -13,6 +13,7 @@ export function DietTraining({ day }: { day: DietDayDto }) {
   const source = day.activityKcal == null ? 'Workouts' : day.activitySource || 'Manual'
   return (
     <div className={s.line}>
+      <Link to={'/cook-book/health?date=' + day.date}>Check in</Link>
       <div>
         <strong>
           Activity credit · +

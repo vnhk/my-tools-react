@@ -44,6 +44,7 @@ export const initial = {
   activePlan: '',
   draft: null as Session | null,
   sessions: [] as Session[],
+  checks: [] as Check[],
 }
 export type Journal = typeof initial
 export function upsert<T extends { id: string }>(list: T[], item: T) {
@@ -215,4 +216,25 @@ export function stats(sessions: Session[], x: Exercise, reps: number, kg: number
     records: points.filter((x) => x.best >= 0 && x.best === record),
     weekly: Array.from(weekly),
   }
+}
+export function check(id: string) {
+  return {
+    id,
+    sleep: '',
+    energy: '',
+    soreness: '',
+    waist: '',
+    notes: '',
+    measurements: [] as { name: string; cm: string }[],
+  }
+}
+export type Check = ReturnType<typeof check>
+export function validCheck(c: Check) {
+  return (
+    +c.sleep >= 0 &&
+    +c.sleep <= 24 &&
+    [c.energy, c.soreness].every((v) => v === '' || (+v >= 0 && +v <= 10)) &&
+    (!c.waist || +c.waist > 0) &&
+    c.measurements.every((m) => m.name.trim() && +m.cm > 0)
+  )
 }

@@ -1,3 +1,4 @@
+import {Recovery} from './fitness/Health'
 import {TrainingWeek} from './fitness/DietTraining'
 import {useJournal} from './fitness/Journal'
 import { useEffect, useState } from 'react'
@@ -136,7 +137,7 @@ export function DietDashboardPage() {
         <button className={`${styles.btn} ${styles.primary}`} onClick={apply}>Apply</button>
       </div>
 
-      <TrainingWeek/>
+      <TrainingWeek/><Recovery chart={cd}/>
       <div className={styles.hint}>
         Net Deficit = TDEE − Consumed &nbsp;·&nbsp; Green = deficit (weight loss), Red = surplus
       </div>

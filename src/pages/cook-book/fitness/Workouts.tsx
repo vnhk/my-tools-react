@@ -79,6 +79,7 @@ export function Workouts() {
         {last && (
           <>
             <Summary w={last} />
+            <Link to={'/cook-book/health?date=' + last.date}>Check in</Link>
             <Button onClick={() => save({ draft: start(last) })}>Repeat workout</Button>
           </>
         )}

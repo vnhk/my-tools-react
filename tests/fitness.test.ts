@@ -49,3 +49,8 @@ test('Exclude warmups from records and volume', () => {
   assert.equal(stats.records[0].best, 50)
   assert.equal(stats.points[0].volume, 500)
 })
+test('Check-in preserves zero and optional fields', () => {
+  const c = m.check('2026-12-01')
+  assert.ok(m.validCheck({ ...c, soreness: '0' }))
+  assert.ok(!m.validCheck({ ...c, sleep: '25' }))
+})

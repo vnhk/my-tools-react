@@ -232,6 +232,8 @@ export interface DashboardDto {
 }
 
 export const dietApi = {
+    weights: (from: string, to: string) => client.get<{date:string, kg:number}[]>('/cook-book/diet/weights', {params: {from, to}}),
+    weigh: (date: string, kg: number) => client.put('/cook-book/diet/weight', {date, kg}),
     getDay: (date: string) =>
         client.get<DietDayDto>('/cook-book/diet/day', {params: {date}}),
 

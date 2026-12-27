@@ -77,3 +77,9 @@ test('Exclude warmups from records and volume', async ({ authedPage: page }) => 
   await page.getByLabel('Record at reps').fill('7')
   await expect(page.getByText(/Personal records/)).toBeVisible()
 })
+test('Check-in preserves zero and optional fields', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/health')
+  await page.getByLabel('Sleep (hours)').fill('7.5')
+  await page.getByText('Save check-in').click()
+  await expect(page.getByText('Check-in saved')).toBeVisible()
+})
