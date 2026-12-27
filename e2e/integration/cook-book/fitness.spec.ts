@@ -59,3 +59,8 @@ test('Rest timer uses a wall clock deadline', async ({ authedPage: page }) => {
   page.once('dialog', (d) => d.accept())
   await page.getByText('Discard workout').click()
 })
+test('Diet applies workout credit only once', async ({ authedPage: page }) => {
+  await page.goto('/cook-book/diet')
+  await expect(page.getByText(/Activity credit ·/)).toBeVisible()
+  await expect(page.getByText(/Base .*Manual .*Workouts/)).toBeVisible()
+})

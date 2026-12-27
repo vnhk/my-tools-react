@@ -1,3 +1,5 @@
+import {TrainingWeek} from './fitness/DietTraining'
+import {useJournal} from './fitness/Journal'
 import { useEffect, useState } from 'react'
 import {
   ResponsiveContainer, BarChart, Bar, LineChart, Line,
@@ -40,6 +42,7 @@ function buildBarData(labels: string[], values: (number | null)[]): { label: str
 }
 
 export function DietDashboardPage() {
+  const sessions = useJournal().data.sessions
   const { showError } = useNotification()
   const [from, setFrom] = useState(daysAgo(30))
   const [to, setTo] = useState(todayStr())
@@ -55,7 +58,7 @@ export function DietDashboardPage() {
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [sessions])
 
   const apply = () => load(from, to, groupBy)
 
@@ -133,6 +136,7 @@ export function DietDashboardPage() {
         <button className={`${styles.btn} ${styles.primary}`} onClick={apply}>Apply</button>
       </div>
 
+      <TrainingWeek/>
       <div className={styles.hint}>
         Net Deficit = TDEE − Consumed &nbsp;·&nbsp; Green = deficit (weight loss), Red = surplus
       </div>

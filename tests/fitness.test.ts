@@ -29,3 +29,8 @@ test('Rest timer uses a wall clock deadline', () => {
   assert.equal(m.remaining(90000, 500), 90)
   assert.equal(m.remaining(90000, 120000), 0)
 })
+test('Diet applies workout credit only once', () => {
+  assert.equal(2000 + m.activityCredit(null, 'Manual', 400, 75) - 1500, 800)
+  assert.equal(m.activityCredit(0, 'Manual', 400, 75), 0)
+  assert.equal(m.activityCredit(50, 'Separate', 400, 0), 0)
+})

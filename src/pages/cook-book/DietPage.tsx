@@ -1,3 +1,6 @@
+import {activityCredit,burned,today} from './fitness/model'
+import {useJournal} from './fitness/Journal'
+import {DietTraining} from './fitness/DietTraining'
 import {useEffect, useRef, useState} from 'react'
 import {useNotification} from '../../components/ui/Notification'
 import {
@@ -26,7 +29,7 @@ const ACTIVITY_MULTIPLIERS: Record<string, number> = {
 }
 
 function todayStr() {
-    return new Date().toISOString().slice(0, 10)
+    return today()
 }
 
 // ── Macro tile ────────────────────────────────────────────────────────────────
@@ -439,12 +442,13 @@ function AutoMealsFormDialog({day, onSaved, onClose}: {
 
 
 // ── Set Data dialog ───────────────────────────────────────────────────────────
-const ACCURACY_OPTIONS = [40, 50, 60, 70, 80, 90, 100].map(p => ({value: String(p), label: `${p}%`}))
+const ACCURACY_OPTIONS = [0, 40, 50, 60, 70, 75, 80, 90, 100].map(p => ({value: String(p), label: `${p}%`}))
 
 function SetDataDialog({day, onSaved, onClose}: {
     day: DietDayDto; onSaved: (d: DietDayDto) => void; onClose: () => void
 }) {
     const {showError, showSuccess} = useNotification()
+    const workouts = burned(useJournal().data.sessions, day.date)
     const [f, setF] = useState({
         targetKcal: day.targetKcal ?? '',
         estimatedDailyKcal: day.estimatedDailyKcal ?? '',
@@ -452,6 +456,7 @@ function SetDataDialog({day, onSaved, onClose}: {
         targetCarbs: day.targetCarbs ?? '',
         targetFat: day.targetFat ?? '',
         targetFiber: day.targetFiber ?? '',
+        activitySource: day.activitySource || 'Manual',
         activityKcal: day.activityKcal ?? '',
         activityKcalPercent: day.activityKcalPercent ?? 100,
         weightKg: day.weightKg ?? '',
@@ -485,7 +490,7 @@ function SetDataDialog({day, onSaved, onClose}: {
 
     const applyMacroPct = () => {
         const kcal = n(f.targetKcal)
-        const actKcal = n(f.activityKcal) ?? 0
+        const actKcal = activityCredit(n(f.activityKcal), f.activitySource, workouts, 100)
         const actPct = n(f.activityKcalPercent) ?? 100
         const effective = (kcal ?? 0) + actKcal * actPct / 100
         if (!effective) {
@@ -506,7 +511,7 @@ function SetDataDialog({day, onSaved, onClose}: {
             targetKcal: n(f.targetKcal), estimatedDailyKcal: n(f.estimatedDailyKcal),
             targetProtein: n(f.targetProtein), targetCarbs: n(f.targetCarbs),
             targetFat: n(f.targetFat), targetFiber: n(f.targetFiber),
-            activityKcal: n(f.activityKcal), activityKcalPercent: n(f.activityKcalPercent),
+            activitySource: f.activitySource, activityKcal: n(f.activityKcal), activityKcalPercent: n(f.activityKcalPercent),
             weightKg: f.weightKg === '' ? null : Number(f.weightKg),
             notes: f.notes, age: n(f.age), gender: f.gender,
             heightCm: n(f.heightCm), activityLevel: f.activityLevel,
@@ -544,7 +549,9 @@ function SetDataDialog({day, onSaved, onClose}: {
                     {numField('targetFiber', 'Target Fiber (g)')}
                 </div>
 
-                {/* Activity row: kcal field + accuracy % + info */}
+                <p>Workouts · {workouts} kcal. Leave manual calories blank to use workouts automatically.</p>
+                <CustomSelect options={[{value:'Manual',label:'Manual daily total'},{value:'Workouts',label:'Workouts only'},{value:'Separate',label:'Manual excludes workouts · add both'}]}
+                  value={f.activitySource} onChange={v=>{if(v!=='Separate'||confirm('Does your manual entry exclude all workouts?'))setF(prev=>({...prev,activitySource:v}))}}/>
                 <div className={styles.sdActivityRow}>
                     <div className={styles.sdField} style={{flex: 1}}>
                         <label className={styles.sdLabel}>Activity Calories Burned</label>
@@ -586,7 +593,7 @@ function SetDataDialog({day, onSaved, onClose}: {
                 </div>
                 <Button variant="secondary" size="sm" onClick={applyMacroPct} style={{width: '100%'}}>
                     Calculate macros from %
-                    (effective: {Number(f.targetKcal || 0) + (Number(f.activityKcal || 0) * Number(f.activityKcalPercent || 100) / 100)} kcal)
+                    (effective: {Number(f.targetKcal || 0) + (activityCredit(n(f.activityKcal), f.activitySource, workouts, n(f.activityKcalPercent)))} kcal)
                 </Button>
             </div>
 
@@ -698,7 +705,7 @@ function MealSection({meal, date, onUpdated}: {
 // ── Main page ─────────────────────────────────────────────────────────────────
 export function DietPage() {
     const {showError} = useNotification()
-    const [date, setDate] = useState(todayStr())
+    const [date, setDate] = useState(new URLSearchParams(location.search).get('date')||todayStr())
     const [day, setDay] = useState<DietDayDto | null>(null)
     const [loading, setLoading] = useState(false)
     const [showSetData, setShowSetData] = useState(false)
@@ -735,8 +742,9 @@ export function DietPage() {
         }
     }
 
+    const sessions = useJournal().data.sessions
     const effectiveTarget = day
-        ? (day.targetKcal ?? 0) + (day.activityKcal && day.activityKcalPercent ? day.activityKcal * day.activityKcalPercent / 100 : 0)
+        ? (day.targetKcal ?? 0) + activityCredit(day.activityKcal, day.activitySource, burned(sessions, day.date), day.activityKcalPercent)
         : 0
 
     const handleExport = () => {
@@ -802,8 +810,8 @@ export function DietPage() {
                         <div className={styles.profileChips}>
                             {day.estimatedDailyKcal != null &&
                                 <span className={styles.chip}>TDEE: {day.estimatedDailyKcal} kcal</span>}
-                            {effectiveTarget > 0 && day.activityKcal &&
-                                <span className={styles.chip}>Eff. TDEE: {effectiveTarget.toFixed(0)} kcal</span>}
+                            {effectiveTarget > 0 &&
+                                <span className={styles.chip}>Adjusted target: {effectiveTarget.toFixed(0)} kcal</span>}
                             {day.weightKg != null && <span className={styles.chip}>⚖ {day.weightKg} kg</span>}
                             {day.gender && <span className={styles.chip}>{day.gender === 'M' ? '♂' : '♀'}</span>}
                             {day.age != null && <span className={styles.chip}>{day.age} y</span>}
@@ -813,6 +821,7 @@ export function DietPage() {
                         </div>
                     </div>
 
+                    <DietTraining day={day}/>
                     {/* Meals */}
                     <div className={styles.meals}>
                         {allMealTypes.map(mt => {

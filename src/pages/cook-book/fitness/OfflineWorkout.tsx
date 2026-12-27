@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { identity } from './offline'
-import { Fitness } from './Journal'
+import { Fitness, JournalProvider } from './Journal'
 import { Workouts } from './Workouts'
 export function OfflineWorkout() {
   const [ready, set] = useState(false)
@@ -8,9 +8,11 @@ export function OfflineWorkout() {
     void identity().then((k) => set(!!k && !!localStorage.getItem(k)))
   }, [])
   return ready ? (
-    <Fitness>
-      <Workouts />
-    </Fitness>
+    <JournalProvider>
+      <Fitness>
+        <Workouts />
+      </Fitness>
+    </JournalProvider>
   ) : (
     <p>Connect to resume your session.</p>
   )

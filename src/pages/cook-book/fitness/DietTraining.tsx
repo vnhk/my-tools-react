@@ -1,0 +1,76 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { dietApi, DietDayDto } from '../../../api/cookBook'
+import { activityCredit, burned, plus, Session, today } from './model'
+import { useJournal } from './Journal'
+import { s } from './ui'
+export function DietTraining({ day }: { day: DietDayDto }) {
+  const {
+    data: { sessions, draft, plans, activePlan },
+  } = useJournal()
+  const p = plans.find((x) => x.id === activePlan && x.date === day.date)
+  const kcal = burned(sessions, day.date)
+  const source = day.activityKcal == null ? 'Workouts' : day.activitySource || 'Manual'
+  return (
+    <div className={s.line}>
+      <div>
+        <strong>
+          Activity credit · +
+          {activityCredit(day.activityKcal, source, kcal, day.activityKcalPercent).toFixed(0)} kcal
+        </strong>
+        <p>
+          Base {day.targetKcal ?? '—'} · Manual {day.activityKcal ?? '—'} · Workouts {kcal} · {source} at{' '}
+          {day.activityKcalPercent ?? 100}%
+        </p>
+        {sessions
+          .filter((w) => w.date === day.date)
+          .map((w) => (
+            <Link key={w.id} to={'/cook-book/history?date=' + day.date}>
+              {w.name} · {w.kcal ? w.kcal + ' kcal' : 'Add calories'}{' '}
+            </Link>
+          ))}
+      </div>
+      <Link to={'/cook-book/workouts?date=' + day.date}>
+        {draft ? 'Resume ' + draft.name : p ? 'Start ' + p.days[p.index].name : 'Start workout'}
+      </Link>
+    </div>
+  )
+}
+export function TrainingWeek() {
+  const {
+    data: { sessions },
+  } = useJournal()
+  const week = sessions.filter((w) => w.date >= plus(today(), -6) && w.date <= today())
+  return (
+    <p>
+      Last 7 days · {week.length} workouts ·{' '}
+      {Math.round(week.reduce((n, w) => n + w.ended - w.started, 0) / 60000)} min
+    </p>
+  )
+}
+export function CreditPreview({ w }: { w: Session }) {
+  const [d, set] = useState<DietDayDto>()
+  const { data } = useJournal()
+  useEffect(() => {
+    if (navigator.onLine)
+      dietApi
+        .getDay(w.date)
+        .then((r) => set(r.data))
+        .catch(() => {})
+  }, [w.date])
+  if (!d) return <p>Diet will update after sync.</p>
+  const credit = activityCredit(
+    d.activityKcal,
+    d.activitySource,
+    burned(data.sessions, w.date) + Number(w.kcal),
+    d.activityKcalPercent,
+  )
+  return (
+    <p>
+      Diet · +{credit.toFixed(0)} kcal total activity credit{' '}
+      {d.activityKcal != null && !['Workouts', 'Separate'].includes(d.activitySource || '')
+        ? '· Manual total already covers workouts'
+        : ''}
+    </p>
+  )
+}

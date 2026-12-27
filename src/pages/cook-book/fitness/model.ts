@@ -143,3 +143,15 @@ export function resultText(x: Exercise, r: Result) {
 }
 export const remaining = (deadline: number, now = Date.now()) =>
   Math.max(0, Math.ceil((deadline - now) / 1000))
+export function activityCredit(
+  manual: number | null,
+  source: string | undefined,
+  workouts: number,
+  pct: number | null,
+) {
+  const selected =
+    manual == null || source === 'Workouts' ? workouts : source === 'Separate' ? manual + workouts : manual
+  return (selected * (pct ?? 100)) / 100
+}
+export const burned = (sessions: Session[], date: string) =>
+  sessions.filter((w) => w.date === date && w.ended).reduce((sum, w) => sum + Number(w.kcal), 0)

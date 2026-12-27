@@ -1,3 +1,4 @@
+import {JournalProvider} from './fitness/Journal'
 import {FaBook, FaCarrot, FaChartBar, FaLeaf, FaSearch, FaShoppingCart} from 'react-icons/fa'
 import {Outlet} from 'react-router-dom'
 import {TabNav} from '../../components/layout/TabNav'
@@ -18,7 +19,7 @@ export function CookBookLayout() {
     return (
         <div style={{display: 'flex', flexDirection: 'column', height: '100%'}}>
             <TabNav tabs={TABS}/>
-            <Outlet/>
+            <JournalProvider><Outlet/></JournalProvider>
         </div>
     )
 }

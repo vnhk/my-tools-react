@@ -103,7 +103,9 @@ export function JournalProvider({ children }: { children: ReactNode }) {
   return (
     <Context.Provider value={{ data: state?.data ?? initial, save }}>
       <div className={s.row} role="status">
-        <small>{status}</small>
+        {(status !== 'Synced' ||
+          location.pathname.endsWith('/workouts') ||
+          location.pathname.endsWith('/exercises')) && <small>{status}</small>}
         {status === 'Conflict' ? (
           <>
             Newer changes exist on another device.
@@ -132,16 +134,15 @@ export function JournalProvider({ children }: { children: ReactNode }) {
           status !== 'Synced' && <Button onClick={() => retry.current()}>Retry</Button>
         )}
       </div>
-      {state && children}
+      {(state || !location.pathname.match(/\/(workouts|exercises|plans|health|goals|progress|history)$/)) &&
+        children}
     </Context.Provider>
   )
 }
 export function Fitness({ children }: { children: ReactNode }) {
   return (
     <div className={s.scroll}>
-      <main className={s.page}>
-        <JournalProvider>{children}</JournalProvider>
-      </main>
+      <main className={s.page}>{children}</main>
     </div>
   )
 }

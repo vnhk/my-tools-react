@@ -1,3 +1,5 @@
+import { CreditPreview } from './DietTraining'
+import { today } from './model'
 import { Rest } from './Rest'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -61,7 +63,18 @@ export function Workouts() {
             {p.days[p.index].items.length ? 'Start' : 'Rest'} {p.days[p.index].name} · {p.date}
           </Button>
         )}
-        <Button onClick={() => save({ draft: start(day('Free workout')) })}>Start empty workout</Button>
+        <Button
+          onClick={() =>
+            save({
+              draft: {
+                ...start(day('Free workout')),
+                date: new URLSearchParams(location.search).get('date') || today(),
+              },
+            })
+          }
+        >
+          Start empty workout
+        </Button>
         <Link to="/cook-book/plans">Training plans</Link>
         {last && (
           <>
@@ -78,6 +91,7 @@ export function Workouts() {
     return (
       <div className={s.stack}>
         <Summary w={w} />
+        <CreditPreview w={w} />
         <Field label="Active calories (optional)" type="number" value={w.kcal} on={(kcal) => set({ kcal })} />
         <Field label="Workout notes" value={w.notes} on={(notes) => set({ notes })} />
         <Button

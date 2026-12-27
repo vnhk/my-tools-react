@@ -180,6 +180,7 @@ export interface DietDayDto {
     targetCarbs: number | null
     targetFat: number | null
     targetFiber: number | null
+    activitySource?: string
     activityKcal: number | null
     activityKcalPercent: number | null
     weightKg: number | null
