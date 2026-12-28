@@ -213,7 +213,7 @@ export function CanvasPage() {
                 onChange={(e) => setActiveDetail((prev) => prev ? { ...prev, name: e.target.value } : prev)}
                 onBlur={handleTitleBlur}
               />
-              <Button variant="secondary" size="sm"
+              <Button size="sm"
                 onClick={() => { setEditCategory(activeDetail.category || ''); setCategoryEditOpen(true) }}
                 title="Change section"
               >
@@ -255,7 +255,6 @@ export function CanvasPage() {
         title="Change Section"
         onClose={() => setCategoryEditOpen(false)}
         onConfirm={handleCategoryConfirm}
-        confirmLabel="Save"
       >
         <TextField label="Section name" value={editCategory} autoFocus placeholder="Leave empty to remove"
           onChange={event => setEditCategory(event.target.value)}

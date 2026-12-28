@@ -475,7 +475,7 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
                         setFormErrors({})
                         setEditItem(EMPTY_ENTRY)
                         setPendingAttachments([])
-                    }} onConfirm={handleSave} width="min(90vw, 720px)">
+                    }} onConfirm={handleSave}>
                 <div className={styles.dialogField}>
                     <label className={styles.dialogLabel} htmlFor="entry-category">Category</label>
                     <input
@@ -509,7 +509,7 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
                         setBulkEditItems([])
                         setBulkEditField('id')
                         setBulkEditValue(null)
-                    }} onConfirm={handleBulkSave} width="min(90vw, 720px)">
+                    }} onConfirm={handleBulkSave}>
                 <div className={styles.dialogField}>
                     <label className={styles.dialogLabel} htmlFor="entry-category">Field</label>
                     <select id="entry-bulk-update-field-list" value={bulkEditField}

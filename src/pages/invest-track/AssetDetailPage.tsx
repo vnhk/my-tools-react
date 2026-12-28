@@ -295,7 +295,6 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
               style={{ display: "flex", gap: 10, marginTop: "auto" }}
             >
               <Button
-                variant="secondary"
                 onClick={() => {
                   setEditAssetItem(asset as unknown as Record<string, unknown>);
                   setAssetDialogOpen(true);
@@ -379,7 +378,6 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
         title={`Edit ${assetType}`}
         onClose={() => setAssetDialogOpen(false)}
         onConfirm={handleAssetSave}
-        width="min(90vw, 720px)"
       >
         <DynamicForm
           entityName={assetType}

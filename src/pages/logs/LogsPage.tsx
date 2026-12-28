@@ -423,10 +423,10 @@ export function LogsPage() {
                 {liveMode && lastUpdated && (
                     <span className={styles.stats}>updated {lastUpdated.toLocaleTimeString()}</span>
                 )}
-                <Button variant="secondary" size="sm" onClick={() => setExpandAll(v => !v)}>
+                <Button size="sm" onClick={() => setExpandAll(v => !v)}>
                     {expandAll ? 'Collapse All' : 'Expand All'}
                 </Button>
-                <Button variant="secondary" size="sm" onClick={() => {
+                <Button size="sm" onClick={() => {
                     const next = logFormat === 'json' ? 'text' : 'json'
                     setLogFormat(next)
                     try { localStorage.setItem('logs.format', next) } catch { /* Storage may be unavailable. */ }
@@ -437,7 +437,7 @@ export function LogsPage() {
                     isVisible={column => !hiddenJsonFields.has(column.key)} onToggle={toggleJsonField} />
                 <ColumnVisibilityChooser columns={columns.map(col => ({key: col.key, label: col.header}))} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
                 {selectedIds.size > 0 && (
-                    <Button variant="secondary" size="sm" onClick={handleCopySelected}>
+                    <Button size="sm" onClick={handleCopySelected}>
                         Copy ({selectedIds.size})
                     </Button>
                 )}

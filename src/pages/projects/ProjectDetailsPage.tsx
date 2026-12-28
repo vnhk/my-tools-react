@@ -158,7 +158,7 @@ export function ProjectDetailsPage() {
         <div className={styles.sectionHeader}>
           <span className={styles.sectionTitle}>Description</span>
           {!editingDesc && (
-            <Button variant="secondary" size="sm"
+            <Button size="sm"
               onClick={() => { setDescDraft(project.description ?? ''); setEditingDesc(true) }}>
               Edit
             </Button>
@@ -172,7 +172,7 @@ export function ProjectDetailsPage() {
             />
             <div className={styles.editorActions}>
               <Button variant="success" size="sm" onClick={saveDesc}>Save</Button>
-              <Button variant="secondary" size="sm" onClick={() => setEditingDesc(false)}>Cancel</Button>
+              <Button size="sm" onClick={() => setEditingDesc(false)}>Cancel</Button>
             </div>
           </>
         ) : project.description ? (
@@ -188,7 +188,6 @@ export function ProjectDetailsPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
             <EntityFilters entityName="Task" filters={filters} onFiltersChange={handleTaskFilterChange} onClear={resetTaskFilters} />
             <Button
-              variant="secondary"
               size="sm"
               aria-expanded={tasksVisible}
               onClick={() => setTasksVisible((visible) => !visible)}
@@ -217,7 +216,6 @@ export function ProjectDetailsPage() {
         title={(editTask as TaskDto).id ? 'Edit Task' : 'New Task'}
         onClose={() => setTaskDialog(false)}
         onConfirm={handleTaskSave}
-        confirmLabel="Save"
       >
         {(editTask as TaskDto).id && (
           <p style={{ color: 'var(--color-text-secondary)' }}>

@@ -580,7 +580,7 @@ const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({
       {playbackError && (
         <div className={styles.playbackError}>
           <p role="alert">{playbackError}</p>
-          <Button variant="secondary" onClick={() => {
+          <Button onClick={() => {
             retryPosition.current ??= { src, time: videoRef.current?.currentTime ?? startTime }
             setRetryCount((count) => count + 1)
           }}>Retry</Button>

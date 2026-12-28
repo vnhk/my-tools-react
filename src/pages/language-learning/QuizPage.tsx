@@ -189,11 +189,11 @@ export function QuizPage() {
                     {/* Actions */}
                     <div className={styles.actions}>
                         {!checked && (
-                            <Button variant="primary" size="md" onClick={checkAnswers}>
+                            <Button variant="primary" onClick={checkAnswers}>
                                 Check Answers
                             </Button>
                         )}
-                        <Button variant="secondary" size="md" onClick={loadQuiz}>
+                        <Button onClick={loadQuiz}>
                             New Quiz
                         </Button>
                     </div>

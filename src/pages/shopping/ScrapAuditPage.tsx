@@ -56,8 +56,8 @@ export function ScrapAuditPage() {
     <div className={styles.page}>
       <div className={styles.toolbar}>
         <div className={styles.dateButtons}>
-          <Button variant="secondary" size="sm" onClick={setToday}>Today</Button>
-          <Button variant="secondary" size="sm" onClick={setYesterday}>Yesterday</Button>
+          <Button size="sm" onClick={setToday}>Today</Button>
+          <Button size="sm" onClick={setYesterday}>Yesterday</Button>
           <Button variant="ghost" size="sm" onClick={() => setDateFilter('')}>All</Button>
         </div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>

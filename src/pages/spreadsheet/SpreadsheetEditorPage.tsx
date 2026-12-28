@@ -227,16 +227,16 @@ export function SpreadsheetEditorPage() {
         <span className={styles.sheetName}>{name}</span>
         <div className={styles.headerActions}>
           <ColumnVisibilityChooser columns={sheetColumns} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
-          <Button variant="secondary" size="sm" onClick={() => setFindOpen(true)}>
+          <Button size="sm" onClick={() => setFindOpen(true)}>
             Find &amp; Replace
           </Button>
-          <Button variant="secondary" size="sm" onClick={handleAddRow}>
+          <Button size="sm" onClick={handleAddRow}>
             <FaPlus /> Row
           </Button>
-          <Button variant="secondary" size="sm" onClick={handleAddCol}>
+          <Button size="sm" onClick={handleAddCol}>
             <FaPlus /> Column
           </Button>
-          <Button variant="secondary" size="sm" onClick={handleEvaluate}>
+          <Button size="sm" onClick={handleEvaluate}>
             Evaluate
           </Button>
           <Button variant="primary" size="sm" onClick={handleSave}>

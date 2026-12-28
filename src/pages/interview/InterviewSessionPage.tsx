@@ -336,7 +336,7 @@ export function InterviewSessionPage() {
                     <Button variant="success" size="sm" onClick={handleComplete}>Complete Interview</Button>
                 )}
                 {isCompleted && (
-                    <Button variant="secondary" size="sm" onClick={() => setAiDialogOpen(true)}>
+                    <Button size="sm" onClick={() => setAiDialogOpen(true)}>
                         Generate AI Evaluation Prompt
                     </Button>
                 )}

@@ -425,12 +425,12 @@ export function FilesPage() {
                 </div>
                 <div className={styles.toolbarActions}>
                     {selected.size > 0 && (
-                        <Button variant="secondary" onClick={downloadZip}>
+                        <Button onClick={downloadZip}>
                             ⬇ ZIP ({selected.size})
                         </Button>
                     )}
                     {selected.size > 0 && (
-                        <Button variant="secondary" onClick={handleMoveMultiple}>
+                        <Button onClick={handleMoveMultiple}>
                             <FaLongArrowAltRight/>
                             Move ({selected.size})
                         </Button>
@@ -442,18 +442,17 @@ export function FilesPage() {
                         </Button>
                     )}
                     {path !== '/' && <Button variant="ghost" onClick={goUp}>↑ Up</Button>}
-                    <Button variant="secondary" onClick={doSync} disabled={syncing}>
+                    <Button onClick={doSync} disabled={syncing}>
                         {syncing ? '⟳ Syncing…' : '⟳ Synchronize current directory'}
                     </Button>
-                    <Button variant="secondary" onClick={() => setUploadDialog(true)}>⬆ Upload</Button>
-                    <Button variant="secondary" onClick={() => {
+                    <Button onClick={() => setUploadDialog(true)}>⬆ Upload</Button>
+                    <Button onClick={() => {
                         setNewFolderName('');
                         setNewFolderDialog(true)
                     }}>
                         📁 New Folder
                     </Button>
                     <Button
-                        variant="secondary"
                         onClick={() => setSearchParams({view: 'trash'})}
                         title="Open Trash"
                     >

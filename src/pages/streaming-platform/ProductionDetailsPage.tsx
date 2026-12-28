@@ -67,7 +67,7 @@ function AdminSection({
         <>
           <div className={styles.adminBlock}>
             <div className={styles.adminBlockTitle}>Create Season</div>
-            <Button variant="secondary" disabled={busy}
+            <Button disabled={busy}
               onClick={() => wrap(`Season ${nextSeason}`, () => createSeason(productionName, nextSeason))}>
               + Create Season {nextSeason}
             </Button>
@@ -81,7 +81,7 @@ function AdminSection({
               <NumberField label="Season #" value={seasonNum} min={1} onChange={(v) => setSeasonNum(v === '' ? 1 : v)} />
               <NumberField label="Episode #" value={episodeNum} min={1} onChange={(v) => setEpisodeNum(v === '' ? 1 : v)} />
               <input ref={mp4EpRef} type="file" accept="video/mp4,.mp4" className={styles.adminFileBtn} />
-              <Button variant="secondary" disabled={busy} onClick={() => {
+              <Button disabled={busy} onClick={() => {
                 const f = mp4EpRef.current?.files?.[0]
                 if (!f) { showNotification('Select a file first', 'error'); return }
                 wrap('Episode MP4', () => uploadEpisodeMP4(productionName, seasonNum, episodeNum, f))
@@ -96,7 +96,7 @@ function AdminSection({
             <div className={styles.adminRow}>
               <NumberField label="Season #" value={hlsSeasonNum} min={1} onChange={(v) => setHlsSeasonNum(v === '' ? 1 : v)} />
               <input ref={hlsRef} type="file" accept=".zip,application/zip" className={styles.adminFileBtn} />
-              <Button variant="secondary" disabled={busy} onClick={() => {
+              <Button disabled={busy} onClick={() => {
                 const f = hlsRef.current?.files?.[0]
                 if (!f) { showNotification('Select a file first', 'error'); return }
                 wrap('HLS ZIP', () => uploadEpisodeHLS(productionName, hlsSeasonNum, f))
@@ -109,7 +109,7 @@ function AdminSection({
           <div className={styles.adminBlockTitle}>Upload Video (MP4)</div>
           <div className={styles.adminRow}>
             <input ref={movieMp4Ref} type="file" accept="video/mp4,.mp4" className={styles.adminFileBtn} />
-            <Button variant="secondary" disabled={busy} onClick={() => {
+            <Button disabled={busy} onClick={() => {
               const f = movieMp4Ref.current?.files?.[0]
               if (!f) { showNotification('Select a file first', 'error'); return }
               wrap('Movie MP4', () => uploadMovieMP4(productionName, f))
@@ -124,7 +124,7 @@ function AdminSection({
         <div className={styles.adminBlockTitle}>Upload Subtitles (ZIP)</div>
         <div className={styles.adminRow}>
           <input ref={subtitlesRef} type="file" accept=".zip,application/zip" className={styles.adminFileBtn} />
-          <Button variant="secondary" disabled={busy} onClick={() => {
+          <Button disabled={busy} onClick={() => {
             const f = subtitlesRef.current?.files?.[0]
             if (!f) { showNotification('Select a file first', 'error'); return }
             wrap('Subtitles', () => uploadSubtitles(productionName, f))
@@ -138,7 +138,7 @@ function AdminSection({
         <div className={styles.adminBlockTitle}>Upload Poster (JPG / PNG)</div>
         <div className={styles.adminRow}>
           <input ref={posterRef} type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" className={styles.adminFileBtn} />
-          <Button variant="secondary" disabled={busy} onClick={() => {
+          <Button disabled={busy} onClick={() => {
             const f = posterRef.current?.files?.[0]
             if (!f) { showNotification('Select an image file first', 'error'); return }
             wrap('Poster', async () => {
@@ -147,7 +147,7 @@ function AdminSection({
               onReload?.()
             })
           }}>Upload</Button>
-          <Button variant="secondary" disabled={busy} onClick={async () => {
+          <Button disabled={busy} onClick={async () => {
             setBusy(true)
             setPosters([])
             try {
@@ -181,7 +181,7 @@ function AdminSection({
                   }} />
                 <div className={styles.posterCandidateActions}>
                   <strong>{source}</strong>
-                  <Button variant="secondary" disabled={busy} onClick={() => {
+                  <Button disabled={busy} onClick={() => {
                     const hasPoster = details.summary.hasPoster
                     if (hasPoster && !window.confirm(`Replace the current poster with the one from ${source}?`)) return
                     wrap('Save poster', async () => {
@@ -200,7 +200,7 @@ function AdminSection({
       <div className={styles.adminDivider} />
 
       <div className={styles.adminBlock}>
-        <Button variant="secondary" disabled={busy}
+        <Button disabled={busy}
           onClick={() => wrap('Reload config', async () => {
             await reloadConfig()
             onReload?.()

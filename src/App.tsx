@@ -117,7 +117,6 @@ import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { OtpGeneratePage } from "./pages/OtpGeneratePage.tsx";
 import { useIsMobile } from "./common/hooks/useIsMobile";
 import { BudgetMobileScanPage } from "./pages/invest-track/BudgetMobileScanPage.tsx";
-import { LoginTvPage } from "./pages/LoginTvPage.tsx";
 import { BudgetMobileQuickAdd } from "./pages/invest-track/BudgetMobileQuickAdd.tsx";
 
 function card(title: string, description: string, icon: HomePageCard['icon'], route: string): HomePageCard {
@@ -193,7 +192,7 @@ export default function App() {
       <NotificationProvider>
         <AuthProvider>
           <Routes>
-            <Route path="/login-tv" element={<LoginTvPage />} />
+            <Route path="/login-tv" element={<LoginPage key="tv" tv />} />
             <Route path="/login" element={<LoginPage />} />
             <Route element={<RequireAuth />}>
               <Route path="/accept-login/:uuid" element={<AcceptLoginPage />} />

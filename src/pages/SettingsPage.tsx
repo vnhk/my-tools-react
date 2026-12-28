@@ -76,7 +76,7 @@ export function SettingsPage() {
               required
             />
             <div className={styles.cipherActions}>
-              <Button type="submit" variant="secondary">Check</Button>
+              <Button type="submit">Check</Button>
               <Button type="button" variant="primary" onClick={handleSave}>Save</Button>
             </div>
           </form>
@@ -109,7 +109,7 @@ export function SettingsPage() {
             <Button variant="danger" onClick={() => { setShowConfirm(false); doSave() }}>
               I understand, save anyway
             </Button>
-            <Button variant="secondary" onClick={() => setShowConfirm(false)}>Cancel</Button>
+            <Button onClick={() => setShowConfirm(false)}>Cancel</Button>
           </>
         }
       >

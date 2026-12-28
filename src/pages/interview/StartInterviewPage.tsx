@@ -237,7 +237,7 @@ export function StartInterviewPage() {
                     </div>
                 ))}
                 <div className={styles.skillActions}>
-                    <Button variant="secondary" size="sm" onClick={addSkillRow}>+ Add Skill</Button>
+                    <Button size="sm" onClick={addSkillRow}>+ Add Skill</Button>
                     <Button variant="primary" size="sm" onClick={handleGenerate}>Generate Questions</Button>
                 </div>
             </div>
@@ -254,7 +254,7 @@ export function StartInterviewPage() {
                     <div>
                         <div className={styles.reviewHeader}>
                             <h3>Review Questions ({selectedQuestions.length})</h3>
-                            <Button variant="secondary" size="sm" onClick={() => setAddQDialogOpen(true)}>+ Add Question</Button>
+                            <Button size="sm" onClick={() => setAddQDialogOpen(true)}>+ Add Question</Button>
                         </div>
                         {selectedQuestions.map((q, idx) => (
                             <div key={q.id} className={styles.reviewCard}>
@@ -302,7 +302,7 @@ export function StartInterviewPage() {
                     </div>
 
                     <div>
-                        <Button variant="success" size="md" onClick={handleStart} disabled={creating}>
+                        <Button variant="success" onClick={handleStart} disabled={creating}>
                             {creating ? 'Starting...' : 'Start Interview Session'}
                         </Button>
                     </div>
@@ -334,7 +334,7 @@ export function StartInterviewPage() {
                                 <div style={{ color: 'var(--color-text-tertiary)' }}>No matching questions found.</div>
                             )}
                         </div>
-                        <Button variant="secondary" size="sm" onClick={() => setAddQDialogOpen(false)}>Close</Button>
+                        <Button size="sm" onClick={() => setAddQDialogOpen(false)}>Close</Button>
                     </div>
                 </div>
             )}

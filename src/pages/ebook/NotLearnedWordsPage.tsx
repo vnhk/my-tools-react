@@ -30,10 +30,10 @@ function WordDialog({
     <DynamicFormDialog open title={word.name} onClose={onClose} width="min(90vw, 460px)" mobileForm={false}>
         <div className={styles.dialogCount}>Appears {word.count} times</div>
         <div className={styles.dialogActions}>
-          <Button variant="secondary" size="md" onClick={onLearn}>
+          <Button onClick={onLearn}>
             Mark as learned <kbd className={styles.kbd}>[</kbd>
           </Button>
-          <Button variant="primary" size="md" onClick={onFlashcard}>
+          <Button variant="primary" onClick={onFlashcard}>
             Add as flashcard <kbd className={styles.kbd}>]</kbd>
           </Button>
         </div>
@@ -125,10 +125,10 @@ export function NotLearnedWordsPage() {
           onChange={(v) => setSelectedEbookId(String(v))}
           size="sm"
         />
-        <Button variant="secondary" size="sm" onClick={loadWords} disabled={!selectedEbookId}>
+        <Button size="sm" onClick={loadWords} disabled={!selectedEbookId}>
           Refresh
         </Button>
-        <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
+        <Button size="sm" onClick={() => fileInputRef.current?.click()}>
           Upload Known Words (CSV)
         </Button>
         <input ref={fileInputRef} type="file" accept=".csv" style={{ display: 'none' }} onChange={handleImport} />

@@ -137,7 +137,7 @@ export function FlashcardsPage() {
                     <div className={styles.doneTitle}>Session complete! 🎉</div>
                     <div className={styles.doneText}>You reviewed {cards.length} cards.</div>
                     <br />
-                    <Button variant="primary" size="md" onClick={loadCards}>Start again</Button>
+                    <Button variant="primary" onClick={loadCards}>Start again</Button>
                 </div>
             )}
 
@@ -179,14 +179,13 @@ export function FlashcardsPage() {
                                     </div>
                                 </>
                             ) : (
-                                <Button variant="secondary" size="sm" onClick={() => setHintRequested(true)}>
+                                <Button size="sm" onClick={() => setHintRequested(true)}>
                                     Show hint
                                 </Button>
                             )}
                             <div className={styles.hintActions}>
                                 {hintRequested && (
                                     <Button
-                                        variant="secondary"
                                         size="sm"
                                         onClick={() => setHiddenPercentage((value) => Math.max(0, value - 10))}
                                         disabled={hiddenPercentage === 0}

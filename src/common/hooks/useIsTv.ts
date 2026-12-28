@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 
-// Dispatched by LoginTvPage/LoginPage right after writing localStorage.isTv so
+// Dispatched by LoginPage right after writing localStorage.isTv so
 // same-tab listeners update immediately — the native 'storage' event only fires
 // in *other* tabs/windows, never the one that made the change.
 export const IS_TV_CHANGED_EVENT = 'isTvChanged'
@@ -14,7 +14,7 @@ export function setIsTv(value: boolean) {
     window.dispatchEvent(new Event(IS_TV_CHANGED_EVENT))
 }
 
-// Reactive read of the isTv flag — updates when LoginTvPage/LoginPage change it
+// Reactive read of the isTv flag — updates when LoginPage changes it
 // (same tab) or another tab changes it (native storage event).
 export function useIsTv(): boolean {
     const [isTv, setIsTvState] = useState(readIsTv)

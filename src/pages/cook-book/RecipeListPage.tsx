@@ -143,7 +143,7 @@ export function RecipeListPage() {
           aria-pressed={filterFav} variant={filterFav ? "primary" : "secondary"}
           onClick={() => setFilterFav(f => !f)}
         >★ Favorites</Button>
-        <Button variant="secondary" onClick={() => setShowImport(true)}>
+        <Button onClick={() => setShowImport(true)}>
           Import
         </Button>
         <Button onClick={() => navigate("/cook-book/recipes/new")} variant="primary">
@@ -196,9 +196,9 @@ export function RecipeListPage() {
 
       {totalPages > 1 && (
         <div className={styles.pagination}>
-          <Button variant="secondary" disabled={page === 0} onClick={() => setPage(p => p - 1)}>‹ Prev</Button>
+          <Button disabled={page === 0} onClick={() => setPage(p => p - 1)}>‹ Prev</Button>
           <span className={styles.pageInfo}>{page + 1} / {totalPages}</span>
-          <Button variant="secondary" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next ›</Button>
+          <Button disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next ›</Button>
         </div>
       )}
 

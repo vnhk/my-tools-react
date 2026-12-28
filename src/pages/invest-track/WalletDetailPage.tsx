@@ -360,7 +360,6 @@ export function WalletDetailPage() {
                 style={{ display: "flex", gap: 10 }}
               >
                 <Button
-                  variant="secondary"
                   onClick={() => {
                     setEditWalletItem(wallet);
                     setWalletDialogOpen(true);
@@ -478,7 +477,7 @@ export function WalletDetailPage() {
         onConfirm={handleWalletSave}
         leftAdditionalButton={requiresAutoSnapshotValidation ? (
           <div className={styles.autoSnapshotValidationActions}>
-            <Button variant="secondary" onClick={handleAutoSnapshotValidate} disabled={validatingAutoSnapshot}>
+            <Button onClick={handleAutoSnapshotValidate} disabled={validatingAutoSnapshot}>
               {validatingAutoSnapshot ? "Validating..." : "Validate"}
             </Button>
             {autoSnapshotValidationIsCurrent && autoSnapshotValidation?.result.valid && (
@@ -496,7 +495,6 @@ export function WalletDetailPage() {
             >Save</Button>
           </>
         )}
-        width="min(90vw, 720px)"
       >
         <DynamicForm
           entityName="Wallet"

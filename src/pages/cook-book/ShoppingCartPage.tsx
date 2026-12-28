@@ -157,7 +157,7 @@ export function ShoppingCartPage() {
         {cart && <>
           <Button onClick={handleExport}>Export</Button>
           {!cart.archived && (
-            <Button variant="secondary" onClick={handleArchive}>Archive</Button>
+            <Button onClick={handleArchive}>Archive</Button>
           )}
           <Button variant="danger" onClick={handleDelete}>Delete</Button>
         </>}

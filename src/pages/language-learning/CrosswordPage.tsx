@@ -153,7 +153,7 @@ export function CrosswordPage() {
                 </Button>
                 {crossword && (
                     <>
-                        <Button variant="secondary" size="sm" onClick={checkAnswers}>Check Answers</Button>
+                        <Button size="sm" onClick={checkAnswers}>Check Answers</Button>
                         <Button variant="danger" size="sm" onClick={revealAll}>Reveal All</Button>
                         <Button variant="ghost" size="sm" onClick={reset}>Reset</Button>
                     </>

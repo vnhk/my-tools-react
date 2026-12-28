@@ -349,7 +349,7 @@ export function TaskDetailsPage() {
         <div className={styles.sectionHeader}>
           <span className={styles.sectionTitle}>Description</span>
           {!editingDesc && (
-            <Button variant="secondary" size="sm"
+            <Button size="sm"
               onClick={() => { setDescDraft(task.description ?? ''); setEditingDesc(true) }}
             >
               Edit
@@ -365,7 +365,7 @@ export function TaskDetailsPage() {
             />
             <div className={styles.editorActions}>
               <Button variant="success" size="sm" onClick={saveDesc}>Save</Button>
-              <Button variant="secondary" size="sm" onClick={() => setEditingDesc(false)}>Cancel</Button>
+              <Button size="sm" onClick={() => setEditingDesc(false)}>Cancel</Button>
             </div>
           </>
         ) : task.description ? (

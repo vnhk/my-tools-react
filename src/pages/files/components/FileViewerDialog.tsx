@@ -99,7 +99,7 @@ export function FileViewerDialog({item, onClose, onUnlockNeeded}: {
                             {textError && <p>Error occurred</p>}
                         </div>
                         {vtype === 'text' && isEditable && textContent !== null && !editMode && (
-                            <Button variant="secondary" onClick={startEdit}>✏ Edit</Button>
+                            <Button onClick={startEdit}>✏ Edit</Button>
                         )}
                         {editMode && (
                             <>

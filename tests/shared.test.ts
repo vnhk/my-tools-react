@@ -92,3 +92,17 @@ test('Charts stay chronological when tables show latest first and preserve ties'
   assert.deepEqual(sortedSnapshots.map(r => r.id), [0, 2, 1])
   assert.deepEqual(data.map(r => r.id), [0, 1, 2])
 })
+
+import { qrGenerate, qrPoll } from '../src/api/auth'
+
+test('QR login only requests room pairing on TV and sends the poll token separately', async t => {
+  const post = t.mock.method(client, 'post', () => Promise.resolve({ data: {} }))
+  const get = t.mock.method(client, 'get', () => Promise.resolve({ data: {} }))
+  await qrGenerate()
+  await qrGenerate('test-room')
+  await qrPoll('test-poll')
+  assert.deepEqual(post.mock.calls.map(call => call.arguments), [
+    ['/auth/qr/generate', {}], ['/auth/qr/generate', { roomId: 'test-room' }],
+  ])
+  assert.deepEqual(get.mock.calls[0].arguments, ['/auth/qr/poll', { params: { pollToken: 'test-poll' } }])
+})

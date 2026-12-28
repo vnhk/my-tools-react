@@ -142,7 +142,6 @@ export function WordListPage() {
                 title={editItem.id ? 'Edit Word' : 'Add Word'}
                 onClose={() => setDialogOpen(false)}
                 onConfirm={handleSave}
-                confirmLabel="Save"
             >
                 <DynamicForm
                     entityName="TranslationRecord"

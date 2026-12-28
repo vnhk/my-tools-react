@@ -25,3 +25,23 @@ test('phone shortcuts update after resize', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 })
   await expect(scan).toHaveCount(0)
 })
+
+for (const tv of [false, true]) {
+  test('QR login pairs a room only on TV, tv=' + tv, async ({ page }) => {
+    await page.route('**/api/config', route => route.fulfill({ json: {} }))
+    const requests: { roomId?: string }[] = []
+    await page.route('**/api/auth/qr/generate', route => {
+      requests.push(route.request().postDataJSON())
+      return route.fulfill({ json: { uuid: 1, pollToken: 'test', number: 7, qrImage: '' } })
+    })
+    await page.route('**/api/auth/qr/poll**', route => route.fulfill({ status: 410, json: {} }))
+    await page.goto(tv ? '/login-tv' : '/login')
+    if (!tv) await page.getByRole('button', { name: 'QR Code' }).click()
+    await expect(page.getByText('07', { exact: true })).toBeVisible()
+    expect(requests.length).toBeGreaterThan(0)
+    expect(requests.every(item => Boolean(item.roomId) === tv)).toBe(true)
+    await expect(page.getByText('QR code expired.')).toBeVisible()
+    await page.getByRole('button', { name: 'Generate New' }).click()
+    await expect(page.getByText('07', { exact: true })).toBeVisible()
+  })
+}

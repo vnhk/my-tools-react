@@ -31,16 +31,11 @@ export function Button({
     if (result && typeof (result as PromiseLike<unknown>).then === 'function') {
       setPending(true)
       dialogOperation?.setBusy(true)
-      Promise.resolve(result).then(
-        () => {
-          setPending(false)
-          dialogOperation?.setBusy(false)
-        },
-        () => {
-          setPending(false)
-          dialogOperation?.setBusy(false)
-        },
-      )
+      const finish = () => {
+        setPending(false)
+        dialogOperation?.setBusy(false)
+      }
+      Promise.resolve(result).then(finish, finish)
     }
   }
 

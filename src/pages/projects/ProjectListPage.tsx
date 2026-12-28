@@ -18,7 +18,7 @@ export function ProjectListPage() {
     <div className={styles.page}>
       <div className={styles.pageHeader}>
         <h2>Projects</h2>
-        <Button variant="secondary" size="sm" onClick={() => navigate('/projects/all-tasks')}>
+        <Button size="sm" onClick={() => navigate('/projects/all-tasks')}>
           All Tasks
         </Button>
       </div>

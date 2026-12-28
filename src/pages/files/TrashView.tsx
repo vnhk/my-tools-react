@@ -174,7 +174,6 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
                     {selected.size > 0 && (
                         <>
                             <Button
-                                variant="secondary"
                                 onClick={() => doRestore(Array.from(selected))}
                                 disabled={busy}
                             >

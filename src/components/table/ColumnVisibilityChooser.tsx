@@ -30,7 +30,6 @@ export function ColumnVisibilityChooser({ columns, isVisible, onToggle, onReset,
     <div className={styles.root} ref={root}>
       <Button
         size="sm"
-        variant="secondary"
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen(value => !value)}

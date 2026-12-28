@@ -218,7 +218,6 @@ export function IngredientsPage() {
 
             <div style={{marginBottom: 12}}>
                 <Button
-                    variant="secondary"
                     onClick={() => scanInputRef.current?.click()}
                 >
                     Scan Nutrition Table

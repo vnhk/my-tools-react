@@ -556,7 +556,7 @@ function SetDataDialog({day, onSaved, onClose}: {
                         Sum: {pctSum}%
                     </div>
                 </div>
-                <Button variant="secondary" size="sm" onClick={applyMacroPct} style={{width: '100%'}}>
+                <Button size="sm" onClick={applyMacroPct} style={{width: '100%'}}>
                     Calculate macros from %
                     (effective: {Number(f.targetKcal || 0) + (activityCredit(n(f.activityKcal), f.activitySource, workouts, n(f.activityKcalPercent)))} kcal)
                 </Button>
@@ -741,7 +741,7 @@ export function DietPage() {
                     <Button variant="ghost" onClick={() => setDate(todayStr())}>Today</Button>
                 </div>
                 <div className={styles.dayActions}>
-                    <Button variant="secondary" disabled={!day} onClick={() => setShowSetData(true)}>Daily targets</Button>
+                    <Button disabled={!day} onClick={() => setShowSetData(true)}>Daily targets</Button>
                     <Button icon={<FaEllipsisH/>} aria-expanded={more} onClick={() => setMore(!more)}>More</Button>
                 </div>
                 {more && <div className={styles.tools}>

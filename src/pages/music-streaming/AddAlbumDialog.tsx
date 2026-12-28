@@ -107,7 +107,6 @@ export function AddAlbumDialog({ onClose, onCreated }: Props) {
     >
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
         <Button
-          variant="secondary"
           onClick={handleAiEnrich}
           disabled={aiBusy || busy}
           style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}

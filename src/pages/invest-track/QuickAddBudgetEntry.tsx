@@ -89,7 +89,6 @@ export function QuickAddBudgetEntry({
           onClose();
         }}
         onConfirm={handleSave}
-        width="min(90vw, 720px)"
       >
         <div
           className={styles.dialogField}

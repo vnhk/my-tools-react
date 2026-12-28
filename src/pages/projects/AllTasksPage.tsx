@@ -79,7 +79,6 @@ export function AllTasksPage() {
         title="Edit Task"
         onClose={() => setDialogOpen(false)}
         onConfirm={handleSave}
-        confirmLabel="Save"
       >
         <p style={{ color: 'var(--color-text-secondary)' }}>
           Change status from task details to record a reason in the discussion timeline.

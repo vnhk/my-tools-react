@@ -144,7 +144,7 @@ export function BudgetEntryAttachments({ entryId, pendingFiles, onPendingFilesCh
           onChange={setSelectedFile}
           showPreview={false}
         />
-        <Button type="button" variant="secondary" size="sm" onClick={addSelectedFile} disabled={!selectedFile}>
+        <Button type="button" size="sm" onClick={addSelectedFile} disabled={!selectedFile}>
           Add file
         </Button>
       </div>
