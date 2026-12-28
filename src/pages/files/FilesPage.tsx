@@ -24,7 +24,7 @@ import {useColumnVisibility, type ColumnVisibilityOption} from '../../hooks/useC
 import styles from './FilesPage.module.css'
 import {AxiosError} from "axios";
 import {useSearchParams} from 'react-router-dom'
-import {TrashView} from './TrashView'
+import {TrashView, type TrashItem} from './TrashView'
 import {type FileItem, IMAGE_EXT, VIDEO_EXT, getViewerType} from './fileTypes'
 import {dirPath, pathParts, pathAtIndex} from './filePaths'
 import {createStreamUrl} from './fileStream'
@@ -128,7 +128,7 @@ export function FilesPage() {
     const [trashCount, setTrashCount] = useState<number>(0)
 
     const loadTrashCount = useCallback(() => {
-        client.get<any[]>('/files/trash')
+        client.get<TrashItem[]>('/files/trash')
             .then((r) => setTrashCount(r.data.length))
             .catch(() => {})
     }, [])

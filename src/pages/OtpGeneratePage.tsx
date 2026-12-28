@@ -1,3 +1,4 @@
+import {apiError} from '../api/errors'
 import { useState } from 'react'
 import { generateOtp } from '../api/auth'
 import { Button } from '../components/ui/Button'
@@ -15,8 +16,8 @@ export function OtpGeneratePage() {
     try {
       const res = await generateOtp('ROLE_STREAMING')
       setOtpCode(res.data.otp)
-    } catch (err: any) {
-      showError(err?.response?.data?.error ?? 'Could not generate OTP.')
+    } catch (err) {
+      showError(apiError(err, 'Could not generate OTP.'))
     } finally {
       setLoading(false)
     }

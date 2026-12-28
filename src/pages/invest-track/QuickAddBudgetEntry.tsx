@@ -1,3 +1,4 @@
+import {apiError} from '../../api/errors'
 import { useNotification } from "../../components/ui/Notification.tsx";
 import { useEffect, useState } from "react";
 import { budgetEntriesApi, BudgetEntry } from "../../api/investments.ts";
@@ -52,8 +53,8 @@ export function QuickAddBudgetEntry({
       }
       showSuccess("Saved");
       onFinish();
-    } catch (error: any) {
-      showError(error?.response?.data?.message ?? error?.response?.data?.error ?? "Failed to save");
+    } catch (error) {
+      showError(apiError(error, "Failed to save"));
     }
   };
 

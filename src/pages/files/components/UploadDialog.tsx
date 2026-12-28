@@ -1,3 +1,6 @@
+import {isAxiosError} from 'axios'
+import {FileField} from '../../../components/fields/FileField'
+import {FilePickerButton} from '../../../components/fields/FilePickerButton'
 import {useFileOperationResult} from '../hooks/useFileOperationResult'
 import client from '../../../api/client'
 import {reportClientError} from '../../../diagnostics/clientLogs'
@@ -5,7 +8,7 @@ import {Button} from '../../../components/ui/Button'
 import {DynamicFormDialog} from '../../../components/ui/DynamicFormDialog'
 import {useNotification} from '../../../components/ui/Notification'
 import styles from '../FilesPage.module.css'
-import {useRef, useState} from 'react'
+import {useState} from 'react'
 import {TextArea} from '../../../components/fields/TextArea'
 import {Checkbox} from '../../../components/fields/Checkbox'
 import {TrashConflictModal, type TrashConflictData} from '../TrashConflictModal'
@@ -20,20 +23,16 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
     const {showNotification} = useNotification()
     const [tab, setTab] = useState<'file' | 'folder'>('file')
     const [file, setFile] = useState<File | null>(null)
-    const [folderFiles, setFolderFiles] = useState<FileList | null>(null)
+    const [folderFiles, setFolderFiles] = useState<File[]>([])
     const [description, setDescription] = useState('')
     const [extract, setExtract] = useState(false)
-    const [dragging, setDragging] = useState(false)
     const [busy, setBusy] = useState(false)
     const [trashConflictData, setTrashConflictData] = useState<TrashConflictData | null>(null)
-    const fileInputRef = useRef<HTMLInputElement>(null)
-    const folderInputRef = useRef<HTMLInputElement>(null)
-
     const uploaded = tab === 'folder' ? folderUploaded : 0
     const isZip = file?.name.toLowerCase().endsWith('.zip') ?? false
 
     const doUpload = async (overwriteTrash: boolean = false) => {
-        const files = tab === 'file' ? (file ? [file] : []) : Array.from(folderFiles ?? [])
+        const files = tab === 'file' ? (file ? [file] : []) : folderFiles
         if (files.length === 0) {
             showNotification('Please select a file', 'error');
             return
@@ -54,35 +53,26 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
             setTrashConflictData(null)
             onUploaded()
             onClose()
-        } catch (e: any) {
+        } catch (e) {
+            const response = isAxiosError<TrashConflictData>(e) ? e.response : undefined
             reportClientError('files.upload', {
                 path: currentPath,
                 files: files.map(f => ({name: f.name, size: f.size, type: f.type})),
-                status: e?.response?.status,
-                code: e?.code,
-                message: e?.message,
-                response: e?.response?.data,
-            }, e?.response?.status && e.response.status < 500 ? 'WARN' : 'ERROR')
+                status: response?.status,
+                code: isAxiosError(e) ? e.code : undefined,
+                message: e instanceof Error ? e.message : undefined,
+                response: response?.data,
+            }, response?.status && response.status < 500 ? 'WARN' : 'ERROR')
             const completed = reportResult('Uploaded', files.length - uploaded, e, uploaded)
             if (tab === 'folder' && completed && completed > uploaded) {
                 setFolderUploaded(completed)
                 onUploaded()
             }
-            if (e?.response?.status === 409 && e?.response?.data?.conflict) {
-                setTrashConflictData(e.response.data as TrashConflictData)
+            if (response?.status === 409 && response?.data?.conflict) {
+                setTrashConflictData(response.data)
             }
         } finally {
             setBusy(false)
-        }
-    }
-
-    const onDrop = (e: React.DragEvent) => {
-        e.preventDefault()
-        setDragging(false)
-        const dropped = e.dataTransfer.files[0]
-        if (dropped) {
-            setFile(dropped);
-            setExtract(false)
         }
     }
 
@@ -96,87 +86,26 @@ export function UploadDialog({currentPath, onClose, onUploaded}: {
                     </>
                 }
         >
-            {/* Tabs */}
             <div className={styles.uploadTabs}>
-                <button className={tab === 'file' ? styles.uploadTabActive : styles.uploadTab}
-                        onClick={() => setTab('file')}>File
-                </button>
-                <button className={tab === 'folder' ? styles.uploadTabActive : styles.uploadTab}
-                        onClick={() => setTab('folder')}>Folder
-                </button>
+                {(['file', 'folder'] as const).map(mode => (
+                    <Button key={mode} variant={mode === tab ? 'primary' : 'secondary'}
+                        aria-pressed={mode === tab} onClick={() => setTab(mode)}>
+                        {mode === 'file' ? 'File' : 'Folder'}
+                    </Button>
+                ))}
             </div>
-
-            {tab === 'file' && (
-                <div>
-                    <div
-                        className={`${styles.dropZone} ${dragging ? styles.dropZoneDragging : ''}`}
-                        onClick={() => fileInputRef.current?.click()}
-                        onDragOver={(e) => {
-                            e.preventDefault();
-                            setDragging(true)
-                        }}
-                        onDragLeave={() => setDragging(false)}
-                        onDrop={onDrop}
-                    >
-                        {file ? (
-                            <span className={styles.dropZoneFile}>📎 {file.name}</span>
-                        ) : (
-                            <span className={styles.dropZonePlaceholder}>Click or drag a file here</span>
-                        )}
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            style={{display: 'none'}}
-                            onChange={(e) => {
-                                setFile(e.target.files?.[0] ?? null);
-                                setExtract(false)
-                            }}
-                        />
-                    </div>
-                    {isZip && (
-                        <div style={{marginTop: 10}}>
-                            <Checkbox
-                                label="Extract ZIP contents"
-                                checked={extract}
-                                onChange={(e) => setExtract(e.target.checked)}
-                            />
-                        </div>
-                    )}
-                </div>
+            {tab === 'file' ? <>
+                <FileField value={file} placeholder="Click or drag a file here"
+                    onChange={next => { setFile(next); setExtract(false) }} />
+                {isZip && <Checkbox label="Extract ZIP contents" checked={extract}
+                    onChange={event => setExtract(event.target.checked)} />}
+            </> : (
+                <FilePickerButton folder onPick={files => { setFolderFiles(files); setFolderUploaded(0) }}>
+                    {folderFiles.length ? folderFiles.length + ' file(s) selected' : 'Click to select a folder'}
+                </FilePickerButton>
             )}
-
-            {tab === 'folder' && (
-                <div>
-                    <div
-                        className={styles.dropZone}
-                        onClick={() => folderInputRef.current?.click()}
-                    >
-                        {folderFiles && folderFiles.length > 0 ? (
-                            <span className={styles.dropZoneFile}>📁 {folderFiles.length} file(s) selected</span>
-                        ) : (
-                            <span className={styles.dropZonePlaceholder}>Click to select a folder</span>
-                        )}
-                        <input
-                            ref={folderInputRef}
-                            type="file"
-                            style={{display: 'none'}}
-                            /* @ts-expect-error webkitdirectory */
-                            webkitdirectory=""
-                            multiple
-                            onChange={(e) => { setFolderFiles(e.target.files); setFolderUploaded(0) }}
-                        />
-                    </div>
-                </div>
-            )}
-
-            <div style={{marginTop: 14}}>
-                <TextArea
-                    label="Description (optional)"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    rows={2}
-                />
-            </div>
+            <TextArea label="Description (optional)" value={description}
+                onChange={event => setDescription(event.target.value)} rows={2} />
 
             {trashConflictData && (
                 <TrashConflictModal

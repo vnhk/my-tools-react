@@ -1,3 +1,4 @@
+import {apiError} from '../../api/errors'
 import { mediaTime as formatDuration } from '../../utils/mediaTime'
 import { useEffect, useState, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
@@ -168,8 +169,8 @@ export default function AlbumDetailPage() {
       setAlbum(res.data)
       await loadLibrary(true)
       showNotification('Album metadata successfully enriched with AI!', 'success')
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Failed to enrich album with AI'
+    } catch (err) {
+      const msg = apiError(err, 'Failed to enrich album with AI')
       showNotification(msg, 'error')
     } finally {
       setEnrichingAi(false)
@@ -186,8 +187,8 @@ export default function AlbumDetailPage() {
         tracks: album.tracks.map((t) => (t.id === track.id ? res.data : t)),
       })
       showNotification(`Track "${res.data.title}" enriched with AI!`, 'success')
-    } catch (err: any) {
-      showNotification(err?.response?.data?.message || 'Failed to enrich track with AI', 'error')
+    } catch (err) {
+      showNotification(apiError(err, 'Failed to enrich track with AI'), 'error')
     } finally {
       setEnrichingTrackId(null)
     }

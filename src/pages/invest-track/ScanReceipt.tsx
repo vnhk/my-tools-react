@@ -1,5 +1,11 @@
+import {ImageScanButton} from '../../components/fields/FilePickerButton'
+import {Button} from '../../components/ui/Button'
+import {TextField} from '../../components/fields/TextField'
+import {budgetDate} from './hooks/budgetPeriods'
+import {saveReceipt} from './hooks/saveReceipt'
+import {apiError} from '../../api/errors'
 import {useNotification} from "../../components/ui/Notification.tsx";
-import {useRef, useState} from "react";
+import {useState} from "react";
 import {budgetEntriesApi, BudgetEntry} from "../../api/investments.ts";
 import {validateFields} from "../../api/entityConfig.ts";
 import {DynamicFormDialog} from "../../components/ui/DynamicFormDialog.tsx";
@@ -21,58 +27,25 @@ interface ScannedItem {
 export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
     const {showSuccess, showError} = useNotification()
 
-    const scanInputRef = useRef<HTMLInputElement>(null)
-
-    const [scanOpen, setScanOpen] = useState(false)
-    const [scanPreview, setScanPreview] = useState<string | null>(null)
     const [receiptFile, setReceiptFile] = useState<File | null>(null)
-    const [scanDate] = useState(new Date().toISOString().slice(0, 10))
-
     const [items, setItems] = useState<ScannedItem[]>([])
     const [currentIndex, setCurrentIndex] = useState(0)
 
-    const handleCaptureImage = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-        if (!file) return
-        setReceiptFile(file)
-
-        const reader = new FileReader()
-        reader.onload = event => {
-            const base64 = event.target?.result as string
-            setScanPreview(base64)
-            setScanOpen(true)
-            void handleScanReceipt(base64)
-        }
-        reader.readAsDataURL(file)
+    function close() {
+        setItems([])
+        setCurrentIndex(0)
+        setReceiptFile(null)
     }
 
-    const handleScanReceipt = async (imageBase64?: string) => {
-        const payload = imageBase64 ?? scanPreview
-        if (!payload) {
-            showError("No image selected")
-            return
-        }
-
+    async function scan(image: string, file: File) {
         try {
-            const result = await budgetEntriesApi.scanReceipt(payload, scanDate)
-            const rawItems: Partial<BudgetEntry>[] = (result as any)?.data ?? result
-
-            if (Array.isArray(rawItems) && rawItems.length) {
-                const prepared: ScannedItem[] = rawItems.map(item => ({
-                    entry: {...item},
-                    skipped: false,
-                    errors: {}
-                }))
-                setItems(prepared)
-                setCurrentIndex(0)
-                showSuccess(`Successfully scanned ${rawItems.length} items`)
-            } else {
-                setItems([])
-                showError("No items found on the receipt")
-            }
-        } catch {
-            showError("Failed to scan receipt")
-        }
+            const {data} = await budgetEntriesApi.scanReceipt(image, budgetDate(new Date()))
+            if (!Array.isArray(data) || !data.length) return showError('No items found on the receipt')
+            setItems(data.map(entry => ({entry, skipped: false, errors: {}})))
+            setReceiptFile(file)
+            setCurrentIndex(0)
+            showSuccess(`Successfully scanned ${data.length} items`)
+        } catch { showError('Failed to scan receipt') }
     }
 
     const updateCurrentField = (field: string, value: unknown) => {
@@ -101,68 +74,39 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
     }
 
     const handleSaveAll = async () => {
-        const activeItemsWithIndex = items
-            .map((item, index) => ({item, index}))
-            .filter(({item}) => !item.skipped)
+        if (!receiptFile) return
+        const active = items.filter(item => !item.skipped)
+        if (!active.length) return showError('No entries to save (all items are skipped)')
 
-        if (activeItemsWithIndex.length === 0) {
-            showError("No entries to save (all items are skipped)")
-            return
-        }
-
-        // Validate all active items
-        let hasErrors = false
-        let firstErrorIdx = -1
-
-        const updatedItems = items.map((item, idx) => {
+        const updatedItems = items.map(item => {
             if (item.skipped) return item
-            const errors = validateFields(
-                "BudgetEntry",
-                item.entry as Record<string, unknown>,
-                "save"
-            )
-            if (!item.entry.category?.trim()) {
-                errors.category = "Category is required"
-            }
-            if (Object.keys(errors).length > 0) {
-                hasErrors = true
-                if (firstErrorIdx === -1) firstErrorIdx = idx
-                return {...item, errors}
-            }
-            return {...item, errors: {}}
+            const errors = validateFields('BudgetEntry', item.entry, 'save')
+            if (!item.entry.category?.trim()) errors.category = 'Category is required'
+            return {...item, errors}
         })
-
-        if (hasErrors) {
+        const invalid = updatedItems.findIndex(item => !item.skipped && Object.keys(item.errors).length)
+        if (invalid >= 0) {
             setItems(updatedItems)
-            if (firstErrorIdx !== -1) {
-                setCurrentIndex(firstErrorIdx)
-                showError(`Please fix validation errors on entry ${firstErrorIdx + 1}`)
-            }
-            return
+            setCurrentIndex(invalid)
+            return showError(`Please fix validation errors on entry ${invalid + 1}`)
         }
 
-        try {
-            for (const {item} of activeItemsWithIndex) {
-                if (receiptFile) {
-                    await budgetEntriesApi.createWithAttachments(item.entry, [receiptFile])
-                } else {
-                    await budgetEntriesApi.create(item.entry)
-                }
+        const result = await saveReceipt(active.map(item => item.entry), receiptFile)
+        if (!result.ok) {
+            if (result.saved) {
+                const confirmed = new Set(active.slice(0, result.saved))
+                const remaining = items.filter(item => !confirmed.has(item))
+                setItems(remaining)
+                setCurrentIndex(remaining.findIndex(item => !item.skipped))
+                onReload()
             }
-
-            const skippedCount = items.length - activeItemsWithIndex.length
-            showSuccess(
-                `Saved ${activeItemsWithIndex.length} entry/entries${skippedCount > 0 ? ` (${skippedCount} skipped)` : ''}`
-            )
-
-            onReload()
-            setScanOpen(false)
-            setItems([])
-            setCurrentIndex(0)
-            setReceiptFile(null)
-        } catch (error: any) {
-            showError(error?.response?.data?.message ?? error?.response?.data?.error ?? "Failed to save scanned entries")
+            const message = apiError(result.error, 'Failed to save scanned entries')
+            return showError(`${result.saved} of ${active.length} saved. ${message}`)
         }
+        const skipped = items.length - active.length
+        showSuccess(`Saved ${active.length} entry/entries${skipped ? ' (' + skipped + ' skipped)' : ''}`)
+        close()
+        onReload()
     }
 
     const current = items[currentIndex]
@@ -171,32 +115,10 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
 
     return (
         <div className={styles.treeTabWrap}>
-            <button
-                className={`${styles.toolBtn} ${styles.primary}`}
-                onClick={() => {
-                    setScanOpen(true)
-                    setItems([])
-                    setScanPreview(null)
-                    setReceiptFile(null)
-                    setCurrentIndex(0)
-                    scanInputRef.current?.click()
-                }}
-            >
-                <LuScanLine size={14} /> Scan Receipt
-            </button>
-
-            <input
-                ref={scanInputRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                style={{display: "none"}}
-                onChange={handleCaptureImage}
-            />
-
+            <ImageScanButton onScan={scan}><LuScanLine size={14} /> Scan Receipt</ImageScanButton>
             {/* Scan result dialog */}
             <DynamicFormDialog
-                open={scanOpen && items.length > 0}
+                open={items.length > 0}
                 title={`Receipt Items (${currentIndex + 1} of ${totalCount})`}
                 confirmLabel={
                     activeCount > 0
@@ -208,12 +130,7 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
                         To save: <strong style={{color: 'var(--color-text-primary)'}}>{activeCount}</strong> / {totalCount}
                     </span>
                 }
-                onClose={() => {
-                    setScanOpen(false)
-                    setItems([])
-                    setCurrentIndex(0)
-                    setReceiptFile(null)
-                }}
+                onClose={close}
                 onConfirm={handleSaveAll}
                 width="min(90vw, 760px)">
                 {current && (
@@ -226,48 +143,25 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
                         {/* Stepper / Navigation controls */}
                         <div className={styles.scanNavRow}>
                             <div className={styles.scanNavLeft}>
-                                <button
-                                    type="button"
-                                    className={styles.scanNavBtn}
-                                    onClick={() => setCurrentIndex(i => Math.max(0, i - 1))}
-                                    disabled={currentIndex === 0}
-                                    title="Previous item"
-                                >
-                                    <LuChevronLeft size={16} /> Prev
-                                </button>
-
+                                <Button size="sm" onClick={() => setCurrentIndex(i => i - 1)}
+                                    disabled={currentIndex === 0} title="Previous item">
+                                    <LuChevronLeft size={16}/> Prev
+                                </Button>
                                 <div className={styles.scanPills}>
-                                    {items.map((it, idx) => {
-                                        const isCurrent = idx === currentIndex
-                                        const hasErr = Object.keys(it.errors).length > 0
-                                        return (
-                                            <button
-                                                key={idx}
-                                                type="button"
-                                                className={`
-                                                    ${styles.scanPill}
-                                                    ${isCurrent ? styles.scanPillActive : ''}
-                                                    ${it.skipped ? styles.scanPillSkipped : ''}
-                                                    ${hasErr ? styles.scanPillError : ''}
-                                                `}
-                                                onClick={() => setCurrentIndex(idx)}
-                                                title={`Entry ${idx + 1}: ${it.skipped ? 'Skipped' : 'To be saved'}`}
-                                            >
-                                                {idx + 1}
-                                            </button>
-                                        )
-                                    })}
+                                    {items.map((item, index) => (
+                                        <Button key={index} size="sm" aria-pressed={index === currentIndex}
+                                            variant={Object.keys(item.errors).length ? 'danger' : index === currentIndex ? 'primary' : 'secondary'}
+                                            className={item.skipped ? styles.scanPillSkipped : undefined}
+                                            onClick={() => setCurrentIndex(index)}
+                                            title={`Entry ${index + 1}: ${item.skipped ? 'Skipped' : 'To be saved'}`}>
+                                            {index + 1}
+                                        </Button>
+                                    ))}
                                 </div>
-
-                                <button
-                                    type="button"
-                                    className={styles.scanNavBtn}
-                                    onClick={() => setCurrentIndex(i => Math.min(items.length - 1, i + 1))}
-                                    disabled={currentIndex === items.length - 1}
-                                    title="Next item"
-                                >
-                                    Next <LuChevronRight size={16} />
-                                </button>
+                                <Button size="sm" onClick={() => setCurrentIndex(i => i + 1)}
+                                    disabled={currentIndex === items.length - 1} title="Next item">
+                                    Next <LuChevronRight size={16}/>
+                                </Button>
                             </div>
 
                             <div className={styles.scanNavRight}>
@@ -281,46 +175,19 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
                                     </span>
                                 )}
 
-                                <button
-                                    type="button"
-                                    className={`${styles.scanSkipActionBtn} ${current.skipped ? styles.isSkipped : ''}`}
-                                    onClick={toggleCurrentSkip}
-                                >
-                                    {current.skipped ? (
-                                        <>
-                                            <LuCheck size={14} /> Include in save
-                                        </>
-                                    ) : (
-                                        <>
-                                            <LuBan size={14} /> Skip entry
-                                        </>
-                                    )}
-                                </button>
+                                <Button size="sm" onClick={toggleCurrentSkip}
+                                    variant={current.skipped ? 'success' : 'secondary'}>
+                                    {current.skipped ? 'Include in save' : 'Skip entry'}
+                                </Button>
                             </div>
                         </div>
-
-                        {/* Form body */}
                         <div className={current.skipped ? styles.scanFormDisabled : ''}>
-                            <div className={styles.dialogField}>
-                                <label className={styles.dialogLabel} htmlFor="scan-category">Category</label>
-                                <input
-                                    id="scan-category"
-                                    type="text"
-                                    list="entry-category-list"
-                                    className={styles.dialogInput}
-                                    value={current.entry.category ?? ''}
-                                    onChange={e => updateCurrentField('category', e.target.value || null)}
-                                />
-                                <datalist id="entry-category-list">
-                                    {categories.map(c => <option key={c} value={c}/>)}
-                                </datalist>
-                                {current.errors.category && (
-                                    <span style={{color: 'var(--color-danger, red)', fontSize: '0.8em'}}>
-                                        {current.errors.category}
-                                    </span>
-                                )}
-                            </div>
-
+                            <TextField id="scan-category" label="Category" list="scan-category-list"
+                                value={current.entry.category ?? ''} error={current.errors.category}
+                                onChange={event => updateCurrentField('category', event.target.value || null)} />
+                            <datalist id="scan-category-list">
+                                {categories.map(category => <option key={category} value={category}/>)}
+                            </datalist>
                             <DynamicForm
                                 entityName="BudgetEntry"
                                 mode="save"

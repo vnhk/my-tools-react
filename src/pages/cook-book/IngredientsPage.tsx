@@ -1,6 +1,6 @@
 import { validateFields } from '../../api/entityConfig'
-import { Button } from '../../components/ui/Button'
-import {useRef, useState} from 'react'
+import { ImageScanButton } from '../../components/fields/FilePickerButton'
+import {useState} from 'react'
 import {DataTable} from '../../components/table/DataTable'
 import {DynamicFormDialog} from '../../components/ui/DynamicFormDialog.tsx'
 import {ImportExportBar} from '../../components/ui/ImportExportBar'
@@ -30,19 +30,21 @@ export function IngredientsPage() {
       page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, ...filters,
     })
 
-    const [dialogOpen, setDialogOpen] = useState(false)
-    const [editItem, setEditItem] = useState<Partial<IngredientDto>>({})
-    const [formErrors, setFormErrors] = useState<Record<string, string>>({})
+    const [draft, setDraft] = useState<Partial<IngredientDto> | null>(null)
+    const [preview, setPreview] = useState<string>()
+    const [errors, setErrors] = useState<Record<string, string>>({})
+    const editing = !!draft?.id && !preview
 
-    // ── Scan states ───────────────────────────────────────────────────────────
+    function open(item: Partial<IngredientDto>, image?: string) {
+        setDraft(item)
+        setPreview(image)
+        setErrors({})
+    }
 
-    const [scanOpen, setScanOpen] = useState(false)
-    const [scanPreview, setScanPreview] = useState<string | null>(null)
-    const [scanResult, setScanResult] = useState<Partial<IngredientDto> | null>(null)
-    const [scanErrors, setScanErrors] = useState<Record<string, string>>({})
-
-    const scanInputRef = useRef<HTMLInputElement>(null)
-
+    function close() {
+        setDraft(null)
+        setPreview(undefined)
+    }
 
     const COLUMNS = buildColumnsFromConfig<IngredientDto>(
         'Ingredient',
@@ -63,139 +65,36 @@ export function IngredientsPage() {
             }
         },
 
-        onEdit: (item) => {
-            setEditItem({...item})
-            setFormErrors({})
-            setDialogOpen(true)
-        },
-
+        onEdit: item => open(item),
         onRefresh: load,
     })
 
-    // ── Save normal form ─────────────────────────────────────────────────────
-
-    const handleSave = async () => {
-        const errors = validateFields(
-            'Ingredient',
-            editItem as Record<string, unknown>,
-        )
-
-        if (Object.keys(errors).length > 0) {
-            setFormErrors(errors)
-            return
-        }
-
+    async function save() {
+        if (!draft) return
+        const invalid = validateFields('Ingredient', draft, editing ? 'edit' : 'save')
+        if (Object.keys(invalid).length) return setErrors(invalid)
         try {
-            if (editItem.id) {
-                await ingredientsApi.update(editItem.id, editItem)
-            } else {
-                await ingredientsApi.create(editItem)
-            }
-
-            showSuccess('Saved')
-
-            setDialogOpen(false)
-
+            if (editing && draft.id) await ingredientsApi.update(draft.id, draft)
+            else await ingredientsApi.create(draft)
+            showSuccess(preview ? 'Ingredient saved' : 'Saved')
+            close()
             load()
-        } catch {
-            showError('Failed to save ingredient')
-        }
+        } catch { showError('Failed to save ingredient') }
     }
 
-    // ── Scan image ───────────────────────────────────────────────────────────
-
-    const handleCaptureImage = (
-        e: React.ChangeEvent<HTMLInputElement>,
-    ) => {
-        const file = e.target.files?.[0]
-
-        if (!file) return
-
-        const reader = new FileReader()
-
-        reader.onload = async (event) => {
-            const base64 = event.target?.result as string
-
-            setScanPreview(base64)
-
-            await handleScanNutrition(base64)
-        }
-
-        reader.readAsDataURL(file)
-    }
-
-    // ── Scan API call ────────────────────────────────────────────────────────
-
-    const handleScanNutrition = async (imageBase64: string) => {
+    async function scan(image: string) {
         try {
-            const result =
-                await ingredientsApi.scanNutritionTable(imageBase64)
-
-            const ingredient = (result as any)?.data ?? result
-
-            setScanResult(ingredient)
-            setScanErrors({})
-            setScanOpen(true)
-
+            const ingredient = await ingredientsApi.scanNutritionTable(image)
+            if (!ingredient) return showError('No nutrition data found. Try a clearer photo.')
+            open(ingredient, image)
             showSuccess('Nutrition table scanned')
-        } catch {
-            showError('Failed to scan nutrition table')
-        }
-    }
-
-    // ── Save scanned ingredient ──────────────────────────────────────────────
-
-    const handleSaveScannedIngredient = async () => {
-        if (!scanResult) return
-
-        const errors = validateFields(
-            'Ingredient',
-            scanResult as Record<string, unknown>,
-        )
-
-        if (Object.keys(errors).length > 0) {
-            setScanErrors(errors)
-            return
-        }
-
-        try {
-            await ingredientsApi.create(scanResult)
-
-            showSuccess('Ingredient saved')
-
-            setScanOpen(false)
-            setScanResult(null)
-            setScanErrors({})
-
-            load()
-        } catch {
-            showError('Failed to save ingredient')
-        }
+        } catch { showError('Failed to scan nutrition table') }
     }
 
     return (
         <div className={styles.page}>
-
-            {/* ── Scan button ─────────────────────────────────────────────── */}
-
-            <div style={{marginBottom: 12}}>
-                <Button
-                    onClick={() => scanInputRef.current?.click()}
-                >
-                    Scan Nutrition Table
-                </Button>
-
-                <input
-                    ref={scanInputRef}
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    style={{display: 'none'}}
-                    onChange={handleCaptureImage}
-                />
-            </div>
-
             <Toolbar>
+                <ImageScanButton onScan={scan}>Scan Nutrition Table</ImageScanButton>
                 <ImportExportBar
                     exportUrl="/cook-book/ingredients/export"
                     importUrl="/cook-book/ingredients/import"
@@ -212,7 +111,7 @@ export function IngredientsPage() {
             </Toolbar>
 
             {failed && <p role="alert">Failed to load ingredients</p>}
-                <DataTable
+            <DataTable
                 tableId="cook-book-ingredients"
                 columns={COLUMNS}
                 rows={rows}
@@ -221,81 +120,17 @@ export function IngredientsPage() {
                 {...table.pagingProps}
                 totalElements={total}
                 actions={actions}
-                onRowClick={(item) => {
-                    setEditItem({...item})
-                    setFormErrors({})
-                    setDialogOpen(true)
-                }}
-                onAdd={() => {
-                    setEditItem({})
-                    setFormErrors({})
-                    setDialogOpen(true)
-                }}
+                onRowClick={item => open(item)}
+                onAdd={() => open({})}
                 addLabel="New Ingredient"
             />
-
-            {/* ── Normal dialog ───────────────────────────────────────────── */}
-
-            <DynamicFormDialog
-                open={dialogOpen}
-                title={editItem.id ? 'Edit Ingredient' : 'New Ingredient'}
-                onClose={() => setDialogOpen(false)}
-                onConfirm={handleSave}
-            >
-                <DynamicForm
-                    entityName="Ingredient"
-                    mode={editItem.id ? 'edit' : 'save'}
-                    values={editItem}
-                    onChange={(field, value) =>
-                        setEditItem((s) => ({
-                            ...s,
-                            [field]: value,
-                        }))
-                    }
-                    errors={formErrors}
-                />
-            </DynamicFormDialog>
-
-            {/* ── Scan dialog ─────────────────────────────────────────────── */}
-
-            <DynamicFormDialog
-                open={scanOpen}
-                title="Scanned Ingredient"
-                onClose={() => {
-                    setScanOpen(false)
-                    setScanResult(null)
-                    setScanErrors({})
-                }}
-                onConfirm={handleSaveScannedIngredient}
-            >
-                {scanPreview && (
-                    <img
-                        src={scanPreview}
-                        alt="Nutrition table"
-                        style={{
-                            width: '100%',
-                            maxHeight: 240,
-                            objectFit: 'contain',
-                            marginBottom: 16,
-                            borderRadius: 8,
-                        }}
-                    />
-                )}
-
-                {scanResult && (
-                    <DynamicForm
-                        entityName="Ingredient"
-                        mode="save"
-                        values={scanResult}
-                        onChange={(field, value) =>
-                            setScanResult(prev => ({
-                                ...(prev ?? {}),
-                                [field]: value,
-                            }))
-                        }
-                        errors={scanErrors}
-                    />
-                )}
+            <DynamicFormDialog open={!!draft} onClose={close} onConfirm={save}
+                title={preview ? 'Scanned Ingredient' : editing ? 'Edit Ingredient' : 'New Ingredient'}>
+                {preview && <img src={preview} alt="Nutrition table"
+                    style={{width: '100%', maxHeight: 240, objectFit: 'contain', borderRadius: 8}} />}
+                <DynamicForm entityName="Ingredient" mode={editing ? 'edit' : 'save'}
+                    values={draft} errors={errors}
+                    onChange={(field, value) => setDraft(prev => prev && {...prev, [field]: value})} />
             </DynamicFormDialog>
         </div>
     )

@@ -1,3 +1,4 @@
+import {apiError} from '../../api/errors'
 import {useNotification} from "../../components/ui/Notification.tsx";
 import {useEffect, useMemo, useState} from "react";
 import {budgetEntriesApi, BudgetEntry} from "../../api/investments.ts";
@@ -248,8 +249,8 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
             setSelectedIds(new Set())
             onReload()
 
-        } catch (error: any) {
-            showError(error?.response?.data?.message ?? error?.response?.data?.error ?? 'Failed to save')
+        } catch (error) {
+            showError(apiError(error, 'Failed to save'))
         }
     }
 
@@ -277,8 +278,8 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
             setPendingAttachments([])
             setSelectedIds(new Set())
             onReload()
-        } catch (error: any) {
-            showError(error?.response?.data?.message ?? error?.response?.data?.error ?? 'Failed to save')
+        } catch (error) {
+            showError(apiError(error, 'Failed to save'))
         }
     }
 

@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import { toggleSet } from '../../utils/toggleSet'
 import { FileIcon } from './components/FileIcon'
 import { formatDate, formatSize } from '../../utils/fileDisplay'
@@ -111,8 +112,8 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
             const response = await client.post('/files/trash/restore', ids)
             reportResult('Restored', ids.length, response)
             await loadTrash()
-        } catch (error: any) {
-            const detail = error?.response?.status === 409 ? '. An active item with the same name already exists.' : ''
+        } catch (error) {
+            const detail = isAxiosError(error) && error.response?.status === 409 ? '. An active item with the same name already exists.' : ''
             if (reportResult('Restored', ids.length, error, 0, detail)) await loadTrash()
         } finally {
             setBusy(false)

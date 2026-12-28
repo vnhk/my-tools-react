@@ -4,7 +4,7 @@ export interface SpreadsheetCell {
   cellId: string
   rowNumber: number
   columnNumber: number
-  value: any
+  value: string | number | boolean | null
   formula: string | null
   cellType: CellType
 }

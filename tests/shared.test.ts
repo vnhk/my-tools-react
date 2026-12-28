@@ -161,3 +161,39 @@ test('Config requests deduplicate, retry on failure and distinguish an empty sel
   assert.match(render(null), /— Select —/)
   assert.match(render(0), />0<\/span>/)
 })
+
+import { apiError } from '../src/api/errors'
+import { ingredientsApi } from '../src/api/cookBook'
+import { budgetEntriesApi } from '../src/api/investments'
+import { saveReceipt } from '../src/pages/invest-track/hooks/saveReceipt'
+
+test('API messages handle empty, structured and proxy error bodies', () => {
+  const message = (data: unknown) => apiError({ isAxiosError: true, response: { data } }, 'Try again')
+  assert.equal(message({ message: 'Conflict', error: 'Bad request' }), 'Conflict')
+  assert.equal(message({ message: ' ', error: 'Invalid category' }), 'Invalid category')
+  assert.equal(message({ message: { code: 400 } }), 'Try again')
+  assert.equal(message('<html>Bad gateway</html>'), 'Try again')
+})
+
+test('Empty nutrition scan does not become an ingredient', async t => {
+  const results = [[], {name: 'Yogurt'}]
+  t.mock.method(client, 'post', async () => ({data: results.shift()}))
+  assert.equal(await ingredientsApi.scanNutritionTable('empty'), null)
+  assert.deepEqual(await ingredientsApi.scanNutritionTable('label'), { name: 'Yogurt' })
+})
+
+test('Partial receipt saves retain the attachment and resume at the first unconfirmed entry', async t => {
+  const file = { name: 'receipt.png' } as File
+  const entries = [{category: 'Food'}, {category: 'Travel'}, {category: 'Other'}]
+  const calls: string[] = []
+  t.mock.method(budgetEntriesApi, 'createWithAttachments', async (entry, files) => {
+    assert.equal(files[0], file)
+    calls.push(entry.category)
+    if (calls.length === 2) throw new Error('Rejected')
+  })
+  const first = await saveReceipt(entries, file)
+  assert.equal(first.ok, false)
+  assert.equal(first.saved, 1)
+  assert.deepEqual(await saveReceipt(entries.slice(first.saved), file), { ok: true, saved: 2 })
+  assert.deepEqual(calls, ['Food', 'Travel', 'Travel', 'Other'])
+})

@@ -1,3 +1,4 @@
+import {apiError} from '../../api/errors'
 import { Button } from '../../components/ui/Button'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -119,7 +120,7 @@ export function RecipeListPage() {
     const selectedScraper = mode === 'ag' ? scraperName : 'AI Resolver'
     return recipesApi.importRecipe(selectedScraper, content)
       .then(() => { showSuccess('Recipe imported'); setShowImport(false); load() })
-      .catch(error => showError(error?.response?.data?.message ?? 'Import failed'))
+      .catch(error => showError(apiError(error, 'Import failed')))
   }
 
   const totalPages = Math.ceil(total / PAGE_SIZE)

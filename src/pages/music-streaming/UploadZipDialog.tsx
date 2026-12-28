@@ -1,3 +1,4 @@
+import {apiError} from '../../api/errors'
 import { useState } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { Button } from '../../components/ui/Button'
@@ -56,11 +57,8 @@ export function UploadZipDialog({ onClose, onUploaded }: Props) {
         onUploaded(res.data.primaryAlbum)
         onClose()
       }
-    } catch (err: any) {
-      const errorMsg =
-        err?.response?.data?.message ||
-        err?.message ||
-        'Failed to import ZIP archive'
+    } catch (err) {
+      const errorMsg = apiError(err, 'Failed to import ZIP archive')
       showNotification(errorMsg, 'error')
     } finally {
       setBusy(false)

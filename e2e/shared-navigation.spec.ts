@@ -103,3 +103,22 @@ test('collapsed sidebar keeps named links and module index highlights its first 
   await tabs.getByRole('link', { name: 'Ebooks' }).click()
   await expect(tabs.getByRole('link', { name: 'Ebooks' })).toHaveAttribute('aria-current', 'page')
 })
+
+test('an empty label scan shows an error and lets the user retry the same file', async ({page}) => {
+  await setupAuth(page)
+  let attempts = 0
+  await page.route('**/api/cook-book/ingredients**', route => {
+    if (route.request().url().endsWith('/scan-nutrition-table')) {
+      return route.fulfill({ json: attempts++ ? { name: 'Yogurt' } : [] })
+    }
+    return route.fulfill({ json: pageResponse([]) })
+  })
+  await page.goto('/cook-book/ingredients')
+  const input = page.locator('input[type=file][capture=environment]')
+  const file = { name: 'label.png', mimeType: 'image/png', buffer: Buffer.from('mock') }
+  await input.setInputFiles(file)
+  await expect(page.getByText('No nutrition data found. Try a clearer photo.')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await input.setInputFiles(file)
+  await expect(page.getByRole('dialog', { name: 'Scanned Ingredient' })).toBeVisible()
+})

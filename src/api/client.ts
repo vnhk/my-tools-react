@@ -1,3 +1,4 @@
+import {responseMessage} from './errors'
 import {reportClientError, reportClientLog} from '../diagnostics/clientLogs'
 import axios from 'axios'
 
@@ -42,12 +43,6 @@ client.interceptors.response.use(
   },
   async (error) => {
     if (!axios.isCancel(error)) {
-      const responseData = error.response?.data
-      const responseMessage = typeof responseData === 'string'
-        ? responseData
-        : responseData && typeof responseData === 'object'
-          ? [responseData.message, responseData.error].find(value => typeof value === 'string')
-          : undefined
       const status = error.response?.status
       reportClientError('api.request', {
         method: error.config?.method?.toUpperCase(),
@@ -55,7 +50,7 @@ client.interceptors.response.use(
         status,
         code: error.code,
         message: error.message,
-        responseMessage,
+        responseMessage: responseMessage(error.response?.data),
       }, status && status < 500 ? 'WARN' : 'ERROR')
     }
     const token = localStorage.getItem('token')

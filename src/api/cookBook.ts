@@ -139,7 +139,8 @@ export const ingredientsApi = {
         client.delete(`/cook-book/ingredients/${id}`),
 
     scanNutritionTable: (base64Image: string) =>
-        client.post<IngredientDto[]>('/cook-book/ingredients/scan-nutrition-table', {base64Image})
+        client.post<IngredientDto | []>('/cook-book/ingredients/scan-nutrition-table', {base64Image})
+            .then(({data}) => Array.isArray(data) ? null : data)
 
 }
 

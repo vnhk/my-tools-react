@@ -94,32 +94,7 @@
 }
 
 /* ── Upload dialog ── */
-.uploadTabs {
-  display: flex; gap: 4px; margin-bottom: 14px;
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: 0;
-}
-.uploadTab {
-  composes: muted from "../../styles/layout.module.css";
-  background: none; border: none; border-bottom: 2px solid transparent;
-  margin-bottom: -1px; padding: 6px 16px;
-  font-family: var(--font-sans); cursor: pointer; transition: color var(--transition), border-color var(--transition);
-}
-.uploadTab:hover { color: var(--color-text-primary) }
-.uploadTabActive {
-  composes: uploadTab;
-  color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: 600;
-}
-.dropZone {
-  border: 2px dashed var(--color-border); border-radius: var(--radius-sm);
-  padding: 28px 20px;
-  text-align: center; cursor: pointer; transition: border-color var(--transition), background var(--transition);
-  background: rgba(255,255,255,0.02);
-}
-.dropZone:hover { border-color: var(--color-primary-dark); background: rgba(165,180,252,0.04) }
-.dropZoneDragging { border-color: var(--color-primary) !important; background: rgba(165,180,252,0.08) !important }
-.dropZonePlaceholder { color: var(--color-text-tertiary); font-size: var(--font-size-sm) }
-.dropZoneFile { composes: bodyText from "../../styles/layout.module.css"; word-break: break-all }
+.uploadTabs { composes: row from "../../styles/layout.module.css"; gap: var(--space-sm) }
 
 /* ── View toggle ── */
 .viewToggle {

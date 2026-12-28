@@ -1,3 +1,4 @@
+import {apiError} from '../api/errors'
 import { FormEvent, useEffect, useState } from 'react'
 import { getSettings, verifyCipher, saveCipher, UserSettings } from '../api/auth'
 import { Button } from '../components/ui/Button'
@@ -34,8 +35,8 @@ export function SettingsPage() {
       setSettings(s => s ? { ...s, hasCipher: true } : s)
       showSuccess('Cipher password saved!')
       setCipher('')
-    } catch (err: any) {
-      showError(err?.response?.data?.error ?? 'Could not save cipher.')
+    } catch (err) {
+      showError(apiError(err, 'Could not save cipher.'))
     }
   }
 
