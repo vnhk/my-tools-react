@@ -1,22 +1,19 @@
 .page {
+    composes: stack from "../../styles/layout.module.css";
     padding: var(--space-md);
-    display: flex;
-    flex-direction: column;
     gap: var(--space-lg);
     max-width: 900px;
 }
 
 .row {
-    display: flex;
+    composes: wrap from "../../styles/layout.module.css";
     gap: var(--space-md);
     align-items: flex-end;
-    flex-wrap: wrap;
 }
 
 .label {
+    composes: muted from "../../styles/layout.module.css";
     display: block;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
     margin-bottom: var(--space-xs);
 }
 
@@ -27,9 +24,8 @@
 }
 
 .skillHeader {
-    display: flex;
+    composes: row from "../../styles/layout.module.css";
     gap: var(--space-sm);
-    align-items: center;
     padding-bottom: var(--space-xs);
     color: var(--color-text-tertiary);
     font-size: var(--font-size-xs);
@@ -42,9 +38,8 @@
 }
 
 .skillRow {
-    display: flex;
+    composes: row from "../../styles/layout.module.css";
     gap: var(--space-sm);
-    align-items: center;
     margin-bottom: var(--space-xs);
 }
 
@@ -60,11 +55,9 @@
 }
 
 .removeBtn {
+    composes: center from "../../styles/layout.module.css";
     width: 28px;
     height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     border: none;
     background: transparent;
     color: var(--color-danger);
@@ -84,21 +77,18 @@
 }
 
 .warnings {
+    composes: stack from "../../styles/layout.module.css";
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);
     background: var(--color-warning-subtle);
     border: 1px solid var(--color-warning);
     color: var(--color-warning);
     font-size: var(--font-size-sm);
-    display: flex;
-    flex-direction: column;
     gap: var(--space-xs);
 }
 
 .reviewHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    composes: between from "../../styles/layout.module.css";
     margin-bottom: var(--space-sm);
 }
 
@@ -115,10 +105,8 @@
 }
 
 .reviewRow {
-    display: flex;
-    align-items: center;
+    composes: toolbar from "../../styles/layout.module.css";
     gap: var(--space-sm);
-    flex-wrap: wrap;
 }
 
 .reorderBtns {
@@ -127,14 +115,13 @@
 }
 
 .orderBtn {
+    composes: caption from "../../styles/layout.module.css";
     width: 24px;
     height: 24px;
     border: 1px solid var(--color-border);
     background: transparent;
-    color: var(--color-text-secondary);
     border-radius: var(--radius-xs);
     cursor: pointer;
-    font-size: var(--font-size-xs);
 }
 
 .orderBtn:hover {
@@ -176,16 +163,13 @@
 }
 
 .dialogOverlay {
-    position: fixed;
-    inset: 0;
+    composes: center overlay from "../../styles/layout.module.css";
     background: rgba(0, 0, 0, 0.5);
     z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .dialog {
+    composes: stack from "../../styles/layout.module.css";
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -193,22 +177,18 @@
     width: 560px;
     max-width: 90vw;
     max-height: 80vh;
-    display: flex;
-    flex-direction: column;
     gap: var(--space-md);
 }
 
 .dialogResults {
-    display: flex;
-    flex-direction: column;
+    composes: stack from "../../styles/layout.module.css";
     gap: var(--space-xs);
     overflow-y: auto;
     max-height: 300px;
 }
 
 .dialogResult {
-    display: flex;
-    align-items: center;
+    composes: row from "../../styles/layout.module.css";
     gap: var(--space-sm);
     padding: var(--space-xs) 0;
     border-bottom: 1px solid var(--color-border);

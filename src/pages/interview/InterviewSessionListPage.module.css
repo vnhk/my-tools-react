@@ -1,15 +1,10 @@
 .page {
+    composes: stack from "../../styles/layout.module.css";
     padding: var(--space-md);
-    display: flex;
-    flex-direction: column;
     gap: var(--space-lg);
 }
 
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
+.header { composes: between from "../../styles/layout.module.css"; }
 
 .loading,
 .empty {
@@ -19,8 +14,7 @@
 }
 
 .list {
-    display: flex;
-    flex-direction: column;
+    composes: stack from "../../styles/layout.module.css";
     gap: var(--space-sm);
 }
 
@@ -38,9 +32,7 @@
 }
 
 .cardHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    composes: between from "../../styles/layout.module.css";
     margin-bottom: var(--space-xs);
 }
 
@@ -50,11 +42,8 @@
 }
 
 .cardMeta {
-    display: flex;
+    composes: wrap muted from "../../styles/layout.module.css";
     gap: var(--space-md);
-    flex-wrap: wrap;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
 }
 
 .date {

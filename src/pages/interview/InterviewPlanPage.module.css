@@ -1,20 +1,14 @@
 .page {
+    composes: stack from "../../styles/layout.module.css";
     padding: var(--space-md);
-    display: flex;
-    flex-direction: column;
     gap: var(--space-md);
     height: calc(100vh - 160px);
 }
 
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
+.header { composes: between from "../../styles/layout.module.css"; }
 
 .hint {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
+    composes: muted from "../../styles/layout.module.css";
     margin: 0;
 }
 

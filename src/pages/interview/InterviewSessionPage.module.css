@@ -1,7 +1,6 @@
 .page {
+    composes: stack from "../../styles/layout.module.css";
     padding: var(--space-md);
-    display: flex;
-    flex-direction: column;
     gap: var(--space-md);
     max-width: 900px;
 }
@@ -13,14 +12,12 @@
 }
 
 .sessionHeader {
-    display: flex;
-    flex-direction: column;
+    composes: stack from "../../styles/layout.module.css";
     gap: var(--space-xs);
 }
 
 .titleRow {
-    display: flex;
-    align-items: center;
+    composes: row from "../../styles/layout.module.css";
     gap: var(--space-sm);
 }
 
@@ -30,14 +27,10 @@
     font-size: var(--font-size-xl);
 }
 
-.metaRow {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-}
+.metaRow { composes: muted from "../../styles/layout.module.css"; }
 
 .content {
-    display: flex;
-    flex-direction: column;
+    composes: stack from "../../styles/layout.module.css";
     gap: var(--space-sm);
 }
 
@@ -70,20 +63,17 @@
 .status_INCORRECT { background: color-mix(in srgb, var(--color-danger) 6%, transparent); }
 
 .codingCard {
+    composes: stack from "../../styles/layout.module.css";
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);
     background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
-    display: flex;
-    flex-direction: column;
     gap: var(--space-xs);
 }
 
 .questionHeader {
-    display: flex;
-    align-items: center;
+    composes: toolbar from "../../styles/layout.module.css";
     gap: var(--space-sm);
-    flex-wrap: wrap;
     margin-bottom: var(--space-xs);
 }
 
@@ -134,10 +124,8 @@
 }
 
 .statusRow {
-    display: flex;
-    align-items: center;
+    composes: toolbar from "../../styles/layout.module.css";
     gap: var(--space-xs);
-    flex-wrap: wrap;
     margin-top: var(--space-xs);
 }
 
@@ -215,18 +203,16 @@
 }
 
 .actions {
-    display: flex;
+    composes: wrap from "../../styles/layout.module.css";
     gap: var(--space-sm);
-    flex-wrap: wrap;
 }
 
 .summary {
+    composes: stack from "../../styles/layout.module.css";
     padding: var(--space-md);
     border-radius: var(--radius-md);
     background: color-mix(in srgb, var(--color-primary) 8%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
-    display: flex;
-    flex-direction: column;
     gap: var(--space-xs);
 }
 
