@@ -1,15 +1,12 @@
-import {localDate} from '../../utils/localDate'
 import { validateFields } from '../../api/entityConfig'
-import { useEffect, useState } from "react";
+import type { Column } from '../../components/table/DataTable'
+import { Metric, ValuationSummary } from './components/ValuationSummary'
+import { SnapshotTable } from './components/SnapshotTable'
+import { useValuation } from './hooks/useValuation'
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { SnapshotHistory } from './components/SnapshotHistory'
-import { snapshotDates } from './snapshotDates'
-import { DataTable, type Column } from "../../components/table/DataTable";
 import { DynamicFormDialog } from "../../components/ui/DynamicFormDialog";
-import { TextField } from "../../components/fields/TextField";
 import { TabNav } from "../../components/layout/TabNav";
-import { useTableState } from "../../hooks/useTableState";
-import { useTableActions } from "../../hooks/useTableActions";
 import { useNotification } from "../../components/ui/Notification";
 import {
   valuableApi,
@@ -22,9 +19,6 @@ import {
 } from "../../api/investments";
 import styles from "./WalletDetailPage.module.css";
 import { DynamicForm } from "../../components/ui/DynamicForm";
-import { Button } from "../../components/ui/Button";
-import { ExpressionNumberField } from "./components/ExpressionNumberField";
-import { evaluateSnapshotExpression } from "./snapshotExpressions";
 
 type AssetType = "Valuable" | "Vehicle" | "RealEstate";
 
@@ -40,132 +34,39 @@ const SNAPSHOT_COLUMNS: Column<AssetSnapshot>[] = [
     sortable: true,
     render: (row) => (
       <span className={styles.value}>
-        {Number(row.assetValue).toFixed(2)} zł
+        {Number(row.assetValue).toFixed(2)} PLN
       </span>
     ),
   },
   { key: "notes", header: "Notes" },
 ];
 
-const emptySnapshot = (): Partial<AssetSnapshot> => ({
-  snapshotDate: localDate(),
-  assetValue: 0,
-  notes: "",
-});
+export function AssetDetailPage({assetType}: AssetDetailPageProps) {
+  const {id} = useParams()
+  return id ? <AssetDetails key={assetType + id} id={id} assetType={assetType}/> : null
+}
 
-export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
-  const { id } = useParams<{ id: string }>();
-  const { showSuccess, showError } = useNotification();
-  const table = useTableState(
-    { sortBy: "snapshotDate", sortDir: "desc" },
-    `${assetType.toLowerCase()}-snapshots-${id}`
-  );
-  const navigate = useNavigate();
-
-  const [asset, setAsset] = useState<Valuable | Vehicle | RealEstate | null>(null);
-  const [snapshots, setSnapshots] = useState<AssetSnapshot[]>([]);
-  const [metrics, setMetrics] = useState<Record<string, unknown>>({});
-  const [loading, setLoading] = useState(false);
+function AssetDetails({id, assetType}: AssetDetailPageProps & {id: string}) {
+  const {showSuccess, showError} = useNotification()
+  const navigate = useNavigate()
+  const api = {Valuable: valuableApi, Vehicle: vehicleApi, RealEstate: realEstateApi}[assetType]
+  const {item: asset, metrics, history} = useValuation<Valuable | Vehicle | RealEstate, AssetSnapshot>(id, api)
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  const [snapshotsDialogOpen, setSnapshotDialogOpen] = useState(false);
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
-  const [editSnapshotItem, setEditSnapshotItem] = useState<Partial<AssetSnapshot>>(emptySnapshot);
   const [editAssetItem, setEditAssetItem] = useState<Record<string, unknown>>({});
 
-  const api =
-    assetType === "Valuable"
-      ? valuableApi
-      : assetType === "Vehicle"
-      ? vehicleApi
-      : realEstateApi;
-
-  const load = () => {
-    if (!id) return;
-    api
-      .getById(id)
-      .then((res) => {
-        setAsset(res.data as Valuable | Vehicle | RealEstate);
-      })
-      .catch(() => {});
-    api
-      .getMetrics(id)
-      .then((res) => setMetrics(res.data))
-      .catch(() => {});
-    loadSnapshots();
-  };
-
-  useEffect(() => {
-    load();
-  }, [id, assetType]);
-
-  const loadSnapshots = () => {
-    if (!id) return;
-    setLoading(true);
-    api
-      .getSnapshots(id)
-      .then((res) => setSnapshots(res.data))
-      .finally(() => setLoading(false));
-  };
-
-  const { sortedSnapshots, chronological } = snapshotDates(snapshots, table.sortDir)
-
-  const openSnapshotEdit = (item: Partial<AssetSnapshot>) => {
-    setEditSnapshotItem(item);
-    setSnapshotDialogOpen(true);
-  };
-
-  const actions = useTableActions<AssetSnapshot>({
-    onDelete: async (selected) => {
-      for (const s of selected) {
-        await api.deleteSnapshot(id!, s.id);
-      }
-    },
-    onEdit: openSnapshotEdit,
-    onRefresh: loadSnapshots,
-  });
-
-  const handleSnapshotSave = async () => {
-    if (!id) return;
-    try {
-      const normalizedSnapshot = {
-        ...editSnapshotItem,
-        assetValue: evaluateSnapshotExpression(String(editSnapshotItem.assetValue ?? 0)),
-      };
-      if (editSnapshotItem.id) {
-        await api.updateSnapshot(id, editSnapshotItem.id, normalizedSnapshot);
-      } else {
-        await api.createSnapshot(id, normalizedSnapshot);
-      }
-      showSuccess("Saved");
-      setSnapshotDialogOpen(false);
-      loadSnapshots();
-      api
-        .getMetrics(id)
-        .then((res) => setMetrics(res.data))
-        .catch(() => {});
-      api
-        .getById(id)
-        .then((res) => setAsset(res.data as Valuable | Vehicle | RealEstate))
-        .catch(() => {});
-    } catch {
-      showError("Failed to save snapshot");
-    }
-  };
-
   const handleAssetSave = async () => {
-    const errors = validateFields(assetType, editAssetItem);
+    const errors = validateFields(assetType, editAssetItem, "edit");
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
     }
     try {
-      if (id) {
-        await api.update(id, editAssetItem);
-      }
+      await api.update(id, editAssetItem)
       showSuccess("Saved");
       setAssetDialogOpen(false);
-      load();
+      history.reload()
     } catch {
       showError(`Failed to save ${assetType}`);
     }
@@ -227,9 +128,6 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
     },
   ];
 
-  const fmtNum = (v: unknown) => (v != null ? Number(v).toFixed(2) : "—");
-  const fmtPct = (v: unknown) => (v != null ? `${Number(v).toFixed(2)}%` : "—");
-
   const currentValue = (metrics.currentValue ?? asset?.currentValue) as number | undefined;
   const initialValue = (metrics.initialValue ?? asset?.initialValue) as number | undefined;
   const returnRate = (metrics.returnRate ?? asset?.returnRate) as number | undefined;
@@ -242,138 +140,21 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
     <div className={styles.page}>
       <TabNav tabs={tabs} />
 
-      {asset && (
-        <div className={styles.kpiRow}>
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Name</span>
-            <span className={styles.kpiValue}>
-              {getAssetName()} <hr /> {getAssetSubtitle()}
-            </span>
-          </div>
+      {asset && <ValuationSummary name={getAssetName()} description={getAssetSubtitle()} onDelete={deleteAsset}
+        onEdit={() => {
+          setFormErrors({})
+          setEditAssetItem({...asset})
+          setAssetDialogOpen(true)
+        }}>
+        <Metric label="Current Value" value={currentValue} currency="PLN"/>
+        <Metric label="Initial Value" value={initialValue} currency="PLN"/>
+        <Metric label="Total Gain / Loss" value={totalGain} currency="PLN" signed/>
+        <Metric label="Return Rate" currency="%" value={returnRate} signed/>
+      </ValuationSummary>}
 
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Current Value</span>
-            <span className={styles.kpiValue}>
-              {fmtNum(currentValue)} <hr /> PLN
-            </span>
-          </div>
-
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Initial Value</span>
-            <span className={styles.kpiValue}>
-              {fmtNum(initialValue)} <hr /> PLN
-            </span>
-          </div>
-
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Total Gain / Loss</span>
-            <span
-              className={[
-                styles.kpiValue,
-                totalGain != null && totalGain >= 0 ? styles.positive : styles.negative,
-              ].join(" ")}
-            >
-              {totalGain != null ? (totalGain >= 0 ? "+" : "") + fmtNum(totalGain) : "—"} <hr /> PLN
-            </span>
-          </div>
-
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Return Rate</span>
-            <span
-              className={[
-                styles.kpiValue,
-                returnRate != null && Number(returnRate) >= 0
-                  ? styles.positive
-                  : styles.negative,
-              ].join(" ")}
-            >
-              {returnRate != null ? (Number(returnRate) >= 0 ? "+" : "") + fmtPct(returnRate) : "—"}
-            </span>
-          </div>
-
-          <div className={styles.kpi}>
-            <span
-              className={styles.kpiLabel}
-              style={{ display: "flex", gap: 10, marginTop: "auto" }}
-            >
-              <Button
-                onClick={() => {
-                  setEditAssetItem(asset as unknown as Record<string, unknown>);
-                  setAssetDialogOpen(true);
-                }}
-              >
-                Edit
-              </Button>
-
-              <Button
-                variant="danger"
-                onClick={() => {
-                  if (confirm(`Are you sure you want to delete ${getAssetName()}?`)) {
-                    deleteAsset();
-                  }
-                }}
-              >
-                Delete
-              </Button>
-            </span>
-          </div>
-        </div>
-      )}
-
-      <SnapshotHistory snapshots={chronological} />
-
-      <DataTable
-        tableId={`${assetType.toLowerCase()}-snapshots-${id ?? 'unknown'}`}
-        columns={SNAPSHOT_COLUMNS}
-        rows={sortedSnapshots}
-        rowKey={(r) => r.id}
-        loading={loading}
-        {...table.pagingProps}
-        totalElements={snapshots.length}
-        actions={actions}
-        onRowClick={openSnapshotEdit}
-        onAdd={() => openSnapshotEdit(emptySnapshot())}
-        addLabel="Add Snapshot"
-      />
-
-      <DynamicFormDialog
-        open={snapshotsDialogOpen}
-        title={editSnapshotItem?.id ? "Edit Valuation Snapshot" : "New Valuation Snapshot"}
-        onClose={() => setSnapshotDialogOpen(false)}
-        onConfirm={handleSnapshotSave}
-        width="560px"
-      >
-        <div className={styles.form}>
-          <TextField
-            label="Snapshot Date"
-            type="date"
-            value={editSnapshotItem.snapshotDate ?? ""}
-            onChange={(e) =>
-              setEditSnapshotItem((s) => ({
-                ...s,
-                snapshotDate: e.target.value,
-              }))
-            }
-          />
-          <ExpressionNumberField
-            label="Asset Value (PLN)"
-            value={editSnapshotItem.assetValue ?? 0}
-            onChange={(v) =>
-              setEditSnapshotItem((s) => ({
-                ...s,
-                assetValue: v as number,
-              }))
-            }
-          />
-          <TextField
-            label="Notes"
-            value={editSnapshotItem.notes ?? ""}
-            onChange={(e) =>
-              setEditSnapshotItem((s) => ({ ...s, notes: e.target.value }))
-            }
-          />
-        </div>
-      </DynamicFormDialog>
+      <SnapshotTable {...history} tableId={`${assetType.toLowerCase()}-snapshots-${id}`}
+        api={api} columns={SNAPSHOT_COLUMNS} defaults={() => ({assetValue: 0, notes: ''})}
+        fields={[{key: 'assetValue', label: 'Asset Value (PLN)'}]}/>
 
       <DynamicFormDialog
         open={assetDialogOpen}

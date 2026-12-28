@@ -49,7 +49,7 @@ export const MOCK_CONFIG = {
     autoSnapshotStartDate: col('autoSnapshotStartDate', 'Automatic Snapshot Start Date', { inSaveForm: true, inEditForm: true, dataType: 'DATE' }),
     autoSnapshotDayOfMonth: col('autoSnapshotDayOfMonth', 'Automatic Snapshot Day of Month', { inSaveForm: true, inEditForm: true, dataType: 'NUMBER', min: 1, max: 31 }),
     autoSnapshotEndDate: col('autoSnapshotEndDate', 'Automatic Snapshot End Date (Optional)', { inSaveForm: true, inEditForm: true, dataType: 'DATE' }),
-    autoSnapshotRatePercent: col('autoSnapshotRatePercent', 'Monthly Rate (%)', { inSaveForm: true, inEditForm: true, dataType: 'NUMBER', min: 0.01, max: 100 }),
+    autoSnapshotRatePercent: col('autoSnapshotRatePercent', 'Monthly Rate (%)', { inSaveForm: false, inEditForm: false, dataType: 'NUMBER', min: 0.01, max: 100 }),
   },
   Pocket: {
     name: {

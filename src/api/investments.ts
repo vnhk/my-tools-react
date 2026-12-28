@@ -214,6 +214,8 @@ function assetApi<T, Snapshot = AssetSnapshot>(path: string) {
   };
 }
 
+export type ValuationApi<T, S> = ReturnType<typeof assetApi<T, S>>
+
 export const walletsApi = {
   ...assetApi<Wallet, WalletSnapshot>("/invest-track/wallets"),
   validateAutoSnapshot: (id: string, rules: AutoSnapshotRules) =>

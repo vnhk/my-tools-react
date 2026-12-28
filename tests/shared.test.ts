@@ -94,9 +94,11 @@ import { snapshotDates } from '../src/pages/invest-track/snapshotDates'
 
 test('Charts stay chronological when tables show latest first and preserve ties', () => {
   const data = ['2025-02-01', '2025-01-01', '2025-02-01'].map((snapshotDate, id) => ({ id, snapshotDate }))
-  const { chronological, sortedSnapshots } = snapshotDates(data, 'desc')
+  const { chronological, rows } = snapshotDates(data, {
+    sortDir: 'desc', sortBy: 'snapshotDate', page: 0, pageSize: 10,
+  })
   assert.deepEqual(chronological.map(r => r.id), [1, 0, 2])
-  assert.deepEqual(sortedSnapshots.map(r => r.id), [0, 2, 1])
+  assert.deepEqual(rows.map(r => r.id), [0, 2, 1])
   assert.deepEqual(data.map(r => r.id), [0, 1, 2])
 })
 
@@ -334,4 +336,33 @@ test('Budget creates and edits keep their URL and only use multipart data with a
     assert.equal(await (form.get('entry') as Blob).text(), JSON.stringify(entry))
     assert.deepEqual(form.getAll('files').map(f => (f as File).name), ['receipt.txt'])
   }
+})
+
+import { evaluateSnapshotExpression } from '../src/pages/invest-track/snapshotExpressions'
+import { Metric } from '../src/pages/invest-track/components/ValuationSummary'
+
+test('Valuation amounts sort before pagination and never truncate the chart', () => {
+  const values = [10, 1, 200, -2, 0].map((assetValue, i) => ({snapshotDate: '2026-01-0' + (i + 1), assetValue}))
+  const order = {sortBy: 'assetValue', sortDir: 'asc', page: 1, pageSize: 2} as const
+  const {rows, chronological} = snapshotDates(values, order)
+  assert.deepEqual(rows.map(s => s.assetValue), [1, 10])
+  assert.deepEqual(chronological, values)
+  const wallets = values.map(({snapshotDate, assetValue}) => ({snapshotDate, monthlyEarnings: assetValue}))
+  const last = snapshotDates(wallets, {...order, sortDir: 'desc', sortBy: 'monthlyEarnings', page: 2})
+  assert.deepEqual(last.rows.map(s => s.monthlyEarnings), [-2])
+})
+
+test('Valuation arithmetic keeps zero and rejects invalid calculations', () => {
+  assert.equal(evaluateSnapshotExpression('(20 + 30) * 2 - 100'), 0)
+  assert.equal(evaluateSnapshotExpression('-50 + 10 / 2'), -45)
+  assert.throws(() => evaluateSnapshotExpression('10 / (3 - 3)'), /Division by zero/)
+  assert.throws(() => evaluateSnapshotExpression('10 +'), /valid arithmetic/)
+})
+
+test('Valuation metrics keep currency, percent signs and missing values distinct', () => {
+  const metric = (value: number | null, currency = '%') =>
+    renderToStaticMarkup(createElement(Metric, {label: 'Change', value, currency, signed: true}))
+  assert.match(metric(0, 'USD'), /\+0\.00<hr\/>USD/)
+  assert.match(metric(-1.75), /-1\.75%/)
+  assert.match(metric(null), /—<\/span>/)
 })

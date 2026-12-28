@@ -5,7 +5,8 @@
   background: var(--glass-bg, rgba(255,255,255,0.04));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
-.kpi { composes: stack from "../../styles/layout.module.css"; gap: 4px; min-width: 130px }
+.kpi { composes: stack from "../../styles/layout.module.css"; gap: 4px; min-width: 130px; max-width: 100%; overflow-wrap: anywhere }
+.actions { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm) }
 .kpiLabel { composes: label from "../../styles/layout.module.css"; text-transform: uppercase; letter-spacing: 0.5px }
 .kpiValue { composes: heading from "../../styles/layout.module.css"; font-size: 18px }
 .value { font-weight: 600 }
@@ -29,6 +30,5 @@
   box-shadow: var(--shadow-md);
 }
 .tooltipLabel { composes: label from "../../styles/layout.module.css"; margin-bottom: 4px }
-.form { composes: stack from "../../styles/layout.module.css"; gap: 12px }
 .autoSnapshotValidationActions { composes: inlineRow from "../../styles/layout.module.css"; gap: var(--space-2, 8px) }
 .autoSnapshotValidationSuccess { color: var(--color-success, #16a34a); font-size: 0.875rem; font-weight: 600 }

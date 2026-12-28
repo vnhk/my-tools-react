@@ -1,24 +1,18 @@
-import {localDate} from '../../utils/localDate'
 import { validateFields } from '../../api/entityConfig'
-import { useEffect, useState } from "react";
+import type { Column } from '../../components/table/DataTable'
+import { Metric, ValuationSummary } from './components/ValuationSummary'
+import { SnapshotTable } from './components/SnapshotTable'
+import { useValuation } from './hooks/useValuation'
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { SnapshotHistory } from './components/SnapshotHistory'
-import { snapshotDates } from './snapshotDates'
-import { DataTable } from "../../components/table/DataTable";
 import { DynamicFormDialog } from "../../components/ui/DynamicFormDialog";
-import { TextField } from "../../components/fields/TextField";
 import { TabNav } from "../../components/layout/TabNav";
-import { useTableState } from "../../hooks/useTableState";
-import { useTableActions } from "../../hooks/useTableActions";
 import { useNotification } from "../../components/ui/Notification";
-import { walletsApi, Wallet, WalletSnapshot, AutoSnapshotValidation, WalletAutoSnapshotPreview } from "../../api/investments";
-import type { Column } from "../../components/table/DataTable";
+import { walletsApi, Wallet, WalletSnapshot, AutoSnapshotValidation } from "../../api/investments";
 import styles from "./WalletDetailPage.module.css";
 import { DynamicForm } from "../../components/ui/DynamicForm";
 import { Button } from "../../components/ui/Button";
-import { ExpressionNumberField } from "./components/ExpressionNumberField";
 import { AutoSnapshotRulesEditor, autoSnapshotRulesFingerprint, toAutoSnapshotRules } from "./components/AutoSnapshotRulesEditor";
-import { evaluateSnapshotExpression } from "./snapshotExpressions";
 
 const SNAPSHOT_COLUMNS: Column<WalletSnapshot>[] = [
   { key: "snapshotDate", header: "Date", sortable: true },
@@ -67,42 +61,19 @@ const SNAPSHOT_COLUMNS: Column<WalletSnapshot>[] = [
   },
 ];
 
-const emptySnapshot = (): Partial<WalletSnapshot> => ({
-  snapshotDate: localDate(),
-  portfolioValue: 0,
-  monthlyDeposit: 0,
-  monthlyWithdrawal: 0,
-  monthlyEarnings: 0,
-  notes: "",
-});
-
-const EMPTY_WALLET: Partial<Wallet> = {};
-
 export function WalletDetailPage() {
-  const { walletId } = useParams<{ walletId: string }>();
-  const { showSuccess, showError } = useNotification();
-  const table = useTableState(
-    { sortBy: "snapshotDate", sortDir: "desc" },
-    `wallet-snapshots-${walletId}`
-  );
+  const {walletId} = useParams()
+  return walletId ? <WalletDetails key={walletId} walletId={walletId}/> : null
+}
 
-  const navigate = useNavigate();
-
-  const [wallet, setWallet] = useState<Wallet | null>(null);
-  const [snapshots, setSnapshots] = useState<WalletSnapshot[]>([]);
-  const [autoSnapshotPreview, setAutoSnapshotPreview] = useState<WalletAutoSnapshotPreview | null>(null);
-  const [metrics, setMetrics] = useState<Record<string, unknown>>({});
-  const [loading, setLoading] = useState(false);
+function WalletDetails({walletId}: {walletId: string}) {
+  const {showSuccess, showError} = useNotification()
+  const navigate = useNavigate()
+  const {item: wallet, metrics, preview, history} = useValuation(walletId, walletsApi)
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  const [snapshotsDialogOpen, setSnapshotDialogOpen] = useState(false);
-  const [walletDialogOpen, setWalletDialogOpen] = useState(false);
-  const [editSnapshotItem, setEditSnapshotItem] = useState<
-    Partial<WalletSnapshot>
-  >(emptySnapshot);
-  const [editWalletItem, setEditWalletItem] = useState<Partial<Wallet>>(
-    EMPTY_WALLET
-  );
+  const [walletDialogOpen, setWalletDialogOpen] = useState(false)
+  const [editWalletItem, setEditWalletItem] = useState<Partial<Wallet>>({})
   const [autoSnapshotValidation, setAutoSnapshotValidation] = useState<{
     fingerprint: string;
     result: AutoSnapshotValidation;
@@ -119,103 +90,8 @@ export function WalletDetailPage() {
     editWalletItem.autoSnapshotNotesRule,
   ].some((rule) => Boolean(rule?.trim()));
 
-  const load = () => {
-    if (!walletId) return;
-    walletsApi
-      .getById(walletId)
-      .then((res) => {
-        setWallet(res.data);
-      })
-      .catch(() => {});
-    walletsApi.getAutoSnapshotPreview(walletId)
-      .then((res) => setAutoSnapshotPreview(res.data ?? null))
-      .catch(() => setAutoSnapshotPreview(null));
-    walletsApi
-      .getMetrics(walletId)
-      .then((res) => setMetrics(res.data))
-      .catch(() => {});
-    loadSnapshots();
-  };
-
-  useEffect(() => {
-    load();
-  }, [walletId]);
-
-  const loadSnapshots = () => {
-    if (!walletId) return;
-    setLoading(true);
-    walletsApi
-      .getSnapshots(walletId)
-      .then((res) => setSnapshots(res.data))
-      .finally(() => setLoading(false));
-  };
-
-  const { sortedSnapshots, chronological } = snapshotDates(snapshots, table.sortDir)
-
-  const pinnedPreviewRow: WalletSnapshot[] = autoSnapshotPreview && walletId ? [{
-    id: "__automatic_snapshot_preview__",
-    walletId,
-    snapshotDate: autoSnapshotPreview.snapshotDate,
-    portfolioValue: autoSnapshotPreview.portfolioValue,
-    monthlyDeposit: autoSnapshotPreview.monthlyDeposit,
-    monthlyWithdrawal: autoSnapshotPreview.monthlyWithdrawal,
-    monthlyEarnings: autoSnapshotPreview.monthlyEarnings,
-    notes: autoSnapshotPreview.notes,
-  }] : [];
-
-  const openSnapshotEdit = (item: Partial<WalletSnapshot>) => {
-    if (!item.id) {
-      const latest = [...snapshots].sort((a, b) => b.snapshotDate.localeCompare(a.snapshotDate))[0];
-      setEditSnapshotItem({ ...item, portfolioValue: latest?.portfolioValue ?? 0 });
-    } else {
-      setEditSnapshotItem(item);
-    }
-    setSnapshotDialogOpen(true);
-  };
-
-  const actions = useTableActions<WalletSnapshot>({
-    onDelete: async (selected) => {
-      for (const s of selected)
-        await walletsApi.deleteSnapshot(walletId!, s.id);
-    },
-    onEdit: openSnapshotEdit,
-    onRefresh: loadSnapshots,
-  });
-
-  const handleSnapshotSave = async () => {
-    if (!walletId) return;
-    try {
-      const normalizedSnapshot = {
-        ...editSnapshotItem,
-        portfolioValue: evaluateSnapshotExpression(String(editSnapshotItem.portfolioValue ?? 0)),
-        monthlyDeposit: evaluateSnapshotExpression(String(editSnapshotItem.monthlyDeposit ?? 0)),
-        monthlyWithdrawal: evaluateSnapshotExpression(String(editSnapshotItem.monthlyWithdrawal ?? 0)),
-        monthlyEarnings: evaluateSnapshotExpression(String(editSnapshotItem.monthlyEarnings ?? 0)),
-      };
-      if (editSnapshotItem.id) {
-        await walletsApi.updateSnapshot(
-          walletId,
-          editSnapshotItem.id,
-          normalizedSnapshot
-        );
-      } else {
-        await walletsApi.createSnapshot(walletId, normalizedSnapshot);
-      }
-      showSuccess("Saved");
-      setSnapshotDialogOpen(false);
-      loadSnapshots();
-      walletsApi.getAutoSnapshotPreview(walletId).then((res) => setAutoSnapshotPreview(res.data ?? null)).catch(() => setAutoSnapshotPreview(null));
-      walletsApi
-        .getMetrics(walletId)
-        .then((res) => setMetrics(res.data))
-        .catch(() => {});
-    } catch {
-      showError("Failed to save snapshot");
-    }
-  };
-
   const handleWalletSave = async () => {
-    const errors = validateFields("Wallet", editWalletItem as Record<string, unknown>);
+    const errors = validateFields("Wallet", editWalletItem, "edit");
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
@@ -231,7 +107,7 @@ export function WalletDetailPage() {
       showSuccess("Saved");
       setWalletDialogOpen(false);
       setAutoSnapshotValidation(null);
-      load();
+      history.reload()
     } catch {
       showError("Failed to save wallet");
     }
@@ -275,203 +151,38 @@ export function WalletDetailPage() {
     navigate(`/invest-track/assets`);
   };
 
-  const fmtNum = (v: unknown) => (v != null ? Number(v).toFixed(2) : "—");
-  const fmtPct = (v: unknown) => (v != null ? `${Number(v).toFixed(2)}%` : "—");
-
   return (
     <div className={styles.page}>
       <TabNav tabs={tabs} />
 
-      {wallet && (
-        <div className={styles.kpiRow}>
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Name</span>
-            <span className={styles.kpiValue}>
-              {wallet.name} <hr /> {wallet.description}
-            </span>
-          </div>
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Current Value</span>
-            <span className={styles.kpiValue}>
-              {fmtNum(wallet.currentValue)} <hr /> {wallet.currency}
-            </span>
-          </div>
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Total Deposits</span>
-            <span className={styles.kpiValue}>
-              {fmtNum(wallet.totalDeposits)} <hr /> {wallet.currency}
-            </span>
-          </div>
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Total Earnings</span>
-            <span
-              className={[
-                styles.kpiValue,
-                Number(wallet.totalEarnings) >= 0
-                  ? styles.positive
-                  : styles.negative,
-              ].join(" ")}
-            >
-              {fmtNum(wallet.totalEarnings)} <hr /> {wallet.currency}
-            </span>
-          </div>
-          <div className={styles.kpi}>
-            <span className={styles.kpiLabel}>Return Rate</span>
-            <span
-              className={[
-                styles.kpiValue,
-                Number(wallet.returnRate) >= 0
-                  ? styles.positive
-                  : styles.negative,
-              ].join(" ")}
-            >
-              {fmtPct(wallet.returnRate)}
-            </span>
-          </div>
-          {metrics.twr != null && (
-            <div className={styles.kpi}>
-              <span className={styles.kpiLabel}>TWR</span>
-              <span
-                className={[
-                  styles.kpiValue,
-                  Number(metrics.twr) >= 0 ? styles.positive : styles.negative,
-                ].join(" ")}
-              >
-                {fmtPct(metrics.twr)}
-              </span>
-            </div>
-          )}
-          {metrics.cagr != null && (
-            <div className={styles.kpi}>
-              <span className={styles.kpiLabel}>CAGR</span>
-              <span
-                className={[
-                  styles.kpiValue,
-                  Number(metrics.cagr) >= 0 ? styles.positive : styles.negative,
-                ].join(" ")}
-              >
-                {fmtPct(metrics.cagr)}
-              </span>
-            </div>
-          )}
+      {wallet && <ValuationSummary name={wallet.name} description={wallet.description}
+        onDelete={() => deleteWallet(wallet.id)}
+        onEdit={() => {
+          setFormErrors({})
+          setAutoSnapshotValidation(null)
+          setEditWalletItem(wallet)
+          setWalletDialogOpen(true)
+        }}>
+        <Metric label="Current Value" value={wallet.currentValue} currency={wallet.currency ?? 'PLN'}/>
+        <Metric label="Total Deposits" value={wallet.totalDeposits} currency={wallet.currency ?? 'PLN'}/>
+        <Metric label="Total Earnings" value={wallet.totalEarnings} currency={wallet.currency ?? 'PLN'} highlight/>
+        <Metric label="Return Rate" currency="%" value={wallet.returnRate} highlight/>
+        {metrics.twr != null && <Metric label="TWR" currency="%" value={metrics.twr} highlight/>}
+        {metrics.cagr != null && <Metric label="CAGR" currency="%" value={metrics.cagr} highlight/>}
+      </ValuationSummary>}
 
-          {wallet && (
-            <div className={styles.kpi}>
-              <span
-                className={styles.kpiLabel}
-                style={{ display: "flex", gap: 10 }}
-              >
-                <Button
-                  onClick={() => {
-                    setEditWalletItem(wallet);
-                    setWalletDialogOpen(true);
-                  }}
-                >
-                  Edit
-                </Button>
-
-                <Button
-                  variant="danger"
-                  onClick={() => {
-                    if (confirm("Are you sure you want to delete?")) {
-                      deleteWallet(wallet.id);
-                    }
-                  }}
-                >
-                  Delete
-                </Button>
-              </span>
-            </div>
-          )}
-        </div>
-      )}
-
-      <SnapshotHistory snapshots={chronological} portfolio currency={wallet?.currency ?? "PLN"} />
-
-      <DataTable
-        tableId={`wallet-snapshots-${walletId ?? 'unknown'}`}
-        columns={SNAPSHOT_COLUMNS}
-        rows={sortedSnapshots}
-        pinnedRows={pinnedPreviewRow}
-        rowKey={(r) => r.id}
-        loading={loading}
-        {...table.pagingProps}
-        totalElements={snapshots.length}
-        actions={actions}
-        onRowClick={openSnapshotEdit}
-        onAdd={() => openSnapshotEdit(emptySnapshot())}
-        addLabel="Add Snapshot"
-      />
-
-      <DynamicFormDialog
-        open={snapshotsDialogOpen}
-        title={editSnapshotItem?.id ? "Edit Snapshot" : "New Snapshot"}
-        onClose={() => setSnapshotDialogOpen(false)}
-        onConfirm={handleSnapshotSave}
-        width="560px"
-      >
-        <div className={styles.form}>
-          <TextField
-            label="Snapshot Date"
-            type="date"
-            value={editSnapshotItem.snapshotDate ?? ""}
-            onChange={(e) =>
-              setEditSnapshotItem((s) => ({
-                ...s,
-                snapshotDate: e.target.value,
-              }))
-            }
-          />
-          <ExpressionNumberField
-            label="Portfolio Value"
-            value={editSnapshotItem.portfolioValue ?? 0}
-            hint="You can enter a calculation using +, -, *, or /; the result is applied when you leave this field."
-            onChange={(v) =>
-              setEditSnapshotItem((s) => ({
-                ...s,
-                portfolioValue: v as number,
-              }))
-            }
-          />
-          <ExpressionNumberField
-            label="Monthly Deposit"
-            value={editSnapshotItem.monthlyDeposit ?? 0}
-            onChange={(v) =>
-              setEditSnapshotItem((s) => ({
-                ...s,
-                monthlyDeposit: v as number,
-              }))
-            }
-          />
-          <ExpressionNumberField
-            label="Monthly Withdrawal"
-            value={editSnapshotItem.monthlyWithdrawal ?? 0}
-            onChange={(v) =>
-              setEditSnapshotItem((s) => ({
-                ...s,
-                monthlyWithdrawal: v as number,
-              }))
-            }
-          />
-          <ExpressionNumberField
-            label="Monthly Earnings"
-            value={editSnapshotItem.monthlyEarnings ?? 0}
-            onChange={(v) =>
-              setEditSnapshotItem((s) => ({
-                ...s,
-                monthlyEarnings: v as number,
-              }))
-            }
-          />
-          <TextField
-            label="Notes"
-            value={editSnapshotItem.notes ?? ""}
-            onChange={(e) =>
-              setEditSnapshotItem((s) => ({ ...s, notes: e.target.value }))
-            }
-          />
-        </div>
-      </DynamicFormDialog>
+      <SnapshotTable {...history} tableId={`wallet-snapshots-${walletId}`}
+        api={walletsApi} columns={SNAPSHOT_COLUMNS} currency={wallet?.currency ?? 'PLN'}
+        pinnedRows={preview ? [{...preview, id: '__automatic_snapshot_preview__', walletId}] : []}
+        defaults={latest => ({
+          portfolioValue: latest?.portfolioValue ?? 0, monthlyDeposit: 0, monthlyWithdrawal: 0, monthlyEarnings: 0, notes: '',
+        })}
+        fields={[
+          {key: 'portfolioValue', label: 'Portfolio Value', hint: 'Use +, -, * or / to calculate a value when you leave this field.'},
+          {key: 'monthlyDeposit', label: 'Monthly Deposit'},
+          {key: 'monthlyWithdrawal', label: 'Monthly Withdrawal'},
+          {key: 'monthlyEarnings', label: 'Monthly Earnings'},
+        ]}/>
       <DynamicFormDialog
         open={walletDialogOpen}
         title={"Edit Wallet"}
