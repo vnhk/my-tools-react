@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { isAxiosError } from 'axios'
 import client from '../../../api/client'
 import { useAuth } from '../../../auth/AuthContext'
-import { initial, Journal, Snapshot } from './model'
+import { Journal, Snapshot } from './model'
 import { acknowledge, Cache, enqueue, hydrate, rebase } from './sync'
 import { identity, prepareOffline } from './offline'
 
@@ -26,18 +26,8 @@ export function useJournalSync() {
       const owner = user?.id || localStorage.getItem(await identity())
       if (!valid() || !owner) return
       const key = 'fitness:' + owner
-      const legacyKey = key + ':pending'
-      const legacy = localStorage.getItem(legacyKey)
       let raw = localStorage.getItem(key)
       let cache = raw ? hydrate(JSON.parse(raw)) : undefined
-      if (legacy) {
-        const old = hydrate(JSON.parse(legacy))
-        // Old versions kept one pending full snapshot. Preserve its revision for conflict detection.
-        cache = enqueue({ data: cache?.data ?? initial, revision: old.revision, queue: [] }, old.data)
-        raw = JSON.stringify(cache)
-        localStorage.setItem(key, raw)
-        localStorage.removeItem(legacyKey)
-      }
       if (cache) set(cache)
       if (user) void prepareOffline(owner).catch(() => show('Offline restart unavailable'))
       let sending = false

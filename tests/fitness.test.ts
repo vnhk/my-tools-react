@@ -106,6 +106,17 @@ test('Keep Body and Health routes accessible', () => {
   assert.equal(new Set(sections.flatMap((g) => g.links.map((x) => x[0]))).size, 13)
 })
 
+test('A new account starts with an empty queue and sends only the first edit', () => {
+  const cache = hydrate({ revision: -1, data: {} })
+  assert.deepEqual(cache.queue, [])
+  assert.deepEqual(cache.data, m.initial)
+  const custom = m.exercise('Cable row')
+  const pending = enqueue(cache, { exercises: [...cache.data.exercises, custom] })
+  assert.deepEqual(pending.queue[0].changes, { exercises: [custom] })
+  const saved = acknowledge(pending, { operation: pending.queue[0].operation, revision: 0 })
+  assert.equal(saved.revision, 0)
+  assert.deepEqual(saved.queue, [])
+})
 test('Only the active session is sent when recording a set', () => {
   const draft = m.start({ name: 'A', items: [m.target(m.starters[0])] })
   const base = hydrate({

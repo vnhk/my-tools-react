@@ -2,7 +2,7 @@ import { initial, Journal, Snapshot, upsert } from './model'
 
 export type Changes = Partial<Journal> & { deletedSessions?: string[] }
 export type Operation = { operation: string; changes: Changes }
-export type Cache = Snapshot & { queue: Operation[] }
+export type Cache = { data: Journal; revision: number; queue: Operation[] }
 
 export function hydrate(snapshot: Snapshot & { queue?: Operation[] }): Cache {
   const data = { ...initial, ...snapshot.data }
