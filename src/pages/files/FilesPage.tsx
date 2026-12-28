@@ -1,3 +1,4 @@
+import { toggleSet } from '../../utils/toggleSet'
 import { FileIcon } from './components/FileIcon'
 import { formatDate, formatSize } from '../../utils/fileDisplay'
 import {Fragment, useCallback, useEffect, useState} from 'react'
@@ -218,12 +219,7 @@ export function FilesPage() {
 
     // Selection
     const toggleSelect = (id: string) => {
-        setSelected((prev) => {
-            const next = new Set(prev)
-            if (next.has(id)) next.delete(id)
-            else next.add(id)
-            return next
-        })
+        setSelected(prev => toggleSet(prev, id))
     }
     const selectAll = () => {
         if (allSelected) {

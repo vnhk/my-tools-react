@@ -1,3 +1,4 @@
+import { toggleSet } from '../../utils/toggleSet'
 import type {BudgetEntry, MoneyFlow} from "../../api/investments.ts";
 import {useEffect, useMemo, useState} from "react";
 import styles from "./BudgetEntriesPage.module.css";
@@ -226,11 +227,7 @@ export function BudgetAnalyticsTab({entries, monthlyMoneyFlows}: {
     const pieData = useMemo(() => buildAvgPie(entries, pieYear), [entries, pieYear])
 
     const toggleCat = (cat: string) => {
-        setSelectedCats(prev => {
-            const s = new Set(prev)
-            s.has(cat) ? s.delete(cat) : s.add(cat)
-            return s
-        })
+        setSelectedCats(prev => toggleSet(prev, cat))
     }
 
     return (

@@ -1,3 +1,4 @@
+import { toggleSet } from '../../utils/toggleSet'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useNotification } from '../../components/ui/Notification'
@@ -218,12 +219,7 @@ export function TaskDetailsPage() {
   }
 
   const toggleGroup = (label: string) => {
-    setCollapsedGroups((prev) => {
-      const next = new Set(prev)
-      if (next.has(label)) next.delete(label)
-      else next.add(label)
-      return next
-    })
+    setCollapsedGroups(prev => toggleSet(prev, label))
   }
 
   if (!task) return <div style={{ padding: 24, color: 'var(--color-text-secondary)' }}>Loading…</div>

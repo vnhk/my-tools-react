@@ -1,3 +1,4 @@
+import { toggleSet } from '../../../utils/toggleSet'
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FaPlus } from 'react-icons/fa'
@@ -61,11 +62,7 @@ export function AssetList<T extends Asset>({
   const visible = rows.filter(row => !hidden.has(typeOf(row)))
 
   function toggle(type: string) {
-    setHidden(previous => {
-      const next = new Set(previous)
-      if (!next.delete(type)) next.add(type)
-      return next
-    })
+    setHidden(previous => toggleSet(previous, type))
   }
 
   async function save() {

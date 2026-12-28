@@ -1,3 +1,4 @@
+import { toggleSet } from '../../utils/toggleSet'
 import { isAxiosError } from 'axios'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -264,11 +265,7 @@ export default function ProductionDetailsPage() {
     )
 
   const toggleSeason = (seasonName: string) => {
-    setOpenSeasons((prev) => {
-      const next = new Set(prev)
-      next.has(seasonName) ? next.delete(seasonName) : next.add(seasonName)
-      return next
-    })
+    setOpenSeasons(prev => toggleSet(prev, seasonName))
   }
 
   const yearLabel = (() => {

@@ -1,3 +1,5 @@
+import { toggleSet } from '../../utils/toggleSet'
+import { matchesProduction } from '../streaming-platform/productionFilters'
 import { commandButton } from './commandButton'
 import { SeekBar, type PlaybackProps as Props } from './PlaybackControls'
 import {useEffect, useMemo, useState} from 'react'
@@ -52,19 +54,11 @@ export function StreamingRemoteTab({connected, send, status}: Props) {
         normalizedQuery !== '' || filterTypes.size > 0 || filterCategories.size > 0
 
     const toggleTypeFilter = (t: string) => {
-        setFilterTypes((prev) => {
-            const next = new Set(prev)
-            next.has(t) ? next.delete(t) : next.add(t)
-            return next
-        })
+        setFilterTypes(prev => toggleSet(prev, t))
     }
 
     const toggleCategoryFilter = (c: string) => {
-        setFilterCategories((prev) => {
-            const next = new Set(prev)
-            next.has(c) ? next.delete(c) : next.add(c)
-            return next
-        })
+        setFilterCategories(prev => toggleSet(prev, c))
     }
 
     const clearFilters = () => {
@@ -77,31 +71,7 @@ export function StreamingRemoteTab({connected, send, status}: Props) {
         if (!filtersActive) return []
 
         return productions
-            .filter((p) => {
-                if (normalizedQuery) {
-                    const hay = [
-                        p.title ?? '',
-                        p.productionName ?? '',
-                        p.description ?? '',
-                        ...(p.categories ?? []),
-                        ...(p.tags ?? []),
-                    ]
-                        .join(' ')
-                        .toLowerCase()
-
-                    if (!hay.includes(normalizedQuery)) return false
-                }
-
-                if (filterTypes.size > 0 && !filterTypes.has(p.type ?? '')) return false
-
-                if (
-                    filterCategories.size > 0 &&
-                    !p.categories?.some((c) => filterCategories.has(c))
-                )
-                    return false
-
-                return true
-            })
+            .filter(p => matchesProduction(p, normalizedQuery, filterTypes, filterCategories, true))
             .slice(0, 20)
     }, [productions, normalizedQuery, filterTypes, filterCategories, filtersActive])
 

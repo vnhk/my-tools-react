@@ -1,3 +1,4 @@
+import { toggleSet } from '../../utils/toggleSet'
 import { ReactNode, useEffect, useState } from 'react'
 import { Button } from '../ui/Button'
 import { CustomSelect } from '../fields/CustomSelect'
@@ -96,9 +97,7 @@ export function DataTable<T>({
   }
 
   const toggleRow = (id: string) => {
-    const next = new Set(selected)
-    next.has(id) ? next.delete(id) : next.add(id)
-    setSelected(next)
+    setSelected(prev => toggleSet(prev, id))
   }
 
   const selectedRows = rows.filter((r) => selected.has(rowKey(r)))

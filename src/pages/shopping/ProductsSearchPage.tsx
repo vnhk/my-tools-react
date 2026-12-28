@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react'
+import { SelectField } from '../../components/fields/SelectField'
+import { TextField } from '../../components/fields/TextField'
+import { usePagedRows } from '../../hooks/usePagedRows'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { useNotification } from '../../components/ui/Notification'
@@ -7,76 +10,75 @@ import styles from './shopping.module.css'
 
 const SHOPS = ['Media Expert', 'RTV Euro AGD', 'Morele', 'Centrum Rowerowe']
 
-export function ProductsSearchPage() {
+const limits = [
+  ['discountMin', 'Discount Min (%)'], ['discountMax', 'Discount Max (%)'], ['months', 'Months'],
+  ['prevPriceMin', 'Prev Price Min'], ['prevPriceMax', 'Prev Price Max'],
+] as const
+const options = (values: string[]) => values.map(value => ({ value, label: value }))
+const optionalNumber = (value: string) => value ? Number(value) : undefined
+
+export function ProductsSearchPage({ offers = false }: { offers?: boolean }) {
   const navigate = useNavigate()
   const { showError } = useNotification()
-  const [categories, setCategories] = useState<string[]>([])
+  const { rows } = usePagedRows(shoppingApi.getCategories, {})
+  const categories = [...rows].sort()
   const [category, setCategory] = useState('')
+  const [selected, setSelected] = useState<string[]>([])
+  const [bounds, setBounds] = useState({ discountMin: '10', discountMax: '100', months: '3', prevPriceMin: '', prevPriceMax: '' })
   const [shop, setShop] = useState('')
   const [name, setName] = useState('')
   const [result, setResult] = useState<SearchResponse | null>(null)
   const [page, setPage] = useState(0)
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    shoppingApi.getCategories()
-      .then((r) => setCategories(r.data.sort()))
-      .catch(() => {})
-  }, [])
-
-  const search = (p = 0) => {
+  async function search(page = 0) {
     setLoading(true)
-    setPage(p)
-    shoppingApi.searchProducts({
-      category: category || undefined,
-      shop: shop || undefined,
-      name: name || undefined,
-      page: p,
-      size: 20,
-    })
-      .then((r) => setResult(r.data))
-      .catch(() => showError('Search failed'))
-      .finally(() => setLoading(false))
+    setPage(page)
+    const common = { shop: shop || undefined, name: name || undefined, page, size: 20 }
+    try {
+      const response = offers
+        ? await shoppingApi.getBestOffers({
+          ...common, categories: selected.length ? selected : undefined, months: optionalNumber(bounds.months) ?? 3,
+          discountMin: optionalNumber(bounds.discountMin), discountMax: optionalNumber(bounds.discountMax),
+          prevPriceMin: optionalNumber(bounds.prevPriceMin), prevPriceMax: optionalNumber(bounds.prevPriceMax),
+        })
+        : await shoppingApi.searchProducts({ ...common, category: category || undefined })
+      setResult(response.data)
+    } catch { showError('Search failed') }
+    finally { setLoading(false) }
   }
 
   return (
     <div className={styles.page}>
       <div className={styles.searchBar}>
-        <label>
-          Shop
-          <select value={shop} onChange={(e) => setShop(e.target.value)}>
-            <option value="">All shops</option>
-            {SHOPS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </label>
-        <label>
-          Category
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">All categories</option>
-            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </label>
-        <label>
-          Product Name
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && search(0)}
-            placeholder="e.g. laptop"
-          />
-        </label>
-        <Button variant="primary" onClick={() => search(0)} disabled={loading}>
-          Search
-        </Button>
+        {offers && limits.map(([key, label]) => (
+          <TextField key={key} type="number" label={label} value={bounds[key]}
+            min={key === 'months' ? 1 : undefined} max={key === 'months' ? 12 : undefined}
+            onChange={e => setBounds({ ...bounds, [key]: e.target.value })} />
+        ))}
+        <SelectField label="Shop" placeholder="All shops" options={options(SHOPS)}
+          value={shop} onChange={e => setShop(e.target.value)} />
+        {!offers && <SelectField label="Category" placeholder="All categories" options={options(categories)}
+          value={category} onChange={e => setCategory(e.target.value)} />}
+        <TextField label="Product Name" placeholder="e.g. laptop" value={name}
+          onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') void search() }} />
+        <Button variant="primary" onClick={() => search()} disabled={loading}>Search</Button>
       </div>
+      {offers && categories.length > 0 && <div className={styles.categories}>
+        {categories.map(cat => <Button key={cat} size="sm" aria-pressed={selected.includes(cat)}
+          variant={selected.includes(cat) ? 'primary' : 'secondary'}
+          onClick={() => setSelected(prev => prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat])}>
+          {cat}
+        </Button>)}
+      </div>}
 
       {result && (
         <>
           <div style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)' }}>
-            Found {result.allFound} products (page {result.page + 1} of {result.allPages || 1})
+            Found {result.allFound} {offers ? 'offers' : 'products'} (page {result.page + 1} of {result.allPages || 1})
           </div>
           {result.items.length === 0 ? (
-            <div className={styles.emptyState}>No products found. Try different filters.</div>
+            <div className={styles.emptyState}>{offers ? 'No offers found.' : 'No products found. Try different filters.'}</div>
           ) : (
             <div className={styles.productsGrid}>
               {result.items.map((p) => (
@@ -95,7 +97,7 @@ export function ProductsSearchPage() {
       )}
 
       {!result && !loading && (
-        <div className={styles.emptyState}>Enter search criteria and click Search.</div>
+        <div className={styles.emptyState}>{offers ? 'Set filters and click Search to find discounted products.' : 'Enter search criteria and click Search.'}</div>
       )}
     </div>
   )

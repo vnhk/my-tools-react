@@ -12,33 +12,8 @@
   padding: var(--space-md);
 }
 
-.searchBar label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 500;
-}
-
-.searchBar input,
-.searchBar select {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-  padding: 6px 10px;
-  min-width: 160px;
-}
-
-.searchBar input:focus,
-.searchBar select:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
+.searchBar > div { flex: 1 1 150px; min-width: 0 }
+.formRow > div { flex: 1 1 145px; min-width: 0 }
 
 .productsGrid {
   display: grid;

@@ -107,7 +107,6 @@ import { AsyncTaskDetailsPage } from "./pages/AsyncTaskDetailsPage.tsx";
 import { ShoppingLayout } from "./pages/shopping/ShoppingLayout.tsx";
 import { ProductsSearchPage } from "./pages/shopping/ProductsSearchPage.tsx";
 import { ProductDetailPage } from "./pages/shopping/ProductDetailPage.tsx";
-import { BestOffersPage } from "./pages/shopping/BestOffersPage.tsx";
 import { ProductAlertsPage } from "./pages/shopping/ProductAlertsPage.tsx";
 import { ShopConfigPage } from "./pages/shopping/ShopConfigPage.tsx";
 import { ProductConfigPage } from "./pages/shopping/ProductConfigPage.tsx";
@@ -365,7 +364,7 @@ export default function App() {
                 <Route path="/shopping" element={<ShoppingLayout />}>
                   <Route index element={<Navigate to="products" replace />} />
                   <Route path="products" element={<ProductsSearchPage />} />
-                  <Route path="best-offers" element={<BestOffersPage />} />
+                  <Route path="best-offers" element={<ProductsSearchPage key="offers" offers />} />
                   <Route path="alerts" element={<ProductAlertsPage />} />
                   <Route path="shop-config" element={<ShopConfigPage />} />
                   <Route

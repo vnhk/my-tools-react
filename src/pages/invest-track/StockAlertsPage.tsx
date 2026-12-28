@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { DataTable } from '../../components/table/DataTable'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { TextField } from '../../components/fields/TextField'
@@ -12,7 +12,7 @@ import { useTableActions } from '../../hooks/useTableActions'
 import { useEntityFilters } from '../../hooks/useEntityFilters'
 import { useNotification } from '../../components/ui/Notification'
 import { stockAlertsApi, type StockAlert } from '../../api/investments'
-import { toPage } from '../../api/crud'
+import { usePagedRows } from '../../hooks/usePagedRows'
 import type { Column } from '../../components/table/DataTable'
 import styles from './StockAlertsPage.module.css'
 
@@ -53,20 +53,11 @@ export function StockAlertsPage() {
   const { showSuccess, showError } = useNotification()
   const table = useTableState({ sortBy: 'symbol', sortDir: 'asc' }, 'stock-alerts')
   const { filters, setFilter, clearFilters } = useEntityFilters()
-  const [rows, setRows] = useState<StockAlert[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false)
+  const { rows, total, loading, failed, reload: load } = usePagedRows(stockAlertsApi.getAll, {
+    page: table.page, size: table.pageSize, ...filters,
+  })
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editItem, setEditItem] = useState<EditState>({ ...EMPTY })
-
-  const load = () => {
-    setLoading(true)
-    stockAlertsApi.getAll({ page: table.page, size: table.pageSize, ...filters })
-      .then((res) => { const p = toPage(res.data); setRows(p.content); setTotal(p.totalElements) })
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(load, [table.page, table.pageSize, JSON.stringify(filters)])
 
   const openEdit = (item: Partial<StockAlert>) => {
     setEditItem({
@@ -129,7 +120,8 @@ export function StockAlertsPage() {
         />
         <EntityFilters entityName="StockPriceAlert" filters={filters} onFiltersChange={setFilter} onClear={clearFilters} />
       </Toolbar>
-      <DataTable
+      {failed && <p role="alert">Failed to load alerts</p>}
+        <DataTable
         tableId="stock-alerts"
         columns={COLUMNS}
         rows={rows}

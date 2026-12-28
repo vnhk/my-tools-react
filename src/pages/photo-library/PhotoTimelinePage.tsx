@@ -1,3 +1,4 @@
+import { toggleSet } from '../../utils/toggleSet'
 import {useSearchParams} from 'react-router-dom'
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import {
@@ -225,12 +226,7 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
   }, [filteredPhotos, visibleCount])
 
   const handleToggleSelect = (id: string) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
+    setSelectedIds(prev => toggleSet(prev, id))
   }
 
   const handleToggleFavorite = async (photo: PhotoItem, e: React.MouseEvent) => {

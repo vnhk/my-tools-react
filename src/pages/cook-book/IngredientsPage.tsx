@@ -1,5 +1,5 @@
 import { Button } from '../../components/ui/Button'
-import {useEffect, useRef, useState} from 'react'
+import {useRef, useState} from 'react'
 import {DataTable} from '../../components/table/DataTable'
 import {DynamicFormDialog} from '../../components/ui/DynamicFormDialog.tsx'
 import {ImportExportBar} from '../../components/ui/ImportExportBar'
@@ -10,7 +10,7 @@ import {useTableActions} from '../../hooks/useTableActions'
 import {useEntityFilters} from '../../hooks/useEntityFilters'
 import {useNotification} from '../../components/ui/Notification'
 import {type IngredientDto, ingredientsApi} from '../../api/cookBook'
-import {toPage} from '../../api/crud'
+import { usePagedRows } from '../../hooks/usePagedRows'
 import styles from './IngredientsPage.module.css'
 import {DynamicForm, validateFields} from '../../components/ui/DynamicForm'
 import {buildColumnsFromConfig} from "../../components/table/configColumns.tsx";
@@ -25,13 +25,12 @@ export function IngredientsPage() {
 
     const {filters, setFilter, clearFilters} = useEntityFilters()
 
-    const [rows, setRows] = useState<IngredientDto[]>([])
-    const [total, setTotal] = useState(0)
-    const [loading, setLoading] = useState(false)
+    const { rows, total, loading, failed, reload: load } = usePagedRows(ingredientsApi.list, {
+      page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, ...filters,
+    })
 
     const [dialogOpen, setDialogOpen] = useState(false)
     const [editItem, setEditItem] = useState<Partial<IngredientDto>>({})
-    const [refreshKey, setRefreshKey] = useState(0)
     const [formErrors, setFormErrors] = useState<Record<string, string>>({})
 
     // ── Scan states ───────────────────────────────────────────────────────────
@@ -43,7 +42,6 @@ export function IngredientsPage() {
 
     const scanInputRef = useRef<HTMLInputElement>(null)
 
-    const load = () => setRefreshKey(k => k + 1)
 
     const COLUMNS = buildColumnsFromConfig<IngredientDto>(
         'Ingredient',
@@ -56,43 +54,6 @@ export function IngredientsPage() {
             }
         },
     )
-
-    useEffect(() => {
-        let cancelled = false
-
-        setLoading(true)
-
-        ingredientsApi.list({
-            page: table.page,
-            size: table.pageSize,
-            sort: table.sortBy,
-            direction: table.sortDir,
-            ...filters,
-        })
-            .then((res) => {
-                if (cancelled) return
-
-                const p = toPage(res.data)
-
-                setRows(p.content)
-                setTotal(p.totalElements)
-            })
-            .catch(() => showError('Failed to load ingredients'))
-            .finally(() => {
-                if (!cancelled) setLoading(false)
-            })
-
-        return () => {
-            cancelled = true
-        }
-    }, [
-        table.page,
-        table.pageSize,
-        table.sortBy,
-        table.sortDir,
-        refreshKey,
-        JSON.stringify(filters),
-    ])
 
     const actions = useTableActions<IngredientDto>({
         onDelete: async (selected) => {
@@ -249,7 +210,8 @@ export function IngredientsPage() {
                 />
             </Toolbar>
 
-            <DataTable
+            {failed && <p role="alert">Failed to load ingredients</p>}
+                <DataTable
                 tableId="cook-book-ingredients"
                 columns={COLUMNS}
                 rows={rows}

@@ -1,3 +1,5 @@
+import { toggleSet } from '../../utils/toggleSet'
+import { matchesProduction } from './productionFilters'
 import { FileField } from '../../components/fields/FileField'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -33,12 +35,6 @@ function emptyFilters(): Filters {
 function filtersActive(f: Filters, search: string) {
   return search.trim() !== '' || f.types.size > 0 || f.categories.size > 0 || f.countries.size > 0 ||
     f.tags.size > 0 || f.year != null || f.minRating != null || f.audioLang != null
-}
-
-function toggleSet<T>(prev: Set<T>, val: T): Set<T> {
-  const next = new Set(prev)
-  next.has(val) ? next.delete(val) : next.add(val)
-  return next
 }
 
 // ---- Card component ----
@@ -196,15 +192,7 @@ export default function ProductionListPage() {
     if (!isActive) return productions
     const q = search.toLowerCase().trim()
     return productions.filter((p) => {
-      if (q) {
-        const hit = p.title?.toLowerCase().includes(q) ||
-          p.description?.toLowerCase().includes(q) ||
-          p.categories?.some((c) => c.toLowerCase().includes(q)) ||
-          p.tags?.some((t) => t.toLowerCase().includes(q))
-        if (!hit) return false
-      }
-      if (filters.types.size > 0 && !filters.types.has(p.type ?? '')) return false
-      if (filters.categories.size > 0 && !p.categories?.some((c) => filters.categories.has(c))) return false
+      if (!matchesProduction(p, q, filters.types, filters.categories)) return false
       if (filters.countries.size > 0 && !filters.countries.has(p.country ?? '')) return false
       if (filters.tags.size > 0 && !p.tags?.some((t) => filters.tags.has(t))) return false
       if (filters.year && String(p.releaseYearStart) !== filters.year) return false

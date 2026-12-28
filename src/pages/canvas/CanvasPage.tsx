@@ -1,3 +1,4 @@
+import { toggleSet } from '../../utils/toggleSet'
 import { NameDialog } from '../../components/ui/NameDialog'
 import { TextField } from '../../components/fields/TextField'
 import { Button } from '../../components/ui/Button'
@@ -115,11 +116,7 @@ export function CanvasPage() {
   }
 
   const toggleCategory = (cat: string) => {
-    setOpenCategories((prev) => {
-      const next = new Set(prev)
-      if (next.has(cat)) next.delete(cat); else next.add(cat)
-      return next
-    })
+    setOpenCategories(prev => toggleSet(prev, cat))
   }
 
   // Group items by category

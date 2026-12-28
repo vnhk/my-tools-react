@@ -1,3 +1,4 @@
+import { toggleSet } from '../../utils/toggleSet'
 import { FileIcon } from './components/FileIcon'
 import { formatDate, formatSize } from '../../utils/fileDisplay'
 import { useFileOperationResult } from './hooks/useFileOperationResult'
@@ -101,10 +102,7 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
     }
 
     const toggleSelect = (id: string) => {
-        const next = new Set(selected)
-        if (next.has(id)) next.delete(id)
-        else next.add(id)
-        setSelected(next)
+        setSelected(prev => toggleSet(prev, id))
     }
 
     const doRestore = async (ids: string[]) => {

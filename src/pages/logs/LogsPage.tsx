@@ -1,3 +1,4 @@
+import { toggleSet } from '../../utils/toggleSet'
 import { Checkbox } from '../../components/fields/Checkbox'
 import { TextField } from '../../components/fields/TextField'
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
@@ -160,8 +161,7 @@ export function LogsPage() {
 
     const toggleJsonField = (field: string) => {
         setHiddenJsonFields(prev => {
-            const next = new Set(prev)
-            next.has(field) ? next.delete(field) : next.add(field)
+            const next = toggleSet(prev, field)
             saveHiddenJsonFields(next)
             return next
         })
@@ -352,11 +352,7 @@ export function LogsPage() {
         : rows
 
     const toggleSelect = (id: number) => {
-        setSelectedIds(prev => {
-            const next = new Set(prev)
-            next.has(id) ? next.delete(id) : next.add(id)
-            return next
-        })
+        setSelectedIds(prev => toggleSet(prev, id))
     }
 
     const toggleSelectAll = () => {

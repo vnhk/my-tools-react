@@ -1,10 +1,8 @@
-import { useEffect, useState } from 'react'
 import { DataTable } from '../../components/table/DataTable'
 import { useTableState } from '../../hooks/useTableState'
 import { useTableActions } from '../../hooks/useTableActions'
-import { useNotification } from '../../components/ui/Notification'
 import { recommendationsApi, type InvestmentRecommendation } from '../../api/investments'
-import { toPage } from '../../api/crud'
+import { usePagedRows } from '../../hooks/usePagedRows'
 import type { Column } from '../../components/table/DataTable'
 import styles from './RecommendationsPage.module.css'
 
@@ -64,24 +62,10 @@ const COLUMNS: Column<InvestmentRecommendation>[] = [
 ]
 
 export function RecommendationsPage() {
-  const { showError } = useNotification()
   const table = useTableState({ sortBy: 'date', sortDir: 'desc' }, 'recommendations')
-  const [rows, setRows] = useState<InvestmentRecommendation[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false)
-
-  const load = () => {
-    setLoading(true)
-    recommendationsApi.getAll({
-      page: table.page, size: table.pageSize,
-      sort: table.sortBy, direction: table.sortDir,
-    })
-      .then((res) => { const p = toPage(res.data); setRows(p.content); setTotal(p.totalElements) })
-      .catch(() => showError('Failed to load recommendations'))
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(load, [table.page, table.pageSize, table.sortBy, table.sortDir])
+  const { rows, total, loading, failed, reload: load } = usePagedRows(recommendationsApi.getAll, {
+    page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir,
+  })
 
   const actions = useTableActions<InvestmentRecommendation>({
     onDelete: async (selected) => { for (const r of selected) await recommendationsApi.delete(r.id) },
@@ -90,7 +74,8 @@ export function RecommendationsPage() {
 
   return (
     <div className={styles.page}>
-      <DataTable
+      {failed && <p role="alert">Failed to load recommendations</p>}
+        <DataTable
         tableId="recommendations"
         columns={COLUMNS}
         rows={rows}

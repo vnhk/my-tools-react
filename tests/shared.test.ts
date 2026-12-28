@@ -106,3 +106,25 @@ test('QR login only requests room pairing on TV and sends the poll token separat
   ])
   assert.deepEqual(get.mock.calls[0].arguments, ['/auth/qr/poll', { params: { pollToken: 'test-poll' } }])
 })
+
+import { toggleSet } from '../src/utils/toggleSet'
+import { matchesProduction } from '../src/pages/streaming-platform/productionFilters'
+import type { ProductionSummary } from '../src/pages/streaming-platform/types'
+
+test('Selection toggles create new sets and preserve other filters', () => {
+  const original = new Set(['A', 'B'])
+  const removed = toggleSet(original, 'B')
+  assert.deepEqual([...original], ['A', 'B'])
+  assert.deepEqual([...removed], ['A'])
+  assert.deepEqual([...toggleSet(removed, 'C')], ['A', 'C'])
+})
+
+test('TV search includes the folder, while both viewers respect category and type', () => {
+  const film = { type: 'MOVIE', title: 'Moon', categories: ['Adventure'], productionName: 'album1' } as ProductionSummary
+  const any = new Set<string>()
+  assert.equal(matchesProduction(film, 'album1', any, any), false)
+  assert.equal(matchesProduction(film, 'album1', any, any, true), true)
+  assert.equal(matchesProduction(film, 'moon', new Set(['OTHER']), any), false)
+  assert.equal(matchesProduction(film, 'moon', any, new Set(['Comedy'])), false)
+  assert.equal(matchesProduction(film, 'moon', any, new Set(['Adventure'])), true)
+})
