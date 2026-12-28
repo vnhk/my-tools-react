@@ -1,3 +1,4 @@
+import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { ebookApi, type Ebook, type Word } from '../../api/ebook'
 import { CustomSelect } from '../../components/fields/CustomSelect'
@@ -20,19 +21,13 @@ function WordDialog({
     const handler = (e: KeyboardEvent) => {
       if (e.key === '[') onLearn()
       if (e.key === ']') onFlashcard()
-      if (e.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
-  }, [onLearn, onFlashcard, onClose])
+  }, [onLearn, onFlashcard])
 
   return (
-    <div className={styles.overlay} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={styles.dialog}>
-        <div className={styles.dialogHeader}>
-          <span className={styles.wordTitle}>{word.name}</span>
-          <button className={styles.closeBtn} onClick={onClose}>✕</button>
-        </div>
+    <DynamicFormDialog open title={word.name} onClose={onClose} width="min(90vw, 460px)" mobileForm={false}>
         <div className={styles.dialogCount}>Appears {word.count} times</div>
         <div className={styles.dialogActions}>
           <Button variant="secondary" size="md" onClick={onLearn}>
@@ -43,8 +38,7 @@ function WordDialog({
           </Button>
         </div>
         <div className={styles.dialogHint}>Press [ to mark learned · ] to add flashcard · Esc to close</div>
-      </div>
-    </div>
+    </DynamicFormDialog>
   )
 }
 
