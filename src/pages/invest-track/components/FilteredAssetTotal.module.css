@@ -1,7 +1,5 @@
 .total {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  composes: toolbar from "../../../styles/layout.module.css";
   justify-content: flex-end;
   gap: var(--space-3, 0.75rem);
   margin-top: var(--space-3, 0.75rem);
@@ -18,8 +16,7 @@
 }
 
 .amounts {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../../styles/layout.module.css";
   justify-content: flex-end;
   gap: var(--space-2, 0.5rem);
 }

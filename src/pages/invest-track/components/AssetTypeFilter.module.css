@@ -1,13 +1,10 @@
 .filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  composes: toolbar from "../../../styles/layout.module.css";
   gap: var(--space-sm);
   margin-bottom: var(--space-md);
 }
 
 .label {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  composes: muted from "../../../styles/layout.module.css";
   font-weight: 600;
 }

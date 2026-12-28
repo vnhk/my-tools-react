@@ -1,6 +1,5 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 0;
   height: 100%;
   overflow: hidden;
@@ -21,15 +20,13 @@
 }
 
 .kpiRow {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 10px;
   margin-bottom: 4px;
 }
 
 .kpiCard {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 3px;
   min-width: 130px;
   flex: 1 1 130px;
@@ -41,18 +38,15 @@
 }
 
 .kpiLabel {
+  composes: inlineRow from "../../styles/layout.module.css";
   font-size: 11px;
   color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.4px;
-  display: inline-flex;
-  align-items: center;
 }
 
 .kpiInfoIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  composes: inlineCenter from "../../styles/layout.module.css";
   margin-left: 5px;
   width: 14px;
   height: 14px;
@@ -91,13 +85,11 @@
 
 /* ── Wallet filter bar (Balance / Earnings) ── */
 .walletFilterRow {
-  display: flex;
-  flex-wrap: wrap;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 8px;
   padding: 8px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.02));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
-  align-items: center;
   flex-shrink: 0;
 }
 
@@ -210,17 +202,14 @@
   text-align: center;
 }
 .heatmapYearLabel {
+  composes: row from "../../styles/layout.module.css";
   font-size: 11px;
   color: var(--color-text-secondary);
-  display: flex;
-  align-items: center;
 }
 .heatmapCell {
+  composes: center from "../../styles/layout.module.css";
   height: 30px;
   border-radius: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: default;
   transition: opacity 0.15s;
 }
@@ -273,11 +262,8 @@
 
 /* ── Tab content wrapper (scrollable area) ── */
 .tabContent {
-  display: flex;
-  flex-direction: column;
+  composes: fillColumn from "../../styles/layout.module.css";
   overflow-y: auto;
-  flex: 1;
-  min-height: 0;
 }
 
 /* ── Wallet grid (Balance / Earnings) ── */
@@ -298,17 +284,14 @@
 
 /* ── FIRE tab ── */
 .fireContainer {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 12px;
   padding: 12px 16px 24px;
 }
 
 .fireGoalRow {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .fireGoalInput {
@@ -323,12 +306,11 @@
 
 /* ── FIRE cards ── */
 .fireCard {
+  composes: stack from "../../styles/layout.module.css";
   background: var(--glass-bg, rgba(255,255,255,0.04));
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
   padding: 16px;
-  display: flex;
-  flex-direction: column;
   gap: 10px;
 }
 
@@ -367,12 +349,10 @@
 .stageAchieved .stageName { color: #22c55e; }
 
 .stageName {
+  composes: ellipsis from "../../styles/layout.module.css";
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .stagePct {
@@ -389,8 +369,7 @@
 }
 
 .stageProgressCol {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 6px;
 }
 
@@ -435,15 +414,13 @@
 
 /* ── FIRE mode toggle ── */
 .fireModeToggle {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 6px;
 }
 
 /* ── FIRE controls row ── */
 .fireControlsRow {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 20px;
   align-items: flex-end;
   padding: 4px 0;
@@ -451,8 +428,7 @@
 }
 
 .fireInputGroup {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 4px;
 }
 
@@ -466,8 +442,7 @@
 }
 
 .metricBox {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 4px;
   padding: 10px 12px;
   background: rgba(255,255,255,0.03);
@@ -506,18 +481,16 @@
 }
 
 .strategyCard {
+  composes: stack from "../../styles/layout.module.css";
   background: var(--glass-bg, rgba(255,255,255,0.04));
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
   padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
   gap: 8px;
 }
 
 .strategyHeader {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 2px;
 }
 
@@ -548,18 +521,15 @@
 
 /* ── Wallet and Index check row styling ── */
 .walletSelectionRow {
-  display: flex;
-  flex-wrap: wrap;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 12px;
-  align-items: center;
   padding: 8px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.01));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.06));
 }
 
 .checkboxLabel {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 6px;
   font-size: 11px;
   color: var(--color-text-secondary);

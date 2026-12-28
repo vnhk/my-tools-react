@@ -1,6 +1,5 @@
 .field {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../../styles/layout.module.css";
   gap: var(--space-1, 4px);
 }
 

@@ -1,8 +1,7 @@
 .page { padding: 0; }
-.form { display: flex; flex-direction: column; gap: 12px; }
+.form { composes: stack from "../../styles/layout.module.css"; gap: 12px; }
 .configSection {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 10px;
   padding: 12px;
   background: var(--glass-bg, rgba(255,255,255,0.04));

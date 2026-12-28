@@ -1,6 +1,5 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   height: 100%;
   overflow: hidden;
 }
@@ -39,9 +38,7 @@
 
 /* ── Shared ── */
 .stateMsg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  composes: center from "../../styles/layout.module.css";
   height: 200px;
   color: var(--color-text-secondary);
   font-size: 14px;
@@ -53,14 +50,12 @@
 }
 
 .toolbar {
-  display: flex;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 6px;
   padding: 10px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.02));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
 }
 
 .toolBtn {
@@ -88,11 +83,8 @@
 
 /* ── Tree tab wrapper ── */
 .treeTabWrap {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+  composes: fillColumn from "../../styles/layout.module.css";
   overflow: hidden;
-  min-height: 0;
 }
 
 /* ── Tree ── */
@@ -162,19 +154,18 @@
 .catIndent   { width: 16px; flex-shrink: 0; display: inline-block; }
 .itemIndent  { width: 32px; flex-shrink: 0; display: inline-block; }
 .catIcon {
+  composes: inlineRow from "../../styles/layout.module.css";
   margin: 0 5px 0 2px;
   font-size: 14px;
-  display: inline-flex;
-  align-items: center;
   vertical-align: middle;
 }
 
-.colName    { display: flex; align-items: center; gap: 2px; overflow: hidden; }
+.colName    { composes: row from "../../styles/layout.module.css"; gap: 2px; overflow: hidden; }
 .colAmount  { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.colPayment { font-size: 14px; display: inline-flex; align-items: center; }
+.colPayment { composes: inlineRow from "../../styles/layout.module.css"; font-size: 14px; }
 .colDate    { font-size: 11px; color: var(--color-text-secondary); white-space: nowrap; }
-.colNotes   { font-size: 11px; color: var(--color-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.colCheck   { display: flex; align-items: center; justify-content: center; }
+.colNotes   { composes: ellipsis from "../../styles/layout.module.css"; font-size: 11px; color: var(--color-text-secondary); }
+.colCheck   { composes: center from "../../styles/layout.module.css"; }
 
 .plusBtn {
   padding: 1px 7px;
@@ -190,7 +181,7 @@
 .plusBtn:hover { background: rgba(99,102,241,0.15); }
 
 /* ── Dialog fields ── */
-.dialogField { display: flex; flex-direction: column; gap: 6px; }
+.dialogField { composes: stack from "../../styles/layout.module.css"; gap: 6px; }
 .dialogLabel { font-size: 12px; color: var(--color-text-secondary); }
 .dialogInput {
   padding: 6px 10px;
@@ -204,25 +195,20 @@
 
 /* ── Analytics tab ── */
 .analyticsWrap {
-  flex: 1;
+  composes: fillColumn from "../../styles/layout.module.css";
   overflow-y: auto;
-  min-height: 0;
   padding: 16px;
-  display: flex;
-  flex-direction: column;
   gap: 16px;
 }
 
 .analyticsControls {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 16px;
-  flex-wrap: wrap;
   align-items: flex-end;
 }
 
 .controlGroup {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 4px;
 }
 
@@ -248,14 +234,12 @@
 }
 
 .catCheckboxes {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 8px;
 }
 
 .catCheck {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 5px;
   font-size: 12px;
   color: var(--color-text-primary);
@@ -303,7 +287,7 @@
   gap: 16px;
 }
 
-.rankCol { display: flex; flex-direction: column; gap: 2px; }
+.rankCol { composes: stack from "../../styles/layout.module.css"; gap: 2px; }
 
 .rankTitle {
   font-size: 13px;
@@ -312,8 +296,7 @@
 }
 
 .rankRow {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   padding: 4px 0;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.05));
@@ -327,9 +310,7 @@
 
 /* ── Pie ── */
 .pieTitleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -338,25 +319,22 @@
 .yearBtns { display: flex; gap: 6px; }
 
 .pieRow {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   align-items: flex-start;
   gap: 16px;
-  flex-wrap: wrap;
 }
 
 .pieLegend {
+  composes: stack from "../../styles/layout.module.css";
   flex: 1;
   min-width: 260px;
   max-height: 340px;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
   gap: 2px;
 }
 
 .legendRow {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   padding: 3px 0;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.05));
@@ -373,8 +351,7 @@
 
 /* ── Scan Receipt Navigator & Controls ── */
 .scanNavRow {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
@@ -382,25 +359,20 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md, 8px);
   margin-bottom: 16px;
-  flex-wrap: wrap;
 }
 
 .scanNavLeft {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .scanNavRight {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
 }
 
 .scanNavBtn {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   gap: 4px;
   padding: 5px 10px;
   border-radius: var(--radius-sm, 6px);
@@ -422,15 +394,12 @@
 }
 
 .scanPills {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 6px;
 }
 
 .scanPill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  composes: inlineCenter from "../../styles/layout.module.css";
   min-width: 28px;
   height: 28px;
   padding: 0 8px;
@@ -464,8 +433,7 @@
 }
 
 .scanStatusBadgeSave {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   gap: 5px;
   padding: 3px 8px;
   border-radius: 9999px;
@@ -477,8 +445,7 @@
 }
 
 .scanStatusBadgeSkip {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   gap: 5px;
   padding: 3px 8px;
   border-radius: 9999px;
@@ -490,8 +457,7 @@
 }
 
 .scanSkipActionBtn {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   gap: 6px;
   padding: 5px 12px;
   border-radius: var(--radius-sm, 6px);

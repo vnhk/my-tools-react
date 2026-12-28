@@ -26,7 +26,6 @@
 }
 
 .cardContainer {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 10px;
 }

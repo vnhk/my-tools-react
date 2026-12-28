@@ -1,20 +1,17 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   height: 100%;
   overflow: hidden;
 }
 
 /* ── Toolbar ── */
 .toolbar {
-  display: flex;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 8px;
   padding: 10px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.02));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
 }
 
 .toolBtn {
@@ -102,27 +99,23 @@
 }
 
 .tabContent {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 16px;
   padding: 16px;
 }
 
 /* ── Table block ── */
 .tableBlock {
+  composes: stack from "../../styles/layout.module.css";
   background: var(--glass-bg, rgba(255,255,255,0.03));
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
   padding: 14px;
-  display: flex;
-  flex-direction: column;
   gap: 10px;
 }
 
 .tableTitle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   gap: var(--space-sm);
   font-size: 13px;
   font-weight: 700;
@@ -179,9 +172,7 @@
 
 /* ── States ── */
 .empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  composes: center from "../../styles/layout.module.css";
   height: 200px;
   color: var(--color-text-secondary);
   font-size: 14px;

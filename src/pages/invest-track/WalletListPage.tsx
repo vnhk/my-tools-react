@@ -1,41 +1,15 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog.tsx'
-import { DynamicForm, validateFields } from '../../components/ui/DynamicForm'
-import { useNotification } from '../../components/ui/Notification'
-import { walletsApi, type Wallet } from '../../api/investments'
-import { toPage } from '../../api/crud'
-import styles from './AssetsPage.module.css'
-import { AssetCard } from './AssetCard.tsx'
-import { FaChartLine, FaChartPie, FaMoneyBill, FaPiggyBank, FaPlus, FaUserShield } from 'react-icons/fa'
+import { AssetList } from './components/AssetList'
+import { type Wallet, walletsApi } from '../../api/investments'
+import { FaChartLine, FaChartPie, FaMoneyBill, FaPiggyBank, FaUserShield } from 'react-icons/fa'
 import { FcDataEncryption } from 'react-icons/fc'
-import { calculateValue } from './AssetsPage.tsx'
-import {AssetTypeFilter} from './components/AssetTypeFilter'
-import {FilteredAssetTotal} from './components/FilteredAssetTotal'
-
 
 const EMPTY_WALLET: Partial<Wallet> = {
   name: '', description: '', currency: 'PLN', riskLevel: 'Medium Risk', walletType: 'INVESTMENT', compareWithSP500: true,
   enableAutoSnapshot: false,
 }
 
+
 export function WalletListPage() {
-  const navigate = useNavigate()
-  const { showSuccess, showError } = useNotification()
-  const [rows, setRows] = useState<Wallet[]>([])
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const [editItem, setEditItem] = useState<Partial<Wallet>>(EMPTY_WALLET)
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
-  const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(() => new Set())
-  const typeOptions = [...new Set(rows.map((wallet) => wallet.walletType).filter(Boolean))].sort((a, b) => a.localeCompare(b))
-  const visibleRows = rows.filter((wallet) => !hiddenTypes.has(wallet.walletType))
-
-  const load = () => {
-    walletsApi
-      .getAll({ page: 0, size: 100, sort: 'name', direction: 'ASC'})
-      .then((res) => { const p = toPage(res.data); setRows(p.content);})
-  }
-
   const renderIcon = (item: Wallet) => {
     const type = (item.walletType ?? '').toUpperCase().replace(/[\s-]+/g, '_')
     switch (type) {
@@ -99,86 +73,7 @@ export function WalletListPage() {
     )
   }
 
-    const calculateTrend = (item: Wallet) => {
-      return item.returnRate;
-    };
-
-  useEffect(load, []);
-
-  const handleSave = async () => {
-    const errors = validateFields('Wallet', editItem as Record<string, unknown>)
-    if (Object.keys(errors).length > 0) { setFormErrors(errors); return }
-    try {
-      if (editItem.id) {
-        await walletsApi.update(editItem.id, editItem)
-      } else {
-        await walletsApi.create(editItem)
-      }
-      showSuccess('Saved')
-      setDialogOpen(false)
-      load()
-    } catch {
-      showError('Failed to save wallet')
-    }
-  }
-
-  return (
-    <div className={styles.page}>
-      <AssetTypeFilter
-        label="Wallet types"
-        options={typeOptions}
-        hiddenTypes={hiddenTypes}
-        onToggle={(type) => setHiddenTypes((previous) => {
-          const next = new Set(previous)
-          if (next.has(type)) next.delete(type)
-          else next.add(type)
-          return next
-        })}
-        onToggleAll={(selectAll) => setHiddenTypes(selectAll ? new Set() : new Set(typeOptions))}
-      />
-      <div className={styles.cardContainer}>
-        {visibleRows.map((key) => (
-          <AssetCard
-            key={key.id}
-            icon={renderIcon(key)}
-            title={key.name}
-            subtitle={renderSubtitle(key)}
-            value={calculateValue(key.currentValue, key.currency)}
-            trend={calculateTrend(key)}
-            onClick={() => {
-              navigate(`/invest-track/wallets/${key.id}`)
-            }}
-          />
-        ))}
-        <AssetCard
-          icon={<FaPlus />}
-          title="New Wallet"
-          subtitle={renderSubtitleBase('Risk', 'Type', 'Description')}
-          value='0zł'
-          variant='add'
-          onClick={() => {
-            setEditItem(EMPTY_WALLET);
-            setDialogOpen(true);
-          }}
-        />
-      </div>
-      <FilteredAssetTotal items={visibleRows.map(wallet => ({value: wallet.currentValue, currency: wallet.currency}))} />
-
-      <DynamicFormDialog
-        open={dialogOpen}
-        title={editItem.id ? 'Edit Wallet' : 'New Wallet'}
-        onClose={() => setDialogOpen(false)}
-        onConfirm={handleSave}
-        width="min(90vw, 720px)"
-      >
-        <DynamicForm
-          entityName="Wallet"
-          mode={editItem.id ? 'edit' : 'save'}
-          values={editItem as Record<string, unknown>}
-          onChange={(field, value) => setEditItem((s) => ({ ...s, [field]: value }))}
-          errors={formErrors}
-        />
-      </DynamicFormDialog>
-    </div>
-  )
+  return <AssetList<Wallet> api={walletsApi} entity="Wallet" route="wallets" sort="name" initial={EMPTY_WALLET}
+    addSubtitle={renderSubtitleBase('Risk', 'Type', 'Description')} typeOf={row => row.walletType} title={row => row.name}
+    icon={renderIcon} subtitle={renderSubtitle} />
 }

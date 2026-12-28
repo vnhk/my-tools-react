@@ -1,14 +1,12 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 0;
   padding: 24px;
   max-width: 600px;
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 12px;
 }
 
@@ -32,9 +30,7 @@
 }
 
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  composes: inlineCenter from "../../styles/layout.module.css";
   padding: 8px 20px;
   border-radius: 8px;
   border: none;
@@ -52,18 +48,16 @@
 
 /* ── Import result ── */
 .result {
+  composes: stack from "../../styles/layout.module.css";
   background: var(--glass-bg, rgba(255,255,255,0.04));
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 10px;
   padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
   gap: 6px;
 }
 
 .resultRow {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 10px;
   font-size: 13px;
 }
@@ -79,9 +73,8 @@
 .resultWarn    { color: var(--color-warning, #f59e0b); font-weight: 700; font-size: 15px; }
 
 .errors {
+  composes: stack from "../../styles/layout.module.css";
   margin-top: 4px;
-  display: flex;
-  flex-direction: column;
   gap: 2px;
 }
 

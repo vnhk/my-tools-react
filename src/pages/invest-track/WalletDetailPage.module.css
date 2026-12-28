@@ -1,17 +1,15 @@
-.page { display: flex; flex-direction: column; gap: 0; }
+.page { composes: stack from "../../styles/layout.module.css"; gap: 0; }
 
 .kpiRow {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 12px;
-  flex-wrap: wrap;
   padding: 16px;
   background: var(--glass-bg, rgba(255,255,255,0.04));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
 
 .kpi {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 4px;
   min-width: 130px;
 }
@@ -64,10 +62,9 @@
   margin-bottom: 4px;
 }
 
-.form { display: flex; flex-direction: column; gap: 12px; }
+.form { composes: stack from "../../styles/layout.module.css"; gap: 12px; }
 .autoSnapshotValidationActions {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   gap: var(--space-2, 8px);
 }
 
