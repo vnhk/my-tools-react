@@ -53,30 +53,9 @@ import { AllTasksPage } from "./pages/projects/AllTasksPage";
 import { TaskDetailsPage } from "./pages/projects/TaskDetailsPage";
 import { HomePage, HomePageCard } from "./components/layout/HomePage.tsx";
 import {
-  FaBarcode,
-  FaBook,
-  FaBookOpen,
-  FaHeartbeat,
-  FaChartLine,
-  FaCloudUploadAlt,
-  FaCog,
-  FaDatabase,
-  FaDesktop,
-  FaEdit,
-  FaFilm,
-  FaFlag,
-  FaFolder,
-  FaHome,
-  FaImages,
-  FaMicrophone,
-  FaMoneyBill,
-  FaMusic,
-  FaPaintBrush,
-  FaPlane,
-  FaShoppingCart,
-  FaTable,
-  FaTasks,
-  FaUserTie,
+  FaBarcode, FaBook, FaBookOpen, FaHeartbeat, FaChartLine, FaCloudUploadAlt, FaCog,
+  FaDatabase, FaDesktop, FaEdit, FaFilm, FaFlag, FaFolder, FaHome, FaImages, FaMicrophone,
+  FaMoneyBill, FaMusic, FaPaintBrush, FaPlane, FaShoppingCart, FaTable, FaTasks, FaUserTie,
 } from "react-icons/fa";
 
 import { MdOutlineAddBox } from "react-icons/md";
@@ -199,57 +178,25 @@ export default function App() {
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout navItems={NAV_ITEMS} />}>
                 <Route index element={<Navigate to="/home" replace />} />
-                <Route
-                  path="/home"
-                  element={
-                    <HomePage
-                      welcomeText={"Hi!"}
-                      cards={isMobile ? mobileCards : cards}
-                    />
-                  }
-                />
+                <Route path="/home" element={<HomePage welcomeText={"Hi!"} cards={isMobile ? mobileCards : cards} />} />
                 <Route path="/pocket" element={<PocketListPage />} />
-                <Route
-                  path="/pocket/:pocketName"
-                  element={<PocketItemsPage />}
-                />
+                <Route path="/pocket/:pocketName" element={<PocketItemsPage />} />
                 <Route path="/invest-track" element={<InvestTrackLayout />}>
                   <Route index element={<Navigate to="dashboard" replace />} />
                   <Route path="dashboard" element={<DashboardPage />} />
                   <Route path="assets" element={<AssetsPage />} />
-                  <Route
-                    path="wallets/:walletId"
-                    element={<WalletDetailPage />}
-                  />
-                  <Route
-                    path="valuable/:id"
-                    element={<AssetDetailPage assetType="Valuable" />}
-                  />
-                  <Route
-                    path="vehicle/:id"
-                    element={<AssetDetailPage assetType="Vehicle" />}
-                  />
-                  <Route
-                    path="real-estate/:id"
-                    element={<AssetDetailPage assetType="RealEstate" />}
-                  />
+                  <Route path="wallets/:walletId" element={<WalletDetailPage />} />
+                  <Route path="valuable/:id" element={<AssetDetailPage assetType="Valuable" />} />
+                  <Route path="vehicle/:id" element={<AssetDetailPage assetType="Vehicle" />} />
+                  <Route path="real-estate/:id" element={<AssetDetailPage assetType="RealEstate" />} />
                   <Route path="budget" element={<BudgetEntriesPage />} />
                   <Route path="budget-tree" element={<BudgetTreePage />} />
                   <Route path="alerts" element={<StockAlertsPage />} />
                   <Route path="stock-report" element={<StockReportPage />} />
-                  <Route
-                    path="recommendations"
-                    element={<RecommendationsPage />}
-                  />
+                  <Route path="recommendations" element={<RecommendationsPage />} />
                   <Route path="data-ie" element={<DataIEPage />} />
-                  <Route
-                    path="mobile/scan-receipt"
-                    element={<BudgetMobileScanPage />}
-                  />
-                   <Route
-                    path="mobile/quick-budget"
-                    element={<BudgetMobileQuickAdd />}
-                  />
+                  <Route path="mobile/scan-receipt" element={<BudgetMobileScanPage />} />
+                  <Route path="mobile/quick-budget" element={<BudgetMobileQuickAdd />} />
                 </Route>
                 <Route path="/cook-book" element={<CookBookLayout />}>
                   <Route index element={<Navigate to="recipes" replace />} />
@@ -266,42 +213,24 @@ export default function App() {
                   <Route path="goals" element={<Fitness><Goals /></Fitness>} />
                   <Route path="exercises" element={<Fitness><Exercises /></Fitness>} />
                   <Route path="diet" element={<DietPage />} />
-                  <Route
-                    path="diet-dashboard"
-                    element={<DietDashboardPage />}
-                  />
+                  <Route path="diet-dashboard" element={<DietDashboardPage />} />
                 </Route>
                 <Route path="/interview" element={<InterviewLayout />}>
                   <Route index element={<Navigate to="questions" replace />} />
                   <Route path="questions" element={<QuestionListPage />} />
                   <Route path="coding-tasks" element={<CodingTaskListPage />} />
                   <Route path="configs" element={<QuestionConfigListPage />} />
-                  <Route
-                    path="sessions"
-                    element={<InterviewSessionListPage />}
-                  />
-                  <Route
-                    path="sessions/:id"
-                    element={<InterviewSessionPage />}
-                  />
+                  <Route path="sessions" element={<InterviewSessionListPage />} />
+                  <Route path="sessions/:id" element={<InterviewSessionPage />} />
                   <Route path="start" element={<StartInterviewPage />} />
                   <Route path="plan" element={<InterviewPlanPage />} />
                 </Route>
                 <Route path="/remote" element={<RemoteControlPage />} />
                 <Route path="/streaming" element={<StreamingLayout />}>
                   <Route index element={<ProductionListPage />} />
-                  <Route
-                    path="production/:name"
-                    element={<ProductionDetailsPage />}
-                  />
-                  <Route
-                    path="player/:productionName/:videoFolderId"
-                    element={<VideoPlayerPage />}
-                  />
-                  <Route
-                    path="remote"
-                    element={<Navigate to="/remote" replace />}
-                  />
+                  <Route path="production/:name" element={<ProductionDetailsPage />} />
+                  <Route path="player/:productionName/:videoFolderId" element={<VideoPlayerPage />} />
+                  <Route path="remote" element={<Navigate to="/remote" replace />} />
                 </Route>
                 <Route path="/music" element={<MusicLayout />}>
                   <Route index element={<MusicDashboardPage />} />
@@ -340,43 +269,25 @@ export default function App() {
                 </Route>
                 <Route path="/canvas" element={<CanvasPage />} />
                 <Route path="/spreadsheet" element={<SpreadsheetListPage />} />
-                <Route
-                  path="/spreadsheet/:id"
-                  element={<SpreadsheetEditorPage />}
-                />
+                <Route path="/spreadsheet/:id" element={<SpreadsheetEditorPage />} />
                 <Route path="/files" element={<FilesPage />} />
                 <Route path="/files/tv-view" element={<TvFileDisplay />} />
                 <Route path="/projects" element={<ProjectListPage />} />
                 <Route path="/projects/all-tasks" element={<AllTasksPage />} />
-                <Route
-                  path="/projects/:projectId"
-                  element={<ProjectDetailsPage />}
-                />
-                <Route
-                  path="/projects/tasks/:taskId"
-                  element={<TaskDetailsPage />}
-                />
+                <Route path="/projects/:projectId" element={<ProjectDetailsPage />} />
+                <Route path="/projects/tasks/:taskId" element={<TaskDetailsPage />} />
                 <Route path="/async" element={<AsyncTaskListPage />} />
-                <Route
-                  path="/async/async-tasks/:id"
-                  element={<AsyncTaskDetailsPage />}
-                />
+                <Route path="/async/async-tasks/:id" element={<AsyncTaskDetailsPage />} />
                 <Route path="/shopping" element={<ShoppingLayout />}>
                   <Route index element={<Navigate to="products" replace />} />
                   <Route path="products" element={<ProductsSearchPage />} />
                   <Route path="best-offers" element={<ProductsSearchPage key="offers" offers />} />
                   <Route path="alerts" element={<ProductAlertsPage />} />
                   <Route path="shop-config" element={<ShopConfigPage />} />
-                  <Route
-                    path="product-config"
-                    element={<ProductConfigPage />}
-                  />
+                  <Route path="product-config" element={<ProductConfigPage />} />
                   <Route path="scrap-audit" element={<ScrapAuditPage />} />
                 </Route>
-                <Route
-                  path="/shopping/product/:id"
-                  element={<ProductDetailPage />}
-                />
+                <Route path="/shopping/product/:id" element={<ProductDetailPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/otp" element={<OtpGeneratePage />} />
                 {NAV_ITEMS.filter(item => ["/home", "/interview", "/files"].includes(item.path)).map((item) => (
