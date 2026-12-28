@@ -1,8 +1,8 @@
-import { InputHTMLAttributes } from 'react'
+import { InputHTMLAttributes, type ReactNode } from 'react'
 import styles from './Field.module.css'
 
 interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  label?: string
+  label?: ReactNode
 }
 
 export function Checkbox({ label, ...props }: CheckboxProps) {

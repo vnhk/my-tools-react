@@ -1,3 +1,4 @@
+import {ChartTooltip} from './ChartTooltip'
 import {useEffect, useState} from 'react'
 import {CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts'
 import {type InvestmentRecommendation, recommendationsApi} from '../../../api/investments'
@@ -62,20 +63,6 @@ function buildStrategyChartData(name: string, recs: InvestmentRecommendation[]):
     }
 }
 
-function PctTooltipStrategy({active, payload, label}: any) {
-    if (!active || !payload?.length) return null
-    return (
-        <div className={styles.tooltip}>
-            <p className={styles.tooltipLabel}>{label}</p>
-            {payload.map((p: any) => p.value != null && (
-                <p key={p.name} style={{color: p.color, margin: '2px 0', fontSize: 12}}>
-                    {p.name}: {(p.value * 100).toFixed(1)}%
-                </p>
-            ))}
-        </div>
-    )
-}
-
 export function StrategiesTab() {
     const [strategies, setStrategies] = useState<StrategyChartData[]>([])
     const [loading, setLoading] = useState(true)
@@ -115,7 +102,7 @@ export function StrategiesTab() {
                                        interval="preserveStartEnd"/>
                                 <YAxis domain={[0, 1]} tickFormatter={v => `${(v * 100).toFixed(0)}%`}
                                        tick={{fontSize: 10, fill: '#888'}} tickLine={false}/>
-                                <Tooltip content={<PctTooltipStrategy/>}/>
+                                <Tooltip content={<ChartTooltip format={value => (value * 100).toFixed(1) + '%'}/>}/>
                                 <Legend wrapperStyle={{fontSize: 11}}/>
                                 <Line type="monotone" dataKey="Best" stroke="#22c55e" strokeWidth={1.5} dot={false}
                                       isAnimationActive={false} connectNulls/>

@@ -1,7 +1,13 @@
+import {Button} from '../../components/ui/Button'
+import {Checkbox} from '../../components/fields/Checkbox'
+import {TextField} from '../../components/fields/TextField'
+import {toggleSet} from '../../utils/toggleSet'
+import {budgetDate} from './hooks/budgetPeriods'
+import {ChartTooltip} from './components/ChartTooltip'
 import {Fragment, useEffect, useMemo, useState} from 'react'
 import {
     Area,
-    AreaChart,
+    ComposedChart,
     Bar,
     BarChart,
     CartesianGrid,
@@ -21,7 +27,9 @@ import {
 import {CustomSelect} from '../../components/fields/CustomSelect'
 import styles from './DashboardPage.module.css'
 import {PLN, PCT} from './components/dashboardFormatters'
-import {applyPeriodAgg} from './components/seriesUtils'
+import {
+    aggregateAllWallets, applyPeriodAgg, benchmarks, earningsPoint, walletTotals, type Comparison, type PeriodAgg,
+} from './components/seriesUtils'
 import {FireTab} from './components/FireTab'
 import {StrategiesTab} from './components/StrategiesTab'
 import {AllocationPie} from './components/AllocationPie'
@@ -34,41 +42,12 @@ type Filter = typeof QUICK_FILTERS[number]
 const INNER_TABS = ['Dashboard', 'Balance', 'Earnings', 'FIRE', 'Short Term Strategies'] as const
 type InnerTab = typeof INNER_TABS[number]
 
-type PeriodAgg = 'Monthly' | 'Two-Monthly' | 'Quarterly' | 'Half-Yearly' | 'Yearly'
 const PERIOD_OPTS: PeriodAgg[] = ['Monthly', 'Two-Monthly', 'Quarterly', 'Half-Yearly', 'Yearly']
 const AGG_OPTS = ['All Wallets', 'One Wallet'] as const
 type AggMode = typeof AGG_OPTS[number]
 
 function applyDateRange(series: TimeSeriesPoint[], from: string, to: string): TimeSeriesPoint[] {
     return series.filter(p => (!from || p.date >= from) && (!to || p.date <= to))
-}
-
-function aggregateAllWallets(walletSeries: WalletTimeSeriesEntry[]): WalletTimeSeriesEntry {
-    const allDatesSet = new Set<string>()
-    for (const w of walletSeries) w.series.forEach(p => allDatesSet.add(p.date))
-    const allDates = [...allDatesSet].sort()
-    const aggregated: TimeSeriesPoint[] = allDates.map(date => {
-        let totalBalance = 0, totalCumDeposit = 0
-        for (const w of walletSeries) {
-            const pts = w.series.filter(p => p.date <= date)
-            if (pts.length > 0) {
-                const last = pts[pts.length - 1]
-                totalBalance += last.balance
-                totalCumDeposit += last.cumDeposit
-            }
-        }
-        return {date, balance: totalBalance, cumDeposit: totalCumDeposit}
-    })
-    const last = aggregated[aggregated.length - 1]
-    const returnRate = last && last.cumDeposit > 0
-        ? ((last.balance - last.cumDeposit) / last.cumDeposit) * 100 : 0
-    return {
-        walletId: 'aggregated',
-        walletName: 'Aggregated Wallet',
-        isInvestment: true,
-        returnRate,
-        series: aggregated,
-    }
 }
 
 function filterSeries(series: TimeSeriesPoint[], filter: Filter): TimeSeriesPoint[] {
@@ -90,7 +69,8 @@ function filterSeries(series: TimeSeriesPoint[], filter: Filter): TimeSeriesPoin
                 return new Date(0)
         }
     })()
-    return series.filter((p) => new Date(p.date) >= cutoff)
+    const start = budgetDate(cutoff)
+    return series.filter(p => p.date >= start)
 }
 
 // ── Shared sub-components ─────────────────────────────────────────────────────
@@ -114,29 +94,12 @@ function KpiCard({label, value, sub, trend, info}: {
     )
 }
 
-function CurrencyTooltip({active, payload, label}: any) {
-    if (!active || !payload?.length) return null
-    return (
-        <div className={styles.tooltip}>
-            <p className={styles.tooltipLabel}>{label}</p>
-            {payload.map((p: any) => (
-                <p key={p.name} style={{color: p.color, margin: '2px 0', fontSize: 12}}>
-                    {p.name}: {PLN(p.value)}
-                </p>
-            ))}
-        </div>
-    )
-}
-
 function FilterRow({filter, onChange}: { filter: Filter; onChange: (f: Filter) => void }) {
     return (
         <div className={styles.filterRow}>
             {QUICK_FILTERS.map((f) => (
-                <button
-                    key={f}
-                    className={`${styles.filterBtn} ${f === filter ? styles.filterActive : ''}`}
-                    onClick={() => onChange(f)}
-                >{f}</button>
+                <Button key={f} size="sm" variant={f === filter ? 'primary' : 'secondary'}
+                    aria-pressed={f === filter} onClick={() => onChange(f)}>{f}</Button>
             ))}
         </div>
     )
@@ -170,36 +133,16 @@ function WalletFilterPanel({
                     value={period}
                     onChange={v => onPeriod(v as PeriodAgg)}
                 />
-                <span className={styles.walletFilterLabel}>From:</span>
-                <input type="date" className={styles.walletFilterDate} value={fromDate}
-                       onChange={e => onFromDate(e.target.value)}/>
-                <span className={styles.walletFilterLabel}>To:</span>
-                <input type="date" className={styles.walletFilterDate} value={toDate}
-                       onChange={e => onToDate(e.target.value)}/>
+                <TextField label="From" type="date" value={fromDate} onChange={e => onFromDate(e.target.value)}/>
+                <TextField label="To" type="date" value={toDate} onChange={e => onToDate(e.target.value)}/>
             </div>
             <div className={styles.walletSelectionRow}>
                 <span className={styles.walletFilterLabel}>Include Wallets:</span>
-                {allWallets.map(w => {
-                    const checked = selectedWalletIds.has(w.walletId)
-                    return (
-                        <label key={w.walletId} className={styles.checkboxLabel}>
-                            <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => {
-                                    const copy = new Set(selectedWalletIds)
-                                    if (checked) {
-                                        if (copy.size > 1) copy.delete(w.walletId)
-                                    } else {
-                                        copy.add(w.walletId)
-                                    }
-                                    onChangeSelectedWallets(copy)
-                                }}
-                            />
-                            <span>{w.walletName}</span>
-                        </label>
-                    )
-                })}
+                {allWallets.map(({walletId, walletName}) => (
+                    <Checkbox key={walletId} checked={selectedWalletIds.has(walletId)} label={walletName}
+                        disabled={selectedWalletIds.size === 1 && selectedWalletIds.has(walletId)}
+                        onChange={() => onChangeSelectedWallets(toggleSet(selectedWalletIds, walletId))}/>
+                ))}
             </div>
         </>
     )
@@ -257,25 +200,20 @@ interface DashboardTabProps {
     netWorthSeries: TimeSeriesPoint[]
     ppkSeries: TimeSeriesPoint[]
     investFundSeries: TimeSeriesPoint[]
-    showSp500: boolean
-    showWig20: boolean
-    showNasdaq: boolean
-    showDji: boolean
-    showBankFixed3_5: boolean
+    comparisons: Set<Comparison>
+}
+
+const areaProps = {type: 'monotone', strokeWidth: 2, dot: false, isAnimationActive: false, connectNulls: true} as const
+
+function comparisonLines(selected: Set<Comparison>) {
+    return benchmarks.filter(({key}) => selected.has(key)).map(({key, label, color}) => (
+        <Line {...areaProps} key={key} dataKey={key} name={label} stroke={color} strokeWidth={1.5} />
+    ))
 }
 
 function DashboardTab({
-                          data,
-                          investSeries,
-                          netWorthSeries,
-                          ppkSeries,
-                          investFundSeries,
-                          showSp500,
-                          showWig20,
-                          showNasdaq,
-                          showDji,
-                          showBankFixed3_5
-                      }: DashboardTabProps) {
+    data, investSeries, netWorthSeries, ppkSeries, investFundSeries, comparisons,
+}: DashboardTabProps) {
     const {kpi, allocation, heatmap, budget} = data
     const series = [
         { id: 'portfolio', title: 'Investment Portfolio: Balance vs Deposits', rows: investSeries, color: '#6366f1' },
@@ -283,14 +221,6 @@ function DashboardTab({
         { id: 'ppk', title: 'PPK: Balance vs Deposits', rows: ppkSeries, color: '#06b6d4' },
         { id: 'fund', title: 'Investment Funds: Balance vs Deposits', rows: investFundSeries, color: '#a855f7' },
     ]
-    const benchmarks = [
-        [showSp500, 'sp500', 'S&P 500', '#ec4899'],
-        [showBankFixed3_5, 'fixedDeposit3_5', 'Fixed Deposit 3.5%', '#d7f63b'],
-        [showWig20, 'wig20', 'WIG20', '#3b82f6'],
-        [showNasdaq, 'nasdaq', 'NASDAQ-100', '#06b6d4'],
-        [showDji, 'dji', 'Dow Jones', '#a855f7'],
-    ] as const
-    const areaProps = { type: 'monotone', strokeWidth: 2, dot: false, isAnimationActive: false, connectNulls: true } as const
     return (
         <>
             <section className={styles.kpiSection}>
@@ -334,7 +264,7 @@ function DashboardTab({
                         <h3 className={styles.chartTitle}>{title}</h3>
                         {rows.length > 1 ? (
                             <ResponsiveContainer width="100%" height={260} minWidth={0}>
-                                <AreaChart data={rows} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
+                                <ComposedChart data={rows} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
                                     <defs>
                                         {[color, '#f59e0b'].map((stroke, index) => (
                                             <linearGradient key={index} id={id + index} x1="0" y1="0" x2="0" y2="1">
@@ -347,16 +277,14 @@ function DashboardTab({
                                     <XAxis dataKey="date" tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
                                     <YAxis tickFormatter={v => (v / 1000).toFixed(0) + 'k'}
                                         tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                    <Tooltip content={<CurrencyTooltip/>}/>
+                                    <Tooltip content={<ChartTooltip/>}/>
                                     <Legend wrapperStyle={{fontSize: 12}}/>
                                     <Area {...areaProps} dataKey="balance" name={id === 'net' ? 'Net Worth' : 'Balance'}
                                         stroke={color} fill={'url(#' + id + '0)'} />
                                     <Area {...areaProps} dataKey="cumDeposit" name="Deposits" stroke="#f59e0b"
                                         fill={id === 'net' ? 'none' : 'url(#' + id + '1)'} />
-                                    {benchmarks.map(([enabled, key, label, stroke]) => enabled &&
-                                        <Line {...areaProps} key={key} dataKey={key} stroke={stroke} strokeWidth={1.5}
-                                            name={id === 'net' && key === 'fixedDeposit3_5' ? 'Fixed Bank Deposit 3.5%' : label} />)}
-                                </AreaChart>
+                                    {comparisonLines(comparisons)}
+                                </ComposedChart>
                             </ResponsiveContainer>
                         ) : <div className={styles.empty}>Not enough data</div>}
                     </div>
@@ -371,7 +299,7 @@ function DashboardTab({
                                 <XAxis dataKey="month" tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
                                 <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
                                        tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                <Tooltip content={<CurrencyTooltip/>}/>
+                                <Tooltip content={<ChartTooltip/>}/>
                                 <Legend wrapperStyle={{fontSize: 12}}/>
                                 <Bar dataKey="income" name="Income" fill="#22c55e" radius={[2, 2, 0, 0]} isAnimationActive={false}/>
                                 <Bar dataKey="expense" name="Expense" fill="#ef4444" radius={[2, 2, 0, 0]} isAnimationActive={false}/>
@@ -403,206 +331,81 @@ function WalletTileTitle({w}: { w: WalletTimeSeriesEntry }) {
     return <h3 className={styles.chartTitle}>{w.walletName}{rr}</h3>
 }
 
-function BalanceTab({wallets, displayWallets, showSp500, showWig20, showNasdaq, showDji, showBankFixed3_5}: {
+interface WalletTabProps {
+    earnings: boolean
     wallets: WalletTimeSeriesEntry[]
     displayWallets: WalletTimeSeriesEntry[]
-    showSp500: boolean
-    showWig20: boolean
-    showNasdaq: boolean
-    showDji: boolean
-    showBankFixed3_5: boolean
+    comparisons: Set<Comparison>
+}
+
+function WalletCharts({wallets, comparisons, earnings = false}: {
+    wallets: WalletTimeSeriesEntry[]
+    comparisons: Set<Comparison>
+    earnings?: boolean
 }) {
-    const totalBalance = wallets.reduce((s, w) => s + (w.series[w.series.length - 1]?.balance ?? 0), 0)
-    const totalDeposit = wallets.reduce((s, w) => s + (w.series[w.series.length - 1]?.cumDeposit ?? 0), 0)
-    const totalProfit = totalBalance - totalDeposit
-    const totalReturnPct = totalDeposit > 0 ? (totalProfit / totalDeposit) * 100 : 0
+    const color = earnings ? '#22c55e' : '#6366f1'
+    return (
+        <div className={styles.walletGrid}>
+            {wallets.map(w => (
+                <div key={w.walletId} className={styles.walletTile}>
+                    <WalletTileTitle w={w}/>
+                    {w.series.length > 1 ? (
+                        <ResponsiveContainer width="100%" height={180} minWidth={0}>
+                            <ComposedChart data={earnings ? w.series.map(earningsPoint) : w.series} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
+                                <defs>
+                                    <linearGradient id={'wallet-' + w.walletId} x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor={color} stopOpacity={0.3}/>
+                                        <stop offset="95%" stopColor={color} stopOpacity={0}/>
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)"/>
+                                <XAxis dataKey="date" tick={{fontSize: 10, fill: '#888'}} tickLine={false}/>
+                                <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
+                                       tick={{fontSize: 10, fill: '#888'}} tickLine={false}/>
+                                <Tooltip content={<ChartTooltip/>}/>
+                                <Area {...areaProps} dataKey={earnings ? 'earnings' : 'balance'}
+                                    name={earnings ? 'Earnings' : 'Balance'} stroke={color}
+                                    fill={'url(#wallet-' + w.walletId + ')'} />
+                                {!earnings && <Area {...areaProps} dataKey="cumDeposit" name="Deposits"
+                                    stroke="#f59e0b" fill="none" strokeWidth={1.5} strokeDasharray="4 2" />}
+                                {comparisonLines(comparisons)}
+                            </ComposedChart>
+                        </ResponsiveContainer>
+                    ) : <div className={styles.empty} style={{height: 80}}>Not enough data</div>}
+                </div>
+            ))}
+            {!wallets.length && <div className={styles.empty}>No wallets</div>}
+        </div>
+    )
+}
 
-    const investWallets = wallets.filter(w => w.isInvestment)
-    const savingsWallets = wallets.filter(w => !w.isInvestment)
-
-    const investBalance = investWallets.reduce((s, w) => s + (w.series[w.series.length - 1]?.balance ?? 0), 0)
-    const investDeposit = investWallets.reduce((s, w) => s + (w.series[w.series.length - 1]?.cumDeposit ?? 0), 0)
-    const investProfit = investBalance - investDeposit
-    const investReturnPct = investDeposit > 0 ? (investProfit / investDeposit) * 100 : 0
-
-    const savingsBalance = savingsWallets.reduce((s, w) => s + (w.series[w.series.length - 1]?.balance ?? 0), 0)
-    const savingsDeposit = savingsWallets.reduce((s, w) => s + (w.series[w.series.length - 1]?.cumDeposit ?? 0), 0)
-    const savingsProfit = savingsBalance - savingsDeposit
-    const savingsReturnPct = savingsDeposit > 0 ? (savingsProfit / savingsDeposit) * 100 : 0
+function WalletTab({wallets, displayWallets, comparisons, earnings}: WalletTabProps) {
+    const total = walletTotals(wallets)
+    const investments = walletTotals(wallets.filter(wallet => wallet.isInvestment))
+    const savings = walletTotals(wallets.filter(wallet => !wallet.isInvestment))
+    const rate = earnings ? 'Profit Rate' : 'Return Rate'
 
     return (
         <>
             <div className={styles.kpiRow} style={{padding: '12px 16px 0'}}>
-                <KpiCard label="Total Balance" value={PLN(totalBalance)}/>
-                <KpiCard label="Total Deposits" value={PLN(totalDeposit)}/>
-                <KpiCard label="Total Profit" value={PLN(totalProfit)}
-                         sub={PCT(totalReturnPct)}
-                         trend={totalProfit >= 0 ? 'positive' : 'negative'}
-                         info="Combined profit from all wallets (both investment returns and savings accounts interest/growth)."/>
-                <KpiCard label="Investments Return Rate" value={PCT(investReturnPct)}
-                         sub={PLN(investProfit)}
-                         trend={investReturnPct >= 0 ? 'positive' : 'negative'}
-                         info="Profit rate and nominal return from investment wallets only."/>
-                <KpiCard label="Savings Return Rate" value={PCT(savingsReturnPct)}
-                         sub={PLN(savingsProfit)}
-                         trend={savingsReturnPct >= 0 ? 'positive' : 'negative'}
-                         info="Interest rate and growth from savings and cash wallets only."/>
+                {!earnings && <>
+                    <KpiCard label="Total Balance" value={PLN(total.balance)}/>
+                    <KpiCard label="Total Deposits" value={PLN(total.deposits)}/>
+                </>}
+                <KpiCard label="Total Profit" value={PLN(total.profit)} sub={PCT(total.rate)}
+                    trend={total.profit >= 0 ? 'positive' : 'negative'}
+                    info="Combined profit from investments and savings accounts."/>
+                <KpiCard label={'Investments ' + rate} value={PCT(investments.rate)} sub={PLN(investments.profit)}
+                    trend={investments.rate >= 0 ? 'positive' : 'negative'}
+                    info="Profit rate and nominal return from investment wallets only."/>
+                <KpiCard label={'Savings ' + rate} value={PCT(savings.rate)} sub={PLN(savings.profit)}
+                    trend={savings.rate >= 0 ? 'positive' : 'negative'}
+                    info="Interest rate and growth from savings and cash wallets only."/>
             </div>
-            <div className={styles.walletGrid}>
-                {displayWallets.map(w => (
-                    <div key={w.walletId} className={styles.walletTile}>
-                        <WalletTileTitle w={w}/>
-                        {w.series.length > 1 ? (
-                            <ResponsiveContainer width="100%" height={180} minWidth={0}>
-                                <AreaChart data={w.series} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
-                                    <defs>
-                                        <linearGradient id={`bg-${w.walletId}`} x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3}/>
-                                            <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)"/>
-                                    <XAxis dataKey="date" tick={{fontSize: 10, fill: '#888'}} tickLine={false}/>
-                                    <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-                                           tick={{fontSize: 10, fill: '#888'}} tickLine={false}/>
-                                    <Tooltip content={<CurrencyTooltip/>}/>
-                                    <Area type="monotone" dataKey="balance" name="Balance" stroke="#6366f1"
-                                          fill={`url(#bg-${w.walletId})`} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls/>
-                                    <Area type="monotone" dataKey="cumDeposit" name="Deposits" stroke="#f59e0b"
-                                          fill="none" strokeWidth={1.5} dot={false} strokeDasharray="4 2" isAnimationActive={false} connectNulls/>
-                                    {showSp500 && <Line type="monotone" dataKey="sp500" name="S&P 500" stroke="#ec4899"
-                                                        strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                    {showWig20 && <Line type="monotone" dataKey="wig20" name="WIG20" stroke="#3b82f6"
-                                                        strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                    {showBankFixed3_5 &&
-                                        <Line type="monotone" dataKey="fixedDeposit3_5" name="Fixed Deposit 3.5%" stroke="#d7f63b"
-                                              strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                    {showNasdaq &&
-                                        <Line type="monotone" dataKey="nasdaq" name="NASDAQ-100" stroke="#06b6d4"
-                                              strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                    {showDji && <Line type="monotone" dataKey="dji" name="Dow Jones" stroke="#a855f7"
-                                                      strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                </AreaChart>
-                            </ResponsiveContainer>
-                        ) : <div className={styles.empty} style={{height: 80}}>Not enough data</div>}
-                    </div>
-                ))}
-                {displayWallets.length === 0 && <div className={styles.empty}>No wallets</div>}
-            </div>
+            <WalletCharts wallets={displayWallets} comparisons={comparisons} earnings={earnings}/>
         </>
     )
 }
-
-// ── Earnings tab ──────────────────────────────────────────────────────────────
-
-function EarningsTab({wallets, displayWallets, showSp500, showWig20, showNasdaq, showDji, showBankFixed3_5}: {
-    wallets: WalletTimeSeriesEntry[]
-    displayWallets: WalletTimeSeriesEntry[]
-    showSp500: boolean
-    showWig20: boolean
-    showNasdaq: boolean
-    showDji: boolean
-    showBankFixed3_5: boolean
-}) {
-    const walletsWithEarnings = displayWallets.map(w => ({
-        ...w,
-        series: w.series.map(p => ({
-            ...p,
-            earnings: p.balance - p.cumDeposit,
-            sp500_earnings: (p as any).sp500 != null ? (p as any).sp500 - p.cumDeposit : null,
-            wig20_earnings: (p as any).wig20 != null ? (p as any).wig20 - p.cumDeposit : null,
-            nasdaq_earnings: (p as any).nasdaq != null ? (p as any).nasdaq - p.cumDeposit : null,
-            dji_earnings: (p as any).dji != null ? (p as any).dji - p.cumDeposit : null,
-            fixedDeposit3_5_earnings: (p as any).fixedDeposit3_5 != null ? (p as any).fixedDeposit3_5 - p.cumDeposit : null,
-        })),
-    }))
-
-    const investWallets = wallets.filter(w => w.isInvestment)
-    const savingsWallets = wallets.filter(w => !w.isInvestment)
-
-    const investEarnings = investWallets.reduce((s, w) => {
-        const last = w.series[w.series.length - 1]
-        return s + ((last?.balance ?? 0) - (last?.cumDeposit ?? 0))
-    }, 0)
-    const investDeposit = investWallets.reduce((s, w) => s + (w.series[w.series.length - 1]?.cumDeposit ?? 0), 0)
-    const investReturnPct = investDeposit > 0 ? (investEarnings / investDeposit) * 100 : 0
-
-    const savingsEarnings = savingsWallets.reduce((s, w) => {
-        const last = w.series[w.series.length - 1]
-        return s + ((last?.balance ?? 0) - (last?.cumDeposit ?? 0))
-    }, 0)
-    const savingsDeposit = savingsWallets.reduce((s, w) => s + (w.series[w.series.length - 1]?.cumDeposit ?? 0), 0)
-    const savingsReturnPct = savingsDeposit > 0 ? (savingsEarnings / savingsDeposit) * 100 : 0
-
-    const totalEarnings = investEarnings + savingsEarnings
-    const totalDeposit = investDeposit + savingsDeposit
-    const totalReturnPct = totalDeposit > 0 ? (totalEarnings / totalDeposit) * 100 : 0
-
-    return (
-        <>
-            <div className={styles.kpiRow} style={{padding: '12px 16px 0'}}>
-                <KpiCard label="Total Profit" value={PLN(totalEarnings)}
-                         sub={PCT(totalReturnPct)}
-                         trend={totalEarnings >= 0 ? 'positive' : 'negative'}
-                         info="Combined profit from all wallets (both investment returns and savings accounts interest/growth)."/>
-                <KpiCard label="Investments Profit Rate" value={PCT(investReturnPct)}
-                         sub={PLN(investEarnings)}
-                         trend={investReturnPct >= 0 ? 'positive' : 'negative'}
-                         info="Profit rate and nominal gain from investment wallets only."/>
-                <KpiCard label="Savings Profit Rate" value={PCT(savingsReturnPct)}
-                         sub={PLN(savingsEarnings)}
-                         trend={savingsReturnPct >= 0 ? 'positive' : 'negative'}
-                         info="Interest rate and gain from savings and cash wallets only."/>
-            </div>
-            <div className={styles.walletGrid}>
-                {walletsWithEarnings.map(w => (
-                    <div key={w.walletId} className={styles.walletTile}>
-                        <WalletTileTitle w={w}/>
-                        {w.series.length > 1 ? (
-                            <ResponsiveContainer width="100%" height={180} minWidth={0}>
-                                <AreaChart data={w.series} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
-                                    <defs>
-                                        <linearGradient id={`eg-${w.walletId}`} x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3}/>
-                                            <stop offset="95%" stopColor="#22c55e" stopOpacity={0}/>
-                                        </linearGradient>
-                                    </defs>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)"/>
-                                    <XAxis dataKey="date" tick={{fontSize: 10, fill: '#888'}} tickLine={false}/>
-                                    <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-                                           tick={{fontSize: 10, fill: '#888'}} tickLine={false}/>
-                                    <Tooltip content={<CurrencyTooltip/>}/>
-                                    <Area type="monotone" dataKey="earnings" name="Earnings" stroke="#22c55e"
-                                          fill={`url(#eg-${w.walletId})`} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls/>
-                                    {showSp500 &&
-                                        <Line type="monotone" dataKey="sp500_earnings" name="S&P 500" stroke="#ec4899"
-                                              strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                    {showWig20 &&
-                                        <Line type="monotone" dataKey="wig20_earnings" name="WIG20" stroke="#3b82f6"
-                                              strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                    {showBankFixed3_5 &&
-                                        <Line type="monotone" dataKey="fixedDeposit3_5_earnings"
-                                              name="Fixed Deposit 3.5%" stroke="#d7f63b"
-                                              strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                    {showNasdaq && <Line type="monotone" dataKey="nasdaq_earnings" name="NASDAQ-100"
-                                                         stroke="#06b6d4" strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                    {showDji &&
-                                        <Line type="monotone" dataKey="dji_earnings" name="Dow Jones" stroke="#a855f7"
-                                              strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                </AreaChart>
-                            </ResponsiveContainer>
-                        ) : <div className={styles.empty} style={{height: 80}}>Not enough data</div>}
-                    </div>
-                ))}
-                {walletsWithEarnings.length === 0 && <div className={styles.empty}>No wallets</div>}
-            </div>
-        </>
-    )
-}
-
-// ── FIRE tab ──────────────────────────────────────────────────────────────────
-
-// ── Main page ─────────────────────────────────────────────────────────────────
 
 export function DashboardPage() {
     const [data, setData] = useState<DashboardData | null>(null)
@@ -615,26 +418,26 @@ export function DashboardPage() {
     const [fromDate, setFromDate] = useState('')
     const [toDate, setToDate] = useState('')
 
-    const [showSp500, setShowSp500] = useState(false)
-    const [showWig20, setShowWig20] = useState(false)
-    const [showBankFixed3_5, setShowBankFixed3_5] = useState(false)
-    const [showNasdaq, setShowNasdaq] = useState(false)
-    const [showDji, setShowDji] = useState(false)
+    const [comparisons, setComparisons] = useState(new Set<Comparison>())
     const [selectedWalletIds, setSelectedWalletIds] = useState<Set<string>>(new Set())
 
     useEffect(() => {
         setLoading(true)
+        let active = true
         investDashboardApi.get()
             .then((res) => {
+                if (!active) return
                 setData(res.data)
                 const allDates = res.data.walletSeries.flatMap(w => w.series.map(p => p.date)).sort()
                 if (allDates.length > 0) {
                     setFromDate(allDates[0])
                     setToDate(allDates[allDates.length - 1])
                 }
-                setSelectedWalletIds(new Set(res.data.walletSeries.map((w: any) => w.walletId)))
+                setSelectedWalletIds(new Set(res.data.walletSeries.map(w => w.walletId)))
             })
-            .finally(() => setLoading(false))
+            .catch(() => { if (active) setData(null) })
+            .finally(() => { if (active) setLoading(false) })
+        return () => { active = false }
     }, [])
 
     const investSeries = useMemo(
@@ -680,11 +483,8 @@ export function DashboardPage() {
             {/* Inner tab navigation */}
             <div className={styles.innerTabRow}>
                 {INNER_TABS.map((t) => (
-                    <button
-                        key={t}
-                        className={`${styles.innerTabBtn} ${t === activeTab ? styles.innerTabActive : ''}`}
-                        onClick={() => setActiveTab(t)}
-                    >{t}</button>
+                    <Button key={t} variant={t === activeTab ? 'primary' : 'ghost'} aria-pressed={t === activeTab}
+                        onClick={() => setActiveTab(t)}>{t}</Button>
                 ))}
             </div>
 
@@ -707,27 +507,11 @@ export function DashboardPage() {
             {(activeTab === 'Dashboard' || activeTab === 'Balance' || activeTab === 'Earnings') && (
                 <div className={styles.walletSelectionRow}>
                     <span className={styles.walletFilterLabel}>Compare with:</span>
-                    <label className={styles.checkboxLabel}>
-                        <input type="checkbox" checked={showSp500} onChange={e => setShowSp500(e.target.checked)}/>
-                        <span>S&P 500</span>
-                    </label>
-                    <label className={styles.checkboxLabel}>
-                        <input type="checkbox" checked={showWig20} onChange={e => setShowWig20(e.target.checked)}/>
-                        <span>WIG20</span>
-                    </label>
-                    <label className={styles.checkboxLabel}>
-                        <input type="checkbox" checked={showBankFixed3_5}
-                               onChange={e => setShowBankFixed3_5(e.target.checked)}/>
-                        <span>Bank Fixed Deposit 3.5%</span>
-                    </label>
-                    <label className={styles.checkboxLabel}>
-                        <input type="checkbox" checked={showNasdaq} onChange={e => setShowNasdaq(e.target.checked)}/>
-                        <span>NASDAQ-100</span>
-                    </label>
-                    <label className={styles.checkboxLabel}>
-                        <input type="checkbox" checked={showDji} onChange={e => setShowDji(e.target.checked)}/>
-                        <span>Dow Jones</span>
-                    </label>
+                    {benchmarks.map(({key, label}) => (
+                        <Checkbox key={key} checked={comparisons.has(key)}
+                            label={key === 'fixedDeposit3_5' ? 'Bank ' + label : label}
+                            onChange={() => setComparisons(current => toggleSet(current, key))}/>
+                    ))}
                 </div>
             )}
 
@@ -740,34 +524,12 @@ export function DashboardPage() {
                         netWorthSeries={netWorthSeries}
                         ppkSeries={ppkSeries}
                         investFundSeries={investFundSeries}
-                        showSp500={showSp500}
-                        showWig20={showWig20}
-                        showNasdaq={showNasdaq}
-                        showDji={showDji}
-                        showBankFixed3_5={showBankFixed3_5}
+                        comparisons={comparisons}
                     />
                 )}
-                {activeTab === 'Balance' && (
-                    <BalanceTab
-                        wallets={filteredProcessedWallets}
-                        displayWallets={displayWalletSeries}
-                        showSp500={showSp500}
-                        showWig20={showWig20}
-                        showNasdaq={showNasdaq}
-                        showDji={showDji}
-                        showBankFixed3_5={showBankFixed3_5}
-                    />
-                )}
-                {activeTab === 'Earnings' && (
-                    <EarningsTab
-                        wallets={filteredProcessedWallets}
-                        displayWallets={displayWalletSeries}
-                        showSp500={showSp500}
-                        showWig20={showWig20}
-                        showNasdaq={showNasdaq}
-                        showDji={showDji}
-                        showBankFixed3_5={showBankFixed3_5}
-                    />
+                {showWalletFilter && (
+                    <WalletTab wallets={filteredProcessedWallets} displayWallets={displayWalletSeries}
+                        comparisons={comparisons} earnings={activeTab === 'Earnings'}/>
                 )}
                 {activeTab === 'FIRE' && (
                     <FireTab

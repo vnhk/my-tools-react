@@ -1,6 +1,6 @@
 import { toggleSet } from '../../utils/toggleSet'
 import type {BudgetEntry, MoneyFlow} from "../../api/investments.ts";
-import {useEffect, useMemo, useState} from "react";
+import {useMemo, useState} from "react";
 import styles from "./BudgetEntriesPage.module.css";
 import {
     Bar,
@@ -15,122 +15,14 @@ import {
     XAxis,
     YAxis
 } from "recharts";
-import {fmt, getCategoryIcon, toPln} from "./BudgetEntriesPage.tsx";
+import {getCategoryIcon} from './components/categoryIcon'
+import {buildAvgPie, fmt, summarizeBudget} from './budgetAnalytics'
+import {budgetDate} from './hooks/budgetPeriods'
+import {ChartTooltip} from './components/ChartTooltip'
+import {Button} from '../../components/ui/Button'
+import {Checkbox} from '../../components/fields/Checkbox'
+import {TextField} from '../../components/fields/TextField'
 import { MonthlyMoneyFlowCharts } from "./components/MonthlyMoneyFlowCharts";
-
-
-
-// ── Analytics helpers ─────────────────────────────────────────────────────────
-
-function buildMonthlyChart(entries: BudgetEntry[], from: string, to: string, cats: Set<string>) {
-    const filtered = entries.filter(e =>
-        e.entryDate && e.entryDate >= from && e.entryDate <= to &&
-        cats.has(e.category || 'Uncategorized'),
-    )
-    const byMonth: Record<string, { income: number; expense: number }> = {}
-    for (const e of filtered) {
-        const m = e.entryDate!.slice(0, 7)
-        if (!byMonth[m]) byMonth[m] = {income: 0, expense: 0}
-        const pln = toPln(Number(e.value), e.currency ?? 'PLN')
-        e.entryType === 'Income' ? (byMonth[m].income += pln) : (byMonth[m].expense += pln)
-    }
-    return Object.entries(byMonth).sort(([a], [b]) => a.localeCompare(b))
-        .map(([month, {income, expense}]) => ({
-            month: month.slice(0, 7),
-            income: Math.round(income),
-            expense: Math.round(expense),
-        }))
-}
-
-function buildCategoryRanking(entries: BudgetEntry[], from: string, to: string, cats: Set<string>) {
-    const filtered = entries.filter(e =>
-        e.entryDate && e.entryDate >= from && e.entryDate <= to &&
-        cats.has(e.category || 'Uncategorized'),
-    )
-    const expByCat: Record<string, number> = {}
-    const incByCat: Record<string, number> = {}
-    for (const e of filtered) {
-        const cat = e.category || 'Uncategorized'
-        const pln = toPln(Number(e.value), e.currency ?? 'PLN')
-        e.entryType === 'Income'
-            ? (incByCat[cat] = (incByCat[cat] ?? 0) + pln)
-            : (expByCat[cat] = (expByCat[cat] ?? 0) + pln)
-    }
-    const rank = (obj: Record<string, number>) =>
-        Object.entries(obj).sort(([, a], [, b]) => b - a).slice(0, 10)
-            .map(([category, total]) => ({
-                "name": category, total: Math.round(total)
-            }))
-    return {topExpByCategory: rank(expByCat), topIncByCategory: rank(incByCat)}
-}
-
-function buildTagsRanking(entries: BudgetEntry[], from: string, to: string) {
-    const filtered = entries.filter(e =>
-        e.entryDate && e.entryDate >= from && e.entryDate <= to &&
-        e.tags
-    )
-
-    const expByTag: Record<string, number> = {}
-    const incByTag: Record<string, number> = {}
-
-    for (const e of filtered) {
-        const tags = e.tags!
-            .split(',')
-            .map(tag => tag.trim())
-            .filter(Boolean)
-
-        const pln = toPln(Number(e.value), e.currency ?? 'PLN')
-
-        for (const tag of tags) {
-            if (e.entryType === 'Income') {
-                incByTag[tag] = (incByTag[tag] ?? 0) + pln
-            } else {
-                expByTag[tag] = (expByTag[tag] ?? 0) + pln
-            }
-        }
-    }
-
-    const rank = (obj: Record<string, number>) =>
-        Object.entries(obj)
-            .sort(([, a], [, b]) => b - a)
-            .slice(0, 10)
-            .map(([tag, total]) => ({
-                "name": tag,
-                total: Math.round(total)
-            }))
-
-    return {
-        topExpByTag: rank(expByTag),
-        topIncByTag: rank(incByTag)
-    }
-}
-
-
-function buildAvgPie(entries: BudgetEntry[], year: number) {
-    const yearEntries = entries.filter(e =>
-        e.entryDate && e.entryDate.startsWith(String(year)) && e.entryType === 'Expense',
-    )
-    const allMonths = new Set<string>()
-    const byCat: Record<string, number> = {}
-    for (const e of yearEntries) {
-        allMonths.add(e.entryDate!.slice(0, 7))
-        const cat = e.category || 'Uncategorized'
-        byCat[cat] = (byCat[cat] ?? 0) + toPln(Number(e.value), e.currency ?? 'PLN')
-    }
-    const numMonths = Math.max(1, allMonths.size)
-    const avg: Record<string, number> = {}
-    for (const [cat, total] of Object.entries(byCat)) avg[cat] = total / numMonths
-
-    const totalAvg = Object.values(avg).reduce((s, v) => s + v, 0)
-    const grouped: [string, number][] = []
-    let otherSum = 0
-    for (const [cat, v] of Object.entries(avg).sort(([, a], [, b]) => b - a)) {
-        const pct = totalAvg > 0 ? (v / totalAvg) * 100 : 0
-        pct < 1 ? (otherSum += v) : grouped.push([cat, v])
-    }
-    if (otherSum > 0) grouped.push(['Other', otherSum])
-    return grouped.map(([name, value]) => ({name, value: Math.round(value)}))
-}
 
 const PIE_PALETTE = [
     '#ef4444', '#f59e0b', '#6366f1', '#22d3ee', '#10b981',
@@ -139,20 +31,6 @@ const PIE_PALETTE = [
 
 
 // ── Analytics Tab ─────────────────────────────────────────────────────────────
-
-function CurrencyTip({active, payload, label}: any) {
-    if (!active || !payload?.length) return null
-    return (
-        <div className={styles.tooltip}>
-            <p style={{fontWeight: 600, marginBottom: 4}}>{label}</p>
-            {payload.map((p: any) => (
-                <p key={p.name} style={{color: p.color, margin: '2px 0', fontSize: 12}}>
-                    {p.name}: {fmt(p.value)}
-                </p>
-            ))}
-        </div>
-    )
-}
 
 function RankingList({title, items, isIncome}: {
     title: string;
@@ -186,8 +64,8 @@ export function BudgetAnalyticsTab({entries, monthlyMoneyFlows}: {
     monthlyMoneyFlows?: { current?: MoneyFlow; previous?: MoneyFlow };
 }) {
     const now = new Date()
-    const defaultFrom = new Date(now.getFullYear(), now.getMonth() - 11, 1).toISOString().slice(0, 10)
-    const defaultTo = now.toISOString().slice(0, 10)
+    const defaultFrom = budgetDate(new Date(now.getFullYear(), now.getMonth() - 11, 1))
+    const defaultTo = budgetDate(now)
 
     const [fromDate, setFromDate] = useState(defaultFrom)
     const [toDate, setToDate] = useState(defaultTo)
@@ -196,55 +74,26 @@ export function BudgetAnalyticsTab({entries, monthlyMoneyFlows}: {
     const allCats = useMemo(() => {
         const cats = new Set<string>()
         entries.forEach(e => {
-            if (e.entryDate && e.entryDate >= fromDate && e.entryDate <= toDate)
+            if (e.entryDate && (!fromDate || e.entryDate >= fromDate) && (!toDate || e.entryDate <= toDate))
                 cats.add(e.category || 'Uncategorized')
         })
         return [...cats].sort()
     }, [entries, fromDate, toDate])
 
-    const [selectedCats, setSelectedCats] = useState<Set<string>>(new Set(allCats))
-
-    useEffect(() => {
-        setSelectedCats(new Set(allCats))
-    }, [allCats.join(',')])
-
-    const activeCats = useMemo(() =>
-            new Set(allCats.filter(c => selectedCats.has(c))),
-        [allCats, selectedCats])
-
-    const monthlyData = useMemo(() => buildMonthlyChart(entries, fromDate, toDate, activeCats), [entries, fromDate, toDate, activeCats])
-    const {
-        topExpByCategory,
-        topIncByCategory
-    } = useMemo(() => buildCategoryRanking(entries, fromDate, toDate, activeCats), [entries, fromDate, toDate, activeCats])
-
-    const {
-        topExpByTag,
-        topIncByTag
-    } = useMemo(() => buildTagsRanking(entries, fromDate, toDate), [entries, fromDate, toDate, activeCats])
-
-
+    const [excluded, setExcluded] = useState(new Set<string>())
+    const selectedCats = useMemo(() => new Set(allCats.filter(cat => !excluded.has(cat))), [allCats, excluded])
+    const {monthlyData, topExpByCategory, topIncByCategory, topExpByTag, topIncByTag} = useMemo(
+        () => summarizeBudget(entries, fromDate, toDate, selectedCats), [entries, fromDate, toDate, selectedCats],
+    )
     const pieData = useMemo(() => buildAvgPie(entries, pieYear), [entries, pieYear])
-
-    const toggleCat = (cat: string) => {
-        setSelectedCats(prev => toggleSet(prev, cat))
-    }
 
     return (
         <div className={styles.analyticsWrap}>
 
             {/* Controls */}
             <div className={styles.analyticsControls}>
-                <div className={styles.controlGroup}>
-                    <label className={styles.controlLabel}>From</label>
-                    <input type="date" className={styles.dialogInput} value={fromDate}
-                           onChange={e => setFromDate(e.target.value)}/>
-                </div>
-                <div className={styles.controlGroup}>
-                    <label className={styles.controlLabel}>To</label>
-                    <input type="date" className={styles.dialogInput} value={toDate}
-                           onChange={e => setToDate(e.target.value)}/>
-                </div>
+                <TextField type="date" label="From" value={fromDate} onChange={event => setFromDate(event.target.value)} />
+                <TextField type="date" label="To" value={toDate} onChange={event => setToDate(event.target.value)} />
             </div>
 
             <MonthlyMoneyFlowCharts current={monthlyMoneyFlows?.current} previous={monthlyMoneyFlows?.previous}/>
@@ -252,16 +101,13 @@ export function BudgetAnalyticsTab({entries, monthlyMoneyFlows}: {
             {/* Category filter */}
             <div className={styles.catFilterWrap}>
                 <div className={styles.catFilterBtns}>
-                    <button className={styles.toolBtn} onClick={() => setSelectedCats(new Set(allCats))}>Select All
-                    </button>
-                    <button className={styles.toolBtn} onClick={() => setSelectedCats(new Set())}>Deselect All</button>
+                    <Button size="sm" onClick={() => setExcluded(new Set())}>Select All</Button>
+                    <Button size="sm" onClick={() => setExcluded(new Set(allCats))}>Deselect All</Button>
                 </div>
                 <div className={styles.catCheckboxes}>
                     {allCats.map(cat => (
-                        <label key={cat} className={styles.catCheck}>
-                            <input type="checkbox" checked={selectedCats.has(cat)} onChange={() => toggleCat(cat)}/>
-                            <span>{getCategoryIcon(cat)} {cat}</span>
-                        </label>
+                        <Checkbox key={cat} label={<>{getCategoryIcon(cat)} {cat}</>} checked={selectedCats.has(cat)}
+                            onChange={() => setExcluded(prev => toggleSet(prev, cat))} />
                     ))}
                 </div>
             </div>
@@ -276,7 +122,7 @@ export function BudgetAnalyticsTab({entries, monthlyMoneyFlows}: {
                             <XAxis dataKey="month" tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
                             <YAxis tickFormatter={v => `${(v / 1000).toFixed(0)}k`} tick={{fontSize: 11, fill: '#888'}}
                                    tickLine={false}/>
-                            <Tooltip content={<CurrencyTip/>}/>
+                            <Tooltip content={<ChartTooltip format={fmt}/>}/>
                             <Legend wrapperStyle={{fontSize: 12}}/>
                             <Bar dataKey="income" name="Income" fill="#10b981" radius={[3, 3, 0, 0]} isAnimationActive={false}/>
                             <Bar dataKey="expense" name="Expense" fill="#ef4444" radius={[3, 3, 0, 0]} isAnimationActive={false}/>
@@ -309,23 +155,22 @@ export function BudgetAnalyticsTab({entries, monthlyMoneyFlows}: {
                     <h3 className={styles.analyticsTitle}>Average Monthly Expenses by Category</h3>
                     <div className={styles.yearBtns}>
                         {[now.getFullYear(), now.getFullYear() - 1].map(y => (
-                            <button key={y}
-                                    className={`${styles.toolBtn} ${pieYear === y ? styles.primary : ''}`}
-                                    onClick={() => setPieYear(y)}>{y}</button>
+                            <Button key={y} size="sm" variant={pieYear === y ? 'primary' : 'secondary'}
+                                aria-pressed={pieYear === y} onClick={() => setPieYear(y)}>{y}</Button>
                         ))}
                     </div>
                 </div>
 
                 {pieData.length > 0 ? (
                     <div className={styles.pieRow}>
-                        <ResponsiveContainer width={340} height={340} minWidth={0}>
+                        <ResponsiveContainer width="100%" maxHeight={340} aspect={1} minWidth={0} style={{maxWidth: 340}}>
                             <PieChart>
                                 <Pie data={pieData} dataKey="value" nameKey="name"
-                                     cx="50%" cy="50%" innerRadius={60} outerRadius={130} paddingAngle={2}
+                                     cx="50%" cy="50%" innerRadius="35%" outerRadius="80%" paddingAngle={2}
                                      isAnimationActive={false}>
                                     {pieData.map((_, i) => <Cell key={i} fill={PIE_PALETTE[i % PIE_PALETTE.length]}/>)}
                                 </Pie>
-                                <Tooltip formatter={(v: any) => fmt(Number(v))}/>
+                                <Tooltip formatter={v => fmt(Number(v))}/>
                             </PieChart>
                         </ResponsiveContainer>
                         <div className={styles.pieLegend}>

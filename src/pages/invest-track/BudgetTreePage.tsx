@@ -1,4 +1,5 @@
-import {useEffect, useState} from 'react'
+import {toggleSet} from '../../utils/toggleSet'
+import {useCallback, useEffect, useState} from 'react'
 import {Button} from '../../components/ui/Button'
 import {budgetDate, type BudgetPeriod} from './hooks/budgetPeriods'
 import {useBudgetPeriods} from './hooks/useBudgetPeriods'
@@ -34,26 +35,15 @@ export function BudgetTreePage() {
         setExpanded(new Set(firstKey ? [firstKey] : []))
     }, [firstKey])
 
-    const toggleMonth = (key: string) =>
-        setExpanded((s) => {
-            const n = new Set(s);
-            n.has(key) ? n.delete(key) : n.add(key);
-            return n
-        })
+    const toggleMonth = (key: string) => setExpanded(current => toggleSet(current, key))
+    const toggleCat = (key: string) => setExpandedCats(current => toggleSet(current, key))
 
-    const toggleCat = (key: string) =>
-        setExpandedCats((s) => {
-            const n = new Set(s);
-            n.has(key) ? n.delete(key) : n.add(key);
-            return n
-        })
-
-    const expandAll = () => {
+    const expandAll = useCallback(() => {
         setExpanded(new Set(months.map((m) => m.key)))
         const cats = new Set<string>()
         months.forEach((m) => m.categories.forEach((c) => cats.add(`${m.key}:${c.name}`)))
         setExpandedCats(cats)
-    }
+    }, [months])
 
     const collapseAll = () => {
         setExpanded(new Set());
@@ -79,15 +69,13 @@ export function BudgetTreePage() {
                     break
             }
         })
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [subscribe, months])
+    }, [subscribe, expandAll])
 
     useEffect(() => {
         send('INVEST_MONTHS', {
             months: months.map((m) => ({key: m.key, label: m.label})),
             expandedKeys: [...expanded],
         })
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [send, months, expanded])
 
     const totalBalance = months.reduce((sum, m) =>
@@ -160,7 +148,6 @@ function MonthNode({month, open, onToggle, expandedCats, onToggleCat, monthKey}:
                         <CategoryNode
                             key={cat.name}
                             cat={cat}
-                            catKey={`${monthKey}:${cat.name}`}
                             open={expandedCats.has(`${monthKey}:${cat.name}`)}
                             onToggle={() => onToggleCat(`${monthKey}:${cat.name}`)}
                         />
@@ -171,8 +158,8 @@ function MonthNode({month, open, onToggle, expandedCats, onToggleCat, monthKey}:
     )
 }
 
-function CategoryNode({cat, catKey: _catKey, open, onToggle}: {
-    cat: BudgetCategoryDto; catKey: string; open: boolean; onToggle: () => void
+function CategoryNode({cat, open, onToggle}: {
+    cat: BudgetCategoryDto; open: boolean; onToggle: () => void
 }) {
     const isIncome = cat.entryType === 'Income'
     return (

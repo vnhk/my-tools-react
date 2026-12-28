@@ -197,3 +197,40 @@ test('Partial receipt saves retain the attachment and resume at the first unconf
   assert.deepEqual(await saveReceipt(entries.slice(first.saved), file), { ok: true, saved: 2 })
   assert.deepEqual(calls, ['Food', 'Travel', 'Travel', 'Other'])
 })
+
+import { summarizeBudget } from '../src/pages/invest-track/budgetAnalytics'
+import { aggregateAllWallets, walletTotals, earningsPoint, applyPeriodAgg } from '../src/pages/invest-track/components/seriesUtils'
+
+test('Category and tag rankings reflect the same inclusive dates and category selection', () => {
+  const item = { entryDate: '2026-03-01', entryType: 'Expense', currency: 'PLN', value: 16, category: 'Food', tags: 'local, local' }
+  const stats = summarizeBudget([
+    item, { ...item, category: 'Other' }, { ...item, entryDate: '2026-02-28' },
+    { ...item, entryDate: '2026-03-31', entryType: 'Income', tags: '__proto__', value: 92 },
+  ], '2026-03-01', '2026-03-31', new Set(['Food']))
+  assert.deepEqual(stats.monthlyData, [{ month: '2026-03', income: 92, expense: 16 }])
+  assert.deepEqual(stats.topExpByTag, [{ name: 'local', total: 16 }])
+  assert.deepEqual(stats.topIncByTag, [{ name: '__proto__', total: 92 }])
+  assert.deepEqual(stats.topExpByCategory, [{ name: 'Food', total: 16 }])
+})
+
+test('Wallet aggregation carries forward balances and only compares complete benchmark values', () => {
+  const base = { date: '2026-01-31', balance: 110, cumDeposit: 100, sp500: 0, nasdaq: 150 }
+  const wallet = { walletId: 'A', walletName: 'First', isInvestment: true, returnRate: 10, series: [base] }
+  const next = { ...base, date: '2026-02-28', balance: 130, nasdaq: null, sp500: 116 }
+  const wallets = [wallet, { ...wallet, walletId: 'B', series: [next] }]
+  const combined = aggregateAllWallets(wallets)
+  assert.equal(combined.series[0].sp500, 0)
+  assert.equal(combined.series[1].sp500, 116)
+  assert.equal(combined.series[1].nasdaq, null)
+  const profit = earningsPoint(combined.series[1])
+  assert.equal(profit.earnings, 40)
+  assert.equal(profit.sp500, -84)
+  assert.equal(profit.nasdaq, null)
+  assert.deepEqual(walletTotals(wallets), { balance: 240, deposits: 200, profit: 40, rate: 20 })
+  assert.equal(walletTotals([]).rate, 0)
+})
+
+test('Quarterly sampling clamps dates to the last day of a shorter month', () => {
+  const data = ['2026-01-31', '2026-04-30', '2026-07-31'].map(date => ({ date, balance: 0, cumDeposit: 0 }))
+  assert.deepEqual(applyPeriodAgg(data, 'Quarterly'), data)
+})

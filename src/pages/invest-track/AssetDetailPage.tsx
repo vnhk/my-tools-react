@@ -160,7 +160,7 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
     }
     try {
       if (id) {
-        await api.update(id, editAssetItem as any);
+        await api.update(id, editAssetItem);
       }
       showSuccess("Saved");
       setAssetDialogOpen(false);

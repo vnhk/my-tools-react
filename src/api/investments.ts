@@ -312,6 +312,11 @@ export interface TimeSeriesPoint {
   date: string;
   balance: number;
   cumDeposit: number;
+  sp500?: number | null;
+  wig20?: number | null;
+  nasdaq?: number | null;
+  dji?: number | null;
+  fixedDeposit3_5?: number | null;
 }
 
 export interface AllocationEntry {

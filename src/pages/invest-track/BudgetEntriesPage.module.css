@@ -133,11 +133,6 @@
   overflow-y: auto; padding: 16px; gap: 16px;
 }
 .analyticsControls { composes: wrap from "../../styles/layout.module.css"; gap: 16px; align-items: flex-end }
-.controlGroup { composes: stack from "../../styles/layout.module.css"; gap: 4px }
-.controlLabel {
-  composes: label from "../../styles/layout.module.css";
-  font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
-}
 .catFilterWrap {
   background: var(--glass-bg, rgba(255,255,255,0.03)); border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 10px;
@@ -145,26 +140,12 @@
 }
 .catFilterBtns { display: flex; gap: 6px; margin-bottom: 10px }
 .catCheckboxes { composes: wrap from "../../styles/layout.module.css"; gap: 8px }
-.catCheck {
-  composes: row from "../../styles/layout.module.css";
-  gap: 5px;
-  font-size: 12px; color: var(--color-text-primary); cursor: pointer;
-  padding: 3px 8px;
-  border-radius: 5px; border: 1px solid var(--glass-border, rgba(255,255,255,0.08)); background: transparent;
-  transition: background 0.1s;
-}
-.catCheck:hover { background: rgba(255,255,255,0.04) }
 .analyticsCard {
   background: var(--glass-bg, rgba(255,255,255,0.03)); border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
   padding: 16px;
 }
 .analyticsTitle { font-size: 13px; font-weight: 600; color: var(--color-text-secondary); margin: 0 0 12px }
-.tooltip {
-  background: rgba(20,20,30,0.95); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 12px;
-}
 .noData { color: var(--color-text-secondary); font-size: 13px; padding: 24px 0 }
 
 /* ── Ranking ── */

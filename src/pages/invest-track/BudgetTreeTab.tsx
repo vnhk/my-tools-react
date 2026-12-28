@@ -6,7 +6,9 @@ import {validateFields} from "../../api/entityConfig.ts";
 import styles from "./BudgetEntriesPage.module.css";
 import {DynamicFormDialog} from '../../components/ui/DynamicFormDialog.tsx'
 import {DynamicForm} from '../../components/ui/DynamicForm'
-import {fmt, getCategoryIcon, toPln} from "./BudgetEntriesPage.tsx";
+import {getCategoryIcon} from './components/categoryIcon'
+import {fmt, toPln} from './budgetAnalytics'
+import {toggleSet} from '../../utils/toggleSet'
 import {ScanReceipt} from "./ScanReceipt";
 import {BudgetEntryAttachments} from "./components/BudgetEntryAttachments";
 import type React from "react";
@@ -147,12 +149,6 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
     useEffect(() => {
         if (firstKey) setExpandedMonths(previous => previous.size ? previous : new Set([firstKey]))
     }, [firstKey])
-
-    const toggle = <T, >(set: Set<T>, k: T): Set<T> => {
-        const s = new Set(set);
-        s.has(k) ? s.delete(k) : s.add(k);
-        return s
-    }
 
     const expandAll = () => {
         setExpandedMonths(new Set(tree.map(m => m.key)))
@@ -383,7 +379,7 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
                     return (
                         <div key={month.key}>
                             <div className={`${styles.treeRow} ${styles.monthRow}`}
-                                 onClick={() => setExpandedMonths(toggle(expandedMonths, month.key))}>
+                                 onClick={() => setExpandedMonths(toggleSet(expandedMonths, month.key))}>
                 <span className={styles.colName}>
                   <span className={styles.chevron}>{mExp ? '▼' : '▶'}</span>
                     {month.label}
@@ -410,7 +406,7 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
                                 return (
                                     <div key={ck}>
                                         <div className={`${styles.treeRow} ${styles.catRow}`}
-                                             onClick={() => setExpandedCats(toggle(expandedCats, ck))}>
+                                             onClick={() => setExpandedCats(toggleSet(expandedCats, ck))}>
                       <span className={styles.colName}>
                         <span className={styles.catIndent}/>
                         <span className={styles.chevron}>{cExp ? '▼' : '▶'}</span>
@@ -436,7 +432,7 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
                                         {cExp && cat.items.map(item => (
                                             <div key={item.id}
                                                  className={`${styles.treeRow} ${styles.itemRow} ${selectedIds.has(item.id) ? styles.itemSelected : ''}`}
-                                                 onClick={() => setSelectedIds(toggle(selectedIds, item.id))}>
+                                                 onClick={() => setSelectedIds(toggleSet(selectedIds, item.id))}>
                         <span className={styles.colName}>
                           <span className={styles.itemIndent}/>
                             {item.name}
@@ -455,7 +451,7 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
                                                 </span>
                                                 <span className={styles.colCheck}>
                           <input type="checkbox" checked={selectedIds.has(item.id)}
-                                 onChange={() => setSelectedIds(toggle(selectedIds, item.id))}
+                                 onChange={() => setSelectedIds(toggleSet(selectedIds, item.id))}
                                  onClick={e => e.stopPropagation()}/>
                         </span>
                                             </div>

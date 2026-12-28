@@ -50,14 +50,9 @@
   background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
   border-radius: 6px; color: var(--color-text-primary); font-size: 12px; cursor: pointer;
 }
-.walletFilterDate {
-  padding: 4px 8px;
-  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px; color: var(--color-text-primary); font-size: 12px; color-scheme: dark;
-}
 
 /* ── Filter bar ── */
-.filterRow { display: flex; gap: 6px; padding: 12px 16px }
+.filterRow { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px }
 .filterBtn {
   composes: secondaryText from "../../styles/layout.module.css";
   padding: 4px 12px;
@@ -112,21 +107,9 @@
 
 /* ── Inner tabs ── */
 .innerTabRow {
-  display: flex; gap: 4px; padding: 12px 16px 0;
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 12px 16px;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
-}
-.innerTabBtn {
-  composes: secondaryText from "../../styles/layout.module.css";
-  padding: 6px 16px;
-  border-radius: 6px 6px 0 0; border: 1px solid transparent; border-bottom: none; background: transparent;
-  font-weight: 600; cursor: pointer; transition: all 0.15s;
-  margin-bottom: -1px;
-}
-.innerTabBtn:hover { color: var(--color-text-primary) }
-.innerTabActive {
-  background: var(--glass-bg, rgba(255,255,255,0.06)); border-color: var(--glass-border, rgba(255,255,255,0.12));
-  color: var(--color-text-primary) !important;
 }
 
 /* ── Tab content wrapper (scrollable area) ── */
@@ -231,7 +214,6 @@
   .walletGrid { grid-template-columns: 1fr }
   .strategyGrid { grid-template-columns: 1fr }
   .fireMetricRow { grid-template-columns: repeat(2, 1fr) }
-  .innerTabRow { flex-wrap: wrap }
   .stagesHeader { display: none }
   .stageRow { grid-template-columns: 1fr 44px 110px 1fr }
   .stageName { display: none }
@@ -245,6 +227,19 @@
   background: var(--glass-bg, rgba(255,255,255,0.01));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.06));
 }
-.checkboxLabel { composes: label clickable row from "../../styles/layout.module.css"; gap: 6px }
-.checkboxLabel input[type="checkbox"] { accent-color: var(--color-primary, #6366f1); cursor: pointer }
-.checkboxLabel:hover { color: var(--color-text-primary) }
+
+@media (max-width: 640px) {
+  .page { height: auto; overflow: visible }
+  .page .tabContent { flex: none; overflow: visible }
+  .innerTabRow, .filterRow, .walletSelectionRow, .walletFilterRow { padding: var(--space-sm) }
+  .innerTabRow button, .filterRow button { padding: 8px; min-height: 36px }
+  .filterRow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px }
+  .filterRow button { padding-inline: 0 }
+  .walletSelectionRow { gap: var(--space-sm) }
+  .kpiSection { padding: 8px 0 }
+  .page .kpiRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)) }
+  .kpiCard { padding: 10px; min-width: 0; max-width: none; overflow-wrap: anywhere }
+  .kpiValue { font-size: 1rem }
+  .chartGrid, .walletGrid, .strategyGrid { padding-inline: 0; grid-template-columns: minmax(0, 1fr) }
+  .stageRow { grid-template-columns: 1fr 1fr }
+}
