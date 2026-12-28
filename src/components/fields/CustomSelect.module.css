@@ -2,7 +2,8 @@
 
 /* ── Trigger ── */
 .trigger {
-    composes: outlined bodyText clickable between from "../../styles/layout.module.css";
+    composes: outlined between from "../../styles/layout.module.css";
+    font-size: var(--font-size-sm); color: var(--color-text-primary); cursor: pointer; user-select: none;
     gap: 8px;
     background: var(--control-surface, rgba(255, 255, 255, 0.05));
     font-family: var(--font-sans);
@@ -61,7 +62,8 @@
 
 /* ── Options ── */
 .option {
-    composes: ellipsis row muted from "../../styles/layout.module.css";
+    composes: ellipsis row from "../../styles/layout.module.css";
+    font-size: var(--font-size-sm); color: var(--color-text-secondary);
     gap: 8px;
     padding: 8px 12px;
     border-radius: var(--radius-xs);

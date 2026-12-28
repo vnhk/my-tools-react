@@ -12,23 +12,6 @@
 }
 .filterGroup { composes: stack from "../../styles/layout.module.css"; gap: var(--space-xs) }
 .label { composes: muted from "../../styles/layout.module.css"; font-weight: 500 }
-.textInput,
-.dateInput,
-.numberInput {
-  background: var(--input-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm);
-  color: var(--color-text-primary); font-size: var(--font-size-sm); outline: none;
-  padding: 6px 10px; width: 100%; box-sizing: border-box;
-}
-.textInput:focus,
-.dateInput:focus,
-.numberInput:focus {
-  border-color: var(--color-primary);
-}
 .checkboxRow { composes: wrap from "../../styles/layout.module.css"; gap: var(--space-sm) }
-.checkboxLabel { composes: bodyText row from "../../styles/layout.module.css"; gap: var(--space-xs); cursor: pointer }
-.rangeRow { composes: row from "../../styles/layout.module.css"; gap: var(--space-sm) }
-.rangeRow .dateInput,
-.rangeRow .numberInput {
-  flex: 1;
-}
-.rangeSep { composes: muted from "../../styles/layout.module.css" }
+.rangeRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr)); gap: var(--space-sm) }
+.rangeRow > div, .rangeRow input { min-width: 0 }

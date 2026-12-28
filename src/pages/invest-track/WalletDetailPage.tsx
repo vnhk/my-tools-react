@@ -1,3 +1,4 @@
+import { validateFields } from '../../api/entityConfig'
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { SnapshotHistory } from './components/SnapshotHistory'
@@ -12,7 +13,7 @@ import { useNotification } from "../../components/ui/Notification";
 import { walletsApi, Wallet, WalletSnapshot, AutoSnapshotValidation, WalletAutoSnapshotPreview } from "../../api/investments";
 import type { Column } from "../../components/table/DataTable";
 import styles from "./WalletDetailPage.module.css";
-import { DynamicForm, validateFields } from "../../components/ui/DynamicForm";
+import { DynamicForm } from "../../components/ui/DynamicForm";
 import { Button } from "../../components/ui/Button";
 import { ExpressionNumberField } from "./components/ExpressionNumberField";
 import { AutoSnapshotRulesEditor, autoSnapshotRulesFingerprint, toAutoSnapshotRules } from "./components/AutoSnapshotRulesEditor";

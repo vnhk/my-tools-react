@@ -1,3 +1,4 @@
+import { validateFields } from '../../api/entityConfig'
 import { Button } from '../../components/ui/Button'
 import {useRef, useState} from 'react'
 import {DataTable} from '../../components/table/DataTable'
@@ -12,7 +13,7 @@ import {useNotification} from '../../components/ui/Notification'
 import {type IngredientDto, ingredientsApi} from '../../api/cookBook'
 import { usePagedRows } from '../../hooks/usePagedRows'
 import styles from './IngredientsPage.module.css'
-import {DynamicForm, validateFields} from '../../components/ui/DynamicForm'
+import {DynamicForm} from '../../components/ui/DynamicForm'
 import {buildColumnsFromConfig} from "../../components/table/configColumns.tsx";
 
 export function IngredientsPage() {

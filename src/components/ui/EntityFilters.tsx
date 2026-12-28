@@ -1,5 +1,8 @@
 import { type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { getFilterableFields } from '../../api/entityConfig'
+import { Checkbox } from '../fields/Checkbox'
+import { TextField } from '../fields/TextField'
+import { useEntityConfig } from '../../hooks/useEntityConfig'
+import { fieldChoices } from '../../api/entityConfig'
 import type { FilterValues } from '../../hooks/useEntityFilters'
 import styles from './EntityFilters.module.css'
 import { FaFilter, FaTimes } from 'react-icons/fa'
@@ -11,22 +14,16 @@ interface EntityFiltersProps {
     onFiltersChange: (key: string, value: string | string[] | undefined) => void
     onClear: () => void
     dynamicOptions?: Record<string, string[]>
-    extraFilters?: Record<string, { label: string; strValues?: string[] }>
-    extraFilterValues?: FilterValues
-    onExtraFilterChange?: (key: string, value: string | string[] | undefined) => void
 }
 
 export function EntityFilters({
-                                  entityName,
-                                  filters,
-                                  onFiltersChange,
-                                  onClear,
-                                  dynamicOptions,
-                              }: EntityFiltersProps) {
+    entityName, filters, onFiltersChange, onClear, dynamicOptions,
+}: EntityFiltersProps) {
     const [open, setOpen] = useState(false)
     const [panelLeftOffset, setPanelLeftOffset] = useState<number>()
     const [draftFilters, setDraftFilters] = useState<FilterValues>(filters)
-    const fields = getFilterableFields(entityName)
+    const {config} = useEntityConfig(entityName)
+    const fields = Object.values(config ?? {}).filter(field => field.filterable)
     const rootRef = useRef<HTMLDivElement>(null)
     const panelRef = useRef<HTMLDivElement>(null)
 
@@ -64,50 +61,44 @@ export function EntityFilters({
 
     useEffect(() => { setDraftFilters(filters) }, [filters])
 
-    const updateDraftFilter = (key: string, value: string | string[] | undefined) => {
+    const update = (key: string, value: FilterValues[string], immediate = false) => {
         setDraftFilters(prev => ({ ...prev, [key]: value }))
+        if (immediate && value !== filters[key]) onFiltersChange(key, value)
     }
 
-    const commitFilters = () => {
-        Object.entries(draftFilters).forEach(([key, value]) => {
-            if (JSON.stringify(filters[key]) !== JSON.stringify(value)) {
-                onFiltersChange(key, value)
-            }
-        })
-    }
+    const commitText = useCallback(() => {
+        for (const [key, value] of Object.entries(draftFilters)) {
+            const field = config?.[key]
+            if (key !== 'filter' && (!field || fieldChoices(field) || (field.dataType && field.dataType !== 'TEXT'))) continue
+            if (value !== filters[key]) onFiltersChange(key, value)
+        }
+    }, [config, draftFilters, filters, onFiltersChange])
 
     useEffect(() => {
-        const timer = setTimeout(() => {
-            const textFields = fields.filter(f => !f.strValues?.length && !f.intValues?.length && !f.dynamicStrValues && (f.dataType === 'TEXT' || !f.dataType || f.dataType === ''))
-            const numberFields = fields.filter(f => f.dataType === 'NUMBER' && !f.strValues?.length && !f.intValues?.length)
-            const debouncedKeys = new Set([...textFields.map(f => f.field), ...numberFields.map(f => f.field)])
-            Object.entries(draftFilters).forEach(([key, value]) => {
-                if (debouncedKeys.has(key) && JSON.stringify(filters[key]) !== JSON.stringify(value)) {
-                    onFiltersChange(key, value)
-                }
-            })
-        }, 3000)
+        const timer = setTimeout(commitText, 3000)
         return () => clearTimeout(timer)
-    }, [draftFilters])
+    }, [commitText])
 
     const inputEvents = {
-        onBlur: commitFilters,
-        onKeyDown: (e: KeyboardEvent<HTMLInputElement>) => {
-            if (e.key === 'Enter') commitFilters()
-        }
+        onBlur: commitText,
+        onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) commitText()
+        },
     }
 
     const hasActiveFilters = Object.keys(filters).length > 0
-    if (fields.length === 0) return null
+    if (!fields.length) return null
 
-    const textFields = fields.filter(
-        f => !f.strValues?.length && !f.intValues?.length && !f.dynamicStrValues && (f.dataType === 'TEXT' || !f.dataType || f.dataType === '')
-    )
-    const selectFields = fields.filter(
-        f => (f.strValues && f.strValues.length > 0) || (f.intValues && f.intValues.length > 0) || f.dynamicStrValues || (f.dynamicStrValuesList && f.dynamicStrValuesList.length > 0)
-    )
-    const dateFields = fields.filter(f => f.dataType === 'DATE' || f.dataType === 'DATETIME')
-    const numberFields = fields.filter(f => f.dataType === 'NUMBER' && !f.strValues?.length && !f.intValues?.length)
+    const choices = fields.map(field => ({...field, options: fieldChoices(field, dynamicOptions?.[field.field])}))
+    const text = choices.filter(f => !f.options && (!f.dataType || f.dataType === 'TEXT'))
+    const ranges = choices.filter(f => !f.options && ['DATE', 'DATETIME', 'NUMBER'].includes(f.dataType))
+    const search = {field: 'filter', displayName: 'Search all fields'}
+
+    function textFilter({field, displayName}: typeof search) {
+        return <TextField key={field} label={displayName} value={draftFilters[field] ?? ''}
+            placeholder={field === 'filter' ? 'Type to search...' : undefined}
+            onChange={event => update(field, event.target.value || undefined)} {...inputEvents} />
+    }
 
     return (
         <div className={styles.root} ref={rootRef}>
@@ -135,132 +126,45 @@ export function EntityFilters({
                     className={styles.panel}
                     style={panelLeftOffset === undefined ? undefined : {left: panelLeftOffset}}
                 >
-                    <div className={styles.filterGroup}>
-                        <label className={styles.label}>Search all fields</label>
-                        <input
-                            className={styles.textInput}
-                            type="text"
-                            placeholder="Type to search..."
-                            value={(draftFilters['filter'] as string) ?? ''}
-                            onChange={(e) => updateDraftFilter('filter', e.target.value || undefined)}
-                            {...inputEvents}
-                        />
-                    </div>
-
-                    {selectFields.map((f) => {
-                        let options: string[]
-                        if (f.strValues?.length) options = f.strValues
-                        else if (f.intValues?.length) options = (f.intValues ?? []).map(String)
-                        else options = dynamicOptions?.[f.field] ?? f.dynamicStrValuesList ?? []
-                        const selected = (draftFilters[f.field] as string[]) ?? []
+                    {textFilter(search)}
+                    {choices.map(({field, displayName, options}) => {
+                        if (!options) return null
+                        const selected = draftFilters[field] ?? []
+                        const values = Array.isArray(selected) ? selected : [selected]
                         return (
-                            <div key={f.field} className={styles.filterGroup}>
-                                <label className={styles.label}>{f.displayName}</label>
+                            <div key={field} className={styles.filterGroup} role="group" aria-label={displayName}>
+                                <span className={styles.label}>{displayName}</span>
                                 <div className={styles.checkboxRow}>
-                                    {options.map((opt) => {
-                                        const checked = selected.includes(opt)
-                                        return (
-                                            <label key={opt} className={styles.checkboxLabel}>
-                                                <input
-                                                    type="checkbox"
-                                                    checked={checked}
-                                                    onChange={() => {
-                                                        const next = checked ? selected.filter((v) => v !== opt) : [...selected, opt]
-                                                        updateDraftFilter(f.field, next.length ? next : undefined)
-                                                        // checkbox commits immediately
-                                                        const nextFilters = { ...filters, [f.field]: next.length ? next : undefined }
-                                                        Object.entries(nextFilters).forEach(([k, v]) => {
-                                                            if (JSON.stringify(filters[k]) !== JSON.stringify(v)) onFiltersChange(k, v)
-                                                        })
-                                                    }}
-                                                />
-                                                {opt}
-                                            </label>
-                                        )
+                                    {options.map(option => {
+                                        const checked = values.includes(option)
+                                        return <Checkbox key={option} checked={checked} label={option} onChange={() => {
+                                            const next = checked ? values.filter(v => v !== option) : [...values, option]
+                                            update(field, next.length ? next : undefined, true)
+                                        }} />
                                     })}
                                 </div>
                             </div>
                         )
                     })}
-
-                    {textFields.map((f) => (
-                        <div key={f.field} className={styles.filterGroup}>
-                            <label className={styles.label}>{f.displayName}</label>
-                            <input
-                                className={styles.textInput}
-                                type="text"
-                                aria-label={f.displayName}
-                                value={(draftFilters[f.field] as string) ?? ''}
-                                onChange={(e) => updateDraftFilter(f.field, e.target.value || undefined)}
-                                {...inputEvents}
-                            />
-                        </div>
-                    ))}
-
-                    {dateFields.map((f) => (
-                        <div key={f.field} className={styles.filterGroup}>
-                            <label className={styles.label}>{f.displayName}</label>
-                            <div className={styles.rangeRow}>
-                                <input
-                                    className={styles.dateInput}
-                                    type={f.dataType === 'DATETIME' ? 'datetime-local' : 'date'}
-                                    value={(draftFilters[`${f.field}_from`] as string) ?? ''}
-                                    onChange={(e) => {
-                                        updateDraftFilter(`${f.field}_from`, e.target.value || undefined)
-                                        // dates commit immediately
-                                        const val = e.target.value || undefined
-                                        if (JSON.stringify(filters[`${f.field}_from`]) !== JSON.stringify(val)) onFiltersChange(`${f.field}_from`, val)
-                                    }}
-                                    {...inputEvents}
-                                />
-                                <span className={styles.rangeSep}>–</span>
-                                <input
-                                    className={styles.dateInput}
-                                    type={f.dataType === 'DATETIME' ? 'datetime-local' : 'date'}
-                                    value={(draftFilters[`${f.field}_to`] as string) ?? ''}
-                                    onChange={(e) => {
-                                        updateDraftFilter(`${f.field}_to`, e.target.value || undefined)
-                                        const val = e.target.value || undefined
-                                        if (JSON.stringify(filters[`${f.field}_to`]) !== JSON.stringify(val)) onFiltersChange(`${f.field}_to`, val)
-                                    }}
-                                    {...inputEvents}
-                                />
+                    {text.map(textFilter)}
+                    {ranges.map(({field, displayName, dataType}) => {
+                        const numeric = dataType === 'NUMBER'
+                        const type = numeric ? 'number' : dataType === 'DATETIME' ? 'datetime-local' : 'date'
+                        return (
+                            <div key={field} className={styles.filterGroup}>
+                                <span className={styles.label}>{displayName}</span>
+                                <div className={styles.rangeRow}>
+                                    {['from', 'to'].map(bound => {
+                                        const key = field + '_' + bound
+                                        const hint = bound === 'from' ? 'Min' : 'Max'
+                                        return <TextField key={key} type={type} aria-label={displayName + ' ' + bound}
+                                            placeholder={numeric ? hint : undefined} value={draftFilters[key] ?? ''}
+                                            onChange={event => update(key, event.target.value || undefined, true)} />
+                                    })}
+                                </div>
                             </div>
-                        </div>
-                    ))}
-
-                    {numberFields.map((f) => (
-                        <div key={f.field} className={styles.filterGroup}>
-                            <label className={styles.label}>{f.displayName}</label>
-                            <div className={styles.rangeRow}>
-                                <input
-                                    className={styles.numberInput}
-                                    type="number"
-                                    placeholder="Min"
-                                    value={(draftFilters[`${f.field}_from`] as string) ?? ''}
-                                    onChange={(e) => {
-                                        updateDraftFilter(`${f.field}_from`, e.target.value || undefined)
-                                        const val = e.target.value || undefined
-                                        if (JSON.stringify(filters[`${f.field}_from`]) !== JSON.stringify(val)) onFiltersChange(`${f.field}_from`, val)
-                                    }}
-                                    {...inputEvents}
-                                />
-                                <span className={styles.rangeSep}>–</span>
-                                <input
-                                    className={styles.numberInput}
-                                    type="number"
-                                    placeholder="Max"
-                                    value={(draftFilters[`${f.field}_to`] as string) ?? ''}
-                                    onChange={(e) => {
-                                        updateDraftFilter(`${f.field}_to`, e.target.value || undefined)
-                                        const val = e.target.value || undefined
-                                        if (JSON.stringify(filters[`${f.field}_to`]) !== JSON.stringify(val)) onFiltersChange(`${f.field}_to`, val)
-                                    }}
-                                    {...inputEvents}
-                                />
-                            </div>
-                        </div>
-                    ))}
+                        )
+                    })}
                 </div>
             )}
         </div>

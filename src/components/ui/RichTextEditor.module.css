@@ -1,11 +1,8 @@
 .wrapper { composes: stack from "../../styles/layout.module.css"; gap: 8px; width: 100% }
-.toggleBtn {
-  align-self: flex-start; padding: 4px 12px;
-  background: var(--color-bg-elevated, #0c0e1a); border: 1px solid var(--color-border, #333); border-radius: 4px;
-  color: var(--color-text-secondary, #ccc); font-size: var(--font-size-sm, 13px); cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-.toggleBtn:hover { background: var(--color-surface-hover, #2a2a3e); color: var(--color-text-primary, #fff) }
+.toggleBtn { align-self: flex-start }
+.editor { composes: stack from "../../styles/layout.module.css"; overflow: hidden; border-radius: var(--radius-sm) }
+.editor > :global(.ql-container) { flex: 1; min-height: 0 }
+.editor > :global(.ql-toolbar) { flex-shrink: 0 }
 
 /* Quill surfaces and controls follow the selected application theme. */
 :global(.ql-toolbar.ql-snow) {

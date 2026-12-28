@@ -21,6 +21,15 @@ export interface FieldConfig {
     dynamicStrValuesList: string[] | null
 }
 
+type ChoiceField = Pick<FieldConfig, 'strValues' | 'intValues' | 'dynamicStrValues' | 'dynamicStrValuesList'>
+
+// An empty dynamic list is still a choice field. An unselected integer is distinct from zero.
+export function fieldChoices(field: ChoiceField, options?: string[]): string[] | undefined {
+    if (field.strValues?.length) return field.strValues
+    if (field.intValues?.length) return field.intValues.map(String)
+    if (field.dynamicStrValues || field.dynamicStrValuesList?.length) return options ?? field.dynamicStrValuesList ?? []
+}
+
 export type EntityConfig = Record<string, FieldConfig>
 export type AllEntityConfigs = Record<string, EntityConfig>
 
@@ -33,8 +42,9 @@ export async function getEntityConfigs(): Promise<AllEntityConfigs> {
     if (pending) return pending
     pending = client.get<AllEntityConfigs>('/config').then((res) => {
         cache = res.data
-        pending = null
         return cache
+    }).finally(() => {
+        pending = null
     })
     return pending
 }
@@ -59,12 +69,6 @@ export function getEditFormFields(entityName: string): FieldConfig[] {
     const config = cache?.[entityName]
     if (!config) return []
     return Object.values(config).filter((f) => f.inEditForm)
-}
-
-export function getFilterableFields(entityName: string): FieldConfig[] {
-    const config = cache?.[entityName]
-    if (!config) return []
-    return Object.values(config).filter((f) => f.filterable)
 }
 
 export function validateFields(

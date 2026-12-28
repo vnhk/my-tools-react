@@ -135,3 +135,29 @@ test('TV search includes the folder, while both viewers respect category and typ
   assert.equal(matchesProduction(film, 'moon', any, new Set(['Comedy'])), false)
   assert.equal(matchesProduction(film, 'moon', any, new Set(['Adventure'])), true)
 })
+
+import { fieldChoices, getEntityConfigs } from '../src/api/entityConfig'
+import { DynamicForm } from '../src/components/ui/DynamicForm'
+
+test('Forms and filters prioritize static values and respect empty dynamic results', () => {
+  const dynamic = { strValues: null, intValues: null, dynamicStrValues: true, dynamicStrValuesList: ['config'] }
+  assert.deepEqual(fieldChoices(dynamic), ['config'])
+  assert.deepEqual(fieldChoices(dynamic, []), [])
+  assert.deepEqual(fieldChoices({ ...dynamic, intValues: [0, 1] }, ['other']), ['0', '1'])
+  assert.deepEqual(fieldChoices({ ...dynamic, strValues: ['active'] }, ['other']), ['active'])
+  assert.equal(fieldChoices({ ...dynamic, dynamicStrValues: false, dynamicStrValuesList: [] }), undefined)
+})
+
+test('Config requests deduplicate, retry on failure and distinguish an empty selection from zero', async t => {
+  const rank = {field: 'rank', displayName: 'Rank', dataType: 'NUMBER', intValues: [0, 1], inSaveForm: true}
+  const get = t.mock.method(client, 'get', async () => ({data: {Test: {rank}}}))
+  get.mock.mockImplementationOnce(async () => { throw new Error('Offline') })
+  await assert.rejects(getEntityConfigs(), /Offline/)
+  await Promise.all([getEntityConfigs(), getEntityConfigs()])
+  assert.equal(get.mock.calls.length, 2)
+  const render = (value: number | null) => renderToStaticMarkup(createElement(DynamicForm, {
+    entityName: 'Test', mode: 'save', values: { rank: value }, onChange: () => {},
+  }))
+  assert.match(render(null), /— Select —/)
+  assert.match(render(0), />0<\/span>/)
+})

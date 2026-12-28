@@ -20,29 +20,21 @@ interface CustomSelectProps {
 }
 
 export function CustomSelect({
-                                 options,
-                                 value,
-                                 onChange,
-                                 placeholder = '— Select —',
-                                 disabled = false,
-                                 size,
-                                 className = '',
-                                 id,
-                                 placement = 'bottom',
-                                 autoOpen = false,
-                             }: CustomSelectProps) {
+    options, value, onChange, placeholder = '— Select —', disabled = false, size,
+    className = '', id, placement = 'bottom', autoOpen = false,
+}: CustomSelectProps) {
     const [open, setOpen] = useState(autoOpen)
     const [focusedIndex, setFocusedIndex] = useState<number>(-1)
     const wrapperRef = useRef<HTMLDivElement>(null)
     const listRef = useRef<HTMLDivElement>(null)
 
-    const selectedOption = options.find((o) => o.value === value)
+    const selectedIndex = options.findIndex(option => option.value === value)
+    const selectedOption = options[selectedIndex]
 
     useEffect(() => {
         if (!open) return
-        const idx = options.findIndex((o) => o.value === value)
-        setFocusedIndex(idx >= 0 ? idx : 0)
-    }, [open])
+        setFocusedIndex(Math.max(0, selectedIndex))
+    }, [open, selectedIndex])
 
     useEffect(() => {
         if (!open) return
@@ -65,6 +57,9 @@ export function CustomSelect({
             return
         }
         if (e.key === 'Escape') {
+            e.stopPropagation()
+            setOpen(false)
+        } else if (e.key === 'Tab') {
             setOpen(false)
         } else if (e.key === 'ArrowDown') {
             e.preventDefault()

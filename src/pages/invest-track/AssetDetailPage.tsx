@@ -1,3 +1,4 @@
+import { validateFields } from '../../api/entityConfig'
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { SnapshotHistory } from './components/SnapshotHistory'
@@ -19,7 +20,7 @@ import {
   type RealEstate,
 } from "../../api/investments";
 import styles from "./WalletDetailPage.module.css";
-import { DynamicForm, validateFields } from "../../components/ui/DynamicForm";
+import { DynamicForm } from "../../components/ui/DynamicForm";
 import { Button } from "../../components/ui/Button";
 import { ExpressionNumberField } from "./components/ExpressionNumberField";
 import { evaluateSnapshotExpression } from "./snapshotExpressions";
