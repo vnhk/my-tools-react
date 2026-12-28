@@ -1,19 +1,14 @@
 .overlay {
-  position: fixed;
-  inset: 0;
+  composes: stack overlay from "../../styles/layout.module.css";
   background: rgba(0, 0, 0, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   z-index: 9999;
-  display: flex;
-  flex-direction: column;
   user-select: none;
 }
 
 .topBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   padding: 0.75rem 1.5rem;
   background: rgba(0, 0, 0, 0.4);
   color: #fff;
@@ -27,12 +22,12 @@
 }
 
 .actions {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 0.5rem;
 }
 
 .toolBtn {
+  composes: center from "../../styles/layout.module.css";
   background: transparent;
   border: none;
   color: #fff;
@@ -40,9 +35,6 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
   font-size: 16px;
   transition: all var(--transition);
@@ -63,15 +55,14 @@
 }
 
 .stage {
+  composes: center from "../../styles/layout.module.css";
   flex: 1;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
 }
 
 .navBtn {
+  composes: center from "../../styles/layout.module.css";
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -81,9 +72,6 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
   font-size: 20px;
   z-index: 5;
@@ -104,11 +92,9 @@
 }
 
 .mediaWrapper {
+  composes: center from "../../styles/layout.module.css";
   max-width: 90vw;
   max-height: 85vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   transition: transform 0.2s ease-out;
 }
 
@@ -130,6 +116,7 @@
 
 /* Info Drawer */
 .infoDrawer {
+  composes: stack from "../../styles/layout.module.css";
   position: absolute;
   top: 60px;
   right: 0;
@@ -141,8 +128,6 @@
   overflow-y: auto;
   z-index: 20;
   color: var(--color-text-primary);
-  display: flex;
-  flex-direction: column;
   gap: 1.25rem;
   box-shadow: -8px 0 24px rgba(0, 0, 0, 0.5);
 }
@@ -156,8 +141,7 @@
 }
 
 .infoSection {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 0.35rem;
 }
 
@@ -170,21 +154,18 @@
 }
 
 .infoValue {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
+  composes: muted from "../../styles/layout.module.css";
   word-break: break-all;
 }
 
 .tagsContainer {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 0.4rem;
   margin-top: 0.25rem;
 }
 
 .tagPill {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 0.3rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -195,14 +176,12 @@
 }
 
 .removeTagBtn {
+  composes: center from "../../styles/layout.module.css";
   background: transparent;
   border: none;
   color: var(--color-text-tertiary);
   cursor: pointer;
   padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .removeTagBtn:hover {

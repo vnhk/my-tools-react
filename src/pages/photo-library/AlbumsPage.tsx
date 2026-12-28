@@ -1,3 +1,6 @@
+import { Button } from '../../components/ui/Button'
+import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
+import { TextField } from '../../components/fields/TextField'
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FaFolder, FaPlus, FaImages, FaTrash } from 'react-icons/fa'
@@ -26,8 +29,7 @@ export function AlbumsPage() {
     loadAlbums()
   }, [])
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleCreate = async () => {
     if (!name.trim()) return
 
     const tags = tagsInput
@@ -68,10 +70,10 @@ export function AlbumsPage() {
     <div className={styles.container}>
       <div className={styles.topRow}>
         <h2 className={styles.title}>Albums ({albums.length})</h2>
-        <button className={styles.createBtn} onClick={() => setShowCreateModal(true)}>
+        <Button variant="primary" onClick={() => setShowCreateModal(true)}>
           <FaPlus />
           <span>New Album</span>
-        </button>
+        </Button>
       </div>
 
       <div className={styles.grid}>
@@ -106,13 +108,13 @@ export function AlbumsPage() {
                     </div>
                   )}
 
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={(e) => handleDeleteAlbum(album.id, album.name, e)}
                     style={{ background: 'transparent', border: 'none', color: 'var(--color-text-tertiary)', cursor: 'pointer' }}
                     title="Delete album"
                   >
                     <FaTrash size={12} />
-                  </button>
+                  </Button>
                 </div>
               </div>
             </Link>
@@ -120,61 +122,19 @@ export function AlbumsPage() {
         })}
       </div>
 
-      {/* Create Modal */}
-      {showCreateModal && (
-        <div className={styles.modalBackdrop} onClick={() => setShowCreateModal(false)}>
-          <form className={styles.modalContent} onClick={(e) => e.stopPropagation()} onSubmit={handleCreate}>
-            <h3 className={styles.modalTitle}>Create Album</h3>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Album Name *</label>
-              <input
-                type="text"
-                required
-                className={styles.input}
-                placeholder="e.g. Nasz Ślub, Wakacje Grecja 2024"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoFocus
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Description</label>
-              <input
-                type="text"
-                className={styles.input}
-                placeholder="Optional album description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Auto-Matching Tags (comma-separated)</label>
-              <input
-                type="text"
-                className={styles.input}
-                placeholder="e.g. ślub, wesele, grecja"
-                value={tagsInput}
-                onChange={(e) => setTagsInput(e.target.value)}
-              />
-              <span style={{ fontSize: '11px', color: 'var(--color-text-tertiary)' }}>
-                Photos with any of these tags will automatically appear in this album!
-              </span>
-            </div>
-
-            <div className={styles.modalActions}>
-              <button type="button" className={styles.cancelBtn} onClick={() => setShowCreateModal(false)}>
-                Cancel
-              </button>
-              <button type="submit" className={styles.saveBtn}>
-                Create Album
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <DynamicFormDialog open={showCreateModal} title="Create Album" onClose={() => setShowCreateModal(false)}
+        confirmLabel="Create Album" onConfirm={handleCreate}>
+        <form className={styles.form} onSubmit={event => { event.preventDefault(); void handleCreate() }}>
+          <TextField label="Album Name *" required autoFocus placeholder="e.g. Summer vacation"
+            value={name} onChange={event => setName(event.target.value)} />
+          <TextField label="Description" placeholder="Optional album description"
+            value={description} onChange={event => setDescription(event.target.value)} />
+          <TextField label="Auto-Matching Tags (comma-separated)" placeholder="e.g. summer, beach, travel"
+            value={tagsInput} onChange={event => setTagsInput(event.target.value)} />
+          <small>Photos with any of these tags will automatically appear in this album.</small>
+          <Button type="submit" style={{ display: 'none' }}>Save album</Button>
+        </form>
+      </DynamicFormDialog>
     </div>
   )
 }

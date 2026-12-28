@@ -1,3 +1,4 @@
+import layout from '../../styles/layout.module.css'
 import { useState, useEffect, useRef } from 'react'
 import type { PhotoItem } from './types'
 import { getPhotoFileUrl } from './api'
@@ -116,47 +117,15 @@ export function PhotoCardImage({ photo, className }: Props) {
         background: 'rgba(255, 255, 255, 0.03)',
       }}
     >
-      {!isVisible ? (
-        <div
-          style={{
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {isVideo ? (
-            <FaFileVideo size={28} color="#ef4444" opacity={0.35} />
-          ) : (
-            <FaImage size={28} opacity={0.2} />
-          )}
-        </div>
-      ) : failed ? (
-        <div
-          style={{
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'rgba(255, 255, 255, 0.05)',
-            color: 'var(--color-text-tertiary, #9ca3af)',
-          }}
-        >
-          {isVideo ? <FaFileVideo size={36} color="#ef4444" /> : <FaImage size={36} />}
-        </div>
-      ) : !src ? (
-        <div
-          style={{
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {isVideo ? <FaFileVideo size={28} color="#ef4444" opacity={0.35} /> : <FaImage size={28} opacity={0.2} />}
+      {!isVisible || failed || !src ? (
+        <div className={layout.center} style={{
+          width: '100%', height: '100%',
+          background: failed ? 'var(--control-surface)' : undefined,
+          color: failed ? 'var(--color-text-tertiary)' : undefined,
+        }}>
+          {isVideo
+            ? <FaFileVideo size={failed ? 36 : 28} color="var(--color-danger)" opacity={failed ? 1 : 0.35} />
+            : <FaImage size={failed ? 36 : 28} opacity={failed ? 1 : 0.2} />}
         </div>
       ) : (
         <img

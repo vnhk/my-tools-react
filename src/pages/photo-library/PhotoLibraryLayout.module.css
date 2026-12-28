@@ -1,24 +1,20 @@
 .container {
+  composes: stack from "../../styles/layout.module.css";
   min-height: 100%;
-  display: flex;
-  flex-direction: column;
   padding: 1.5rem 2rem;
   background-color: var(--color-bg);
   color: var(--color-text-primary);
 }
 
 .header {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   justify-content: space-between;
   gap: 1.5rem;
   margin-bottom: 1.5rem;
-  flex-wrap: wrap;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 0.75rem;
 }
 
@@ -44,14 +40,11 @@
 }
 
 .tab {
-  display: flex;
-  align-items: center;
+  composes: row muted from "../../styles/layout.module.css";
   gap: 0.5rem;
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);
-  font-size: var(--font-size-sm);
   font-weight: 500;
-  color: var(--color-text-secondary);
   text-decoration: none;
   transition: all var(--transition);
 }
@@ -67,14 +60,12 @@
 }
 
 .actions {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 0.75rem;
 }
 
 .uploadBtn {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 0.5rem;
   background-color: var(--color-primary);
   color: #fff;
@@ -92,15 +83,13 @@
 }
 
 .iconBtn {
+  composes: center from "../../styles/layout.module.css";
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
   border-radius: var(--radius-md);
   width: 38px;
   height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
   transition: all var(--transition);
 }
@@ -111,19 +100,16 @@
 }
 
 .uploadingBar {
+  composes: between from "../../styles/layout.module.css";
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   font-size: var(--font-size-sm);
 }
 
 .mainContent {
+  composes: stack from "../../styles/layout.module.css";
   flex: 1;
-  display: flex;
-  flex-direction: column;
 }
