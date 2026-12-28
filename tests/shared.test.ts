@@ -271,7 +271,7 @@ test('Interrupting a mix cancels ramps and releases the previous media source', 
   assert.deepEqual(calls, ['cancel 0', '1 at 0', 'cancel 0', '20 at 0', 'pause', 'remove src', 'load'])
 })
 
-import { sessionWriter } from '../src/pages/interview/sessionWriter'
+import { interviewDraft, sessionWriter } from '../src/pages/interview/sessionWriter'
 
 test('Interview completion waits for a pending autosave even when the autosave fails', async t => {
   const calls: string[] = []
@@ -282,7 +282,7 @@ test('Interview completion waits for a pending autosave even when the autosave f
     if (calls.length === 1) return pending
     return { data: payload }
   })
-  const write = sessionWriter('id')
+  const {save: write} = sessionWriter('id')
   const first = write({ notes: 'Draft' })
   const last = write({ notes: 'Latest', status: 'COMPLETED' })
   await Promise.resolve()
@@ -291,6 +291,44 @@ test('Interview completion waits for a pending autosave even when the autosave f
   await assert.rejects(first, /Offline/)
   assert.equal((await last).data.status, 'COMPLETED')
   assert.deepEqual(calls, ['/interview/sessions/id Draft', '/interview/sessions/id Latest'])
+})
+
+test('A failed completion leaves autosave active and reads the latest questions and coding notes', async t => {
+  const put = t.mock.method(client, 'put', async () => ({data: {status: 'IN_PROGRESS'}}))
+  put.mock.mockImplementationOnce(async () => { throw new Error('Offline') })
+  const writer = sessionWriter('example')
+  let notes = 'Initial'
+  const question = {id: 'q', score: 0, notes: '', answerStatus: 'NOT_ASKED'}
+  const task = {id: 't', score: 0, notes: ''}
+  const read = () => interviewDraft(notes, [question], [task])
+  await assert.rejects(writer.save({...read(), status: 'COMPLETED'}), /Offline/)
+  notes = 'Revised'
+  question.notes = 'Answer checked'
+  question.answerStatus = 'CORRECT'
+  task.score = 3
+  task.notes = 'Passed'
+  await writer.autosave(read)
+  assert.deepEqual(put.mock.calls[1].arguments[1], {
+    notes: 'Revised', sessionQuestions: [question], sessionCodingTasks: [task],
+  })
+  question.score = 5
+  await writer.save(read())
+  assert.deepEqual(put.mock.calls[2].arguments[1], read())
+  assert.equal(put.mock.calls[1].arguments[1].sessionQuestions[0].score, 0)
+})
+
+test('Autosave skips pending saves and successful completion without blocking later feedback', async t => {
+  const put = t.mock.method(client, 'put', async () => ({data: {status: 'COMPLETED'}}))
+  const writer = sessionWriter('example')
+  const unexpected = () => assert.fail('Autosave should not read a draft now')
+  const completing = writer.save({notes: 'Final', status: 'COMPLETED'})
+  await writer.autosave(unexpected)
+  await completing
+  await writer.autosave(unexpected)
+  await writer.save({feedback: 'Reviewed'})
+  assert.deepEqual(put.mock.calls.map(call => call.arguments[1]), [
+    {notes: 'Final', status: 'COMPLETED'}, {feedback: 'Reviewed'},
+  ])
 })
 
 import { localDate } from '../src/utils/localDate'

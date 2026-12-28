@@ -1,11 +1,12 @@
 import {DIFFICULTY_COLORS} from './difficulty'
-import {sessionWriter} from './sessionWriter'
-import { useEffect, useRef, useState } from 'react'
+import {interviewDraft, sessionWriter} from './sessionWriter'
+import {useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useNotification } from '../../components/ui/Notification'
 import { Button } from '../../components/ui/Button'
 import { Badge } from '../../components/ui/Badge'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
+import {TextField} from '../../components/fields/TextField'
 import { TextArea } from '../../components/fields/TextArea'
 import { interviewSessionsApi, InterviewSessionDetail, SessionQuestionDto, SessionCodingTaskDto } from '../../api/interview'
 import styles from './InterviewSessionPage.module.css'
@@ -16,6 +17,29 @@ const ANSWER_STATUSES = [
     { value: 'PARTIAL', label: 'Partial', color: 'warning' },
     { value: 'INCORRECT', label: 'Incorrect', color: 'danger' },
 ] as const
+
+interface AnswerFieldsProps {
+    label: string
+    item: Pick<SessionQuestionDto, 'score' | 'notes'>
+    max?: number
+    onChange: (field: 'score' | 'notes', value: number | string) => void
+    children?: ReactNode
+}
+
+function AnswerFields({label, item, max, onChange, children}: AnswerFieldsProps) {
+    return <div onClick={event => event.stopPropagation()}>
+        <div className={styles.statusRow}>
+            {children}
+            <TextField type="number" label="Score" aria-label={`${label} score`} className={styles.scoreInput}
+                min={0} max={max} value={item.score ?? 0} onChange={event => {
+                    const value = Math.max(0, Number(event.target.value))
+                    onChange('score', max == null ? value : Math.min(value, max))
+                }}/>
+        </div>
+        <TextArea rows={2} placeholder="Notes..." aria-label={`${label} notes`}
+            value={item.notes ?? ''} onChange={event => onChange('notes', event.target.value)}/>
+    </div>
+}
 
 export function InterviewSessionPage() {
     const { id } = useParams<{ id: string }>()
@@ -34,9 +58,8 @@ function Session({id}: {id: string}) {
     const [feedback, setFeedback] = useState('')
     const [openAnswerId, setOpenAnswerId] = useState<string | null>(null)
     const [aiDialogOpen, setAiDialogOpen] = useState(false)
-    const [write] = useState(() => sessionWriter(id))
-    const [saving, setSaving] = useState(false)
-    const savingRef = useRef(false)
+    const [writer] = useState(() => sessionWriter(id))
+    const [saving, setSaving] = useState<'session' | 'complete' | 'feedback' | null>(null)
 
     useEffect(() => {
         let active = true
@@ -52,52 +75,37 @@ function Session({id}: {id: string}) {
         return () => { active = false }
     }, [id, showError])
 
-    const buildUpdatePayload = (status = session?.status) => ({
-        notes: globalNotes,
-        status,
-        feedback,
-        sessionQuestions: questions.map(q => ({
-            id: q.id,
-            score: q.score ?? 0,
-            notes: q.notes ?? '',
-            answerStatus: q.answerStatus,
-        })),
-        sessionCodingTasks: codingTasks.map(ct => ({
-            id: ct.id,
-            score: ct.score ?? 0,
-            notes: ct.notes ?? '',
-        })),
-    })
-
-    const latestDraft = useRef(buildUpdatePayload)
-    latestDraft.current = buildUpdatePayload
+    const readDraft = () => interviewDraft(globalNotes, questions, codingTasks)
+    const latestDraft = useRef(readDraft)
+    useLayoutEffect(() => { latestDraft.current = readDraft })
 
     useEffect(() => {
         if (session?.status !== 'IN_PROGRESS') return
-        let pending = false
-        const timer = setInterval(async () => {
-            if (pending || savingRef.current) return
-            pending = true
-            try { await write(latestDraft.current()) }
-            catch { showError('Automatic save failed. Please save your changes manually.') }
-            finally { pending = false }
+        const timer = setInterval(() => {
+            writer.autosave(latestDraft.current)
+                .catch(() => showError('Automatic save failed. Please save your changes manually.'))
         }, 120_000)
         return () => clearInterval(timer)
-    }, [session?.status, write, showError])
+    }, [session?.status, writer, showError])
 
-    const save = async (complete = false) => {
-        if (savingRef.current) return
-        savingRef.current = true
-        setSaving(true)
+    async function save(action: 'session' | 'complete' | 'feedback') {
+        if (saving) return
+        setSaving(action)
+        const complete = action === 'complete'
+        const feedbackOnly = action === 'feedback'
         try {
-            const {data} = await write(buildUpdatePayload(complete ? 'COMPLETED' : session?.status))
+            const payload = feedbackOnly ? {feedback} : {
+                ...readDraft(),
+                status: complete ? 'COMPLETED' : undefined,
+                feedback: session?.status === 'COMPLETED' ? feedback : undefined,
+            }
+            const {data} = await writer.save(payload)
             if (complete) setSession(data)
-            showSuccess(complete ? 'Interview completed!' : 'Session saved.')
+            showSuccess(complete ? 'Interview completed!' : feedbackOnly ? 'Feedback saved.' : 'Session saved.')
         } catch {
-            showError(complete ? 'Failed to complete interview' : 'Failed to save session')
+            showError(complete ? 'Failed to complete interview' : feedbackOnly ? 'Failed to save feedback' : 'Failed to save session')
         } finally {
-            savingRef.current = false
-            setSaving(false)
+            setSaving(null)
         }
     }
 
@@ -197,35 +205,16 @@ function Session({id}: {id: string}) {
                     <div className={styles.answerBlock}>{q.answerDetails}</div>
                 )}
 
-                <div className={styles.statusRow} onClick={e => e.stopPropagation()}>
+                <AnswerFields label={`Question ${q.questionNumber}`} item={q} max={q.maxPoints ?? 100}
+                    onChange={(field, value) => setQuestionField(q.id, field, value)}>
                     {ANSWER_STATUSES.map(s => (
-                        <button
-                            key={s.value}
-                            className={`${styles.statusBtn} ${q.answerStatus === s.value ? styles[`active_${s.color}`] : ''}`}
-                            onClick={() => setQuestionField(q.id, 'answerStatus', s.value)}
-                        >
+                        <Button key={s.value} size="sm" aria-pressed={q.answerStatus === s.value}
+                            className={q.answerStatus === s.value ? styles[`active_${s.color}`] : undefined}
+                            onClick={() => setQuestionField(q.id, 'answerStatus', s.value)}>
                             {s.label}
-                        </button>
+                        </Button>
                     ))}
-                    <input
-                        className={styles.scoreInput}
-                        type="number"
-                        min={0}
-                        max={q.maxPoints ?? 100}
-                        value={q.score ?? 0}
-                        onClick={e => e.stopPropagation()}
-                        onChange={e => setQuestionField(q.id, 'score', Math.max(0, Math.min(Number(e.target.value), q.maxPoints ?? 100)))}
-                    />
-                </div>
-
-                <div onClick={e => e.stopPropagation()}>
-                    <textarea
-                        className={styles.notesInput}
-                        placeholder="Notes..."
-                        value={q.notes ?? ''}
-                        onChange={e => setQuestionField(q.id, 'notes', e.target.value)}
-                    />
-                </div>
+                </AnswerFields>
             </div>
         )
     }
@@ -257,22 +246,8 @@ function Session({id}: {id: string}) {
                 </details>
             )}
 
-            <div className={styles.statusRow}>
-                <label style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)' }}>Score:</label>
-                <input
-                    className={styles.scoreInput}
-                    type="number"
-                    min={0}
-                    value={ct.score ?? 0}
-                    onChange={e => setCodingTaskField(ct.id, 'score', Math.max(0, Number(e.target.value)))}
-                />
-            </div>
-            <textarea
-                className={styles.notesInput}
-                placeholder="Notes..."
-                value={ct.notes ?? ''}
-                onChange={e => setCodingTaskField(ct.id, 'notes', e.target.value)}
-            />
+            <AnswerFields label={`Coding task ${ct.taskNumber}`} item={ct}
+                onChange={(field, value) => setCodingTaskField(ct.id, field, value)}/>
         </div>
     )
 
@@ -294,13 +269,8 @@ function Session({id}: {id: string}) {
                 </div>
             </div>
 
-            <TextArea
-                label="Interview Notes"
-                value={globalNotes}
-                onChange={e => setGlobalNotes(e.target.value)}
-            />
-
-            <div className={styles.content}>
+            <fieldset className={styles.content} disabled={saving === 'complete'}>
+                <TextArea label="Interview Notes" value={globalNotes} onChange={e => setGlobalNotes(e.target.value)}/>
                 {session.planTemplate?.trim()
                     ? renderPlanSection(session.planTemplate)
                     : (
@@ -315,12 +285,12 @@ function Session({id}: {id: string}) {
                         </>
                     )
                 }
-            </div>
+            </fieldset>
 
             <div className={styles.actions}>
-                <Button variant="primary" size="sm" disabled={saving} onClick={() => save()}>Save</Button>
+                <Button variant="primary" size="sm" disabled={!!saving} onClick={() => save('session')}>Save</Button>
                 {!isCompleted && (
-                    <Button variant="success" size="sm" disabled={saving} onClick={() => save(true)}>Complete Interview</Button>
+                    <Button variant="success" size="sm" disabled={!!saving} onClick={() => save('complete')}>Complete Interview</Button>
                 )}
                 {isCompleted && (
                     <Button size="sm" onClick={() => setAiDialogOpen(true)}>
@@ -352,13 +322,9 @@ function Session({id}: {id: string}) {
                             onChange={e => setFeedback(e.target.value)}
                             placeholder="Enter feedback, recommendations or evaluation notes..."
                         />
-                        <Button variant="primary" size="sm" style={{ marginTop: 'var(--space-sm)' }} onClick={async () => {
-                            if (!id) return
-                            try {
-                                await interviewSessionsApi.update(id, { feedback })
-                                showSuccess('Feedback saved.')
-                            } catch { showError('Failed to save feedback') }
-                        }}>Save Feedback</Button>
+                        <Button variant="primary" size="sm" disabled={!!saving} onClick={() => save('feedback')}>
+                            Save Feedback
+                        </Button>
                     </div>
                 </>
             )}
@@ -370,11 +336,7 @@ function Session({id}: {id: string}) {
                 onConfirm={() => setAiDialogOpen(false)}
                 confirmLabel="Close"
             >
-                <textarea
-                    className={styles.aiPromptArea}
-                    readOnly
-                    value={buildAiPrompt()}
-                />
+                <TextArea aria-label="Evaluation prompt" rows={18} readOnly value={buildAiPrompt()}/>
             </DynamicFormDialog>
         </div>
     )

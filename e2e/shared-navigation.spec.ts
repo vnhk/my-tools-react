@@ -139,3 +139,35 @@ test('the next autosave includes edits made after the session loaded', async ({p
   await page.clock.fastForward(120_000)
   await expect.poll(() => saved).toEqual(['Latest notes'])
 })
+
+test('manual interview saves keep answers and autosave resumes after a failed completion', async ({page}) => {
+  await setupAuth(page)
+  await page.clock.install()
+  const saved: unknown[] = []
+  await page.route('**/api/interview/sessions/failed-completion', route => {
+    const initial = {
+      id: 'failed-completion', status: 'IN_PROGRESS', candidateName: 'Alex', notes: '',
+      sessionQuestions: [{id: 'q', questionNumber: 1, maxPoints: 5, answerStatus: 'NOT_ASKED'}],
+    }
+    if (route.request().method() === 'GET') return route.fulfill({json: initial})
+    const update = route.request().postDataJSON()
+    if (update.status === 'COMPLETED') return route.fulfill({status: 503})
+    saved.push(update)
+    return route.fulfill({json: {...initial, ...update}})
+  })
+  await page.goto('/interview/sessions/failed-completion')
+  await page.getByLabel('Interview Notes').fill('First notes')
+  await page.getByRole('button', {name: 'Correct', exact: true}).click()
+  await page.getByLabel('Question 1 score').fill('3')
+  await page.getByLabel('Question 1 notes').fill('Good explanation')
+  await page.getByRole('button', {name: 'Save', exact: true}).click()
+  await expect(page.getByText('Session saved.')).toBeVisible()
+  const answer = {id: 'q', score: 3, notes: 'Good explanation', answerStatus: 'CORRECT'}
+  const first = {notes: 'First notes', sessionQuestions: [answer], sessionCodingTasks: []}
+  expect(saved).toEqual([first])
+  await page.getByRole('button', {name: 'Complete Interview'}).click()
+  await expect(page.getByText('Failed to complete interview')).toBeVisible()
+  await page.getByLabel('Interview Notes').fill('Later notes')
+  await page.clock.fastForward(120_000)
+  await expect.poll(() => saved).toEqual([first, {...first, notes: 'Later notes'}])
+})
