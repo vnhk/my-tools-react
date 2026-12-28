@@ -1,16 +1,11 @@
+import { FileIcon } from './components/FileIcon'
+import { formatDate, formatSize } from '../../utils/fileDisplay'
 import {Fragment, useCallback, useEffect, useState} from 'react'
 import {
     FaCalculator,
     FaDownload,
     FaEdit,
     FaEye,
-    FaFile,
-    FaFileAlt,
-    FaFileArchive,
-    FaFileAudio,
-    FaFileImage,
-    FaFilePdf,
-    FaFileVideo,
     FaFolder,
     FaFolderOpen,
     FaLongArrowAltRight,
@@ -29,7 +24,7 @@ import styles from './FilesPage.module.css'
 import {AxiosError} from "axios";
 import {useSearchParams} from 'react-router-dom'
 import {TrashView} from './TrashView'
-import {type FileItem, IMAGE_EXT, VIDEO_EXT, PDF_EXT, isTextFile, getViewerType} from './fileTypes'
+import {type FileItem, IMAGE_EXT, VIDEO_EXT, getViewerType} from './fileTypes'
 import {dirPath, pathParts, pathAtIndex} from './filePaths'
 import {createStreamUrl} from './fileStream'
 import {useFileOperationResult} from './hooks/useFileOperationResult'
@@ -45,33 +40,6 @@ import {UntrackedFilesNotice} from './components/UntrackedFilesNotice'
 import {FileViewerDialog} from './components/FileViewerDialog'
 
 export {createStreamUrl, useSecureFileUrl}
-
-function FileIcon({item, size = 16}: { item: FileItem; size?: number }) {
-    const ext = (item.extension ?? '').toLowerCase()
-    const style = {flexShrink: 0 as const}
-    if (item.directory) return <FaFolder size={size} color="var(--color-warning, #f59e0b)" style={style}/>
-    if (IMAGE_EXT.has(ext)) return <FaFileImage size={size} color="var(--color-primary, #a5b4fc)" style={style}/>
-    if (VIDEO_EXT.has(ext)) return <FaFileVideo size={size} color="var(--color-danger, #ef4444)" style={style}/>
-    if (PDF_EXT.has(ext)) return <FaFilePdf size={size} color="#f87171" style={style}/>
-    if (isTextFile(item)) return <FaFileAlt size={size} color="var(--color-text-secondary)" style={style}/>
-    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return <FaFileArchive size={size} color="#fbbf24"
-                                                                               style={style}/>
-    if (['mp3', 'wav', 'flac', 'ogg'].includes(ext)) return <FaFileAudio size={size} color="#34d399" style={style}/>
-    return <FaFile size={size} color="var(--color-text-tertiary)" style={style}/>
-}
-
-function formatSize(bytes: number | null): string {
-    if (bytes == null) return '—'
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-    return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`
-}
-
-function formatDate(s: string | null): string {
-    if (!s) return '—'
-    return new Date(s).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'})
-}
 
 // paths: root = "/", subdir = "/Folder/", nested = "/Folder/Sub/"
 // always absolute (leading /) and trailing /

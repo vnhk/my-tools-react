@@ -1,16 +1,10 @@
+import { FileIcon } from './components/FileIcon'
+import { formatDate, formatSize } from '../../utils/fileDisplay'
 import { useFileOperationResult } from './hooks/useFileOperationResult'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
     FaArrowLeft,
     FaCheckSquare,
-    FaFile,
-    FaFileAlt,
-    FaFileArchive,
-    FaFileAudio,
-    FaFileImage,
-    FaFilePdf,
-    FaFileVideo,
-    FaFolder,
     FaRedo,
     FaSquare,
     FaTrash,
@@ -22,7 +16,7 @@ import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibility
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { useNotification } from '../../components/ui/Notification'
 import { useColumnVisibility, type ColumnVisibilityOption } from '../../hooks/useColumnVisibility'
-import { isTextFile } from './fileTypes'
+import { type FileItem } from './fileTypes'
 import styles from './FilesPage.module.css'
 
 const TRASH_COLUMNS: ColumnVisibilityOption[] = [
@@ -31,53 +25,9 @@ const TRASH_COLUMNS: ColumnVisibilityOption[] = [
     {key: 'size', label: 'Size'}, {key: 'actions', label: 'Actions', required: true},
 ]
 
-export interface TrashItem {
-    id: string
-    filename: string
-    path: string
-    directory: boolean
-    extension: string | null
-    fileSize: number | null
-    encrypted: boolean
-    modificationDate: string | null
+export interface TrashItem extends FileItem {
     inTrash: boolean
     inTrashStartDate: string | null
-}
-
-const IMAGE_EXT = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'])
-const VIDEO_EXT = new Set(['mp4', 'webm', 'mov', 'mkv'])
-const PDF_EXT = new Set(['pdf'])
-
-function FileIcon({ item, size = 16 }: { item: TrashItem; size?: number }) {
-    const ext = (item.extension ?? '').toLowerCase()
-    const style = { flexShrink: 0 as const }
-    if (item.directory) return <FaFolder size={size} color="var(--color-warning, #f59e0b)" style={style} />
-    if (IMAGE_EXT.has(ext)) return <FaFileImage size={size} color="var(--color-primary, #a5b4fc)" style={style} />
-    if (VIDEO_EXT.has(ext)) return <FaFileVideo size={size} color="var(--color-danger, #ef4444)" style={style} />
-    if (PDF_EXT.has(ext)) return <FaFilePdf size={size} color="#f87171" style={style} />
-    if (isTextFile(item)) return <FaFileAlt size={size} color="var(--color-text-secondary)" style={style} />
-    if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return <FaFileArchive size={size} color="#fbbf24" style={style} />
-    if (['mp3', 'wav', 'flac', 'ogg'].includes(ext)) return <FaFileAudio size={size} color="#34d399" style={style} />
-    return <FaFile size={size} color="var(--color-text-tertiary)" style={style} />
-}
-
-function formatSize(bytes: number | null): string {
-    if (bytes == null) return '—'
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-    return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`
-}
-
-function formatDate(s: string | null): string {
-    if (!s) return '—'
-    return new Date(s).toLocaleDateString('en-GB', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-    })
 }
 
 function getDaysRemaining(inTrashStartDate: string | null): string {
@@ -340,7 +290,7 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
                                             {item.path}
                                         </td>}
                                         {columnVisibility.isVisible(TRASH_COLUMNS[2]) && <td className={styles.cell} style={{ fontSize: 'var(--font-size-xs)' }}>
-                                            {formatDate(item.inTrashStartDate)}
+                                            {formatDate(item.inTrashStartDate, true)}
                                         </td>}
                                         {columnVisibility.isVisible(TRASH_COLUMNS[3]) && <td className={styles.cell} style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-warning, #f59e0b)' }}>
                                             {getDaysRemaining(item.inTrashStartDate)}

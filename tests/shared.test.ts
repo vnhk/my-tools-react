@@ -45,3 +45,14 @@ test('Shared fields keep labels, errors and input-specific attributes', () => {
   const details = renderToStaticMarkup(createElement(TextArea, { label: 'Notes', rows: 4 }))
   assert.match(details, /<textarea id="field-notes".*rows="4"/)
 })
+
+import { formatSize, formatDate } from '../src/utils/fileDisplay'
+
+test('File browser and trash use the same size thresholds and missing values', () => {
+  assert.deepEqual([null, 0, 1023, 1024, 1024 ** 2, 1024 ** 3].map(formatSize),
+    ['—', '0 B', '1023 B', '1.0 KB', '1.0 MB', '1.00 GB'])
+  assert.equal(formatDate(null), '—')
+  const date = '2026-03-03T13:29:00'
+  assert.equal(formatDate(date), '03 Mar 2026')
+  assert.match(formatDate(date, true), /13:29/)
+})
