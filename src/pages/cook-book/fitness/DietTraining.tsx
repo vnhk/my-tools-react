@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom'
 import { dietApi, DietDayDto } from '../../../api/cookBook'
 import { activityCredit, burned, plus, Session, today, scheduled } from './model'
 import { useJournal } from './useJournal'
+import { Button } from './ui'
 import s from './fitness.module.css'
 export function DietTraining({ day }: { day: DietDayDto }) {
   const {
     data: { sessions, draft, plans, activePlan },
+    editActivity,
   } = useJournal()
   const p = plans.find((x) => x.id === activePlan)
   const planDay = p && scheduled(p, day.date)
@@ -25,6 +27,7 @@ export function DietTraining({ day }: { day: DietDayDto }) {
           Base {day.targetKcal ?? '—'} · Manual {day.activityKcal ?? '—'} · Workouts {kcal} · {source} at{' '}
           {day.activityKcalPercent ?? 100}%
         </p>
+        <Button onClick={() => editActivity(day)}>Edit activity</Button>
         {sessions
           .filter((w) => w.date === day.date)
           .map((w) => (

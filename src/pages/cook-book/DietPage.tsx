@@ -4,6 +4,7 @@ import {GoalProgress} from './fitness/GoalProgress'
 import {activityCredit,burned,plus,today} from './fitness/model'
 import {useJournal} from './fitness/useJournal'
 import {DietTraining} from './fitness/DietTraining'
+import {validManualKcal} from './fitness/activityReview'
 import {useEffect, useRef, useState} from 'react'
 import {useNotification} from '../../components/ui/Notification'
 import {
@@ -510,6 +511,10 @@ function SetDataDialog({day, onSaved, onClose}: {
     }
 
     const handleSave = () => {
+        if (f.activityKcal !== '' && !validManualKcal(String(f.activityKcal))) {
+            showError('Enter whole activity calories of zero or more')
+            return
+        }
         const body = {
             targetKcal: n(f.targetKcal), estimatedDailyKcal: n(f.estimatedDailyKcal),
             targetProtein: n(f.targetProtein), targetCarbs: n(f.targetCarbs),
@@ -557,10 +562,10 @@ function SetDataDialog({day, onSaved, onClose}: {
                   value={f.activitySource} onChange={v=>{if(v!=='Separate'||confirm('Does your manual entry exclude all workouts?'))setF(prev=>({...prev,activitySource:v}))}}/>
                 <div className={styles.sdActivityRow}>
                     <div className={styles.sdField} style={{flex: 1}}>
-                        <label className={styles.sdLabel}>Activity Calories Burned</label>
-                        <input className={styles.sdInput} type="number" min="0"
-                               value={f.activityKcal as string | number}
-                               onChange={e => setF(prev => ({...prev, activityKcal: e.target.value}))}/>
+                        <TextField label="Activity Calories Burned" type="number" min="0" inputMode="numeric"
+                                   value={f.activityKcal}
+                                   onChange={e => setF(prev => ({...prev, activityKcal: e.target.value,
+                                       activitySource: prev.activitySource === 'Separate' ? 'Separate' : 'Manual'}))}/>
                     </div>
                     <div className={styles.sdField} style={{width: 110}}>
                         <label className={styles.sdLabel}>Accuracy</label>
@@ -717,16 +722,17 @@ export function DietPage() {
     const [showAutoForm, setShowAutoForm] = useState(false)
 
     const [refresh, setRefresh] = useState(0)
+    const {data: {sessions}, activityVersion} = useJournal()
     useEffect(() => {
         let current = true
         setLoading(true)
-        setDay(null)
+        setDay(previous => previous?.date === date ? previous : null)
         dietApi.getDay(date)
             .then(r => { if (current) setDay(r.data) })
             .catch(() => { if (current) showNotification('Failed to load day', 'error') })
             .finally(() => { if (current) setLoading(false) })
         return () => { current = false }
-    }, [date, refresh, showNotification])
+    }, [date, refresh, activityVersion, showNotification])
 
     const nav = (delta: number) => setDate(plus(date, delta))
 
@@ -743,7 +749,6 @@ export function DietPage() {
         }
     }
 
-    const sessions = useJournal().data.sessions
     const effectiveTarget = day
         ? (day.targetKcal ?? 0) + activityCredit(day.activityKcal, day.activitySource, burned(sessions, day.date), day.activityKcalPercent)
         : 0
@@ -797,7 +802,7 @@ export function DietPage() {
 
             {loading && <div className={styles.loading}>Loading…</div>}
 
-            {!loading && day && (
+            {day?.date === date && (
                 <div className={styles.content}>
                     {/* Summary */}
                     <div className={styles.summary}>

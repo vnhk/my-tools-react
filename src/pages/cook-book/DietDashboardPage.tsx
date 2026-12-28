@@ -47,7 +47,7 @@ function buildBarData(labels: string[], values: (number | null)[]): { label: str
 }
 
 export function DietDashboardPage() {
-  const {data:{goals},revision} = useJournal()
+  const {data:{goals},revision,activityVersion} = useJournal()
   const active = goals.find(g=>g.status==='Active')
   const targets = active ? [active.target,...(active.direction==='Maintain weight'?[active.upper]:[])] : []
   const { showNotification } = useNotification()
@@ -66,7 +66,7 @@ export function DietDashboardPage() {
       .catch(() => { if (current) showNotification('Failed to load dashboard', 'error') })
       .finally(() => { if (current) setLoading(false) })
     return () => { current = false }
-  }, [period, revision, showNotification])
+  }, [period, revision, activityVersion, showNotification])
 
   const apply = () => setPeriod({ from, to, groupBy })
 

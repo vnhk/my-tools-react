@@ -1,3 +1,4 @@
+import { activityPreview, validManualKcal } from '../src/pages/cook-book/fitness/activityReview'
 import { recoverySeries } from '../src/pages/cook-book/fitness/recovery'
 import { acknowledge, enqueue, hydrate, rebase } from '../src/pages/cook-book/fitness/sync'
 import { currentSection, sections } from '../src/pages/cook-book/fitness/navigation'
@@ -231,4 +232,52 @@ test('Recovery includes training-only days and distinguishes missing measurement
   assert.equal(rows[0].soreness, '0')
   assert.equal(rows[1].soreness, '')
   assert.equal(rows[1].training, 1)
+})
+
+test('A 153 kcal walk entered by hand and logged later counts only once', () => {
+  const day = {
+    targetKcal: 2000,
+    totalKcal: 1500,
+    activityKcalPercent: 100,
+    activityKcal: 153,
+    activitySource: 'Manual',
+  }
+  assert.equal(activityPreview(day, 0, null).remaining, 500)
+  assert.equal(activityPreview(day, 0, 153, 'Manual').remaining, 653)
+  assert.equal(activityPreview(day, 153, 153, 'Manual').remaining, 653)
+  assert.equal(activityPreview(day, 153, null).remaining, 653)
+  assert.equal(activityPreview(day, 180, 153, 'Manual').remaining, 653)
+  assert.equal(activityPreview(day, 180, null).remaining, 680)
+  assert.equal(activityPreview(day, 180, 165, 'Manual').remaining, 665)
+  assert.equal(activityPreview(day, 180, 0, 'Manual').remaining, 500)
+})
+
+test('Activity comparison uses each source and percentage once, including zero and missing targets', () => {
+  const day = { targetKcal: 2000, totalKcal: 2400, activityKcalPercent: 75, activityKcal: 100 }
+  assert.deepEqual(activityPreview(day, 400, 100, 'Manual'), {
+    total: 100,
+    credit: 75,
+    target: 2075,
+    remaining: -325,
+  })
+  assert.deepEqual(activityPreview(day, 400, 100, 'Workouts'), {
+    total: 400,
+    credit: 300,
+    target: 2300,
+    remaining: -100,
+  })
+  assert.deepEqual(activityPreview(day, 400, 100, 'Separate'), {
+    total: 500,
+    credit: 375,
+    target: 2375,
+    remaining: -25,
+  })
+  assert.equal(activityPreview({ ...day, activityKcalPercent: 0 }, 400, null).credit, 0)
+  assert.equal(activityPreview({ ...day, targetKcal: null }, 400, null).remaining, null)
+})
+
+test('Manual calories accept zero and reject missing, negative and fractional values', () => {
+  for (const value of ['0', '153']) assert.equal(validManualKcal(value), true)
+  for (const value of ['', ' ', '-1', '12.5', 'Infinity', '2147483648'])
+    assert.equal(validManualKcal(value), false)
 })

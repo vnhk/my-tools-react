@@ -277,3 +277,70 @@ for (const width of [360, 1280]) {
     },
   )
 }
+
+test('Review a manual walk after offline sync, correction and deletion', async ({
+  authedPage: page,
+  token,
+}) => {
+  const date = '2024-02-16'
+  await page.setViewportSize({ width: 360, height: 800 })
+  const setup = await apiRequest(page.request, 'PUT', '/api/cook-book/diet/day?date=' + date, token, {
+    targetKcal: 2000,
+    activityKcalPercent: 100,
+  })
+  expect(setup.ok()).toBeTruthy()
+  await page.goto('/cook-book/diet?date=' + date)
+  await page.getByRole('button', { name: 'Edit activity' }).click()
+  const manual = page.getByLabel('Manual daily total (kcal)')
+  await expect(manual).toHaveValue('0')
+  await manual.fill('153')
+  await page.getByRole('button', { name: 'Save manual total' }).click()
+  await expect(page.getByText('2153 kcal left', { exact: true })).toBeVisible()
+  await page.goto('/cook-book/workouts?date=' + date)
+  await page.getByText('Start empty workout').click()
+  await page.getByText('Add Walking', { exact: true }).click()
+  await page.getByLabel('Seconds', { exact: true }).fill('1500')
+  await page.getByLabel('Distance (km)').fill('2')
+  await page.getByText('Save set', { exact: true }).click()
+  await expect(page.getByText('Synced', { exact: true })).toBeVisible()
+  await page.context().setOffline(true)
+  try {
+    await page.getByText('Finish', { exact: true }).click()
+    await page.getByLabel('Active calories (optional)').fill('180')
+    await page.getByText('Confirm finish').click()
+    await expect(page.getByText('Start empty workout')).toBeVisible()
+  } finally {
+    await page.context().setOffline(false)
+  }
+  const dialog = page.getByRole('dialog', { name: 'Workout activity changed' })
+  await expect(dialog).toContainText(date)
+  await expect(dialog).toContainText('2153 kcal left')
+  await expect(dialog).toContainText('2180 kcal left')
+  await dialog.getByRole('button', { name: 'Keep manual total' }).click()
+  await expect(dialog).toHaveCount(0)
+  await page.getByRole('link', { name: 'Diet · ' + date }).click()
+  await expect(page.getByText('2153 kcal left', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Free workout · 180 kcal' }).click()
+  await page.getByText('Correct', { exact: true }).click()
+  await page.getByLabel('Active calories', { exact: true }).fill('160')
+  await page.getByText('Save workout').click()
+  await expect(dialog).toContainText('2160 kcal left')
+  await dialog.getByRole('button', { name: 'Copy workout total to edit' }).click()
+  await expect(manual).toHaveValue('160')
+  await manual.fill('167')
+  await dialog.getByRole('button', { name: 'Save manual total' }).click()
+  await expect(dialog).toHaveCount(0)
+  page.once('dialog', (d) => d.accept())
+  await page.getByRole('article').getByText('Delete', { exact: true }).click()
+  await expect(dialog).toContainText('2167 kcal left')
+  await expect(dialog).toContainText('2000 kcal left')
+  await dialog.getByRole('button', { name: 'Use workouts' }).click()
+  await expect(dialog).toHaveCount(0)
+  await page.goto('/cook-book/diet?date=' + date)
+  await expect(page.getByText('2000 kcal left', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Edit activity' }).click()
+  await expect(manual).toHaveValue('167')
+  await manual.fill('0')
+  await page.getByRole('button', { name: 'Save manual total' }).click()
+  await expect(page.getByText(/Manual 0 · Workouts 0 · Manual/)).toBeVisible()
+})

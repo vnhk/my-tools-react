@@ -174,6 +174,7 @@ export interface DietMealDto {
 
 export interface DietDayDto {
     date: string
+    activityReviewId?: string | null
     targetKcal: number | null
     estimatedDailyKcal: number | null
     targetProtein: number | null
@@ -232,6 +233,16 @@ export interface DashboardDto {
 }
 
 export const dietApi = {
+    activityReviews: () => client.get<DietDayDto[]>('/cook-book/diet/activity-reviews'),
+    updateActivity: (day: DietDayDto, manual: number | null) =>
+        client.patch<DietDayDto>('/cook-book/diet/day/activity', {
+            date: day.date,
+            activityReviewId: day.activityReviewId,
+            previousKcal: day.activityKcal,
+            previousSource: day.activitySource,
+            activityKcal: manual,
+            activitySource: manual === null ? 'Workouts' : 'Manual',
+        }),
     weights: (from: string, to: string) => client.get<{date:string, kg:number}[]>('/cook-book/diet/weights', {params: {from, to}}),
     weigh: (date: string, kg: number) => client.put('/cook-book/diet/weight', {date, kg}),
     getDay: (date: string) =>

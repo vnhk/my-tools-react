@@ -10,6 +10,7 @@ const url = '/cook-book/journal'
 export function useJournalSync() {
   const { user } = useAuth()
   const [state, set] = useState<Cache>()
+  const [syncedSessions, setSyncedSessions] = useState<Journal['sessions']>()
   const [status, show] = useState('Loading journal…')
   const actions = useRef<{
     save: (patch: Partial<Journal>) => boolean
@@ -82,7 +83,10 @@ export function useJournalSync() {
             })
             if (!valid() || !commit(acknowledge(cache, data))) return
           }
-          if (valid()) show('Synced')
+          if (valid()) {
+            setSyncedSessions(cache?.data.sessions)
+            show('Synced')
+          }
         } catch (e) {
           failure(e)
         } finally {
@@ -134,6 +138,7 @@ export function useJournalSync() {
   }, [user])
   return {
     state,
+    syncedSessions,
     status,
     retry: () => actions.current?.sync(),
     resolve: (local: boolean) => actions.current?.resolve(local),
