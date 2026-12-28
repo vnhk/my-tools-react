@@ -1,5 +1,5 @@
 import client from './client'
-import type { Page, SearchParams } from './crud'
+import { createCrudApi } from './crud'
 
 export interface LowCodeClassDetails {
   id: string
@@ -27,21 +27,7 @@ export interface LowCodeClass {
 }
 
 export const lowcodeApi = {
-  getAll: (params?: SearchParams) =>
-    client.get<Page<LowCodeClass>>('/lowcode-generator', { params }),
-
-  getById: (id: string) =>
-    client.get<LowCodeClass>(`/lowcode-generator/${id}`),
-
-  create: (data: Partial<LowCodeClass>) =>
-    client.post<LowCodeClass>('/lowcode-generator', data),
-
-  update: (id: string, data: Partial<LowCodeClass>) =>
-    client.put<LowCodeClass>(`/lowcode-generator/${id}`, data),
-
-  delete: (id: string) =>
-    client.delete(`/lowcode-generator/${id}`),
-
+  ...createCrudApi<LowCodeClass>('/lowcode-generator'),
   runGenerator: (id: string) =>
     client.post<void>(`/lowcode-generator/${id}/generate`),
 }

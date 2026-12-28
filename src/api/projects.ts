@@ -1,5 +1,5 @@
 import client from './client'
-import type {Page} from './crud'
+import {createCrudApi, type Page} from './crud'
 
 export interface ProjectDto {
     id: string
@@ -88,34 +88,16 @@ export interface TaskCreateRequest {
 }
 
 export const projectsApi = {
-    getAll: (params?: Record<string, unknown>) =>
-        client.get<Page<ProjectDto>>('/project-management/projects', {params}),
-
-    getById: (id: string) =>
-        client.get<ProjectDto>(`/project-management/projects/${id}`),
-
+    ...createCrudApi<ProjectDto>('/project-management/projects'),
     getStats: (id: string) =>
         client.get<ProjectStats>(`/project-management/projects/${id}/stats`),
 
-    create: (data: Partial<ProjectDto>) =>
-        client.post<ProjectDto>('/project-management/projects', data),
-
-    update: (id: string, data: Partial<ProjectDto>) =>
-        client.put<ProjectDto>(`/project-management/projects/${id}`, data),
-
-    delete: (id: string) =>
-        client.delete(`/project-management/projects/${id}`),
 }
 
 export const tasksApi = {
-    getAll: (params?: Record<string, unknown>) =>
-        client.get<Page<TaskDto>>('/project-management/tasks', {params}),
-
+    ...createCrudApi<TaskDto, TaskCreateRequest, Partial<TaskDto>, TaskDetailDto>('/project-management/tasks'),
     getByProject: (projectId: string, params?: Record<string, unknown>) =>
         client.get<Page<TaskDto>>('/project-management/tasks', {params: {projectId, ...params}}),
-
-    getById: (id: string) =>
-        client.get<TaskDetailDto>(`/project-management/tasks/${id}`),
 
     getComments: (id: string) =>
         client.get<TaskTimelineEntryDto[]>(`/project-management/tasks/${id}/comments`),
@@ -129,17 +111,8 @@ export const tasksApi = {
     search: (projectId: string, q: string) =>
         client.get<TaskSearchResult[]>('/project-management/tasks/search', {params: {projectId, q}}),
 
-    create: (data: TaskCreateRequest) =>
-        client.post<TaskDto>('/project-management/tasks', data),
-
     patchUpdate: (id: string, data: Partial<TaskDto>) =>
         client.patch<TaskDto>(`/project-management/tasks/${id}`, data),
-
-    update: (id: string, data: Partial<TaskDto>) =>
-        client.put<TaskDto>(`/project-management/tasks/${id}`, data),
-
-    delete: (id: string) =>
-        client.delete(`/project-management/tasks/${id}`),
 
     addRelation: (taskId: string, parentTaskId: string, childTaskId: string, type: string) =>
         client.post<TaskRelationDto>(`/project-management/tasks/${taskId}/relations`, {

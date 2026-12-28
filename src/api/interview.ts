@@ -1,5 +1,5 @@
 import client from './client'
-import type { Page } from './crud'
+import { createCrudApi, type Page } from './crud'
 
 export interface InterviewQuestion {
     id: string
@@ -106,77 +106,21 @@ export interface UpdateSessionRequest {
 }
 
 export const interviewQuestionsApi = {
-    getAll: (params?: Record<string, unknown>) =>
-        client.get<Page<InterviewQuestion>>('/interview/questions', { params }),
-
-    getById: (id: string) =>
-        client.get<InterviewQuestion>(`/interview/questions/${id}`),
-
+    ...createCrudApi<InterviewQuestion>('/interview/questions'),
     getTags: () =>
         client.get<string[]>('/interview/questions/tags'),
 
     getByTagAndDifficulty: (tag: string, difficulty: number) =>
         client.get<InterviewQuestion[]>('/interview/questions/by-tag-difficulty', { params: { tag, difficulty } }),
 
-    create: (data: Partial<InterviewQuestion>) =>
-        client.post<InterviewQuestion>('/interview/questions', data),
-
-    update: (id: string, data: Partial<InterviewQuestion>) =>
-        client.put<InterviewQuestion>(`/interview/questions/${id}`, data),
-
-    delete: (id: string) =>
-        client.delete(`/interview/questions/${id}`),
 }
 
-export const codingTasksApi = {
-    getAll: (params?: Record<string, unknown>) =>
-        client.get<Page<CodingTask>>('/interview/coding-tasks', { params }),
-
-    getById: (id: string) =>
-        client.get<CodingTask>(`/interview/coding-tasks/${id}`),
-
-    create: (data: Partial<CodingTask>) =>
-        client.post<CodingTask>('/interview/coding-tasks', data),
-
-    update: (id: string, data: Partial<CodingTask>) =>
-        client.put<CodingTask>(`/interview/coding-tasks/${id}`, data),
-
-    delete: (id: string) =>
-        client.delete(`/interview/coding-tasks/${id}`),
-}
-
-export const questionConfigsApi = {
-    getAll: (params?: Record<string, unknown>) =>
-        client.get<Page<QuestionConfig>>('/interview/question-configs', { params }),
-
-    getById: (id: string) =>
-        client.get<QuestionConfig>(`/interview/question-configs/${id}`),
-
-    create: (data: Partial<QuestionConfig>) =>
-        client.post<QuestionConfig>('/interview/question-configs', data),
-
-    update: (id: string, data: Partial<QuestionConfig>) =>
-        client.put<QuestionConfig>(`/interview/question-configs/${id}`, data),
-
-    delete: (id: string) =>
-        client.delete(`/interview/question-configs/${id}`),
-}
-
+export const codingTasksApi = createCrudApi<CodingTask>('/interview/coding-tasks')
+export const questionConfigsApi = createCrudApi<QuestionConfig>('/interview/question-configs')
 export const interviewSessionsApi = {
+    ...createCrudApi<InterviewSessionDetail, CreateSessionRequest, UpdateSessionRequest>('/interview/sessions'),
     getAll: (params?: Record<string, unknown>) =>
         client.get<Page<InterviewSessionDto>>('/interview/sessions', { params }),
-
-    getById: (id: string) =>
-        client.get<InterviewSessionDetail>(`/interview/sessions/${id}`),
-
-    create: (data: CreateSessionRequest) =>
-        client.post<InterviewSessionDetail>('/interview/sessions', data),
-
-    update: (id: string, data: UpdateSessionRequest) =>
-        client.put<InterviewSessionDetail>(`/interview/sessions/${id}`, data),
-
-    delete: (id: string) =>
-        client.delete(`/interview/sessions/${id}`),
 }
 
 export const interviewPlanApi = {

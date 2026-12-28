@@ -24,24 +24,13 @@ export interface SearchParams {
   search?: string
 }
 
-export function createCrudApi<T>(basePath: string) {
+export function createCrudApi<T, Create = Partial<T>, Update = Partial<T>, Detail = T>(path: string) {
   return {
-    getAll: (params?: SearchParams) =>
-      client.get<Page<T>>(basePath, { params }),
-
-    getById: (id: string) =>
-      client.get<T>(`${basePath}/${id}`),
-
-    create: (data: Partial<T>) =>
-      client.post<T>(basePath, data),
-
-    update: (id: string, data: Partial<T>) =>
-      client.put<T>(`${basePath}/${id}`, data),
-
-    delete: (id: string) =>
-      client.delete(`${basePath}/${id}`),
-
-    deleteMany: (ids: string[]) =>
-      client.post(`${basePath}/delete-many`, ids),
+    getAll: (params?: SearchParams | Record<string, unknown>) => client.get<Page<T>>(path, {params}),
+    getById: (id: string) => client.get<Detail>(path + '/' + id),
+    create: (data: Create) => client.post<T>(path, data),
+    update: (id: string, data: Update) => client.put<T>(path + '/' + id, data),
+    deleteMany: (ids: string[]) => client.post(path + '/delete-many', ids),
+    delete: (id: string) => client.delete(path + '/' + id),
   }
 }

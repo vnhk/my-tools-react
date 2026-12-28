@@ -1,0 +1,28 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import client from '../src/api/client'
+import {toPage} from '../src/api/crud'
+import {walletsApi, vehicleApi} from '../src/api/investments'
+import {tasksApi} from '../src/api/projects'
+import {interviewSessionsApi} from '../src/api/interview'
+
+test('Plain arrays and paged lists preserve their totals', () => {
+  assert.equal(toPage(['a','b']).totalElements,2)
+  assert.equal(toPage({...toPage(['a']),totalElements:12}).totalElements,12)
+})
+
+test('Shared resources keep the original paths, filters and nested IDs', async t => {
+  const get = t.mock.method(client, 'get', () => Promise.resolve({data:[]}))
+  const put = t.mock.method(client, 'put', () => Promise.resolve({data:{}}))
+  const remove = t.mock.method(client, 'delete', () => Promise.resolve({}))
+  await tasksApi.getAll({page:1, status:['Open','Testing']})
+  await interviewSessionsApi.getById('A')
+  await walletsApi.updateSnapshot('wallet','snapshot',{})
+  await vehicleApi.deleteSnapshot('car','snapshot')
+  assert.deepEqual(get.mock.calls.map(c=>c.arguments),[
+    ['/project-management/tasks',{params:{page:1,status:['Open','Testing']}}],
+    ['/interview/sessions/A']
+  ])
+  assert.deepEqual(put.mock.calls[0].arguments,['/invest-track/wallets/wallet/snapshots/snapshot',{}])
+  assert.deepEqual(remove.mock.calls[0].arguments,['/invest-track/vehicle/car/snapshots/snapshot'])
+})

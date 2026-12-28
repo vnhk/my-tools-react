@@ -1,5 +1,5 @@
 import client from "./client";
-import type { Page } from "./crud";
+import { createCrudApi, type Page } from "./crud";
 
 export interface RealEstate {
   id: string;
@@ -201,50 +201,26 @@ export interface InvestmentRecommendation {
   modificationDate: string | null;
 }
 
+function assetApi<T, Snapshot = AssetSnapshot>(path: string) {
+  const snapshots = (id: string) => path + "/" + id + "/snapshots";
+  return {
+    ...createCrudApi<T>(path),
+    getSnapshots: (id: string) => client.get<Snapshot[]>(snapshots(id)),
+    getMetrics: (id: string) => client.get<Record<string, unknown>>(path + "/" + id + "/metrics"),
+    createSnapshot: (id: string, data: Partial<Snapshot>) => client.post<Snapshot>(snapshots(id), data),
+    updateSnapshot: (id: string, snapshotId: string, data: Partial<Snapshot>) =>
+      client.put<Snapshot>(snapshots(id) + "/" + snapshotId, data),
+    deleteSnapshot: (id: string, snapshotId: string) => client.delete(snapshots(id) + "/" + snapshotId),
+  };
+}
+
 export const walletsApi = {
-  getAll: (params?: Record<string, unknown>) =>
-    client.get<Page<Wallet>>("/invest-track/wallets", { params }),
-
-  getById: (id: string) => client.get<Wallet>(`/invest-track/wallets/${id}`),
-
-  getSnapshots: (id: string) =>
-    client.get<WalletSnapshot[]>(`/invest-track/wallets/${id}/snapshots`),
-
-  getMetrics: (id: string) =>
-    client.get<Record<string, unknown>>(`/invest-track/wallets/${id}/metrics`),
-
+  ...assetApi<Wallet, WalletSnapshot>("/invest-track/wallets"),
   validateAutoSnapshot: (id: string, rules: AutoSnapshotRules) =>
     client.post<AutoSnapshotValidation>(`/invest-track/wallets/${id}/auto-snapshot/validate`, rules),
 
   getAutoSnapshotPreview: (id: string) =>
     client.get<WalletAutoSnapshotPreview>(`/invest-track/wallets/${id}/auto-snapshot/preview`),
-
-  create: (data: Partial<Wallet>) =>
-    client.post<Wallet>("/invest-track/wallets", data),
-
-  update: (id: string, data: Partial<Wallet>) =>
-    client.put<Wallet>(`/invest-track/wallets/${id}`, data),
-
-  delete: (id: string) => client.delete(`/invest-track/wallets/${id}`),
-
-  createSnapshot: (walletId: string, data: Partial<WalletSnapshot>) =>
-    client.post<WalletSnapshot>(
-      `/invest-track/wallets/${walletId}/snapshots`,
-      data
-    ),
-
-  updateSnapshot: (
-    walletId: string,
-    snapshotId: string,
-    data: Partial<WalletSnapshot>
-  ) =>
-    client.put<WalletSnapshot>(
-      `/invest-track/wallets/${walletId}/snapshots/${snapshotId}`,
-      data
-    ),
-
-  deleteSnapshot: (walletId: string, snapshotId: string) =>
-    client.delete(`/invest-track/wallets/${walletId}/snapshots/${snapshotId}`),
 };
 
 export const budgetEntriesApi = {
@@ -298,155 +274,20 @@ export const budgetEntriesApi = {
     client.delete(`/invest-track/budget-entries/${entryId}/attachments/${attachmentId}`),
 };
 
-export const realEstateApi = {
-  getAll: (params?: Record<string, unknown>) =>
-    client.get<Page<RealEstate>>("/invest-track/real-estate", { params }),
+export const realEstateApi = assetApi<RealEstate>("/invest-track/real-estate");
+export const vehicleApi = assetApi<Vehicle>("/invest-track/vehicle");
+export const valuableApi = assetApi<Valuable>("/invest-track/valuable");
 
-  getById: (id: string) =>
-    client.get<RealEstate>(`/invest-track/real-estate/${id}`),
-
-  getSnapshots: (id: string) =>
-    client.get<AssetSnapshot[]>(`/invest-track/real-estate/${id}/snapshots`),
-
-  getMetrics: (id: string) =>
-    client.get<Record<string, unknown>>(`/invest-track/real-estate/${id}/metrics`),
-
-  create: (data: Partial<RealEstate>) =>
-    client.post<RealEstate>("/invest-track/real-estate", data),
-
-  update: (id: string, data: Partial<RealEstate>) =>
-    client.put<RealEstate>(`/invest-track/real-estate/${id}`, data),
-
-  delete: (id: string) => client.delete(`/invest-track/real-estate/${id}`),
-
-  createSnapshot: (id: string, data: Partial<AssetSnapshot>) =>
-    client.post<AssetSnapshot>(`/invest-track/real-estate/${id}/snapshots`, data),
-
-  updateSnapshot: (id: string, snapshotId: string, data: Partial<AssetSnapshot>) =>
-    client.put<AssetSnapshot>(
-      `/invest-track/real-estate/${id}/snapshots/${snapshotId}`,
-      data
-    ),
-
-  deleteSnapshot: (id: string, snapshotId: string) =>
-    client.delete(`/invest-track/real-estate/${id}/snapshots/${snapshotId}`),
+type AlertInput = Partial<StockAlert> & {
+  price?: number;
+  operator?: string;
+  amountOfNotifications?: number;
+  checkIntervalMinutes?: number;
+  anotherNotificationEachPercentage?: number;
 };
 
-export const vehicleApi = {
-  getAll: (params?: Record<string, unknown>) =>
-    client.get<Page<Vehicle>>("/invest-track/vehicle", { params }),
-
-  getById: (id: string) => client.get<Vehicle>(`/invest-track/vehicle/${id}`),
-
-  getSnapshots: (id: string) =>
-    client.get<AssetSnapshot[]>(`/invest-track/vehicle/${id}/snapshots`),
-
-  getMetrics: (id: string) =>
-    client.get<Record<string, unknown>>(`/invest-track/vehicle/${id}/metrics`),
-
-  create: (data: Partial<Vehicle>) =>
-    client.post<Vehicle>("/invest-track/vehicle", data),
-
-  update: (id: string, data: Partial<Vehicle>) =>
-    client.put<Vehicle>(`/invest-track/vehicle/${id}`, data),
-
-  delete: (id: string) => client.delete(`/invest-track/vehicle/${id}`),
-
-  createSnapshot: (id: string, data: Partial<AssetSnapshot>) =>
-    client.post<AssetSnapshot>(`/invest-track/vehicle/${id}/snapshots`, data),
-
-  updateSnapshot: (id: string, snapshotId: string, data: Partial<AssetSnapshot>) =>
-    client.put<AssetSnapshot>(
-      `/invest-track/vehicle/${id}/snapshots/${snapshotId}`,
-      data
-    ),
-
-  deleteSnapshot: (id: string, snapshotId: string) =>
-    client.delete(`/invest-track/vehicle/${id}/snapshots/${snapshotId}`),
-};
-
-export const valuableApi = {
-  getAll: (params?: Record<string, unknown>) =>
-    client.get<Page<Valuable>>("/invest-track/valuable", { params }),
-
-  getById: (id: string) => client.get<Valuable>(`/invest-track/valuable/${id}`),
-
-  getSnapshots: (id: string) =>
-    client.get<AssetSnapshot[]>(`/invest-track/valuable/${id}/snapshots`),
-
-  getMetrics: (id: string) =>
-    client.get<Record<string, unknown>>(`/invest-track/valuable/${id}/metrics`),
-
-  create: (data: Partial<Valuable>) =>
-    client.post<Valuable>("/invest-track/valuable", data),
-
-  update: (id: string, data: Partial<Valuable>) =>
-    client.put<Valuable>(`/invest-track/valuable/${id}`, data),
-
-  delete: (id: string) => client.delete(`/invest-track/valuable/${id}`),
-
-  createSnapshot: (id: string, data: Partial<AssetSnapshot>) =>
-    client.post<AssetSnapshot>(`/invest-track/valuable/${id}/snapshots`, data),
-
-  updateSnapshot: (id: string, snapshotId: string, data: Partial<AssetSnapshot>) =>
-    client.put<AssetSnapshot>(
-      `/invest-track/valuable/${id}/snapshots/${snapshotId}`,
-      data
-    ),
-
-  deleteSnapshot: (id: string, snapshotId: string) =>
-    client.delete(`/invest-track/valuable/${id}/snapshots/${snapshotId}`),
-};
-
-export const stockAlertsApi = {
-  getAll: (params?: Record<string, unknown>) =>
-    client.get<Page<StockAlert>>("/invest-track/stock-alerts", { params }),
-
-  create: (
-    data: Partial<StockAlert> & {
-      price?: number;
-      operator?: string;
-      amountOfNotifications?: number;
-      checkIntervalMinutes?: number;
-      anotherNotificationEachPercentage?: number;
-    }
-  ) => client.post<StockAlert>("/invest-track/stock-alerts", data),
-
-  update: (
-    id: string,
-    data: Partial<StockAlert> & {
-      price?: number;
-      operator?: string;
-      amountOfNotifications?: number;
-      checkIntervalMinutes?: number;
-      anotherNotificationEachPercentage?: number;
-    }
-  ) => client.put<StockAlert>(`/invest-track/stock-alerts/${id}`, data),
-
-  delete: (id: string) => client.delete(`/invest-track/stock-alerts/${id}`),
-};
-
-export const recommendationsApi = {
-  getAll: (params?: Record<string, unknown>) =>
-    client.get<Page<InvestmentRecommendation>>(
-      "/invest-track/recommendations",
-      { params }
-    ),
-
-  create: (data: Partial<InvestmentRecommendation>) =>
-    client.post<InvestmentRecommendation>(
-      "/invest-track/recommendations",
-      data
-    ),
-
-  update: (id: string, data: Partial<InvestmentRecommendation>) =>
-    client.put<InvestmentRecommendation>(
-      `/invest-track/recommendations/${id}`,
-      data
-    ),
-
-  delete: (id: string) => client.delete(`/invest-track/recommendations/${id}`),
-};
+export const stockAlertsApi = createCrudApi<StockAlert, AlertInput, AlertInput>("/invest-track/stock-alerts");
+export const recommendationsApi = createCrudApi<InvestmentRecommendation>("/invest-track/recommendations");
 
 export interface DashboardKpi {
   investBalance: number;
