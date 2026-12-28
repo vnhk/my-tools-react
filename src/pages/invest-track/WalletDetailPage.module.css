@@ -15,16 +15,14 @@
 }
 
 .kpiLabel {
-  font-size: 11px;
-  color: var(--color-text-secondary);
+  composes: label from "../../styles/layout.module.css";
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .kpiValue {
+  composes: heading from "../../styles/layout.module.css";
   font-size: 18px;
-  font-weight: 700;
-  color: var(--color-text-primary);
 }
 
 .value { font-weight: 600; }
@@ -57,8 +55,7 @@
 }
 
 .tooltipLabel {
-  color: var(--color-text-secondary);
-  font-size: 11px;
+  composes: label from "../../styles/layout.module.css";
   margin-bottom: 4px;
 }
 

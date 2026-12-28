@@ -1,5 +1,0 @@
-/* App-level resets — layout is handled by AppLayout */
-#root {
-  height: 100vh;
-  overflow: hidden;
-}

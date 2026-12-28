@@ -1,4 +1,5 @@
 .notice {
+    composes: bodyText from "../../../styles/layout.module.css";
     display: flex;
     align-items: flex-start;
     gap: var(--space-sm);
@@ -7,8 +8,6 @@
     border-left: 3px solid var(--color-info);
     border-radius: var(--radius-xs);
     background: var(--color-info-subtle);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
     line-height: 1.5;
 }
 

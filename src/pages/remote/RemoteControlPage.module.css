@@ -1,12 +1,10 @@
 .page {
-    composes: stack from "../../styles/layout.module.css";
-    height: 100%;
+    composes: fullSize stack from "../../styles/layout.module.css";
     overflow-y: auto;
     padding: 12px;
     max-width: 420px;
     box-sizing: border-box;
     margin: 0 auto;
-    width: 100%;
 }
 
 .header {
@@ -130,11 +128,9 @@
 }
 
 .filterPanel {
-    composes: stack from "../../styles/layout.module.css";
+    composes: outlined stack from "../../styles/layout.module.css";
     gap: 8px;
     padding: 8px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.02);
 }
 
@@ -181,13 +177,10 @@
 }
 
 .searchInput {
+    composes: outlined bodyText from "../../styles/layout.module.css";
     width: 100%;
     padding: 8px 10px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.02);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
     outline: none;
 }
 
@@ -204,11 +197,9 @@
 }
 
 .resultItem {
-    composes: stack from "../../styles/layout.module.css";
+    composes: outlined stack from "../../styles/layout.module.css";
     gap: 8px;
     padding: 8px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.02);
 }
 
@@ -217,15 +208,10 @@
     gap: 8px;
 }
 
-.resultInfo {
-    min-width: 0;
-    flex: 1;
-}
+.resultInfo { composes: grow from "../../styles/layout.module.css"; }
 
 .resultTitle {
-    composes: ellipsis from "../../styles/layout.module.css";
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
+    composes: bodyText ellipsis from "../../styles/layout.module.css";
     font-weight: 600;
 }
 
@@ -237,13 +223,10 @@
 }
 
 .resultBtn {
+    composes: outlined strong from "../../styles/layout.module.css";
     padding: 6px 8px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
     background: rgba(255, 255, 255, 0.04);
-    color: var(--color-text-primary);
     font-size: var(--font-size-xs);
-    font-weight: 600;
     cursor: pointer;
 }
 
@@ -305,11 +288,9 @@
 }
 
 .episodeItem {
-    composes: between from "../../styles/layout.module.css";
+    composes: outlined between from "../../styles/layout.module.css";
     gap: 8px;
     padding: 6px 8px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
     background: rgba(255, 255, 255, 0.03);
     color: var(--color-text-primary);
     font-size: var(--font-size-xs);
@@ -326,20 +307,16 @@
 
 /* Now playing / seek bar */
 .nowPlaying {
-    composes: stack from "../../styles/layout.module.css";
+    composes: panel stack from "../../styles/layout.module.css";
     gap: 6px;
     padding: 10px;
     margin-bottom: 10px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
     background: rgba(255, 255, 255, 0.02);
 }
 
 .nowPlayingTitle {
-    composes: row from "../../styles/layout.module.css";
+    composes: bodyText row from "../../styles/layout.module.css";
     gap: 6px;
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
     font-weight: 600;
 }
 
@@ -370,9 +347,8 @@
 }
 
 .section {
+    composes: panel from "../../styles/layout.module.css";
     background: rgba(255, 255, 255, 0.02);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
     padding: 10px;
 }
 
@@ -382,13 +358,10 @@
 }
 
 .remoteBtn {
+    composes: outlined bodyText from "../../styles/layout.module.css";
     flex: 1;
     padding: 10px 8px;
     background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
     font-weight: 600;
     cursor: pointer;
     font-family: var(--font-sans);
@@ -436,11 +409,9 @@
 }
 
 .tabBtn {
-    composes: muted from "../../styles/layout.module.css";
+    composes: outlined muted from "../../styles/layout.module.css";
     flex: 1;
     padding: 8px 6px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
     background: rgba(255, 255, 255, 0.03);
     font-weight: 600;
     cursor: pointer;
@@ -458,10 +429,4 @@
     background: rgba(165, 180, 252, 0.16);
     border-color: rgba(165, 180, 252, 0.5);
     color: var(--color-text-primary);
-}
-
-.placeholder {
-    composes: muted from "../../styles/layout.module.css";
-    text-align: center;
-    padding: 40px 12px;
 }

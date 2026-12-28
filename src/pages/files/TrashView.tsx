@@ -154,7 +154,7 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
     }
 
     return (
-        <div className={styles.container}>
+        <>
             {/* Toolbar */}
             <div className={styles.toolbar}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -170,7 +170,7 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
                     </div>
                 </div>
 
-                <div className={styles.toolbarRight}>
+                <div className={styles.toolbarActions}>
                     {selected.size > 0 && (
                         <>
                             <Button
@@ -231,7 +231,7 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
             </div>
 
             {/* Trash table */}
-            <div className={styles.tableWrap}>
+            <div className={styles.scrollArea}>
                 <ColumnVisibilityChooser columns={TRASH_COLUMNS} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
                 {loading ? (
                     <div className={styles.empty}>Loading trash items…</div>
@@ -241,9 +241,9 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
                     </div>
                 ) : (
                     <table className={styles.table}>
-                        <thead>
+                        <thead className={styles.tableHead}>
                             <tr>
-                                <th style={{ width: 40 }} className={styles.th}>
+                                <th style={{ width: 40 }}>
                                     <button
                                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-secondary)', display: 'flex', alignItems: 'center' }}
                                         onClick={toggleSelectAll}
@@ -252,12 +252,12 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
                                         {allSelected ? <FaCheckSquare color="var(--color-primary)" /> : <FaSquare />}
                                     </button>
                                 </th>
-                                {columnVisibility.isVisible(TRASH_COLUMNS[0]) && <th className={styles.th}>Name</th>}
-                                {columnVisibility.isVisible(TRASH_COLUMNS[1]) && <th className={styles.th}>Original Path</th>}
-                                {columnVisibility.isVisible(TRASH_COLUMNS[2]) && <th className={styles.th}>Deleted Date</th>}
-                                {columnVisibility.isVisible(TRASH_COLUMNS[3]) && <th className={styles.th}>Auto-delete in</th>}
-                                {columnVisibility.isVisible(TRASH_COLUMNS[4]) && <th className={styles.th} style={{ textAlign: 'right' }}>Size</th>}
-                                <th className={styles.th} style={{ textAlign: 'center', width: 140 }}>Actions</th>
+                                {columnVisibility.isVisible(TRASH_COLUMNS[0]) && <th>Name</th>}
+                                {columnVisibility.isVisible(TRASH_COLUMNS[1]) && <th>Original Path</th>}
+                                {columnVisibility.isVisible(TRASH_COLUMNS[2]) && <th>Deleted Date</th>}
+                                {columnVisibility.isVisible(TRASH_COLUMNS[3]) && <th>Auto-delete in</th>}
+                                {columnVisibility.isVisible(TRASH_COLUMNS[4]) && <th style={{ textAlign: 'right' }}>Size</th>}
+                                <th style={{ textAlign: 'center', width: 140 }}>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -374,6 +374,6 @@ export function TrashView({ highlightId, onBackToFiles }: TrashViewProps) {
                     </p>
                 </DynamicFormDialog>
             )}
-        </div>
+        </>
     )
 }

@@ -42,16 +42,12 @@
 }
 
 .actionBtn {
-  composes: row from "../../styles/layout.module.css";
+  composes: outlined strong row from "../../styles/layout.module.css";
   gap: 8px;
   padding: 8px 14px;
-  border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
-  font-weight: 600;
   cursor: pointer;
-  border: 1px solid var(--color-border);
   background: rgba(255, 255, 255, 0.04);
-  color: var(--color-text-primary);
   text-decoration: none;
   transition: all var(--transition);
 }
@@ -80,45 +76,36 @@
 }
 
 .statCard {
-  composes: stack from "../../styles/layout.module.css";
+  composes: panel stack from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: 14px 18px;
   gap: 4px;
 }
 
 .statValue {
+  composes: heading from "../../styles/layout.module.css";
   font-size: 20px;
-  font-weight: 700;
-  color: var(--color-text-primary);
 }
 
 .statLabel {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  composes: finePrint from "../../styles/layout.module.css";
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 /* ── Search & Filter ── */
 .searchFilterArea {
-  composes: stack from "../../styles/layout.module.css";
+  composes: panel stack from "../../styles/layout.module.css";
   gap: 12px;
   background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: 16px;
 }
 
 .searchInput {
+  composes: outlined bodyText from "../../styles/layout.module.css";
   width: 100%;
   padding: 10px 16px;
   background: rgba(0, 0, 0, 0.25);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
   outline: none;
   box-sizing: border-box;
 }
@@ -133,19 +120,17 @@
 }
 
 .filterLabel {
-  font-size: var(--font-size-xs);
+  composes: finePrint from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-tertiary);
   margin-right: 4px;
 }
 
 .chip {
+  composes: label from "../../styles/layout.module.css";
   padding: 4px 10px;
   border-radius: 14px;
-  font-size: 11px;
   font-weight: 600;
   background: rgba(255, 255, 255, 0.06);
-  color: var(--color-text-secondary);
   border: 1px solid transparent;
   cursor: pointer;
   transition: all var(--transition);
@@ -170,10 +155,8 @@
 }
 
 .albumCard {
-  composes: stack from "../../styles/layout.module.css";
+  composes: panel stack from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: 12px;
   gap: 10px;
   text-decoration: none;
@@ -198,8 +181,7 @@
 }
 
 .coverImg {
-  width: 100%;
-  height: 100%;
+  composes: fullSize from "../../styles/layout.module.css";
   object-fit: cover;
 }
 
@@ -245,10 +227,8 @@
 }
 
 .albumTitle {
-  composes: ellipsis from "../../styles/layout.module.css";
-  font-size: var(--font-size-sm);
+  composes: bodyText ellipsis from "../../styles/layout.module.css";
   font-weight: 700;
-  color: var(--color-text-primary);
 }
 
 .albumArtist { composes: ellipsis caption from "../../styles/layout.module.css"; }
@@ -321,11 +301,10 @@
 }
 
 .navTabBadge {
-  font-size: 11px;
+  composes: label from "../../styles/layout.module.css";
   padding: 2px 7px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
-  color: var(--color-text-secondary);
 }
 
 .navTabActive .navTabBadge {

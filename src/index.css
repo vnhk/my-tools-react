@@ -1,6 +1,0 @@
-/* Entry point — real styles live in src/styles/global.css */
-@import './styles/global.css';
-
-button {
-  font-family: inherit;
-}

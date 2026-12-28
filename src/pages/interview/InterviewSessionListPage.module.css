@@ -19,9 +19,8 @@
 }
 
 .card {
+    composes: panel from "../../styles/layout.module.css";
     padding: var(--space-md);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
     background: var(--glass-bg);
     cursor: pointer;
     transition: background var(--transition);

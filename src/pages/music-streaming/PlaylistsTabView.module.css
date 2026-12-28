@@ -10,12 +10,9 @@
 }
 
 .searchInput {
+  composes: outlined bodyText from "../../styles/layout.module.css";
   padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
   background: rgba(255, 255, 255, 0.05);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
   outline: none;
   min-width: 260px;
 }
@@ -49,10 +46,8 @@
 }
 
 .playlistCard {
-  composes: stack from "../../styles/layout.module.css";
+  composes: panel stack from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: 16px;
   gap: 12px;
   transition: transform var(--transition), border-color var(--transition);
@@ -76,10 +71,8 @@
 }
 
 .playlistName {
-  composes: row from "../../styles/layout.module.css";
+  composes: heading row from "../../styles/layout.module.css";
   font-size: 16px;
-  font-weight: 700;
-  color: var(--color-text-primary);
   gap: 8px;
 }
 
@@ -144,15 +137,11 @@
 }
 
 .iconBtn {
-  composes: inlineCenter from "../../styles/layout.module.css";
+  composes: outlined secondaryText inlineCenter from "../../styles/layout.module.css";
   width: 30px;
   height: 30px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
   background: rgba(255, 255, 255, 0.04);
-  color: var(--color-text-secondary);
   cursor: pointer;
-  font-size: 12px;
   text-decoration: none;
   transition: all 0.15s ease;
 }
@@ -190,9 +179,7 @@
 }
 
 .trackTitle {
-  composes: ellipsis from "../../styles/layout.module.css";
-  font-weight: 600;
-  color: var(--color-text-primary);
+  composes: strong ellipsis from "../../styles/layout.module.css";
   max-width: 200px;
 }
 

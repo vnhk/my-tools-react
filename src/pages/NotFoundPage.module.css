@@ -8,9 +8,8 @@
 }
 
 .title {
+  composes: heading from "../styles/layout.module.css";
   font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
   margin: 0;
 }
 

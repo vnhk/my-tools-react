@@ -4,23 +4,17 @@
 
 /* ── Trigger ── */
 .trigger {
-    composes: between from "../../styles/layout.module.css";
+    composes: outlined bodyText clickable between from "../../styles/layout.module.css";
     gap: 8px;
     background: var(--control-surface, rgba(255, 255, 255, 0.05));
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-primary);
     font-family: var(--font-sans);
-    font-size: var(--font-size-sm);
     padding: 10px 14px;
-    cursor: pointer;
     text-align: left;
     transition: border-color var(--transition),
     background var(--transition),
     box-shadow var(--transition);
     outline: none;
     line-height: 1.4;
-    user-select: none;
 }
 
 .trigger:hover:not(:disabled) {

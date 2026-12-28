@@ -22,11 +22,9 @@
   gap: 8px;
 }
 .iconBtn {
-  composes: row caption from "../../styles/layout.module.css";
+  composes: outlined row caption from "../../styles/layout.module.css";
   gap: 6px;
   padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
   background: transparent;
   font-weight: 600;
   cursor: pointer;
@@ -50,14 +48,11 @@
   flex-shrink: 0;
 }
 .searchInput {
+  composes: outlined bodyText from "../../styles/layout.module.css";
   flex: 1;
   padding: 8px 14px 8px 36px;
   background: rgba(255,255,255,0.05);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
   font-family: var(--font-sans);
-  font-size: var(--font-size-sm);
   outline: none;
   transition: border-color var(--transition), box-shadow var(--transition);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
@@ -84,9 +79,8 @@
   gap: 10px;
 }
 .filterLabel {
-  font-size: var(--font-size-xs);
+  composes: finePrint from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   min-width: 60px;
@@ -115,14 +109,10 @@
   padding: 8px 20px 6px;
 }
 .categoryTitle {
-  font-size: var(--font-size-sm);
+  composes: bodyText from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-primary);
 }
-.categoryCount {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-}
+.categoryCount { composes: finePrint from "../../styles/layout.module.css"; }
 .carousel {
   display: flex;
   gap: 12px;
@@ -141,9 +131,8 @@
   margin-bottom: 20px;
 }
 .sectionTitle {
-  font-size: var(--font-size-sm);
+  composes: bodyText from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-primary);
   margin-bottom: 10px;
 }
 .grid {
@@ -158,11 +147,9 @@
 
 /* ── Production card ── */
 .card {
-  composes: stack from "../../styles/layout.module.css";
-  border-radius: var(--radius-md);
+  composes: panel stack from "../../styles/layout.module.css";
   overflow: hidden;
   background: rgba(255,255,255,0.03);
-  border: 1px solid var(--color-border);
   text-decoration: none;
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
   flex-shrink: 0;
@@ -205,9 +192,8 @@
   gap: 3px;
 }
 .cardTitle {
+  composes: strong from "../../styles/layout.module.css";
   font-size: 11px;
-  font-weight: 600;
-  color: var(--color-text-primary);
   line-height: 1.3;
   overflow: hidden;
   display: -webkit-box;

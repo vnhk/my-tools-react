@@ -42,17 +42,12 @@
   font-size: var(--font-size-lg);
 }
 
-.body {
-  flex: 1;
-  min-width: 0;
-}
+.body { composes: grow from "../../styles/layout.module.css"; }
 
 .title {
-  composes: ellipsis from "../../styles/layout.module.css";
+  composes: strong ellipsis from "../../styles/layout.module.css";
   margin: 0;
   font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 .subtitle {
@@ -68,9 +63,8 @@
 }
 
 .value {
+  composes: strong from "../../styles/layout.module.css";
   font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--color-text-primary);
   font-family: var(--font-mono);
 }
 
@@ -84,14 +78,4 @@
   font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--color-danger);
-}
-
-.nameLink {
-  color: var(--color-primary, #6366f1);
-  cursor: pointer;
-  font-weight: 500;
-}
-
-.nameLink:hover {
-  text-decoration: underline;
 }

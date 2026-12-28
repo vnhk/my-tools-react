@@ -56,8 +56,7 @@
 }
 
 .servingsInput {
-    background: transparent;
-    border: none;
+    composes: noBorder from "../../styles/layout.module.css";
     color: var(--color-text-primary, #fff);
     font-size: 14px;
     font-weight: 700;

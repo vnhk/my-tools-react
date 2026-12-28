@@ -5,7 +5,6 @@
 }
 
 .hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  composes: finePrint from "../../styles/layout.module.css";
   margin: 0;
 }

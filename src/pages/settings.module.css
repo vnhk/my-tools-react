@@ -4,10 +4,9 @@
 }
 
 .title {
+  composes: heading from "../styles/layout.module.css";
   margin: 0 0 2rem;
   font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
 }
 
 .section {
@@ -19,10 +18,9 @@
 }
 
 .sectionTitle {
+  composes: strong from "../styles/layout.module.css";
   margin: 0 0 0.5rem;
   font-size: 1rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 .sectionHint {

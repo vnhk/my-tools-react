@@ -95,17 +95,15 @@
 }
 
 .encryptedBadge {
-  font-size: 11px;
-  color: var(--color-text-secondary);
+  composes: label from "../../styles/layout.module.css";
   opacity: 0.7;
 }
 
 .infoBtn {
+  composes: noBorder from "../../styles/layout.module.css";
   position: absolute;
   bottom: 8px;
   right: 8px;
-  background: transparent;
-  border: none;
   font-size: 14px;
   cursor: pointer;
   color: var(--color-text-secondary);

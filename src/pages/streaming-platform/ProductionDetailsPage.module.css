@@ -27,13 +27,12 @@
 }
 
 .heroPoster {
+  composes: panel from "../../styles/layout.module.css";
   flex-shrink: 0;
   width: 100px;
   aspect-ratio: 2/3;
-  border-radius: var(--radius-md);
   overflow: hidden;
   background: rgba(255,255,255,0.04);
-  border: 1px solid var(--color-border);
 }
 .heroPoster img {
   width: 100%;
@@ -43,9 +42,7 @@
 }
 
 .heroInfo {
-  composes: stack from "../../styles/layout.module.css";
-  flex: 1;
-  min-width: 0;
+  composes: grow stack from "../../styles/layout.module.css";
   gap: 6px;
 }
 .heroInfo h1 {
@@ -97,19 +94,16 @@
 }
 
 .seasonAccordion {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  composes: panel from "../../styles/layout.module.css";
   overflow: hidden;
 }
 
 .seasonHeader {
-  composes: between from "../../styles/layout.module.css";
+  composes: bodyText between from "../../styles/layout.module.css";
   width: 100%;
   padding: 10px 14px;
   background: rgba(255,255,255,0.03);
   border: none;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
   font-weight: 600;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -138,10 +132,7 @@
 }
 
 .epName {
-  composes: ellipsis from "../../styles/layout.module.css";
-  flex: 1;
-  min-width: 0;
-}
+  composes: grow ellipsis from "../../styles/layout.module.css"; }
 
 .epPlay {
   flex-shrink: 0;
@@ -153,9 +144,7 @@
 
 /* Flat episode list (movies) */
 .episodesFlat {
-  composes: stack from "../../styles/layout.module.css";
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  composes: panel stack from "../../styles/layout.module.css";
   overflow: hidden;
 }
 .episodesFlat .episodeItem { border-top: 1px solid var(--color-border); }
@@ -174,14 +163,10 @@
   padding: 0 20px 20px;
 }
 .adminToggleBtn {
-  composes: row from "../../styles/layout.module.css";
+  composes: outlined finePrint row from "../../styles/layout.module.css";
   gap: 6px;
   padding: 6px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
   background: rgba(255,255,255,0.03);
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
   font-weight: 600;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -190,11 +175,9 @@
 .adminToggleBtn:hover { background: rgba(255,255,255,0.06); color: var(--color-text-secondary); }
 
 .adminSection {
-  composes: stack from "../../styles/layout.module.css";
+  composes: panel stack from "../../styles/layout.module.css";
   margin-top: 8px;
   background: rgba(255,255,255,0.02);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: 16px;
   gap: 14px;
 }
@@ -203,9 +186,8 @@
   gap: 8px;
 }
 .adminBlockTitle {
-  font-size: var(--font-size-xs);
+  composes: finePrint from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -214,27 +196,6 @@
   align-items: flex-end;
   gap: 8px;
 }
-.adminNumField {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 4px;
-}
-.adminNumLabel {
-  font-size: 10px;
-  color: var(--color-text-tertiary);
-}
-.adminInput {
-  width: 72px;
-  padding: 6px 8px;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
-  font-size: var(--font-size-xs);
-  outline: none;
-  transition: border-color var(--transition);
-}
-.adminInput:focus { border-color: var(--color-primary-dark); }
 
 .adminFileBtn {
   composes: caption from "../../styles/layout.module.css";
@@ -262,12 +223,11 @@
   gap: var(--space-md);
 }
 .posterCandidate {
+  composes: outlined from "../../styles/layout.module.css";
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
 }
 .posterCandidate img {
   width: 120px;
@@ -281,25 +241,6 @@
   align-items: flex-start;
   gap: 10px;
 }
-
-.adminBtn {
-  composes: caption from "../../styles/layout.module.css";
-  padding: 7px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: rgba(255,255,255,0.04);
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  transition: background var(--transition), border-color var(--transition), color var(--transition);
-  white-space: nowrap;
-}
-.adminBtn:hover:not(:disabled) {
-  background: rgba(165,180,252,0.08);
-  border-color: rgba(165,180,252,0.3);
-  color: var(--color-primary);
-}
-.adminBtn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .adminDivider {
   height: 1px;

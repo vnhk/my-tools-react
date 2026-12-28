@@ -24,11 +24,9 @@
 }
 
 .skillHeader {
-    composes: row from "../../styles/layout.module.css";
+    composes: finePrint row from "../../styles/layout.module.css";
     gap: var(--space-sm);
     padding-bottom: var(--space-xs);
-    color: var(--color-text-tertiary);
-    font-size: var(--font-size-xs);
     text-transform: uppercase;
     font-weight: 600;
 }
@@ -55,11 +53,9 @@
 }
 
 .removeBtn {
-    composes: center from "../../styles/layout.module.css";
+    composes: noBorder center from "../../styles/layout.module.css";
     width: 28px;
     height: 28px;
-    border: none;
-    background: transparent;
     color: var(--color-danger);
     cursor: pointer;
     border-radius: var(--radius-xs);
@@ -93,10 +89,9 @@
 }
 
 .reviewCard {
+    composes: outlined from "../../styles/layout.module.css";
     padding: var(--space-xs) var(--space-sm);
     margin-bottom: var(--space-xs);
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
     background: var(--color-surface);
 }
 
@@ -149,17 +144,13 @@
     background: transparent;
 }
 
-.reviewTags {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-tertiary);
-}
+.reviewTags { composes: finePrint from "../../styles/layout.module.css"; }
 
 .summary {
+    composes: bodyText from "../../styles/layout.module.css";
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--color-primary) 8%, transparent);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-sm);
 }
 
 .dialogOverlay {
@@ -169,10 +160,8 @@
 }
 
 .dialog {
-    composes: stack from "../../styles/layout.module.css";
+    composes: panel stack from "../../styles/layout.module.css";
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
     padding: var(--space-lg);
     width: 560px;
     max-width: 90vw;

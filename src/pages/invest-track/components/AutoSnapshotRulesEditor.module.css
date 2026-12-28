@@ -42,10 +42,8 @@
 }
 
 .ruleLabel {
-  composes: stack from "../../../styles/layout.module.css";
+  composes: strong stack from "../../../styles/layout.module.css";
   gap: 3px;
-  color: var(--color-text-primary);
-  font-weight: 600;
 }
 
 .ruleLabel small {

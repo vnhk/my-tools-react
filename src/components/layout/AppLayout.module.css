@@ -84,9 +84,7 @@
 }
 
 .collapseBtn {
-    composes: center from "../../styles/layout.module.css";
-    background: transparent;
-    border: none;
+    composes: noBorder center from "../../styles/layout.module.css";
     color: var(--color-text-tertiary);
     font-size: 16px;
     cursor: pointer;
@@ -200,16 +198,12 @@
 }
 
 .username {
-    composes: ellipsis from "../../styles/layout.module.css";
-    font-size: var(--font-size-xs);
-    color: var(--color-text-tertiary);
+    composes: finePrint ellipsis from "../../styles/layout.module.css";
     font-family: var(--font-mono);
 }
 
 .logoutBtn {
-    composes: row from "../../styles/layout.module.css";
-    background: transparent;
-    border: none;
+    composes: noBorder row from "../../styles/layout.module.css";
     color: var(--color-text-tertiary);
     font-size: 16px;
     cursor: pointer;

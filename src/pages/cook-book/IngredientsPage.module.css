@@ -17,19 +17,4 @@
     white-space: nowrap;
 }
 
-.muted {
-    color: var(--color-text-secondary);
-    opacity: 0.5;
-}
-
 /* Dialog form */
-.form {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 12px;
-}
-
-.macroRow {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-}

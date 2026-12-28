@@ -34,15 +34,13 @@
 }
 
 .categoryHeader {
-  composes: row caption from "../../styles/layout.module.css";
+  composes: clickable row caption from "../../styles/layout.module.css";
   gap: var(--space-xs);
   padding: var(--space-xs) var(--space-md);
-  cursor: pointer;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   transition: var(--transition);
-  user-select: none;
 }
 
 .categoryHeader:hover {
@@ -65,8 +63,7 @@
 }
 
 .categoryCount {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  composes: finePrint from "../../styles/layout.module.css";
   font-variant-numeric: tabular-nums;
 }
 
@@ -94,15 +91,12 @@
 }
 
 .pageName {
-  composes: ellipsis from "../../styles/layout.module.css";
+  composes: bodyText ellipsis from "../../styles/layout.module.css";
   flex: 1;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-primary);
 }
 
 .pageDate {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  composes: finePrint from "../../styles/layout.module.css";
   flex-shrink: 0;
 }
 
@@ -125,8 +119,7 @@
 .editorHeader .titleInput { font-size: var(--font-size-2xl); font-weight: 700 }
 
 .saveIndicator {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  composes: finePrint from "../../styles/layout.module.css";
   white-space: nowrap;
 }
 

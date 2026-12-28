@@ -19,8 +19,7 @@
 }
 
 .pdf {
-  width: 100%;
-  height: 100%;
+  composes: fullSize from "../../styles/layout.module.css";
   border: none;
   background: #fff;
 }

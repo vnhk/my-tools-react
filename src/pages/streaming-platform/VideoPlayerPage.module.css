@@ -28,9 +28,7 @@
 .backBtn:hover { color: #fff; background: rgba(255,255,255,0.1); }
 
 .title {
-  composes: stack from "../../styles/layout.module.css";
-  flex: 1;
-  min-width: 0;
+  composes: grow stack from "../../styles/layout.module.css";
   gap: 1px;
 }
 
@@ -45,18 +43,6 @@
   font-size: 13px;
   font-weight: 600;
   color: rgba(255,255,255,0.9);
-}
-
-.roomBadge {
-  flex-shrink: 0;
-  font-size: 12px;
-  color: rgba(255,255,255,0.5);
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 6px;
-  padding: 3px 10px;
-  white-space: nowrap;
-  cursor: default;
 }
 
 .playerWrapper {

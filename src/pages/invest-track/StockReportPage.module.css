@@ -15,12 +15,11 @@
 }
 
 .toolBtn {
+  composes: secondaryText from "../../styles/layout.module.css";
   padding: 5px 14px;
   border-radius: 6px;
   border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
   background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
@@ -72,13 +71,12 @@
 }
 
 .innerTabBtn {
+  composes: secondaryText from "../../styles/layout.module.css";
   padding: 6px 16px;
   border-radius: 6px 6px 0 0;
   border: 1px solid transparent;
   border-bottom: none;
   background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
@@ -115,11 +113,9 @@
 }
 
 .tableTitle {
-  composes: between from "../../styles/layout.module.css";
+  composes: heading between from "../../styles/layout.module.css";
   gap: var(--space-sm);
   font-size: 13px;
-  font-weight: 700;
-  color: var(--color-text-primary);
 }
 
 .searchInput {

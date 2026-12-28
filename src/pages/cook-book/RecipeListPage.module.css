@@ -75,11 +75,9 @@
   background: rgba(255,255,255,0.03);
   flex-shrink: 0;
 }
-.thumb { width: 100%; height: 100%; object-fit: cover; }
+.thumb { composes: fullSize from "../../styles/layout.module.css"; object-fit: cover; }
 .noImg {
-  composes: center from "../../styles/layout.module.css";
-  width: 100%;
-  height: 100%;
+  composes: fullSize center from "../../styles/layout.module.css";
   font-size: 36px;
 }
 
@@ -90,9 +88,8 @@
   flex: 1;
 }
 .cardName {
+  composes: heading from "../../styles/layout.module.css";
   font-size: 13px;
-  font-weight: 700;
-  color: var(--color-text-primary);
   line-height: 1.3;
   overflow: hidden;
   display: -webkit-box;
@@ -101,8 +98,8 @@
 }
 
 .stars { color: var(--color-warning, #f59e0b); font-size: 12px; }
-.ratingNum { font-size: 11px; color: var(--color-text-secondary); }
-.noRating { font-size: 11px; color: var(--color-text-secondary); }
+.ratingNum { composes: label from "../../styles/layout.module.css"; }
+.noRating { composes: label from "../../styles/layout.module.css"; }
 
 .cardMeta { composes: wrap from "../../styles/layout.module.css"; gap: 4px; }
 .badge {
@@ -142,14 +139,14 @@
   border-top: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
 
-.pageInfo { font-size: 12px; color: var(--color-text-secondary); }
+.pageInfo { composes: secondaryText from "../../styles/layout.module.css"; }
 
 /* ── Import Dialog ── */
 .dialogBody {
   composes: stack from "../../styles/layout.module.css";
   gap: 8px;
 }
-.dialogLabel { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; }
+.dialogLabel { composes: label from "../../styles/layout.module.css"; font-weight: 600; text-transform: uppercase; }
 .dialogSelect {
   padding: 6px 10px;
   background: var(--glass-bg, rgba(255,255,255,0.06));

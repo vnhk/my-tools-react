@@ -5,12 +5,10 @@
 }
 
 .searchBar {
-  composes: wrap from "../../styles/layout.module.css";
+  composes: panel wrap from "../../styles/layout.module.css";
   gap: var(--space-sm);
   align-items: flex-end;
   background: var(--glass-bg, var(--color-surface));
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: var(--space-md);
 }
 
@@ -49,10 +47,8 @@
 }
 
 .productCard {
-  composes: stack from "../../styles/layout.module.css";
+  composes: panel stack from "../../styles/layout.module.css";
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: var(--space-md);
   gap: var(--space-sm);
   cursor: pointer;
@@ -65,9 +61,8 @@
 }
 
 .productName {
+  composes: strong from "../../styles/layout.module.css";
   font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--color-text-primary);
   line-height: 1.3;
 }
 
@@ -79,9 +74,8 @@
 }
 
 .currentPrice {
+  composes: heading from "../../styles/layout.module.css";
   font-size: var(--font-size-lg);
-  font-weight: 700;
-  color: var(--color-text-primary);
 }
 
 .discount {
@@ -140,28 +134,14 @@
 }
 
 .tableWrapper {
+  composes: panel from "../../styles/layout.module.css";
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   overflow: auto;
 }
 
 .toolbar {
   composes: toolbar from "../../styles/layout.module.css";
   gap: var(--space-sm);
-}
-
-.priceHistory {
-  composes: stack from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
-.priceRow {
-  display: flex;
-  justify-content: space-between;
-  padding: var(--space-xs) 0;
-  border-bottom: 1px solid var(--color-border);
-  font-size: var(--font-size-sm);
 }
 
 .detailGrid {
@@ -182,15 +162,11 @@
   font-weight: 500;
 }
 
-.detailValue {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-primary);
-}
+.detailValue { composes: bodyText from "../../styles/layout.module.css"; }
 
 .card {
+  composes: panel from "../../styles/layout.module.css";
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: var(--space-lg);
 }
 
@@ -239,48 +215,6 @@
 .formField select:focus {
   outline: none;
   border-color: var(--color-primary);
-}
-
-.tagsInput {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: 4px;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
-  min-height: 38px;
-  cursor: text;
-}
-
-.tagsInput input {
-  background: transparent;
-  border: none;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-  padding: 2px 4px;
-  outline: none;
-  flex: 1;
-  min-width: 100px;
-}
-
-.tag {
-  composes: row from "../../styles/layout.module.css";
-  gap: 4px;
-  background: var(--color-primary-subtle);
-  color: var(--color-primary);
-  border-radius: var(--radius-pill);
-  padding: 2px 8px;
-  font-size: var(--font-size-xs);
-}
-
-.tag button {
-  background: none;
-  border: none;
-  color: var(--color-primary);
-  cursor: pointer;
-  padding: 0;
-  font-size: 12px;
-  line-height: 1;
 }
 
 .dateButtons {

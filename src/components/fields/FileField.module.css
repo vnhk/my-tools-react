@@ -5,10 +5,8 @@
 }
 
 .label {
-  composes: row from "../../styles/layout.module.css";
-  font-size: 11px;
+  composes: label row from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.07em;
   user-select: none;
@@ -70,9 +68,8 @@
 }
 
 .promptText {
+  composes: strong from "../../styles/layout.module.css";
   font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 .browseLink {
@@ -98,10 +95,8 @@
 }
 
 .fileCardInfo {
-  composes: row from "../../styles/layout.module.css";
+  composes: grow row from "../../styles/layout.module.css";
   gap: 12px;
-  min-width: 0;
-  flex: 1;
 }
 
 .fileIconWrapper {
@@ -131,10 +126,8 @@
 }
 
 .fileName {
-  composes: ellipsis from "../../styles/layout.module.css";
+  composes: strong ellipsis from "../../styles/layout.module.css";
   font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 .fileSize {
@@ -150,13 +143,10 @@
 }
 
 .changeBtn {
+  composes: outlined label from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: 11px;
   font-weight: 600;
   padding: 5px 10px;
-  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.15s ease;
 }

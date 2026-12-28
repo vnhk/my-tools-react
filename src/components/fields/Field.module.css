@@ -4,9 +4,8 @@
 }
 
 .label {
-  font-size: 11px;
+  composes: label from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.07em;
   user-select: none;
@@ -90,10 +89,8 @@
 }
 
 .checkboxGroup {
-  composes: row from "../../styles/layout.module.css";
+  composes: clickable row from "../../styles/layout.module.css";
   gap: var(--space-sm);
-  cursor: pointer;
-  user-select: none;
 }
 
 .checkboxGroup input[type="checkbox"] {

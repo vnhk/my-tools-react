@@ -27,9 +27,7 @@
 }
 
 .toolBtn {
-  composes: center from "../../styles/layout.module.css";
-  background: transparent;
-  border: none;
+  composes: noBorder center from "../../styles/layout.module.css";
   color: #fff;
   opacity: 0.75;
   width: 36px;
@@ -146,8 +144,7 @@
 }
 
 .infoLabel {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  composes: finePrint from "../../styles/layout.module.css";
   text-transform: uppercase;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -176,9 +173,7 @@
 }
 
 .removeTagBtn {
-  composes: center from "../../styles/layout.module.css";
-  background: transparent;
-  border: none;
+  composes: noBorder center from "../../styles/layout.module.css";
   color: var(--color-text-tertiary);
   cursor: pointer;
   padding: 0;
@@ -195,10 +190,9 @@
 }
 
 .tagInput {
+  composes: outlined from "../../styles/layout.module.css";
   flex: 1;
   background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
   padding: 0.35rem 0.6rem;
   color: var(--color-text-primary);
   font-size: var(--font-size-xs);

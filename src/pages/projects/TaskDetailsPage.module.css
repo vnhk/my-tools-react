@@ -30,17 +30,13 @@
 }
 
 .taskName {
+  composes: heading from "../../styles/layout.module.css";
   margin: 0;
   font-size: 1.4rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
   flex: 1;
 }
 
-.breadcrumb {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-}
+.breadcrumb { composes: finePrint from "../../styles/layout.module.css"; }
 
 .breadcrumbLink {
   color: var(--color-primary);
@@ -77,9 +73,8 @@
 }
 
 .sectionTitle {
+  composes: strong from "../../styles/layout.module.css";
   font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 /* Progress */
@@ -140,16 +135,14 @@
 
 /* Description */
 .descView {
+  composes: bodyText from "../../styles/layout.module.css";
   min-height: 40px;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
   line-height: var(--line-height-normal);
 }
 
 .descEmpty {
-  color: var(--color-text-tertiary);
+  composes: finePrint from "../../styles/layout.module.css";
   font-style: italic;
-  font-size: var(--font-size-xs);
 }
 
 .editorActions {
@@ -162,12 +155,10 @@
 .relGroup { margin-bottom: 12px; }
 
 .relGroupHeader {
-  composes: row caption from "../../styles/layout.module.css";
+  composes: clickable row caption from "../../styles/layout.module.css";
   gap: var(--space-sm);
-  cursor: pointer;
   padding: 6px 0;
   font-weight: 600;
-  user-select: none;
 }
 .relGroupHeader:hover { color: var(--color-text-primary); }
 
@@ -184,9 +175,8 @@
 .relRow:hover { background: var(--relation-row-hover-bg); }
 
 .relTaskNumber {
+  composes: finePrint from "../../styles/layout.module.css";
   font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
 }
 
 .relTaskName {
@@ -251,7 +241,7 @@
 .timelineMeta { composes: wrap caption from "../../styles/layout.module.css"; align-items: baseline; gap: var(--space-sm); }
 .timelineMeta strong { color: var(--color-text-primary); }
 .timelineMeta time { color: var(--color-text-tertiary); }
-.timelineBody { margin: var(--space-xs) 0 0; color: var(--color-text-primary); font-size: var(--font-size-sm); line-height: var(--line-height-normal); white-space: pre-wrap; overflow-wrap: anywhere; }
+.timelineBody { composes: bodyText from "../../styles/layout.module.css"; margin: var(--space-xs) 0 0; line-height: var(--line-height-normal); white-space: pre-wrap; overflow-wrap: anywhere; }
 .timelineBody p { margin: var(--space-xs) 0 0; }
 .statusChangeValue { composes: row muted from "../../styles/layout.module.css"; gap: var(--space-sm); }
 .statusChangeValue strong { color: var(--color-text-primary); }

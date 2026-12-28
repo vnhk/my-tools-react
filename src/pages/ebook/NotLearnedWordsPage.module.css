@@ -48,14 +48,12 @@
 }
 
 .wordName {
+  composes: strong from "../../styles/layout.module.css";
   font-size: var(--font-size-md);
-  font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 .wordCount {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  composes: finePrint from "../../styles/layout.module.css";
   font-family: var(--font-mono);
 }
 
@@ -75,8 +73,7 @@
 }
 
 .dialogHint {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  composes: finePrint from "../../styles/layout.module.css";
   text-align: center;
 }
 

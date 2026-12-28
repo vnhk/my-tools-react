@@ -7,10 +7,8 @@
 }
 
 .helpHeader {
-    composes: between from "../../styles/layout.module.css";
+    composes: clickable between from "../../styles/layout.module.css";
     padding: 10px 14px;
-    cursor: pointer;
-    user-select: none;
     background: rgba(255, 255, 255, 0.02);
 }
 

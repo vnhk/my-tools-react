@@ -25,14 +25,12 @@
 }
 
 .coverThumb {
-  composes: center from "../../styles/layout.module.css";
+  composes: outlined center from "../../styles/layout.module.css";
   width: 54px;
   height: 54px;
-  border-radius: var(--radius-sm);
   overflow: hidden;
   background: rgba(255, 255, 255, 0.05);
   flex-shrink: 0;
-  border: 1px solid var(--color-border);
 }
 
 .coverThumb img {
@@ -53,10 +51,8 @@
 }
 
 .trackTitle {
-  composes: ellipsis from "../../styles/layout.module.css";
-  font-size: var(--font-size-sm);
+  composes: bodyText ellipsis from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 .trackArtist { composes: ellipsis caption from "../../styles/layout.module.css"; }
@@ -76,9 +72,7 @@
 }
 
 .controlBtn {
-  composes: center from "../../styles/layout.module.css";
-  background: transparent;
-  border: none;
+  composes: noBorder center from "../../styles/layout.module.css";
   color: var(--color-text-secondary);
   cursor: pointer;
   font-size: 16px;
@@ -205,7 +199,7 @@
 
 /* ── Queue Drawer ── */
 .queueDrawer {
-  composes: stack from "../../styles/layout.module.css";
+  composes: panel stack from "../../styles/layout.module.css";
   position: fixed;
   bottom: 84px;
   right: 24px;
@@ -214,8 +208,6 @@
   background: rgba(24, 27, 38, 0.96);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   overflow: hidden;
   z-index: 1001;
@@ -234,16 +226,12 @@
 }
 
 .queueTitle {
-  font-size: var(--font-size-sm);
+  composes: bodyText from "../../styles/layout.module.css";
   font-weight: 700;
-  color: var(--color-text-primary);
 }
 
 .queueClearBtn {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
-  background: transparent;
-  border: none;
+  composes: finePrint noBorder from "../../styles/layout.module.css";
   cursor: pointer;
 }
 
@@ -281,10 +269,8 @@
 }
 
 .queueItemTitle {
-  composes: ellipsis from "../../styles/layout.module.css";
+  composes: strong ellipsis from "../../styles/layout.module.css";
   font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 .queueItemActive .queueItemTitle {
@@ -298,8 +284,7 @@
 }
 
 .queueRemoveBtn {
-  background: transparent;
-  border: none;
+  composes: noBorder from "../../styles/layout.module.css";
   color: var(--color-text-tertiary);
   cursor: pointer;
   padding: 4px;

@@ -1,7 +1,6 @@
 .container {
+  composes: fullSize from "../../styles/layout.module.css";
   position: relative;
-  width: 100%;
-  height: 100%;
   background: #000;
   overflow: hidden;
   cursor: none;
@@ -18,8 +17,7 @@
 }
 
 .video {
-  width: 100%;
-  height: 100%;
+  composes: fullSize from "../../styles/layout.module.css";
   display: block;
   object-fit: contain;
 }

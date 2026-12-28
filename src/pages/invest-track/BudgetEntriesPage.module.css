@@ -17,13 +17,12 @@
 }
 
 .innerTabBtn {
+  composes: secondaryText from "../../styles/layout.module.css";
   padding: 6px 16px;
   border-radius: 6px 6px 0 0;
   border: 1px solid transparent;
   border-bottom: none;
   background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
@@ -59,12 +58,11 @@
 }
 
 .toolBtn {
+  composes: secondaryText from "../../styles/layout.module.css";
   padding: 5px 14px;
   border-radius: 6px;
   border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
   background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s;
@@ -103,38 +101,35 @@
 }
 
 .treeHeader {
+  composes: label from "../../styles/layout.module.css";
   padding: 7px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.04));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.1));
   position: sticky;
   top: 0;
   z-index: 1;
-  font-size: 11px;
   font-weight: 700;
-  color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
 
 .monthRow {
+  composes: heading from "../../styles/layout.module.css";
   padding: 8px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.05));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.1));
   cursor: pointer;
-  font-weight: 700;
   font-size: 13px;
-  color: var(--color-text-primary);
   transition: background 0.15s;
 }
 .monthRow:hover { background: rgba(255,255,255,0.09); }
 
 .catRow {
+  composes: strong from "../../styles/layout.module.css";
   padding: 6px 16px;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.05));
   cursor: pointer;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-primary);
   transition: background 0.15s;
 }
 .catRow:hover { background: rgba(255,255,255,0.04); }
@@ -163,8 +158,8 @@
 .colName    { composes: row from "../../styles/layout.module.css"; gap: 2px; overflow: hidden; }
 .colAmount  { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .colPayment { composes: inlineRow from "../../styles/layout.module.css"; font-size: 14px; }
-.colDate    { font-size: 11px; color: var(--color-text-secondary); white-space: nowrap; }
-.colNotes   { composes: ellipsis from "../../styles/layout.module.css"; font-size: 11px; color: var(--color-text-secondary); }
+.colDate    { composes: label from "../../styles/layout.module.css"; white-space: nowrap; }
+.colNotes   { composes: label ellipsis from "../../styles/layout.module.css"; }
 .colCheck   { composes: center from "../../styles/layout.module.css"; }
 
 .plusBtn {
@@ -182,7 +177,7 @@
 
 /* ── Dialog fields ── */
 .dialogField { composes: stack from "../../styles/layout.module.css"; gap: 6px; }
-.dialogLabel { font-size: 12px; color: var(--color-text-secondary); }
+.dialogLabel { composes: secondaryText from "../../styles/layout.module.css"; }
 .dialogInput {
   padding: 6px 10px;
   background: var(--glass-bg, rgba(255,255,255,0.06));
@@ -213,9 +208,8 @@
 }
 
 .controlLabel {
-  font-size: 11px;
+  composes: label from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
@@ -302,7 +296,7 @@
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.05));
 }
 
-.rankNum    { min-width: 24px; font-size: 12px; color: var(--color-text-secondary); }
+.rankNum    { composes: secondaryText from "../../styles/layout.module.css"; min-width: 24px; }
 .rankName   { flex: 1; font-size: 13px; font-weight: 500; }
 .rankTrack  { flex: 2; height: 6px; background: rgba(255,255,255,0.06); border-radius: 3px; }
 .rankBar    { height: 100%; border-radius: 3px; min-width: 3px; }
@@ -399,16 +393,14 @@
 }
 
 .scanPill {
-  composes: inlineCenter from "../../styles/layout.module.css";
+  composes: secondaryText inlineCenter from "../../styles/layout.module.css";
   min-width: 28px;
   height: 28px;
   padding: 0 8px;
-  font-size: 12px;
   font-weight: 600;
   border-radius: var(--radius-sm, 6px);
   border: 1px solid var(--color-border);
   background: transparent;
-  color: var(--color-text-secondary);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -457,17 +449,15 @@
 }
 
 .scanSkipActionBtn {
-  composes: inlineRow from "../../styles/layout.module.css";
+  composes: strong inlineRow from "../../styles/layout.module.css";
   gap: 6px;
   padding: 5px 12px;
   border-radius: var(--radius-sm, 6px);
   font-size: 12px;
-  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
-  color: var(--color-text-primary);
 }
 .scanSkipActionBtn:hover {
   background: var(--color-surface-hover);

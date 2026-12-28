@@ -13,3 +13,16 @@
 .cover { position: absolute; inset: 0 }
 .muted { color: var(--color-text-secondary); font-size: var(--font-size-sm) }
 .caption { color: var(--color-text-secondary); font-size: var(--font-size-xs) }
+.panel { border: 1px solid var(--color-border); border-radius: var(--radius-md) }
+.outlined { border: 1px solid var(--color-border); border-radius: var(--radius-sm) }
+.bodyText { font-size: var(--font-size-sm); color: var(--color-text-primary) }
+.finePrint { font-size: var(--font-size-xs); color: var(--color-text-tertiary) }
+.label { color: var(--color-text-secondary); font-size: 11px }
+.secondaryText { color: var(--color-text-secondary); font-size: 12px }
+.strong { color: var(--color-text-primary); font-weight: 600 }
+.heading { color: var(--color-text-primary); font-weight: 700 }
+.fullSize { height: 100%; width: 100% }
+.scrollPage { height: 100%; overflow-y: auto }
+.grow { flex: 1; min-width: 0 }
+.clickable { cursor: pointer; user-select: none }
+.noBorder { background: transparent; border: none }

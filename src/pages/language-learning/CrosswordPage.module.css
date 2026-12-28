@@ -1,9 +1,7 @@
 .page {
-    composes: stack from "../../styles/layout.module.css";
+    composes: scrollPage stack from "../../styles/layout.module.css";
     padding: var(--space-md);
     gap: var(--space-md);
-    height: 100%;
-    overflow-y: auto;
 }
 
 .filters {
@@ -59,16 +57,11 @@
 }
 
 .cellInput {
-    width: 100%;
-    height: 100%;
-    background: transparent;
-    border: none;
+    composes: strong fullSize noBorder from "../../styles/layout.module.css";
     outline: none;
     text-align: center;
     font-size: 14px;
-    font-weight: 600;
     text-transform: uppercase;
-    color: var(--color-text-primary);
     padding-top: 6px;
     cursor: pointer;
     caret-color: transparent;
@@ -124,9 +117,8 @@
 }
 
 .results {
+    composes: panel from "../../styles/layout.module.css";
     padding: var(--space-md);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
     background: var(--color-surface);
     text-align: center;
 }

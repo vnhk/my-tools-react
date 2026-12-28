@@ -85,9 +85,8 @@
 }
 
 .fieldLabel {
-  font-size: 11px;
+  composes: label from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.3px;
   min-width: 80px;
@@ -97,7 +96,7 @@
   font-size: 13px;
   color: var(--color-text-primary);
 }
-.empty { color: var(--color-text-secondary); font-style: italic; font-size: 12px; }
+.empty { composes: secondaryText from "../../styles/layout.module.css"; font-style: italic; }
 
 .inlineInput {
   flex: 1;
@@ -108,11 +107,11 @@
   color: var(--color-text-primary);
   font-size: 13px;
 }
-.suffix { font-size: 11px; color: var(--color-text-secondary); }
+.suffix { composes: label from "../../styles/layout.module.css"; }
 
 /* ── Stars ── */
 .stars { color: var(--color-warning, #f59e0b); font-size: 14px; }
-.ratingNum { font-size: 11px; color: var(--color-text-secondary); }
+.ratingNum { composes: label from "../../styles/layout.module.css"; }
 
 /* ── Tags ── */
 .tagRow { composes: toolbar from "../../styles/layout.module.css"; gap: 4px; cursor: pointer; min-height: 24px; }
@@ -137,8 +136,8 @@
   composes: between from "../../styles/layout.module.css";
   margin-bottom: 8px;
 }
-.sectionTitle { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
-.emptyMsg { font-size: 12px; color: var(--color-text-secondary); }
+.sectionTitle { composes: heading from "../../styles/layout.module.css"; font-size: 14px; }
+.emptyMsg { composes: secondaryText from "../../styles/layout.module.css"; }
 
 /* ── Ingredients table ── */
 .ingTable {
@@ -210,7 +209,7 @@
   padding: 14px 18px;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
-.dialogTitle { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
+.dialogTitle { composes: heading from "../../styles/layout.module.css"; font-size: 14px; }
 
 .dialogBody {
   composes: stack from "../../styles/layout.module.css";
@@ -219,7 +218,7 @@
 }
 .dialogRow { display: flex; gap: 12px; }
 .dialogField { composes: stack from "../../styles/layout.module.css"; gap: 4px; flex: 1; }
-.dialogLabel { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; }
+.dialogLabel { composes: label from "../../styles/layout.module.css"; font-weight: 600; text-transform: uppercase; }
 .dialogInput {
   padding: 6px 10px;
   background: var(--glass-bg, rgba(255,255,255,0.06));
@@ -264,11 +263,12 @@
   overflow-y: auto;
 }
 
-.suggCat { color: var(--color-text-secondary); font-size: 11px; }
+.suggestion { padding: var(--space-sm); cursor: pointer }
+.suggestion:hover { background: var(--color-surface-hover) }
+.suggCat { composes: label from "../../styles/layout.module.css"; }
 
 .checkLabel {
-  composes: row from "../../styles/layout.module.css"; gap: 6px;
-  font-size: 12px; color: var(--color-text-secondary); cursor: pointer;
+  composes: secondaryText row from "../../styles/layout.module.css"; gap: 6px; cursor: pointer;
 }
 
 /* ── Star picker ── */
@@ -293,7 +293,7 @@
 }
 
 .varPill {
-  composes: inlineRow from "../../styles/layout.module.css";
+  composes: clickable inlineRow from "../../styles/layout.module.css";
   gap: 4px;
   font-family: monospace;
   font-size: 11px;
@@ -302,8 +302,6 @@
   border: 1px solid rgba(99, 102, 241, 0.25);
   border-radius: 4px;
   color: #818cf8;
-  cursor: pointer;
-  user-select: none;
   transition: all 0.15s;
 }
 .varPill:hover {
@@ -336,9 +334,8 @@
   border-radius: 6px;
 }
 .varToolbarTitle {
-  font-size: 11px;
+  composes: label from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-secondary);
 }
 .varChips {
   composes: wrap from "../../styles/layout.module.css";

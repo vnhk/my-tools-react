@@ -1,5 +1,4 @@
 .page {
+    composes: scrollPage from "../../styles/layout.module.css";
     padding: var(--space-md);
-    height: 100%;
-    overflow-y: auto;
 }

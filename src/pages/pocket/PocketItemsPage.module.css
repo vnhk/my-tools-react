@@ -9,16 +9,6 @@
   gap: var(--space-md);
 }
 
-.editorWrap {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 5px;
-}
-
-.editorLabel {
-  composes: muted from "../../styles/layout.module.css";
-  font-weight: 500;
-}
-
 .contentPreview { composes: muted from "../../styles/layout.module.css"; }
 
 .encryptedBadge {

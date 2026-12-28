@@ -10,10 +10,8 @@
 }
 
 .checkboxRow {
-  composes: row from "../styles/layout.module.css";
+  composes: bodyText row from "../styles/layout.module.css";
   gap: var(--space-sm);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-primary);
   cursor: pointer;
 }
 

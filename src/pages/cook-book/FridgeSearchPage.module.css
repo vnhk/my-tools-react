@@ -1,8 +1,5 @@
 .page {
-  composes: stack from "../../styles/layout.module.css";
-  height: 100%;
-  overflow-y: auto;
-}
+  composes: scrollPage stack from "../../styles/layout.module.css"; }
 
 .content {
   composes: stack from "../../styles/layout.module.css";
@@ -21,7 +18,7 @@
   padding: 18px;
   gap: 12px;
 }
-.cardTitle { font-size: 15px; font-weight: 700; color: var(--color-text-primary); }
+.cardTitle { composes: heading from "../../styles/layout.module.css"; font-size: 15px; }
 
 .inputRow { display: flex; gap: 8px; }
 .input {
@@ -62,7 +59,7 @@
   align-items: flex-end;
 }
 .controlGroup { composes: stack from "../../styles/layout.module.css"; gap: 4px; }
-.controlLabel { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); }
+.controlLabel { composes: label from "../../styles/layout.module.css"; font-weight: 600; }
 .slider { width: 160px; cursor: pointer; }
 
 .empty {
@@ -97,15 +94,14 @@
 }
 
 .resultBody { composes: stack from "../../styles/layout.module.css"; flex: 1; gap: 5px; }
-.resultName { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
+.resultName { composes: heading from "../../styles/layout.module.css"; font-size: 14px; }
 
 .resultMeta { composes: toolbar from "../../styles/layout.module.css"; gap: 8px; }
 .metaBadge {
-  font-size: 11px;
+  composes: label from "../../styles/layout.module.css";
   padding: 2px 8px;
   border-radius: 4px;
   background: rgba(255,255,255,0.07);
-  color: var(--color-text-secondary);
 }
 .coverage { background: rgba(99,102,241,0.12); color: var(--color-primary, #6366f1); }
 .stars { font-size: 12px; color: var(--color-warning, #f59e0b); }

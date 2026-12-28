@@ -19,12 +19,9 @@
 }
 
 .search {
+    composes: outlined bodyText from "../../styles/layout.module.css";
     background: var(--control-surface, rgba(255, 255, 255, 0.05));
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-primary);
     font-family: var(--font-sans);
-    font-size: var(--font-size-sm);
     padding: 9px 14px 9px 36px;
     width: 280px;
     outline: none;
@@ -48,10 +45,9 @@
 
 /* ══ Table wrapper ════════════════════════════════════════════════════════════ */
 .tableWrapper {
+    composes: panel from "../../styles/layout.module.css";
     overflow: auto;
     flex: 0 0 auto;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
     background: var(--glass-surface);
     box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
@@ -84,10 +80,7 @@
     backdrop-filter: blur(8px);
 }
 
-.sortable {
-    cursor: pointer;
-    user-select: none;
-}
+.sortable { composes: clickable from "../../styles/layout.module.css"; }
 
 .sortable:hover {
     color: var(--color-text-secondary);
@@ -181,10 +174,7 @@
     font-weight: 700;
 }
 
-.totalInfo {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-tertiary);
-}
+.totalInfo { composes: finePrint from "../../styles/layout.module.css"; }
 
 .pageInfo {
     composes: caption from "../../styles/layout.module.css";

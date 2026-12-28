@@ -18,10 +18,8 @@
 }
 
 .filterPanel {
-  composes: stack from "../../styles/layout.module.css";
+  composes: panel stack from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: 14px;
   gap: 12px;
 }
@@ -33,6 +31,7 @@
 }
 
 .genreGrid {
+  composes: outlined from "../../styles/layout.module.css";
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 6px 12px;
@@ -40,17 +39,13 @@
   overflow-y: auto;
   padding: 8px;
   background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
 }
 
 .genreCheckboxLabel {
-  composes: ellipsis row from "../../styles/layout.module.css";
+  composes: clickable ellipsis row from "../../styles/layout.module.css";
   gap: 6px;
   font-size: 12px;
   color: var(--color-text-primary);
-  cursor: pointer;
-  user-select: none;
 }
 
 .genreCheckboxLabel input[type='checkbox'] {
@@ -73,10 +68,8 @@
 }
 
 .resultsHeader {
-  composes: between from "../../styles/layout.module.css";
+  composes: secondaryText between from "../../styles/layout.module.css";
   margin-top: 4px;
-  font-size: 12px;
-  color: var(--color-text-secondary);
 }
 
 .pillTabs {
@@ -85,13 +78,12 @@
 }
 
 .pillTab {
+  composes: label from "../../styles/layout.module.css";
   padding: 4px 10px;
   border-radius: 12px;
-  font-size: 11px;
   font-weight: 600;
   border: 1px solid var(--color-border);
   background: transparent;
-  color: var(--color-text-secondary);
   cursor: pointer;
 }
 
@@ -102,10 +94,9 @@
 }
 
 .tracksListContainer {
+  composes: panel from "../../styles/layout.module.css";
   max-height: 260px;
   overflow-y: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   background: rgba(0, 0, 0, 0.2);
 }
 

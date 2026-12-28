@@ -9,9 +9,8 @@
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
 .sectionLabel {
-  font-size: 12px;
+  composes: secondaryText from "../../styles/layout.module.css";
   font-weight: 600;
-  color: var(--color-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin: 0 0 4px 0;

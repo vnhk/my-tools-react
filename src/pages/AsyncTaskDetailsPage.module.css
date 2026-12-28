@@ -37,8 +37,7 @@
 }
 
 .value {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-primary);
+  composes: bodyText from "../styles/layout.module.css";
   word-break: break-all;
 }
 

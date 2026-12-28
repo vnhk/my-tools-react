@@ -93,9 +93,8 @@
 }
 
 .dialogTitle {
+    composes: heading from "../../styles/layout.module.css";
     font-size: 14px;
-    font-weight: 700;
-    color: var(--color-text-primary);
 }
 
 .tabBar {
@@ -125,9 +124,8 @@
 }
 
 .label {
-    font-size: 11px;
+    composes: label from "../../styles/layout.module.css";
     font-weight: 600;
-    color: var(--color-text-secondary);
     text-transform: uppercase;
 }
 
@@ -161,8 +159,7 @@
 }
 
 .kcalHint {
-    font-size: 11px;
-    color: var(--color-text-secondary);
+    composes: label from "../../styles/layout.module.css";
     margin-left: auto;
 }
 
@@ -176,10 +173,7 @@
     color: var(--color-text-primary);
 }
 
-.muted {
-    font-size: 11px;
-    color: var(--color-text-secondary);
-}
+.muted { composes: label from "../../styles/layout.module.css"; }
 
 .preview {
     font-size: 13px;
@@ -190,33 +184,6 @@
 .macroGrid5 {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-}
-
-.sectionTitle {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--color-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    padding-top: 4px;
-}
-
-.grid2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-}
-
-.grid3 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
-}
-
-.grid4 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
     gap: 8px;
 }
 
@@ -254,9 +221,8 @@
 }
 
 .sdLabel {
-    font-size: 11px;
+    composes: label from "../../styles/layout.module.css";
     font-weight: 600;
-    color: var(--color-text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.06em;
 }
