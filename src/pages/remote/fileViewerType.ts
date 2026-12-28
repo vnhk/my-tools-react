@@ -1,15 +1,7 @@
-// Shared between FilesRemoteTab (phone) and TvFileDisplay (TV) — kept separate
-// from files/FilesPage.tsx's own copy to avoid touching that page for this
-// read-only remote-display feature.
-export interface RemoteFileItem {
-  id: string
-  filename: string
-  path: string
-  directory: boolean
-  extension: string | null
-  fileSize: number | null
-  encrypted: boolean
-}
+import type { FileItem } from '../files/fileTypes'
+
+// The TV supports a narrower set of formats than the full file viewer.
+export type RemoteFileItem = Omit<FileItem, 'modificationDate'>
 
 const IMAGE_EXT = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'])
 const VIDEO_EXT = new Set(['mp4', 'webm', 'mov', 'mkv'])

@@ -1,3 +1,4 @@
+import { commandButton } from './PlaybackControls'
 import styles from './RemoteControlPage.module.css'
 
 interface Props {
@@ -9,43 +10,20 @@ interface Props {
 
 // Read-only: navigation + expand/collapse only, nothing here can edit data.
 export function InvestTrackRemoteTab({ connected, send, months, expandedKeys }: Props) {
+    const btn = commandButton(connected, send)
     return (
         <div className={styles.controls}>
             <div className={styles.section}>
                 <div className={styles.row}>
-                    <button
-                        className={styles.remoteBtn}
-                        disabled={!connected}
-                        onClick={() => send('NAVIGATE', { url: '/invest-track/dashboard' })}
-                    >
-                        📊 Dashboard
-                    </button>
-                    <button
-                        className={styles.remoteBtn}
-                        disabled={!connected}
-                        onClick={() => send('NAVIGATE', { url: '/invest-track/budget-tree' })}
-                    >
-                        🌳 Budget Tree
-                    </button>
+                    {btn('📊 Dashboard', 'NAVIGATE', { url: '/invest-track/dashboard' })}
+                    {btn('🌳 Budget Tree', 'NAVIGATE', { url: '/invest-track/budget-tree' })}
                 </div>
             </div>
 
             <div className={styles.section}>
                 <div className={styles.row}>
-                    <button
-                        className={styles.remoteBtn}
-                        disabled={!connected}
-                        onClick={() => send('INVEST_EXPAND_ALL')}
-                    >
-                        ▼ Expand All
-                    </button>
-                    <button
-                        className={styles.remoteBtn}
-                        disabled={!connected}
-                        onClick={() => send('INVEST_COLLAPSE_ALL')}
-                    >
-                        ▶ Collapse All
-                    </button>
+                    {btn('▼ Expand All', 'INVEST_EXPAND_ALL')}
+                    {btn('▶ Collapse All', 'INVEST_COLLAPSE_ALL')}
                 </div>
             </div>
 

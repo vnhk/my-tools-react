@@ -1,24 +1,10 @@
+import { commandButton, SeekBar, type PlaybackProps as Props } from './PlaybackControls'
 import {useEffect, useMemo, useState} from 'react'
-import type {RemoteStatus} from '../../common/hooks/useRemoteControl'
 import {fetchProductionDetails, fetchProductions} from '../streaming-platform/api'
 import type {ProductionDetails, ProductionSummary} from '../streaming-platform/types'
 import styles from './RemoteControlPage.module.css'
 
-function fmtTime(secs: number) {
-    if (!isFinite(secs) || secs < 0) return '0:00'
-    const m = Math.floor(secs / 60)
-    const s = Math.floor(secs % 60)
-    return `${m}:${String(s).padStart(2, '0')}`
-}
-
-interface Props {
-    connected: boolean
-    send: (action: string, data?: Record<string, unknown>) => void
-    status: RemoteStatus | null
-}
-
 export function StreamingRemoteTab({connected, send, status}: Props) {
-    const [scrubTime, setScrubTime] = useState<number | null>(null)
 
     const [productions, setProductions] = useState<ProductionSummary[]>([])
     const [loadingProds, setLoadingProds] = useState(false)
@@ -181,25 +167,7 @@ export function StreamingRemoteTab({connected, send, status}: Props) {
         }
     }
 
-    const btn = (
-        label: string,
-        action: string,
-        data?: Record<string, number | string>,
-        large = false
-    ) => (
-        <button
-            className={large ? styles.remoteBtnLg : styles.remoteBtn}
-            disabled={!connected}
-            onClick={() => send(action, data)}
-        >
-            {label}
-        </button>
-    )
-
-    const seekTo = (time: number) => {
-        if (!connected) return
-        send('SEEK_TO', {currentTime: time})
-    }
+    const btn = commandButton(connected, send)
 
     return (
         <>
@@ -547,37 +515,7 @@ export function StreamingRemoteTab({connected, send, status}: Props) {
                         </span>
                     </div>
 
-                    <input
-                        type="range"
-                        className={styles.seekBar}
-                        min={0}
-                        max={Math.max(status.duration, 1)}
-                        step={1}
-                        disabled={!connected}
-                        value={scrubTime ?? status.currentTime}
-                        onChange={(e) =>
-                            setScrubTime(Number(e.target.value))
-                        }
-                        onMouseUp={() => {
-                            if (scrubTime != null) {
-                                seekTo(scrubTime)
-                                setScrubTime(null)
-                            }
-                        }}
-                        onTouchEnd={() => {
-                            if (scrubTime != null) {
-                                seekTo(scrubTime)
-                                setScrubTime(null)
-                            }
-                        }}
-                    />
-
-                    <div className={styles.seekTimes}>
-                        <span>
-                            {fmtTime(scrubTime ?? status.currentTime)}
-                        </span>
-                        <span>{fmtTime(status.duration)}</span>
-                    </div>
+                    <SeekBar status={status} connected={connected} send={send} />
                 </div>
             )}
 

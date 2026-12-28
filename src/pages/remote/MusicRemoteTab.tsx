@@ -1,25 +1,11 @@
+import { commandButton, SeekBar, type PlaybackProps as Props } from './PlaybackControls'
 import { useEffect, useMemo, useState } from 'react'
-import type { RemoteStatus } from '../../common/hooks/useRemoteControl'
 import { fetchAlbums, fetchPlaylists, getCoverUrl } from '../music-streaming/api'
 import type { AudioAlbum, AudioPlaylist } from '../music-streaming/types'
 import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
 import styles from './RemoteControlPage.module.css'
 
-function fmtTime(secs: number) {
-  if (!isFinite(secs) || secs < 0) return '0:00'
-  const m = Math.floor(secs / 60)
-  const s = Math.floor(secs % 60)
-  return `${m}:${String(s).padStart(2, '0')}`
-}
-
-interface Props {
-  connected: boolean
-  send: (action: string, data?: Record<string, unknown>) => void
-  status: RemoteStatus | null
-}
-
 export function MusicRemoteTab({ connected, send, status }: Props) {
-  const [scrubTime, setScrubTime] = useState<number | null>(null)
   const [albums, setAlbums] = useState<AudioAlbum[]>([])
   const [playlists, setPlaylists] = useState<AudioPlaylist[]>([])
   const [loadingAlbums, setLoadingAlbums] = useState(false)
@@ -93,11 +79,6 @@ export function MusicRemoteTab({ connected, send, status }: Props) {
     })
   }, [playlists, normalizedQuery])
 
-  const seekTo = (time: number) => {
-    if (!connected) return
-    send('SEEK_TO', { currentTime: time })
-  }
-
   const playAlbumOnTv = (albumId: string) => {
     if (!connected) return
     send('MUSIC_PLAY_ALBUM', { albumId })
@@ -118,20 +99,7 @@ export function MusicRemoteTab({ connected, send, status }: Props) {
     send('MUSIC_PLAY_PLAYLIST_TRACK', { playlistId, trackId })
   }
 
-  const btn = (
-    label: string,
-    action: string,
-    data?: Record<string, unknown>,
-    large = false
-  ) => (
-    <button
-      className={large ? styles.remoteBtnLg : styles.remoteBtn}
-      disabled={!connected}
-      onClick={() => send(action, data)}
-    >
-      {label}
-    </button>
-  )
+  const btn = commandButton(connected, send)
 
   const coverSrc = status?.coverUrl || (status?.albumId ? getCoverUrl(status.albumId) : null)
 
@@ -195,33 +163,7 @@ export function MusicRemoteTab({ connected, send, status }: Props) {
             </div>
           </div>
 
-          <input
-            type="range"
-            className={styles.seekBar}
-            min={0}
-            max={Math.max(status.duration || 1, 1)}
-            step={1}
-            disabled={!connected}
-            value={scrubTime ?? (status.currentTime || 0)}
-            onChange={(e) => setScrubTime(Number(e.target.value))}
-            onMouseUp={() => {
-              if (scrubTime != null) {
-                seekTo(scrubTime)
-                setScrubTime(null)
-              }
-            }}
-            onTouchEnd={() => {
-              if (scrubTime != null) {
-                seekTo(scrubTime)
-                setScrubTime(null)
-              }
-            }}
-          />
-
-          <div className={styles.seekTimes}>
-            <span>{fmtTime(scrubTime ?? (status.currentTime || 0))}</span>
-            <span>{fmtTime(status.duration || 0)}</span>
-          </div>
+          <SeekBar status={status} connected={connected} send={send} />
         </div>
       )}
 

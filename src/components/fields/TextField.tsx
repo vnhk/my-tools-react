@@ -8,6 +8,9 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export function TextField({ label, error, className = '', id, ...props }: TextFieldProps) {
+  if (props.type === 'range' && !label && !error) {
+    return <input id={id} className={className} {...props} />
+  }
   return <Field id={id} label={label} error={error}>
     {inputId => <input id={inputId} className={`${styles.input} ${className}`} {...props} />}
   </Field>
