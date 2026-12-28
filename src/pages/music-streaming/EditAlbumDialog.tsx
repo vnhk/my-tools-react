@@ -1,4 +1,4 @@
-import { AlbumFields } from './MusicFields'
+import { AlbumFields, MusicNotice } from './MusicFields'
 import { useState } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { Button } from '../../components/ui/Button'
@@ -71,21 +71,9 @@ export function EditAlbumDialog({ album, onClose, onUpdated }: Props) {
         </>
       }
     >
-      <div
-        style={{
-          background: 'rgba(234, 179, 8, 0.1)',
-          border: '1px solid rgba(234, 179, 8, 0.3)',
-          borderRadius: 'var(--radius-sm)',
-          padding: '10px 14px',
-          fontSize: 12,
-          color: 'var(--color-text-secondary)',
-          marginBottom: 14,
-        }}
-      >
-        ℹ️ <strong>Cascading update:</strong> Changing the artist, album title, genre, or year
-        will automatically update the ID3 tags in all MP3 files belonging to this album and rename
-        the folder on disk.
-      </div>
+      <MusicNotice warning>
+        Changing the artist, album title, genre or year updates ID3 tags on all MP3 files in the album and renames its folder.
+      </MusicNotice>
 
       <AlbumFields artist={[artist, setArtist]} title={[title, setTitle]} genres={[genres, setGenres]}
         year={[releaseYear, setReleaseYear]} description={[description, setDescription]} />

@@ -1,9 +1,10 @@
+import { Checkbox } from '../../components/fields/Checkbox'
+import { MusicNotice, AudioFileField } from './MusicFields'
 import { useState } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/fields/TextField'
 import { NumberField } from '../../components/fields/NumberField'
-import { FileField } from '../../components/fields/FileField'
 import { useNotification } from '../../components/ui/Notification'
 import { uploadTrackAuto } from './api'
 import type { AudioTrack } from './types'
@@ -70,33 +71,11 @@ export function UploadTrackAutoDialog({ onClose, onUploaded }: Props) {
         </>
       }
     >
-      <div
-        style={{
-          background: 'rgba(99, 102, 241, 0.08)',
-          border: '1px solid rgba(99, 102, 241, 0.25)',
-          borderRadius: 'var(--radius-sm)',
-          padding: '10px 14px',
-          fontSize: 12,
-          color: 'var(--color-text-secondary)',
-          marginBottom: 14,
-        }}
-      >
-        🎵 Just select an MP3 file! If fields are left empty, the artist, album, and title will be
-        automatically read from the file's ID3 tags, and the system will assign it to the matching album
-        on disk. Any entered fields will overwrite the file's ID3 tags.
-      </div>
+      <MusicNotice>
+        Leave fields blank to read the artist, album and title from ID3 tags. Entered values overwrite the tags. The track is placed in its matching album.
+      </MusicNotice>
 
-      <div style={{ marginBottom: 14 }}>
-        <FileField
-          label="Audio File"
-          required
-          accept="audio/*,.mp3,.flac,.wav,.m4a,.ogg"
-          value={file}
-          onChange={setFile}
-          placeholder="Click or drag & drop audio track here"
-          subText="Supported formats: MP3, FLAC, WAV, M4A, OGG"
-        />
-      </div>
+      <AudioFileField file={file} onChange={setFile} />
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <TextField
@@ -114,16 +93,8 @@ export function UploadTrackAutoDialog({ onClose, onUploaded }: Props) {
         />
       </div>
 
-      <div style={{ margin: '8px 0 12px' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
-          <input
-            type="checkbox"
-            checked={isSingle}
-            onChange={(e) => setIsSingle(e.target.checked)}
-          />
-          <span>This is a single / loose track (assign to <code>Singles</code> directory)</span>
-        </label>
-      </div>
+      <Checkbox checked={isSingle} onChange={event => setIsSingle(event.target.checked)}
+        label="This is a single / loose track (assign to Singles directory)" />
 
       <TextField
         label="Track Title (optional)"

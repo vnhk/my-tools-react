@@ -1,8 +1,7 @@
-import { TrackFields } from './MusicFields'
+import { TrackFields, MusicNotice, AudioFileField } from './MusicFields'
 import { useState } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { Button } from '../../components/ui/Button'
-import { FileField } from '../../components/fields/FileField'
 import { useNotification } from '../../components/ui/Notification'
 import { addTrackToAlbum } from './api'
 import type { AudioAlbum, AudioTrack } from './types'
@@ -67,32 +66,11 @@ export function AddTrackDialog({ album, onClose, onAdded }: Props) {
         </>
       }
     >
-      <div
-        style={{
-          background: 'rgba(99, 102, 241, 0.08)',
-          border: '1px solid rgba(99, 102, 241, 0.25)',
-          borderRadius: 'var(--radius-sm)',
-          padding: '10px 14px',
-          fontSize: 12,
-          color: 'var(--color-text-secondary)',
-          marginBottom: 14,
-        }}
-      >
-        💡 <strong>Tip:</strong> If you leave the fields empty, title and artist will be automatically read
-        from the file's ID3 tags. If filled manually, the system will <strong>update the ID3 tags in the MP3 file</strong>.
-      </div>
+      <MusicNotice>
+        Leave fields blank to use the file’s ID3 tags. Entered values update the ID3 tags in the MP3 file.
+      </MusicNotice>
 
-      <div style={{ marginBottom: 14 }}>
-        <FileField
-          label="Audio File"
-          required
-          accept="audio/*,.mp3,.flac,.wav,.m4a,.ogg"
-          value={file}
-          onChange={setFile}
-          placeholder="Click or drag & drop audio track here"
-          subText="Supported formats: MP3, FLAC, WAV, M4A, OGG"
-        />
-      </div>
+      <AudioFileField file={file} onChange={setFile} />
 
       <TrackFields artist={[artist, setArtist]} title={[title, setTitle]} genres={[genres, setGenres]}
         trackNumber={[trackNumber, setTrackNumber]} />

@@ -1,3 +1,6 @@
+import { FileField } from '../../components/fields/FileField'
+import { Checkbox } from '../../components/fields/Checkbox'
+import styles from './MusicFields.module.css'
 import { TextField } from '../../components/fields/TextField'
 import { TextArea } from '../../components/fields/TextArea'
 import { NumberField } from '../../components/fields/NumberField'
@@ -48,4 +51,26 @@ export function TrackFields({ artist, title, genres, trackNumber, year }: Metada
     </div>
     <TextField label="Genres (comma-separated)" placeholder="e.g. Soundtrack, Classical, Instrumental" {...text(genres)} />
   </>
+}
+
+export function AudioFileField({file, onChange}: {file: File | null; onChange: (file: File | null) => void}) {
+  return <FileField label="Audio File" required accept="audio/*,.mp3,.flac,.wav,.m4a,.ogg"
+    value={file} onChange={onChange} placeholder="Click or drag & drop audio track here"
+    subText="Supported formats include MP3, FLAC, WAV, M4A and OGG." />
+}
+
+export function MusicNotice({children, warning}: {children: React.ReactNode; warning?: boolean}) {
+  return <div className={styles.notice} data-warning={warning}>{children}</div>
+}
+
+export function ImportOption({title, checked, onChange, children}: {
+  title: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+  children: React.ReactNode
+}) {
+  return <div className={styles.option}>
+    <Checkbox label={title} checked={checked} onChange={event => onChange(event.target.checked)} />
+    <p>{children}</p>
+  </div>
 }

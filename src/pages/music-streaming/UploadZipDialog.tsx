@@ -1,3 +1,4 @@
+import { MusicNotice, ImportOption } from './MusicFields'
 import {apiError} from '../../api/errors'
 import { useState } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
@@ -154,20 +155,9 @@ export function UploadZipDialog({ onClose, onUploaded }: Props) {
         </>
       }
     >
-      <div
-        style={{
-          background: 'rgba(99, 102, 241, 0.08)',
-          border: '1px solid rgba(99, 102, 241, 0.25)',
-          borderRadius: 'var(--radius-sm)',
-          padding: '10px 14px',
-          fontSize: 12,
-          color: 'var(--color-text-secondary)',
-          marginBottom: 14,
-        }}
-      >
-        📦 The system unpacks the archive, detects audio tracks and covers, and reads ID3 tags
-        to automatically organize your music library.
-      </div>
+      <MusicNotice>
+        The archive is unpacked and organized using audio files, cover images and ID3 tags.
+      </MusicNotice>
 
       <div style={{ marginBottom: 14 }}>
         <FileField
@@ -181,70 +171,13 @@ export function UploadZipDialog({ onClose, onUploaded }: Props) {
         />
       </div>
 
-      {/* Auto-sort toggle */}
-      <div style={{ marginBottom: 14 }}>
-        <label
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: 10,
-            cursor: 'pointer',
-            padding: '12px 14px',
-            background: autoSort ? 'rgba(59, 130, 246, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-            border: `1px solid ${autoSort ? 'var(--color-primary)' : 'var(--color-border)'}`,
-            borderRadius: 'var(--radius-sm)',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={autoSort}
-            onChange={(e) => setAutoSort(e.target.checked)}
-            style={{ marginTop: 2, accentColor: 'var(--color-primary)', cursor: 'pointer' }}
-          />
-          <div>
-            <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--color-text-primary)' }}>
-              Auto-sort tracks by ID3 tags (Organize mixed tracks)
-            </div>
-            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 3, lineHeight: 1.4 }}>
-              Inspects each audio file and routes it to its respective artist and album directory based on its ID3 tags (or to Singles if no album tag is set).
-              Uncheck only if all tracks belong to a single specific album.
-            </div>
-          </div>
-        </label>
-      </div>
-
-      {/* AI Enrichment toggle */}
-      <div style={{ marginBottom: 14 }}>
-        <label
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: 10,
-            cursor: 'pointer',
-            padding: '12px 14px',
-            background: useAi ? 'rgba(168, 85, 247, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-            border: `1px solid ${useAi ? 'rgba(168, 85, 247, 0.5)' : 'var(--color-border)'}`,
-            borderRadius: 'var(--radius-sm)',
-            transition: 'all 0.15s ease',
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={useAi}
-            onChange={(e) => setUseAi(e.target.checked)}
-            style={{ marginTop: 2, accentColor: '#a855f7', cursor: 'pointer' }}
-          />
-          <div>
-            <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--color-text-primary)', display: 'flex', alignItems: 'center', gap: 6 }}>
-              ✨ Identify genres & metadata with AI
-            </div>
-            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 3, lineHeight: 1.4 }}>
-              When enabled, AI automatically discovers genres, album names, and release info for tracks that lack ID3 tags or have unknown metadata.
-            </div>
-          </div>
-        </label>
-      </div>
+      <ImportOption title="Auto-sort tracks by ID3 tags (Organize mixed tracks)" checked={autoSort} onChange={setAutoSort}>
+        Each track goes into its artist and album folder, or Singles if the album is missing.
+        Turn this off for a single album.
+      </ImportOption>
+      <ImportOption title="Identify genres & metadata with AI" checked={useAi} onChange={setUseAi}>
+        Look up genres, album names and release details for tracks with missing or unknown tags.
+      </ImportOption>
 
       <TextField
         label={autoSort ? 'Fallback Artist (optional if ID3 tag missing)' : 'Artist (optional - auto-detected)'}

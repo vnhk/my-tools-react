@@ -50,8 +50,8 @@ export default function VideoPlayerPage() {
                     break
                 case 'TOGGLE_PLAY': {
                     const v = player.getVideoElement()
-                    v?.paused ? v.play()?.catch(() => {
-                    }) : v?.pause()
+                    if (v?.paused) player.play()
+                    else if (v) player.pause()
                     break
                 }
                 case 'SEEK':

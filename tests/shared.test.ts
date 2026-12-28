@@ -234,3 +234,37 @@ test('Quarterly sampling clamps dates to the last day of a shorter month', () =>
   const data = ['2026-01-31', '2026-04-30', '2026-07-31'].map(date => ({ date, balance: 0, cumDeposit: 0 }))
   assert.deepEqual(applyPeriodAgg(data, 'Quarterly'), data)
 })
+
+import { changeExclusions, playlistCandidates, trackKey } from '../src/pages/music-streaming/playlistTracks'
+import type { AudioTrack } from '../src/pages/music-streaming/types'
+import { releaseAudio, resetDeck } from '../src/pages/music-streaming/hooks/deckTransition'
+import type { DeckNode } from '../src/pages/music-streaming/hooks/audioPlayerTypes'
+
+test('Playlist filtering preserves alternate artists, partial genre matches and exclusions outside the view', () => {
+  const tracks = [
+    {id: 'file', metadataId: 'metadata', artists: ['Guest'], genre: 'Soft Rock'},
+    {id: 'other', title: 'Guest', genres: ['Folk']},
+  ] as AudioTrack[]
+  const found = playlistCandidates(tracks, ' GUEST ', ['pop', 'rock'])
+  assert.deepEqual(found.map(trackKey), ['metadata'])
+  assert.deepEqual(playlistCandidates(tracks, '', []).map(trackKey), ['metadata', 'other'])
+  const excluded = new Set(['other'])
+  const both = changeExclusions(excluded, found, true)
+  assert.deepEqual([...both], ['other', 'metadata'])
+  assert.deepEqual([...changeExclusions(both, found, false)], ['other'])
+  assert.deepEqual([...excluded], ['other'])
+})
+
+test('Interrupting a mix cancels ramps and releases the previous media source', () => {
+  const calls: string[] = []
+  const param = {
+    cancelScheduledValues: (time: number) => calls.push('cancel ' + time),
+    setValueAtTime: (value: number, time: number) => calls.push(value + ' at ' + time),
+  }
+  resetDeck({gain: {gain: param}, filter: {frequency: param}} as unknown as DeckNode, 0)
+  releaseAudio({
+    pause: () => calls.push('pause'), hasAttribute: () => true,
+    removeAttribute: (key: string) => calls.push('remove ' + key), load: () => calls.push('load'),
+  } as unknown as HTMLAudioElement)
+  assert.deepEqual(calls, ['cancel 0', '1 at 0', 'cancel 0', '20 at 0', 'pause', 'remove src', 'load'])
+})

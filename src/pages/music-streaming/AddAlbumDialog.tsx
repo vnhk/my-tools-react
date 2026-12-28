@@ -1,3 +1,4 @@
+import { Checkbox } from '../../components/fields/Checkbox'
 import { AlbumFields } from './MusicFields'
 import { useState } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
@@ -46,7 +47,7 @@ export function AddAlbumDialog({ onClose, onCreated }: Props) {
       if (data.description) setDescription(data.description)
 
       showNotification('Metadata enriched with AI!', 'success')
-    } catch (e) {
+    } catch {
       showNotification('Failed to retrieve data from AI', 'error')
     } finally {
       setAiBusy(false)
@@ -117,16 +118,8 @@ export function AddAlbumDialog({ onClose, onCreated }: Props) {
 
       <AlbumFields artist={[artist, setArtist]} title={[title, setTitle]} genres={[genres, setGenres]}
         year={[releaseYear, setReleaseYear]} description={[description, setDescription]} adding />
-      <div style={{ margin: '10px 0' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 14 }}>
-          <input
-            type="checkbox"
-            checked={isSingle}
-            onChange={(e) => setIsSingle(e.target.checked)}
-          />
-          <span>This is a collection of singles / loose tracks (<code>Singles</code> directory)</span>
-        </label>
-      </div>
+      <Checkbox checked={isSingle} onChange={event => setIsSingle(event.target.checked)}
+        label="This is a collection of singles / loose tracks (Singles directory)" />
 
       <div style={{ marginTop: 8 }}>
         <FileField

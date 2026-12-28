@@ -1,3 +1,4 @@
+import {CROSSFADE_SECONDS, releaseAudio, resetDeck} from './hooks/deckTransition'
 import {updateAudioMediaSession, registerAudioMediaActions} from './hooks/audioMediaSession'
 import type {AudioPlayerContextType, DeckNode} from './hooks/audioPlayerTypes'
 import {useAudioLibrary} from './hooks/useAudioLibrary'
@@ -82,7 +83,9 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     if (audioCtxRef.current) return audioCtxRef.current
 
     try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext
+      const browser = window as Window & {webkitAudioContext?: typeof AudioContext}
+      const AudioCtx = window.AudioContext || browser.webkitAudioContext
+      if (!AudioCtx) return null
       if (!AudioCtx) return null
 
       const ctx = new AudioCtx()
@@ -220,10 +223,8 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
 
     const { track: nextTrk, album: nextAlb, index: nextIdx } = nextItem
 
-    const CROSSFADE_TIME = 10 // 10s smooth mix
-
     // Start incoming song from second 10 if track is long enough (>25s)
-    const startOffset = nextTrk.durationSeconds && nextTrk.durationSeconds > 25 ? 10 : 0
+    const startOffset = nextTrk.durationSeconds && nextTrk.durationSeconds > 25 ? CROSSFADE_SECONDS : 0
     const streamUrl = getTrackStreamUrl(nextTrk.id)
 
     inDeck.audio.src = streamUrl
@@ -235,20 +236,20 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       // 1. Outgoing Deck: Fade out volume 1.0 -> 0.0
       outDeck.gain.gain.cancelScheduledValues(now)
       outDeck.gain.gain.setValueAtTime(1.0, now)
-      outDeck.gain.gain.linearRampToValueAtTime(0.0, now + CROSSFADE_TIME)
+      outDeck.gain.gain.linearRampToValueAtTime(0.0, now + CROSSFADE_SECONDS)
 
       // 2. Outgoing Deck: DJ High-Pass Filter sweep 20Hz -> 600Hz
       // Eliminates low bass/kick from the outgoing song so it doesn't clash with incoming bass!
       if (outDeck.filter) {
         outDeck.filter.frequency.cancelScheduledValues(now)
         outDeck.filter.frequency.setValueAtTime(20, now)
-        outDeck.filter.frequency.exponentialRampToValueAtTime(600, now + CROSSFADE_TIME)
+        outDeck.filter.frequency.exponentialRampToValueAtTime(600, now + CROSSFADE_SECONDS)
       }
 
       // 3. Incoming Deck: Fade in volume 0.0 -> 1.0
       inDeck.gain.gain.cancelScheduledValues(now)
       inDeck.gain.gain.setValueAtTime(0.0, now)
-      inDeck.gain.gain.linearRampToValueAtTime(1.0, now + CROSSFADE_TIME)
+      inDeck.gain.gain.linearRampToValueAtTime(1.0, now + CROSSFADE_SECONDS)
 
       // 4. Incoming Deck: Full transparent bass range
       if (inDeck.filter) {
@@ -283,20 +284,13 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       clearTimeout(crossfadeTimerRef.current)
     }
     crossfadeTimerRef.current = window.setTimeout(() => {
-      outDeck.audio.pause()
-      outDeck.audio.src = ''
-
-      if (ctx && outDeck.gain) {
-        outDeck.gain.gain.setValueAtTime(1.0, ctx.currentTime)
-      }
-      if (ctx && outDeck.filter) {
-        outDeck.filter.frequency.setValueAtTime(20, ctx.currentTime)
-      }
-
+      crossfadeTimerRef.current = null
+      releaseAudio(outDeck.audio)
+      resetDeck(outDeck, ctx?.currentTime)
       isTransitioningRef.current = false
       setIsCrossfading(false)
-    }, CROSSFADE_TIME * 1000)
-  }, [initAudioGraph, pickNextTrackCandidate])
+    }, CROSSFADE_SECONDS * 1000)
+  }, [initAudioGraph, pickNextTrackCandidate, playAudio])
 
   startCrossfadeRef.current = startCrossfade
 
@@ -333,13 +327,12 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         setCurrentTime(cur)
 
         // DJ Auto-Mixer: trigger crossfade 10s before the song ends
-        const CROSSFADE_TIME = 10
         if (
           isMixerEnabledRef.current &&
           !isTransitioningRef.current &&
           dur &&
           dur > 25 &&
-          cur >= dur - CROSSFADE_TIME
+          cur >= dur - CROSSFADE_SECONDS
         ) {
           startCrossfadeRef.current()
         }
@@ -373,6 +366,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       }
 
       const onError = () => {
+        if (!deckAudio.getAttribute('src')) return
         const error = deckAudio.error
         reportClientError('audio.media', {code: error?.code, message: error?.message,
           readyState: deckAudio.readyState, networkState: deckAudio.networkState})
@@ -407,8 +401,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         deckAudio.removeEventListener('pause', onPause)
         deckAudio.removeEventListener('ended', onEnded)
         deckAudio.removeEventListener('error', onError)
-        deckAudio.pause()
-        deckAudio.src = ''
+        releaseAudio(deckAudio)
       }
     }
 
@@ -448,6 +441,18 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
     })
   }, [isTv])
 
+  function cancelTransition() {
+    if (crossfadeTimerRef.current !== null) clearTimeout(crossfadeTimerRef.current)
+    crossfadeTimerRef.current = null
+    isTransitioningRef.current = false
+    setIsCrossfading(false)
+    const active = activeDeckRef.current === 'A' ? deckARef.current : deckBRef.current
+    const inactive = activeDeckRef.current === 'A' ? deckBRef.current : deckARef.current
+    if (inactive) releaseAudio(inactive.audio)
+    if (active) resetDeck(active, audioCtxRef.current?.currentTime)
+    return active
+  }
+
   // Play track immediately
   const playTrack = (track: AudioTrack, album: AudioAlbum | null, fullQueue?: AudioTrack[], preserveShuffleOrder = false) => {
     currentTrackRef.current = track
@@ -467,37 +472,10 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       shuffleOrder.reset(newQueue, selectedIndex)
     }
 
-    // Cancel any running crossfade
-    if (crossfadeTimerRef.current) {
-      clearTimeout(crossfadeTimerRef.current)
-      crossfadeTimerRef.current = null
-    }
-    isTransitioningRef.current = false
-    setIsCrossfading(false)
-
-    // Stop inactive deck
-    const inactiveDeck = activeDeckRef.current === 'A' ? deckBRef.current : deckARef.current
-    if (inactiveDeck) {
-      inactiveDeck.audio.pause()
-      inactiveDeck.audio.src = ''
-    }
-
-    const activeDeck = activeDeckRef.current === 'A' ? deckARef.current : deckBRef.current
+    const activeDeck = cancelTransition()
     if (activeDeck) {
       const ctx = initAudioGraph()
-      if (ctx) {
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {})
-        const now = ctx.currentTime
-        if (activeDeck.gain) {
-          activeDeck.gain.gain.cancelScheduledValues(now)
-          activeDeck.gain.gain.setValueAtTime(1.0, now)
-        }
-        if (activeDeck.filter) {
-          activeDeck.filter.frequency.cancelScheduledValues(now)
-          activeDeck.filter.frequency.setValueAtTime(20, now)
-        }
-      }
-
+      if (ctx?.state === 'suspended') ctx.resume().catch(() => {})
       const streamUrl = getTrackStreamUrl(track.id)
       activeDeck.audio.src = streamUrl
       activeDeck.audio.currentTime = 0
@@ -543,25 +521,11 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   }
 
   const nextTrack = () => {
-    if (crossfadeTimerRef.current) {
-      clearTimeout(crossfadeTimerRef.current)
-      crossfadeTimerRef.current = null
-    }
-    isTransitioningRef.current = false
-    setIsCrossfading(false)
-
-    const inactiveDeck = activeDeckRef.current === 'A' ? deckBRef.current : deckARef.current
-    if (inactiveDeck) {
-      inactiveDeck.audio.pause()
-      inactiveDeck.audio.src = ''
-    }
-
     const nextItem = pickNextTrackCandidate()
     if (nextItem) {
       playTrack(nextItem.track, nextItem.album, queueRef.current, true)
     } else {
-      const activeDeck = activeDeckRef.current === 'A' ? deckARef.current : deckBRef.current
-      if (activeDeck) activeDeck.audio.pause()
+      cancelTransition()?.audio.pause()
       setIsPlaying(false)
     }
   }
@@ -569,14 +533,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
   nextTrackRef.current = nextTrack
 
   const prevTrack = () => {
-    if (crossfadeTimerRef.current) {
-      clearTimeout(crossfadeTimerRef.current)
-      crossfadeTimerRef.current = null
-    }
-    isTransitioningRef.current = false
-    setIsCrossfading(false)
-
-    const activeAudio = activeDeckRef.current === 'A' ? deckARef.current?.audio : deckBRef.current?.audio
+    const activeAudio = cancelTransition()?.audio
     if (activeAudio && activeAudio.currentTime > 3) {
       activeAudio.currentTime = 0
       setCurrentTime(0)
@@ -607,22 +564,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       activeAudio.currentTime = seconds
       setCurrentTime(seconds)
       const dur = activeAudio.duration || 0
-      if (dur > 25 && seconds < dur - 10) {
-        // If user seeks backwards before the transition window, cancel crossfade
-        if (isTransitioningRef.current) {
-          if (crossfadeTimerRef.current) {
-            clearTimeout(crossfadeTimerRef.current)
-            crossfadeTimerRef.current = null
-          }
-          isTransitioningRef.current = false
-          setIsCrossfading(false)
-          const inactiveDeck = activeDeckRef.current === 'A' ? deckBRef.current : deckARef.current
-          if (inactiveDeck) {
-            inactiveDeck.audio.pause()
-            inactiveDeck.audio.src = ''
-          }
-        }
-      }
+      if (isTransitioningRef.current && dur > 25 && seconds < dur - CROSSFADE_SECONDS) cancelTransition()
     }
   }
 
@@ -686,8 +628,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         }
       }
 
-      const activeDeck = activeDeckRef.current === 'A' ? deckARef.current : deckBRef.current
-      activeDeck?.audio.pause()
+      cancelTransition()?.audio.pause()
       setCurrentTrack(null)
       currentTrackRef.current = null
       setCurrentAlbum(null)
