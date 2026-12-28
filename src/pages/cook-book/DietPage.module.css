@@ -1,4 +1,4 @@
-.page { display:flex; flex-direction:column; min-height:0; overflow:auto; font-variant-numeric:tabular-nums }
+.page { composes: stack from "../../styles/layout.module.css"; min-height:0; overflow:auto; font-variant-numeric:tabular-nums }
 .page > * { flex-shrink:0 }
 .toolbar,.dates,.tools,.dayActions,.mealHeader,.mealActions,.profileChips,.itemRow,.tabBar,.sdRadioGroup {
     display:flex; align-items:center; gap:var(--space-sm);
@@ -68,17 +68,14 @@
 }
 /* ── Dialog shared ── */
 .overlay {
-    position: fixed;
-    inset: 0;
+    composes: center overlay from "../../styles/layout.module.css";
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(4px);
     z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .dialog {
+    composes: stack from "../../styles/layout.module.css";
     background: var(--glass-bg, rgba(20, 20, 35, 0.97));
     border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
     border-radius: 14px;
@@ -87,14 +84,10 @@
     max-width: 95vw;
     min-height: 50vh;
     max-height: 85vh;
-    display: flex;
-    flex-direction: column;
 }
 
 .dialogHeader {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    composes: between from "../../styles/layout.module.css";
     padding: 14px 18px;
     border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
 }
@@ -105,18 +98,14 @@
     color: var(--color-text-primary);
 }
 
-
 .tabBar {
     display: flex;
     border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
 }
 
-
-
 .dialogBody {
+    composes: stack from "../../styles/layout.module.css";
     padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
     gap: 10px;
     overflow-y: auto;
     min-height: 40vh;
@@ -131,8 +120,7 @@
 }
 
 .field {
-    display: flex;
-    flex-direction: column;
+    composes: stack from "../../styles/layout.module.css";
     gap: 4px;
 }
 
@@ -172,8 +160,6 @@
     overflow-y: auto;
 }
 
-
-
 .kcalHint {
     font-size: 11px;
     color: var(--color-text-secondary);
@@ -181,8 +167,7 @@
 }
 
 .ingPreview {
-    display: flex;
-    flex-direction: column;
+    composes: stack from "../../styles/layout.module.css";
     gap: 2px;
     padding: 6px 10px;
     background: rgba(255, 255, 255, 0.04);
@@ -237,8 +222,7 @@
 
 /* ── SetDataDialog layout ─────────────────────────────────────────────────── */
 .sdSection {
-    display: flex;
-    flex-direction: column;
+    composes: stack from "../../styles/layout.module.css";
     gap: 10px;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--color-border);
@@ -265,8 +249,7 @@
 }
 
 .sdField {
-    display: flex;
-    flex-direction: column;
+    composes: stack from "../../styles/layout.module.css";
     gap: 5px;
 }
 
@@ -278,8 +261,6 @@
     letter-spacing: 0.06em;
 }
 
-
-
 /* Activity row: kcal field + accuracy select + info icon */
 .sdActivityRow {
     display: flex;
@@ -288,12 +269,10 @@
 }
 
 .sdInfoIcon {
+    composes: center from "../../styles/layout.module.css";
     flex-shrink: 0;
     width: 28px;
     height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     color: var(--color-text-tertiary);
     font-size: 15px;
     cursor: help;

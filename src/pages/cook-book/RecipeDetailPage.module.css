@@ -1,41 +1,29 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   height: 100%;
   overflow: hidden;
 }
 
 .state {
-  display: flex; align-items: center; justify-content: center;
+  composes: center from "../../styles/layout.module.css";
   height: 200px; color: var(--color-text-secondary); font-size: 14px;
 }
 
 /* ── Toolbar ── */
 .toolbar {
-  display: flex;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   padding: 8px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.02));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
-  align-items: center;
 }
-
-
-
-
-
-
-
 
 /* ── Content ── */
 .content {
-  flex: 1;
+  composes: fillColumn from "../../styles/layout.module.css";
   overflow-y: auto;
-  min-height: 0;
   padding: 16px;
-  display: flex;
-  flex-direction: column;
   gap: 12px;
   max-width: 900px;
   width: 100%;
@@ -51,25 +39,22 @@
   border-radius: 12px;
 }
 .noImg {
+  composes: center from "../../styles/layout.module.css";
   width: 100%;
   height: 120px;
   background: rgba(255,255,255,0.03);
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 48px;
 }
 
 /* ── Cards ── */
 .card {
+  composes: stack from "../../styles/layout.module.css";
   background: var(--glass-bg, rgba(255,255,255,0.03));
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
   padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
   gap: 6px;
 }
 
@@ -94,8 +79,7 @@
 .inlineView:hover { background: rgba(255,255,255,0.04); }
 
 .inlineEdit {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   padding: 4px 2px;
 }
@@ -131,14 +115,14 @@
 .ratingNum { font-size: 11px; color: var(--color-text-secondary); }
 
 /* ── Tags ── */
-.tagRow { display: flex; flex-wrap: wrap; gap: 4px; cursor: pointer; min-height: 24px; align-items: center; }
+.tagRow { composes: toolbar from "../../styles/layout.module.css"; gap: 4px; cursor: pointer; min-height: 24px; }
 .tag {
-  display: inline-flex; align-items: center; gap: 3px;
+  composes: inlineRow from "../../styles/layout.module.css"; gap: 3px;
   font-size: 11px; padding: 2px 8px; border-radius: 10px;
   background: rgba(99,102,241,0.15); color: var(--color-primary, #6366f1);
 }
 
-.tagEditor { display: flex; flex-direction: column; gap: 6px; }
+.tagEditor { composes: stack from "../../styles/layout.module.css"; gap: 6px; }
 .tagInput {
   padding: 4px 8px;
   background: var(--glass-bg, rgba(255,255,255,0.06));
@@ -150,7 +134,7 @@
 
 /* ── Section header ── */
 .sectionHeader {
-  display: flex; align-items: center; justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   margin-bottom: 8px;
 }
 .sectionTitle { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
@@ -186,8 +170,6 @@
   background: rgba(255,255,255,0.07); color: var(--color-text-secondary);
 }
 
-
-
 /* ── Instructions ── */
 .instructionEditor {
   width: 100%;
@@ -211,32 +193,32 @@
 
 /* ── Dialogs ── */
 .overlay {
-  position: fixed; inset: 0;
+  composes: center overlay from "../../styles/layout.module.css";
   background: rgba(0,0,0,0.6);
   backdrop-filter: blur(4px);
   z-index: 1000;
-  display: flex; align-items: center; justify-content: center;
 }
 .dialog {
+  composes: stack from "../../styles/layout.module.css";
   background: var(--glass-bg, rgba(20,20,35,0.97));
   border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
   border-radius: 14px;
   width: 500px; max-width: 95vw; max-height: 80vh;
-  display: flex; flex-direction: column;
 }
 .dialogHeader {
-  display: flex; align-items: center; justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   padding: 14px 18px;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
 .dialogTitle { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
 
 .dialogBody {
-  padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
+  composes: stack from "../../styles/layout.module.css";
+  padding: 16px 18px; gap: 8px;
   overflow-y: auto; position: relative;
 }
 .dialogRow { display: flex; gap: 12px; }
-.dialogField { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.dialogField { composes: stack from "../../styles/layout.module.css"; gap: 4px; flex: 1; }
 .dialogLabel { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; }
 .dialogInput {
   padding: 6px 10px;
@@ -282,18 +264,15 @@
   overflow-y: auto;
 }
 
-
 .suggCat { color: var(--color-text-secondary); font-size: 11px; }
 
 .checkLabel {
-  display: flex; align-items: center; gap: 6px;
+  composes: row from "../../styles/layout.module.css"; gap: 6px;
   font-size: 12px; color: var(--color-text-secondary); cursor: pointer;
 }
 
 /* ── Star picker ── */
 .starPicker { display: flex; gap: 6px; }
-
-
 
 /* ── Dynamic Ingredient Variables ── */
 :global(.recipe-ingredient-var) {
@@ -314,8 +293,7 @@
 }
 
 .varPill {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   gap: 4px;
   font-family: monospace;
   font-size: 11px;
@@ -348,11 +326,8 @@
   margin-left: 4px;
 }
 
-
-
 .varToolbar {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 6px;
   margin-bottom: 8px;
   padding: 8px 10px;
@@ -366,7 +341,6 @@
   color: var(--color-text-secondary);
 }
 .varChips {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 6px;
 }

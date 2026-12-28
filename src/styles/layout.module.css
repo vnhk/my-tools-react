@@ -1,0 +1,15 @@
+/* Shared CSS Modules compositions. Keep sizing and spacing local to each view. */
+.row { display: flex; align-items: center }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap }
+.between { display: flex; align-items: center; justify-content: space-between }
+.center { display: flex; align-items: center; justify-content: center }
+.inlineCenter { display: inline-flex; align-items: center; justify-content: center }
+.inlineRow { display: inline-flex; align-items: center }
+.stack { display: flex; flex-direction: column }
+.fillColumn { display: flex; flex-direction: column; min-height: 0; flex: 1 }
+.wrap { display: flex; flex-wrap: wrap }
+.ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.overlay { position: fixed; inset: 0 }
+.cover { position: absolute; inset: 0 }
+.muted { color: var(--color-text-secondary); font-size: var(--font-size-sm) }
+.caption { color: var(--color-text-secondary); font-size: var(--font-size-xs) }

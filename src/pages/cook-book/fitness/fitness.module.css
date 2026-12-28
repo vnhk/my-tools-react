@@ -1,6 +1,5 @@
 .module {
-  display:flex;
-  flex-direction:column;
+  composes: stack from "../../../styles/layout.module.css";
   min-height:0;
   min-width:0;
   height:100%;
@@ -119,7 +118,7 @@
 .page .calendar button {flex-direction:column;padding:var(--space-xs);font-size:.82rem}
 .page .calendar br {display:none}
 .page .calendar button[aria-pressed=true] {outline:2px solid var(--color-primary)}
-.dashboardLinks {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-md)}
+.dashboardLinks {composes: toolbar from "../../../styles/layout.module.css";gap:var(--space-md)}
 @media(max-width:1060px) {
   .split {grid-template-columns:minmax(0,1fr)}
   .page .entry .step input {font-size:1.12rem}
@@ -166,7 +165,7 @@
 .activity dl {padding:8px 0}
 .activity dd {font-variant-numeric:tabular-nums}
 .exerciseName {flex:1}
-.actions {flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.actions {composes: wrap from "../../../styles/layout.module.css";flex-basis:100%;gap:8px;justify-content:flex-end}
 .picker {position:sticky;top:8px;overflow:auto;max-height:70dvh}
 @media(max-width:1060px) {
   .picking>section {display:none}

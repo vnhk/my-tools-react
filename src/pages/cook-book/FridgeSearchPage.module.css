@@ -1,13 +1,11 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   height: 100%;
   overflow-y: auto;
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 16px;
   padding: 16px;
   max-width: 800px;
@@ -16,12 +14,11 @@
 }
 
 .card {
+  composes: stack from "../../styles/layout.module.css";
   background: var(--glass-bg, rgba(255,255,255,0.03));
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
   padding: 18px;
-  display: flex;
-  flex-direction: column;
   gap: 12px;
 }
 .cardTitle { font-size: 15px; font-weight: 700; color: var(--color-text-primary); }
@@ -38,13 +35,9 @@
 }
 .input::placeholder { color: var(--color-text-secondary); }
 
-
-
-
-
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips { composes: wrap from "../../styles/layout.module.css"; gap: 6px; }
 .chip {
-  display: inline-flex; align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   padding: 4px 10px;
   background: rgba(99,102,241,0.15);
   border: 1px solid rgba(99,102,241,0.3);
@@ -64,12 +57,11 @@
 .filterInput { box-sizing: border-box; width: 100%; }
 
 .controls {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 16px;
   align-items: flex-end;
 }
-.controlGroup { display: flex; flex-direction: column; gap: 4px; }
+.controlGroup { composes: stack from "../../styles/layout.module.css"; gap: 4px; }
 .controlLabel { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); }
 .slider { width: 160px; cursor: pointer; }
 
@@ -80,7 +72,7 @@
 }
 
 /* ── Results ── */
-.resultList { display: flex; flex-direction: column; gap: 8px; }
+.resultList { composes: stack from "../../styles/layout.module.css"; gap: 8px; }
 
 .resultRow {
   display: flex;
@@ -104,10 +96,10 @@
   flex-shrink: 0;
 }
 
-.resultBody { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.resultBody { composes: stack from "../../styles/layout.module.css"; flex: 1; gap: 5px; }
 .resultName { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
 
-.resultMeta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.resultMeta { composes: toolbar from "../../styles/layout.module.css"; gap: 8px; }
 .metaBadge {
   font-size: 11px;
   padding: 2px 8px;
@@ -118,7 +110,7 @@
 .coverage { background: rgba(99,102,241,0.12); color: var(--color-primary, #6366f1); }
 .stars { font-size: 12px; color: var(--color-warning, #f59e0b); }
 
-.ingRow { display: flex; flex-wrap: wrap; gap: 4px; }
+.ingRow { composes: wrap from "../../styles/layout.module.css"; gap: 4px; }
 .ingChip {
   font-size: 10px;
   padding: 1px 7px;

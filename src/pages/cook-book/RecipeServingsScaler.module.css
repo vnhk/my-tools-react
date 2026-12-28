@@ -1,25 +1,21 @@
 .scalerContainer {
+    composes: stack from "../../styles/layout.module.css";
     background: var(--glass-bg, rgba(255, 255, 255, 0.04));
     border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
     border-radius: 12px;
     padding: 12px 16px;
-    display: flex;
-    flex-direction: column;
     gap: 10px;
     margin-bottom: 4px;
 }
 
 .scalerHeader {
-    display: flex;
+    composes: toolbar from "../../styles/layout.module.css";
     justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
     gap: 8px;
 }
 
 .scalerTitleGroup {
-    display: flex;
-    align-items: center;
+    composes: row from "../../styles/layout.module.css";
     gap: 10px;
 }
 
@@ -38,30 +34,21 @@
     color: var(--color-text-secondary, rgba(255, 255, 255, 0.6));
 }
 
-
-
 .scalerControls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
+    composes: toolbar from "../../styles/layout.module.css";
     gap: 12px;
 }
 
 .stepperGroup {
-    display: inline-flex;
-    align-items: center;
+    composes: inlineRow from "../../styles/layout.module.css";
     background: var(--glass-bg, rgba(255, 255, 255, 0.06));
     border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.16));
     border-radius: 8px;
     overflow: hidden;
 }
 
-
-
-
 .inputWrapper {
-    display: flex;
-    align-items: center;
+    composes: row from "../../styles/layout.module.css";
     gap: 6px;
     padding: 0 8px;
     border-left: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
@@ -85,8 +72,7 @@
 }
 
 .multiplierBadge {
-    display: flex;
-    align-items: center;
+    composes: row from "../../styles/layout.module.css";
     gap: 6px;
     padding: 5px 10px;
     background: rgba(99, 102, 241, 0.12);

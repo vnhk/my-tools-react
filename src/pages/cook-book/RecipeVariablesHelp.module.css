@@ -7,9 +7,7 @@
 }
 
 .helpHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    composes: between from "../../styles/layout.module.css";
     padding: 10px 14px;
     cursor: pointer;
     user-select: none;
@@ -21,8 +19,7 @@
 }
 
 .headerTitle {
-    display: flex;
-    align-items: center;
+    composes: row from "../../styles/layout.module.css";
     gap: 8px;
     font-size: 12px;
     font-weight: 600;
@@ -33,11 +30,9 @@
     font-size: 15px;
 }
 
-
 .helpBody {
+    composes: stack from "../../styles/layout.module.css";
     padding: 14px 16px;
-    display: flex;
-    flex-direction: column;
     gap: 12px;
     border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
     font-size: 12px;
