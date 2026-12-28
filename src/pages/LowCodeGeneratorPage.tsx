@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { usePagedRows } from '../hooks/usePagedRows'
+import { useState } from 'react'
 import { DataTable } from '../components/table/DataTable'
 import { DynamicFormDialog } from '../components/ui/DynamicFormDialog'
 import { TextField } from '../components/fields/TextField'
@@ -41,25 +42,17 @@ const EMPTY_FORM: Partial<LowCodeClass> = {
 }
 
 export function LowCodeGeneratorPage() {
-  const table = useTableState({ storageKey: 'lowcode-table' } as never)
+  const table = useTableState({}, 'lowcode-table')
   const { showSuccess, showError } = useNotification()
-  const [rows, setRows] = useState<LowCodeClass[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [editItem, setEditItem] = useState<Partial<LowCodeClass>>(EMPTY_FORM)
   const [generateTarget, setGenerateTarget] = useState<LowCodeClass | null>(null)
   const [generating, setGenerating] = useState(false)
 
-  const load = () => {
-    setLoading(true)
-    lowcodeApi
-      .getAll({ page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, search: table.search || undefined })
-      .then((res) => { setRows(res.data.content); setTotal(res.data.totalElements) })
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(load, [table.page, table.pageSize, table.sortBy, table.sortDir, table.search])
+  const { rows, total, loading, reload: load } = usePagedRows(lowcodeApi.getAll, {
+    page: table.page, size: table.pageSize, sort: table.sortBy,
+    direction: table.sortDir, search: table.search || undefined,
+  })
 
   const actions = useTableActions<LowCodeClass>({
     onDelete: async (selected) => { for (const r of selected) await lowcodeApi.delete(r.id) },

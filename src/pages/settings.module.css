@@ -32,8 +32,7 @@
 }
 
 .cipherForm {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../styles/layout.module.css";
   gap: 0.75rem;
 }
 
@@ -60,8 +59,7 @@
 }
 
 .themeGrid {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../styles/layout.module.css";
   gap: 0.5rem;
 }
 

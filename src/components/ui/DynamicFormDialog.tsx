@@ -1,3 +1,4 @@
+import { useIsMobile } from '../../common/hooks/useIsMobile'
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "./Button";
 import { DialogOperationContext } from "./DialogOperationContext";
@@ -35,16 +36,8 @@ export function DynamicFormDialog({
   const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [operationBusy, setOperationBusy] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const isMobile = useIsMobile(640);
   const [visualViewportBounds, setVisualViewportBounds] = useState<{height: number; top: number} | null>(null);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(max-width: 640px)");
-    const updateMobile = () => setIsMobile(mediaQuery.matches);
-    updateMobile();
-    mediaQuery.addEventListener("change", updateMobile);
-    return () => mediaQuery.removeEventListener("change", updateMobile);
-  }, []);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {

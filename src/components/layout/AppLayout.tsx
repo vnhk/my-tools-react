@@ -1,3 +1,4 @@
+import { useIsMobile } from '../../common/hooks/useIsMobile'
 import {ReactNode, useEffect, useState} from 'react'
 import {NavLink, Outlet, useNavigate} from 'react-router-dom'
 import {useAuth} from '../../auth/AuthContext'
@@ -20,20 +21,9 @@ export function AppLayout({navItems}: AppLayoutProps) {
     const {user, logout} = useAuth()
     const navigate = useNavigate()
     const [collapsed, setCollapsed] = useState(false)
-    const [isMobile, setIsMobile] = useState(false)
+    const isMobile = useIsMobile()
     const isTv = useIsTv()
-
-    useEffect(() => {
-        const checkMobile = () => {
-            const mobile = window.innerWidth <= 768
-            setIsMobile(mobile)
-            if (mobile) setCollapsed(true)
-        }
-
-        checkMobile()
-        window.addEventListener('resize', checkMobile)
-        return () => window.removeEventListener('resize', checkMobile)
-    }, [])
+    useEffect(() => { if (isMobile) setCollapsed(true) }, [isMobile])
 
     useEffect(() => {
         if (isTv) {

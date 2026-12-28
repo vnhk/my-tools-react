@@ -11,12 +11,11 @@
 }
 
 .card {
+  composes: stack from "../styles/layout.module.css";
   background: var(--glass-surface);
   border: 1px solid var(--glass-border);
   border-radius: 12px;
   padding: 1.5rem;
-  display: flex;
-  flex-direction: column;
   gap: 1.25rem;
 }
 
@@ -28,9 +27,8 @@
 }
 
 .codeBlock {
-  display: flex;
+  composes: row from "../styles/layout.module.css";
   flex-direction: column;
-  align-items: center;
   gap: 0.5rem;
   padding: 1.25rem;
   background: var(--color-primary-subtle);

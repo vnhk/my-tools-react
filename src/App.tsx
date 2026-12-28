@@ -115,157 +115,46 @@ import { ScrapAuditPage } from "./pages/shopping/ScrapAuditPage.tsx";
 import { BudgetTreePage } from "./pages/invest-track/BudgetTreePage.tsx";
 import { SettingsPage } from "./pages/SettingsPage.tsx";
 import { OtpGeneratePage } from "./pages/OtpGeneratePage.tsx";
-import { useEffect, useState } from "react";
+import { useIsMobile } from "./common/hooks/useIsMobile";
 import { BudgetMobileScanPage } from "./pages/invest-track/BudgetMobileScanPage.tsx";
 import { LoginTvPage } from "./pages/LoginTvPage.tsx";
 import { BudgetMobileQuickAdd } from "./pages/invest-track/BudgetMobileQuickAdd.tsx";
 
-const healthCard = {
-  title: "Body & Health",
-  description: "Track meals, workouts and weight goals.",
-  icon: <FaHeartbeat />,
-  route: "/cook-book/diet",
-};
+function card(title: string, description: string, icon: HomePageCard['icon'], route: string): HomePageCard {
+  return { title, description, icon, route };
+}
+
+const filesCard = card("Files", "Upload and manage files.", <FaCloudUploadAlt />, "/files");
+const healthCard = card("Body & Health", "Track meals, workouts and weight goals.", <FaHeartbeat />, "/cook-book/diet");
 
 const mobileCards: HomePageCard[] = [
   healthCard,
-  {
-    title: "Scan Receipt",
-    description: "Scan receipts using your phone camera.",
-    icon: <FaBarcode />,
-    route: "/invest-track/mobile/scan-receipt",
-  },
-  {
-    title: "Quick Budget Entry",
-    description: "Use to monitor expenses",
-    icon: <FaShoppingCart />,
-    route: "/invest-track/mobile/quick-budget",
-  },
-  {
-    title: "TV Remote Control",
-    description:
-      "Control your TV remotely — streaming, invest-track and files.",
-    icon: <FaDesktop />,
-    route: "/remote",
-  },
-  {
-    title: "Files",
-    description: "Upload and manage files.",
-    icon: <FaCloudUploadAlt />,
-    route: "/files",
-  },
+  card("Scan Receipt", "Scan receipts using your phone camera.", <FaBarcode />, "/invest-track/mobile/scan-receipt"),
+  card("Quick Budget Entry", "Use to monitor expenses", <FaShoppingCart />, "/invest-track/mobile/quick-budget"),
+  card("TV Remote Control", "Control your TV remotely — streaming, invest-track and files.", <FaDesktop />, "/remote"),
+  filesCard,
 ];
 
 const cards: HomePageCard[] = [
   healthCard,
-  {
-    title: "OTP",
-    description: "Generate one-time passwords.",
-    icon: <FaBarcode />,
-    route: "/otp",
-  },
-  {
-    title: "Interview",
-    description: "Prepare for interviews.",
-    icon: <FaDesktop />,
-    route: "/interview",
-  },
-  {
-    title: "Pocket",
-    description: "Manage your saved content.",
-    icon: <MdOutlineAddBox />,
-    route: "/pocket",
-  },
-  {
-    title: "Ebook English Words",
-    description: "Review English words from ebooks.",
-    icon: <FaBook />,
-    route: "/ebook",
-  },
-  {
-    title: "English Learning 🇺🇸",
-    description: "Explore English learning tools.",
-    icon: <FaBook />,
-    route: "/english",
-  },
-  {
-    title: "Spanish Learning 🇪🇸",
-    description: "Start learning Spanish.",
-    icon: <FaBook />,
-    route: "/spanish",
-  },
-  {
-    title: "Project Management",
-    description: "Track your projects.",
-    icon: <FaTasks />,
-    route: "/projects",
-  },
-  {
-    title: "File Storage",
-    description: "Upload and manage files.",
-    icon: <FaCloudUploadAlt />,
-    route: "/files",
-  },
-  {
-    title: "Spreadsheets",
-    description: "Work with spreadsheets.",
-    icon: <FaTable />,
-    route: "/spreadsheets",
-  },
-  {
-    title: "Investments",
-    description: "Monitor your investments.",
-    icon: <FaMoneyBill />,
-    route: "/invest-track/dashboard",
-  },
-  {
-    title: "Notepad",
-    description: "Write and draw freely.",
-    icon: <FaEdit />,
-    route: "/notepad",
-  },
-  {
-    title: "Streaming",
-    description: "Manage video streaming content.",
-    icon: <FaFilm />,
-    route: "/streaming",
-  },
-  {
-    title: "Music",
-    description: "Manage and stream your music library.",
-    icon: <FaMusic />,
-    route: "/music",
-  },
-  {
-    title: "Photos",
-    description: "Browse photos, videos, and albums with tags.",
-    icon: <FaImages />,
-    route: "/photos",
-  },
-  {
-    title: "Shopping",
-    description: "Shop and manage your products.",
-    icon: <FaShoppingCart />,
-    route: "/shopping",
-  },
-  {
-    title: "Logs",
-    description: "View system logs.",
-    icon: <FaDatabase />,
-    route: "/logs",
-  },
-  {
-    title: "Async Tasks",
-    description: "Track background processes.",
-    icon: <FaPlane />,
-    route: "/async",
-  },
-  {
-    title: "Settings",
-    description: "Configure application settings.",
-    icon: <FaCog />,
-    route: "/settings",
-  },
+  card("OTP", "Generate one-time passwords.", <FaBarcode />, "/otp"),
+  card("Interview", "Prepare for interviews.", <FaDesktop />, "/interview"),
+  card("Pocket", "Manage your saved content.", <MdOutlineAddBox />, "/pocket"),
+  card("Ebook English Words", "Review English words from ebooks.", <FaBook />, "/ebook"),
+  card("English Learning 🇺🇸", "Explore English learning tools.", <FaBook />, "/english"),
+  card("Spanish Learning 🇪🇸", "Start learning Spanish.", <FaBook />, "/spanish"),
+  card("Project Management", "Track your projects.", <FaTasks />, "/projects"),
+  { ...filesCard, title: "File Storage" },
+  card("Spreadsheets", "Work with spreadsheets.", <FaTable />, "/spreadsheet"),
+  card("Investments", "Monitor your investments.", <FaMoneyBill />, "/invest-track/dashboard"),
+  card("Notepad", "Write and draw freely.", <FaEdit />, "/canvas"),
+  card("Streaming", "Manage video streaming content.", <FaFilm />, "/streaming"),
+  card("Music", "Manage and stream your music library.", <FaMusic />, "/music"),
+  card("Photos", "Browse photos, videos, and albums with tags.", <FaImages />, "/photos"),
+  card("Shopping", "Shop and manage your products.", <FaShoppingCart />, "/shopping"),
+  card("Logs", "View system logs.", <FaDatabase />, "/logs"),
+  card("Async Tasks", "Track background processes.", <FaPlane />, "/async"),
+  card("Settings", "Configure application settings.", <FaCog />, "/settings"),
 ];
 
 const NAV_ITEMS: NavItem[] = [
@@ -297,21 +186,7 @@ function PlaceholderPage({ name }: { name: string }) {
 }
 
 export default function App() {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.matchMedia("(max-width: 768px)").matches);
-    };
-
-    checkMobile();
-
-    window.addEventListener("resize", checkMobile);
-
-    return () => {
-      window.removeEventListener("resize", checkMobile);
-    };
-  }, []);
+  const isMobile = useIsMobile();
 
   return (
     <BrowserRouter>
@@ -506,24 +381,7 @@ export default function App() {
                 />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/otp" element={<OtpGeneratePage />} />
-                {NAV_ITEMS.filter(
-                  (item) =>
-                    item.path !== "/pocket" &&
-                    item.path !== "/invest-track" &&
-                    item.path !== "/cook-book" &&
-                    item.path !== "/streaming" &&
-                    item.path !== "/music" &&
-                    item.path !== "/photos" &&
-                    item.path !== "/projects" &&
-                    item.path !== "/english" &&
-                    item.path !== "/spanish" &&
-                    item.path !== "/canvas" &&
-                    item.path !== "/ebook" &&
-                    item.path !== "/logs" &&
-                    item.path !== "/spreadsheet" &&
-                    item.path !== "/async" &&
-                    item.path !== "/shopping"
-                ).map((item) => (
+                {NAV_ITEMS.filter(item => ["/home", "/interview", "/files"].includes(item.path)).map((item) => (
                   <Route
                     key={item.path}
                     path={`${item.path}/*`}

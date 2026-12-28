@@ -1,8 +1,6 @@
 .container {
-  display: flex;
+  composes: center from "../styles/layout.module.css";
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   height: 100%;
   gap: var(--space-md);
   text-align: center;

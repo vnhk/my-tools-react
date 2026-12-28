@@ -1,4 +1,5 @@
-import {createContext, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react'
+import { useIsMobile } from '../../common/hooks/useIsMobile'
+import {createContext, useCallback, useContext, useEffect, useMemo, useRef} from 'react'
 import {useNavigate} from 'react-router-dom'
 import {type RemoteCommand, type RemoteStatus, useRemoteControlReceiver} from '../../common/hooks/useRemoteControl'
 import styles from './RemoteControlProvider.module.css'
@@ -60,21 +61,6 @@ export function useRemoteControlContext() {
 
 export function useOptionalRemoteControlContext() {
     return useContext(RemoteControlContext)
-}
-
-function useIsMobile() {
-    const [isMobile, setIsMobile] = useState(
-        () => window.matchMedia('(max-width: 768px)').matches
-    )
-
-    useEffect(() => {
-        const mq = window.matchMedia('(max-width: 768px)')
-        const handler = () => setIsMobile(mq.matches)
-        mq.addEventListener('change', handler)
-        return () => mq.removeEventListener('change', handler)
-    }, [])
-
-    return isMobile
 }
 
 // Shows this device's own room ID for pairing a remote against it — meaningless

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { usePagedRows } from '../hooks/usePagedRows'
 import { useNavigate } from 'react-router-dom'
 import { DataTable } from '../components/table/DataTable'
 import { useTableState } from '../hooks/useTableState'
-import { asyncTasksApi, type AsyncTask } from '../api/asyncTasks'
+import { asyncTasksApi } from '../api/asyncTasks'
 
 const COLUMNS = [
   { key: 'status', header: 'Status', sortable: true },
@@ -17,26 +17,10 @@ const COLUMNS = [
 export function AsyncTaskListPage() {
   const navigate = useNavigate()
   const table = useTableState({ sortBy: 'modificationDate', sortDir: 'desc' })
-  const [rows, setRows] = useState<AsyncTask[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false)
-
-  useEffect(() => {
-    setLoading(true)
-    asyncTasksApi
-      .getAll({
-        page: table.page,
-        size: table.pageSize,
-        sort: table.sortBy,
-        direction: table.sortDir,
-        search: table.search || undefined,
-      })
-      .then((res) => {
-        setRows(res.data.content)
-        setTotal(res.data.totalElements)
-      })
-      .finally(() => setLoading(false))
-  }, [table.page, table.pageSize, table.sortBy, table.sortDir, table.search])
+  const { rows, total, loading } = usePagedRows(asyncTasksApi.getAll, {
+    page: table.page, size: table.pageSize, sort: table.sortBy,
+    direction: table.sortDir, search: table.search || undefined,
+  })
 
   return (
     <div>

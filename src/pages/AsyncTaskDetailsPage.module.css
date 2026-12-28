@@ -1,6 +1,5 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../styles/layout.module.css";
   gap: var(--space-lg);
   padding: var(--space-md);
 }
@@ -26,14 +25,12 @@
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../styles/layout.module.css";
   gap: 4px;
 }
 
 .label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  composes: caption from "../styles/layout.module.css";
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
