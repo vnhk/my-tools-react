@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/Button'
 import React, {useState} from 'react'
 import styles from './RecipeVariablesHelp.module.css'
 
@@ -11,13 +12,13 @@ export const RecipeVariablesHelp: React.FC = () => {
                     <span className={styles.infoIcon}>💡</span>
                     <span>How Dynamic Ingredients & Servings Scaling Work</span>
                 </div>
-                <button
+                <Button
                     type="button"
-                    className={styles.toggleBtn}
+                    variant="ghost"
                     aria-expanded={open}
                 >
                     {open ? 'Hide Guide ▲' : 'Show Guide ▼'}
-                </button>
+                </Button>
             </div>
 
             {open && (

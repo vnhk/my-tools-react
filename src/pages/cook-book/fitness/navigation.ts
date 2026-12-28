@@ -5,8 +5,8 @@ export const sections = [
     links: [
       ['diet', 'Diet'],
       ['recipes', 'Recipes'],
-      ['search', 'Fridge Search'],
-      ['shopping-cart', 'Shopping Cart'],
+      ['search', 'Fridge'],
+      ['shopping-cart', 'Cart'],
       ['ingredients', 'Ingredients'],
     ],
   },

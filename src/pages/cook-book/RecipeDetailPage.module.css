@@ -20,32 +20,13 @@
   flex-shrink: 0;
   align-items: center;
 }
-.backBtn {
-  padding: 5px 10px;
-  background: none;
-  border: none;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  cursor: pointer;
-}
 
-.btn {
-  padding: 5px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-  white-space: nowrap;
-}
-.btn:hover:not(:disabled) { opacity: 0.85; }
-.primary { background: var(--color-primary, #6366f1); border-color: var(--color-primary, #6366f1); color: #fff; }
-.success { background: var(--color-success, #22c55e); border-color: var(--color-success, #22c55e); color: #fff; }
-.danger  { background: var(--color-danger, #ef4444);  border-color: var(--color-danger, #ef4444);  color: #fff; }
-.favActive { color: var(--color-warning, #f59e0b); border-color: var(--color-warning, #f59e0b); }
+
+
+
+
+
+
 
 /* ── Content ── */
 .content {
@@ -156,7 +137,7 @@
   font-size: 11px; padding: 2px 8px; border-radius: 10px;
   background: rgba(99,102,241,0.15); color: var(--color-primary, #6366f1);
 }
-.tagRemove { background: none; border: none; color: inherit; cursor: pointer; padding: 0; font-size: 12px; }
+
 .tagEditor { display: flex; flex-direction: column; gap: 6px; }
 .tagInput {
   padding: 4px 8px;
@@ -204,11 +185,8 @@
   font-size: 10px; padding: 1px 6px; border-radius: 4px;
   background: rgba(255,255,255,0.07); color: var(--color-text-secondary);
 }
-.removeBtn {
-  background: none; border: none; color: var(--color-text-secondary);
-  cursor: pointer; font-size: 16px; padding: 0 4px;
-}
-.removeBtn:hover { color: var(--color-danger, #ef4444); }
+
+
 
 /* ── Instructions ── */
 .instructionEditor {
@@ -252,7 +230,7 @@
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
 .dialogTitle { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
-.closeBtn { background: none; border: none; color: var(--color-text-secondary); font-size: 20px; cursor: pointer; }
+
 .dialogBody {
   padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;
   overflow-y: auto; position: relative;
@@ -303,14 +281,8 @@
   max-height: 200px;
   overflow-y: auto;
 }
-.suggestion {
-  padding: 7px 12px;
-  font-size: 13px;
-  color: var(--color-text-primary);
-  cursor: pointer;
-  border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.04));
-}
-.suggestion:hover { background: rgba(255,255,255,0.06); }
+
+
 .suggCat { color: var(--color-text-secondary); font-size: 11px; }
 
 .checkLabel {
@@ -320,13 +292,8 @@
 
 /* ── Star picker ── */
 .starPicker { display: flex; gap: 6px; }
-.starBtn {
-  background: none; border: none;
-  font-size: 28px; cursor: pointer;
-  color: var(--glass-border, rgba(255,255,255,0.2));
-  transition: color 0.1s;
-}
-.starActive { color: var(--color-warning, #f59e0b); }
+
+
 
 /* ── Dynamic Ingredient Variables ── */
 :global(.recipe-ingredient-var) {
@@ -381,19 +348,7 @@
   margin-left: 4px;
 }
 
-.editRiBtn {
-  background: none;
-  border: none;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font-size: 13px;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-.editRiBtn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--color-text-primary);
-}
+
 
 .varToolbar {
   display: flex;
@@ -415,19 +370,3 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.varChip {
-  background: rgba(99, 102, 241, 0.12);
-  border: 1px solid rgba(99, 102, 241, 0.25);
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-size: 11px;
-  font-family: monospace;
-  color: #a5b4fc;
-  cursor: pointer;
-}
-.varChip:hover {
-  background: rgba(99, 102, 241, 0.25);
-  border-color: #818cf8;
-  color: #fff;
-}
-

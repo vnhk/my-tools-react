@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/Button'
 import { useEffect, useState } from 'react'
 import { useNotification } from '../../components/ui/Notification'
 import { shoppingCartsApi, type CartDto, type CartItemDto } from '../../api/cookBook'
@@ -20,7 +21,7 @@ function NewCartDialog({ onCreated, onClose }: { onCreated: (cart: CartDto) => v
       <div className={styles.dialog} onClick={e => e.stopPropagation()}>
         <div className={styles.dialogHeader}>
           <span className={styles.dialogTitle}>New Shopping Cart</span>
-          <button className={styles.closeBtn} onClick={onClose}>×</button>
+          <Button variant="ghost" aria-label="Close" onClick={onClose}>×</Button>
         </div>
         <div className={styles.dialogBody}>
           <label className={styles.dialogLabel}>Name</label>
@@ -29,8 +30,8 @@ function NewCartDialog({ onCreated, onClose }: { onCreated: (cart: CartDto) => v
             placeholder="e.g., Weekly shopping" autoFocus />
         </div>
         <div className={styles.dialogFooter}>
-          <button className={`${styles.btn} ${styles.primary}`} onClick={handleCreate}>Create</button>
-          <button className={styles.btn} onClick={onClose}>Cancel</button>
+          <Button variant="primary" onClick={handleCreate}>Create</Button>
+          <Button onClick={onClose}>Cancel</Button>
         </div>
       </div>
     </div>
@@ -45,8 +46,8 @@ function ExportDialog({ text, onClose }: { text: string; onClose: () => void }) 
         <div className={styles.dialogHeader}>
           <span className={styles.dialogTitle}>Shopping List</span>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className={`${styles.btn} ${styles.primary}`} onClick={handleCopy}>Copy</button>
-            <button className={styles.closeBtn} onClick={onClose}>×</button>
+            <Button variant="primary" onClick={handleCopy}>Copy</Button>
+            <Button variant="ghost" aria-label="Close" onClick={onClose}>×</Button>
           </div>
         </div>
         <div className={styles.dialogBody}>
@@ -147,18 +148,18 @@ export function ShoppingCartPage() {
           onChange={setSelectedId}
           disabled={loadingCarts}
         />
-        <button className={`${styles.btn} ${styles.primary}`} onClick={() => setShowNew(true)}>+ New Cart</button>
+        <Button variant="primary" onClick={() => setShowNew(true)}>+ New Cart</Button>
         <label className={styles.checkLabel}>
           <input type="checkbox" checked={showArchived} onChange={e => setShowArchived(e.target.checked)} />
           Show archived
         </label>
         <div style={{ flex: 1 }} />
         {cart && <>
-          <button className={styles.btn} onClick={handleExport}>Export</button>
+          <Button onClick={handleExport}>Export</Button>
           {!cart.archived && (
-            <button className={`${styles.btn} ${styles.warning}`} onClick={handleArchive}>Archive</button>
+            <Button variant="secondary" onClick={handleArchive}>Archive</Button>
           )}
-          <button className={`${styles.btn} ${styles.danger}`} onClick={handleDelete}>Delete</button>
+          <Button variant="danger" onClick={handleDelete}>Delete</Button>
         </>}
       </div>
 

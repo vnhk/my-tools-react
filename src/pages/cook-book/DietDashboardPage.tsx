@@ -133,18 +133,20 @@ export function DietDashboardPage() {
   return (
     <div className={styles.page}>
       <div className={styles.toolbar}>
-        <span className={styles.groupLabel}>Group by:</span>
+        <h2>Dashboard</h2>
+        <div className={styles.period}>
         {(['DAY', 'WEEK', 'MONTH'] as GroupBy[]).map(g => (
-          <Button key={g} className={`${styles.groupBtn} ${groupBy === g ? styles.groupActive : ''}`}
+          <Button key={g} variant={groupBy===g?'secondary':'ghost'} aria-pressed={groupBy===g}
             onClick={() => setGroupBy(g)}>{g.charAt(0) + g.slice(1).toLowerCase()}</Button>
         ))}
-        <TextField aria-label="From" type="date" className={styles.datePick} value={from} onChange={e => setFrom(e.target.value)} />
+        </div>
+        <TextField aria-label="From" type="date"  value={from} onChange={e => setFrom(e.target.value)} />
         <span className={styles.muted}>–</span>
-        <TextField aria-label="To" type="date" className={styles.datePick} value={to} onChange={e => setTo(e.target.value)} />
-        <Button className={`${styles.btn} ${styles.primary}`} onClick={apply}>Apply</Button>
+        <TextField aria-label="To" type="date"  value={to} onChange={e => setTo(e.target.value)} />
+        <Button variant="primary" onClick={apply}>Apply</Button>
       </div>
 
-      <GoalProgress/><TrainingWeek/><Recovery from={period.from} to={period.to} chart={period.groupBy==='DAY'?cd:undefined}/>
+      <div className={styles.overview}><GoalProgress/><TrainingWeek/></div><Recovery from={period.from} to={period.to} chart={period.groupBy==='DAY'?cd:undefined}/>
       <div className={styles.hint}>
         Energy balance · TDEE − consumed. Positive values indicate a deficit, negative values a surplus.
       </div>

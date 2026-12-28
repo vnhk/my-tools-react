@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/Button'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useNotification } from '../../components/ui/Notification'
@@ -64,7 +65,7 @@ export function FridgeSearchPage() {
               onKeyDown={e => { if (e.key === 'Enter') addIngredient() }}
               placeholder="Type ingredient name and press Enter"
             />
-            <button className={`${styles.btn} ${styles.primary}`} onClick={addIngredient}>Add</button>
+            <Button variant="primary" onClick={addIngredient}>Add</Button>
           </div>
 
           {ingredients.length > 0 && (
@@ -95,10 +96,10 @@ export function FridgeSearchPage() {
                 className={styles.slider}
               />
             </div>
-            <button className={`${styles.btn} ${styles.primary}`} onClick={handleSearch} disabled={loading}>
+            <Button variant="primary" onClick={handleSearch} disabled={loading}>
               {loading ? 'Searching...' : 'Search Recipes'}
-            </button>
-            <button className={styles.btn} onClick={handleClear}>Clear</button>
+            </Button>
+            <Button onClick={handleClear}>Clear</Button>
           </div>
         </div>
 

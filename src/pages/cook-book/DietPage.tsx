@@ -1,3 +1,5 @@
+import {TextArea} from '../../components/fields/TextArea'
+import {FaChevronLeft, FaChevronRight, FaEllipsisH} from 'react-icons/fa'
 import {useSearchParams} from 'react-router-dom'
 import {TextField} from '../../components/fields/TextField'
 import {GoalProgress} from './fitness/GoalProgress'
@@ -56,7 +58,7 @@ function MacroTile({label, consumed, target, unit = 'g'}: {
                         <div className={`${styles.macroBarFill} ${over ? styles.overBar : ''}`}
                              style={{width: `${pct}%`}}/>
                     </div>
-                    <div className={styles.macroTarget}>Target: {target}{unit}</div>
+                    <div className={styles.macroTarget}>of {Number(target.toFixed(1))} {unit}</div>
                 </>
             )}
         </div>
@@ -166,23 +168,23 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
             <div className={styles.dialog} onClick={e => e.stopPropagation()}>
                 <div className={styles.dialogHeader}>
                     <span className={styles.dialogTitle}>Add to {mealName}</span>
-                    <button className={styles.closeBtn} onClick={onClose}>×</button>
+                    <Button variant="ghost" aria-label="Close" onClick={onClose}>×</Button>
                 </div>
                 <div className={styles.tabBar}>
-                    <button className={`${styles.tabBtn} ${tab === 'ingredient' ? styles.tabActive : ''}`}
+                    <Button aria-pressed={tab === 'ingredient'} variant={tab === 'ingredient' ? "primary" : "secondary"}
                             onClick={() => setTab('ingredient')}>From Ingredient
-                    </button>
-                    <button className={`${styles.tabBtn} ${tab === 'quick' ? styles.tabActive : ''}`}
+                    </Button>
+                    <Button aria-pressed={tab === 'quick'} variant={tab === 'quick' ? "primary" : "secondary"}
                             onClick={() => setTab('quick')}>Quick Entry
-                    </button>
+                    </Button>
                 </div>
                 <div className={styles.dialogBody}>
                     {tab === 'ingredient' ? (
                         <>
                             <div className={styles.field}>
-                                <label className={styles.label}>Ingredient</label>
+
                                 <div className={styles.suggestWrap}>
-                                    <input className={styles.input}
+                                    <TextField label="Ingredient"
                                            value={selectedIng ? selectedIng.name : ingSearch}
                                            placeholder="Search…"
                                            onChange={e => {
@@ -196,8 +198,8 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
                                     {suggestions.length > 0 && !selectedIng && (
                                         <div className={styles.suggestions}>
                                             {suggestions.map(s => (
-                                                <div key={s.id} className={styles.suggestion}
-                                                     onMouseDown={() => {
+                                                <Button key={s.id} variant="ghost"
+                                                     onClick={() => {
                                                          setSelectedIng(s);
                                                          setIngSearch('');
                                                          setSuggestions([])
@@ -205,7 +207,7 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
                                                     {s.icon} {s.name}
                                                     {s.kcalPer100g != null && <span
                                                         className={styles.kcalHint}>{s.kcalPer100g} kcal/100g</span>}
-                                                </div>
+                                                </Button>
                                             ))}
                                         </div>
                                     )}
@@ -219,8 +221,7 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
                                 </div>
                             )}
                             <div className={styles.field}>
-                                <label className={styles.label}>Amount (grams)</label>
-                                <input className={styles.input} type="number" min="1"
+                                <TextField label="Amount (grams)" type="number" min="1"
                                        value={amountGrams} onChange={e => setAmountGrams(e.target.value)}/>
                             </div>
                             {selectedIng && amountGrams && (
@@ -235,24 +236,22 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
                     ) : (
                         <>
                             <div className={styles.tabBar} style={{marginBottom: 0}}>
-                                <button className={`${styles.tabBtn} ${quickMode === 'direct' ? styles.tabActive : ''}`}
+                                <Button aria-pressed={quickMode === 'direct'} variant={quickMode === 'direct' ? "primary" : "secondary"}
                                         onClick={() => setQuickMode('direct')}>Direct
-                                </button>
-                                <button
-                                    className={`${styles.tabBtn} ${quickMode === 'per100g' ? styles.tabActive : ''}`}
+                                </Button>
+                                <Button
+                                    aria-pressed={quickMode === 'per100g'} variant={quickMode === 'per100g' ? "primary" : "secondary"}
                                     onClick={() => setQuickMode('per100g')}>Per 100g
-                                </button>
+                                </Button>
                             </div>
                             <div className={styles.field}>
-                                <label className={styles.label}>Description</label>
-                                <input className={styles.input} value={desc}
+                                <TextField label="Description" value={desc}
                                        onChange={e => setDesc(e.target.value)} placeholder="e.g. Chicken breast"
                                        autoFocus/>
                             </div>
                             {quickMode === 'per100g' && (
                                 <div className={styles.field}>
-                                    <label className={styles.label}>Amount (grams)</label>
-                                    <input className={styles.input} type="number" min="1"
+                                    <TextField label="Amount (grams)" type="number" min="1"
                                            value={amountGrams} onChange={e => setAmountGrams(e.target.value)}/>
                                 </div>
                             )}
@@ -261,9 +260,7 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
                                     ['Fat', fat, setFat], ['Carbs', carbs, setCarbs], ['Fiber', fiber, setFiber]].map(
                                     ([lbl, val, setter]) => (
                                         <div key={lbl as string} className={styles.field}>
-                                            <label
-                                                className={styles.label}>{lbl as string}{quickMode === 'per100g' ? '/100g' : ''}</label>
-                                            <input className={styles.input} type="number" min="0" step="0.1"
+                                            <TextField label={String(lbl) + (quickMode === 'per100g' ? '/100g' : '')} type="number" min="0" step="0.1"
                                                    value={val as string}
                                                    onChange={e => (setter as (v: string) => void)(e.target.value)}/>
                                         </div>
@@ -274,8 +271,8 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
                     )}
                 </div>
                 <div className={styles.dialogFooter}>
-                    <button className={`${styles.btn} ${styles.primary}`} onClick={handleAdd}>Add</button>
-                    <button className={styles.btn} onClick={onClose}>Cancel</button>
+                    <Button variant="primary" onClick={handleAdd}>Add</Button>
+                    <Button onClick={onClose}>Cancel</Button>
                 </div>
             </div>
         </div>
@@ -305,12 +302,11 @@ function CopyMealDialog({date, mealType, mealName, onCopied, onClose}: {
             <div className={styles.dialog} style={{maxWidth: 360}} onClick={e => e.stopPropagation()}>
                 <div className={styles.dialogHeader}>
                     <span className={styles.dialogTitle}>Copy to {mealName}</span>
-                    <button className={styles.closeBtn} onClick={onClose}>×</button>
+                    <Button variant="ghost" aria-label="Close" onClick={onClose}>×</Button>
                 </div>
                 <div className={styles.dialogBody}>
                     <div className={styles.field}>
-                        <label className={styles.label}>Source Date</label>
-                        <input className={styles.input} type="date" value={srcDate}
+                        <TextField label="Source Date" type="date" value={srcDate}
                                onChange={e => setSrcDate(e.target.value)}/>
                     </div>
                     <div className={styles.field}>
@@ -324,8 +320,8 @@ function CopyMealDialog({date, mealType, mealName, onCopied, onClose}: {
                     </div>
                 </div>
                 <div className={styles.dialogFooter}>
-                    <button className={`${styles.btn} ${styles.primary}`} onClick={handle}>Copy</button>
-                    <button className={styles.btn} onClick={onClose}>Cancel</button>
+                    <Button variant="primary" onClick={handle}>Copy</Button>
+                    <Button onClick={onClose}>Cancel</Button>
                 </div>
             </div>
         </div>
@@ -362,8 +358,7 @@ function AutoMealsFormDialog({day, onSaved, onClose}: {
 
     const numField = (value: number, setValue: (value: (((prevState: number) => number) | number)) => void, label: string, step = '1') => (
         <div className={styles.sdField}>
-            <label className={styles.sdLabel}>{label}</label>
-            <input className={styles.sdInput} type="number" min="1" step={step} max="1000"
+            <TextField label={label} type="number" min="1" step={step} max="1000"
                    value={value as number}
                    onChange={e => setValue(Number(e.target.value))}/>
         </div>
@@ -371,74 +366,38 @@ function AutoMealsFormDialog({day, onSaved, onClose}: {
     return (
         <DynamicFormDialog open title={`Automatically calculate macro/kcal — ${day.date}`} onClose={onClose}
                 onConfirm={handleSave}
-                confirmLabel={'Save Meals - It will overwrite your existing meals'}
+                confirmLabel="Replace meals"
                 width="min(95vw, 580px)">
 
-            <button onClick={() => {
-                setKcalPercentage(80);
-                setProteinPercentage(40);
-                setFatPercentage(80);
-                setCarbsPercentage(80);
-                setFiberPercentage(50);
-            }}>Lean low protein day
-            </button>
-
-            <button onClick={() => {
-                setKcalPercentage(120);
-                setProteinPercentage(40);
-                setFatPercentage(120);
-                setCarbsPercentage(120);
-                setFiberPercentage(50);
-            }}>Fat low protein day
-            </button>
-
-            <button onClick={() => {
-                setKcalPercentage(80);
-                setProteinPercentage(100);
-                setFatPercentage(70);
-                setCarbsPercentage(70);
-                setFiberPercentage(50);
-            }}>Lean high protein day
-            </button>
-
-            <button onClick={() => {
-                setKcalPercentage(120);
-                setProteinPercentage(100);
-                setFatPercentage(110);
-                setCarbsPercentage(110);
-                setFiberPercentage(50);
-            }}>Fat high protein day
-            </button>
-
             <div className={styles.sdSection}>
-                <div className={styles.sdSectionTitle}>Targets</div>
+                <h3>Presets</h3>
                 <div className={styles.sdGrid2}>
-                    {numField(kcalPercentage, setKcalPercentage, 'Estimated Daily Kcal Intake (%)', '5')}
+                    {([
+                        ['Lean, low protein', 80, 40, 80, 80],
+                        ['Higher fat, low protein', 120, 40, 120, 120],
+                        ['Lean, high protein', 80, 100, 70, 70],
+                        ['Higher fat, high protein', 120, 100, 110, 110],
+                    ] as const).map(([name, calories, protein, fat, carbs]) =>
+                        <Button key={name} onClick={() => {
+                            setKcalPercentage(calories)
+                            setProteinPercentage(protein)
+                            setFatPercentage(fat)
+                            setCarbsPercentage(carbs)
+                            setFiberPercentage(50)
+                        }}>{name}</Button>
+                    )}
                 </div>
             </div>
             <div className={styles.sdSection}>
-                <div className={styles.sdSectionTitle}>Targets</div>
+                <h3>Share of daily targets</h3>
                 <div className={styles.sdGrid2}>
-                    {numField(proteinPercentage, setProteinPercentage, 'Estimated Daily Protein Intake (%)', '5')}
+                    {numField(kcalPercentage, setKcalPercentage, 'Calories (%)', '5')}
+                    {numField(proteinPercentage, setProteinPercentage, 'Protein (%)', '5')}
+                    {numField(fatPercentage, setFatPercentage, 'Fat (%)', '5')}
+                    {numField(carbsPercentage, setCarbsPercentage, 'Carbs (%)', '5')}
+                    {numField(fiberPercentage, setFiberPercentage, 'Fiber (%)', '5')}
                 </div>
-            </div>
-            <div className={styles.sdSection}>
-                <div className={styles.sdSectionTitle}>Targets</div>
-                <div className={styles.sdGrid2}>
-                    {numField(fatPercentage, setFatPercentage, 'Estimated Daily Fat Intake (%)', '5')}
-                </div>
-            </div>
-            <div className={styles.sdSection}>
-                <div className={styles.sdSectionTitle}>Targets</div>
-                <div className={styles.sdGrid2}>
-                    {numField(carbsPercentage, setCarbsPercentage, 'Estimated Daily Carbs Intake (%)', '5')}
-                </div>
-            </div>
-            <div className={styles.sdSection}>
-                <div className={styles.sdSectionTitle}>Targets</div>
-                <div className={styles.sdGrid2}>
-                    {numField(fiberPercentage, setFiberPercentage, 'Estimated Daily Fiber Intake (%)', '5')}
-                </div>
+                <p>Saving replaces all existing meals for this day.</p>
             </div>
         </DynamicFormDialog>
     )
@@ -534,8 +493,7 @@ function SetDataDialog({day, onSaved, onClose}: {
 
     const numField = (key: keyof typeof f, label: string, step = '1') => (
         <div className={styles.sdField}>
-            <label className={styles.sdLabel}>{label}</label>
-            <input className={styles.sdInput} type="number" min="0" step={step}
+            <TextField label={label} type="number" min="0" step={step}
                    value={f[key] as string | number}
                    onChange={e => setF(prev => ({...prev, [key]: e.target.value}))}/>
         </div>
@@ -589,8 +547,7 @@ function SetDataDialog({day, onSaved, onClose}: {
                 <div className={styles.sdMacroPctRow}>
                     {(['protein', 'fat', 'carbs'] as const).map(m => (
                         <div key={m} className={styles.sdField}>
-                            <label className={styles.sdLabel}>{m.charAt(0).toUpperCase() + m.slice(1)} %</label>
-                            <input className={styles.sdInput} type="number" min="0" max="100"
+                            <TextField label={m.charAt(0).toUpperCase() + m.slice(1) + ' %'} type="number" min="0" max="100"
                                    value={macroPct[m]}
                                    onChange={e => setMacroPct(prev => ({...prev, [m]: Number(e.target.value)}))}/>
                         </div>
@@ -616,12 +573,9 @@ function SetDataDialog({day, onSaved, onClose}: {
                         <label className={styles.sdLabel}>Gender</label>
                         <div className={styles.sdRadioGroup}>
                             {[{v: 'M', l: '♂ Male'}, {v: 'F', l: '♀ Female'}].map(({v, l}) => (
-                                <label key={v}
-                                       className={`${styles.sdRadio} ${f.gender === v ? styles.sdRadioActive : ''}`}>
-                                    <input type="radio" name="gender" value={v} checked={f.gender === v}
-                                           onChange={() => setF(prev => ({...prev, gender: v}))}/>
-                                    {l}
-                                </label>
+                                <Button key={v} variant={f.gender === v ? 'primary' : 'secondary'}
+                                        aria-pressed={f.gender === v}
+                                        onClick={() => setF(prev => ({...prev, gender: v}))}>{l}</Button>
                             ))}
                         </div>
                     </div>
@@ -641,8 +595,7 @@ function SetDataDialog({day, onSaved, onClose}: {
 
             {/* ── 4. Notes ───────────────────────────────────────────── */}
             <div className={styles.sdField}>
-                <label className={styles.sdLabel}>Notes</label>
-                <textarea className={styles.sdInput} rows={3} value={f.notes}
+                <TextArea label="Notes" rows={3} value={f.notes}
                           onChange={e => setF(prev => ({...prev, notes: e.target.value}))}/>
             </div>
         </DynamicFormDialog>
@@ -667,17 +620,14 @@ function MealSection({meal, date, onUpdated}: {
         <div className={styles.mealSection}>
             <div className={styles.mealHeader}>
                 <span className={styles.mealName}>{meal.mealTypeName}</span>
-                <span className={styles.mealMacros}>
+                {meal.items.length > 0 && <span className={styles.mealMacros}>
           {meal.totalKcal.toFixed(0)} kcal · {meal.totalProtein.toFixed(1)}P · {meal.totalFat.toFixed(1)}F · {meal.totalCarbs.toFixed(1)}C
-        </span>
+        </span>}
                 <div className={styles.mealActions}>
-                    <button className={styles.mealBtn} onClick={() => setShowAdd(true)}>+ Add</button>
-                    <button className={styles.mealBtn} onClick={() => setShowCopy(true)}>Copy</button>
+                    <Button onClick={() => setShowAdd(true)}>+ Add</Button>
+                    <Button variant="ghost" onClick={() => setShowCopy(true)}>Copy</Button>
                 </div>
             </div>
-            {meal.items.length === 0 && (
-                <div className={styles.mealEmpty}>Empty — add items above</div>
-            )}
             {meal.items.map(item => (
                 <div key={item.id} className={styles.itemRow}>
                     <span className={styles.itemName}>{item.displayName}</span>
@@ -687,7 +637,7 @@ function MealSection({meal, date, onUpdated}: {
                         {item.fat > 0 && ` · ${item.fat.toFixed(1)}F`}
                         {item.carbs > 0 && ` · ${item.carbs.toFixed(1)}C`}
           </span>
-                    <button className={styles.removeBtn} onClick={() => handleRemove(item)}>×</button>
+                    <Button size="sm" variant="ghost" aria-label={"Remove " + item.displayName} onClick={() => handleRemove(item)}>×</Button>
                 </div>
             ))}
             {showAdd && (
@@ -718,6 +668,7 @@ export function DietPage() {
     const setDate = (next: string) => setParams({date: next || todayStr()}, {replace: true})
     const [day, setDay] = useState<DietDayDto | null>(null)
     const [loading, setLoading] = useState(false)
+    const [more, setMore] = useState(false)
     const [showSetData, setShowSetData] = useState(false)
     const [showAutoForm, setShowAutoForm] = useState(false)
 
@@ -783,21 +734,21 @@ export function DietPage() {
     return (
         <div className={styles.page}>
             <div className={styles.toolbar}>
-                <Button aria-label="Previous day" className={styles.navBtn} onClick={() => nav(-1)}>‹</Button>
-                <TextField aria-label="Diet date" type="date" className={styles.datePicker} value={date}
-                       onChange={e => setDate(e.target.value)}/>
-                <Button aria-label="Next day" className={styles.navBtn} onClick={() => nav(1)}>›</Button>
-                <Button className={styles.navBtn} onClick={() => setDate(todayStr())}>Today</Button>
-                <div style={{flex: 1}}/>
-                <Button className={styles.btn} onClick={handleExport}>Export</Button>
-                <Button className={`${styles.btn} ${styles.primary}`} onClick={() => setShowSetData(true)}>Set Data
-                </Button>
-                <Button className={`${styles.btn} ${styles.secondary}`} onClick={() => handleShowAutoForm(day)}>Auto
-                    form
-                </Button>
-                <Button className={`${styles.btn} ${styles.secondary}`} onClick={() => handleRecreateDay(day)}>Recreate
-                    Day
-                </Button>
+                <div className={styles.dates}>
+                    <Button aria-label="Previous day" onClick={() => nav(-1)}><FaChevronLeft/></Button>
+                    <TextField aria-label="Diet date" type="date" value={date} onChange={e => setDate(e.target.value)}/>
+                    <Button aria-label="Next day" onClick={() => nav(1)}><FaChevronRight/></Button>
+                    <Button variant="ghost" onClick={() => setDate(todayStr())}>Today</Button>
+                </div>
+                <div className={styles.dayActions}>
+                    <Button variant="secondary" disabled={!day} onClick={() => setShowSetData(true)}>Daily targets</Button>
+                    <Button icon={<FaEllipsisH/>} aria-expanded={more} onClick={() => setMore(!more)}>More</Button>
+                </div>
+                {more && <div className={styles.tools}>
+                    <Button onClick={handleExport}>Export</Button>
+                    <Button onClick={() => handleShowAutoForm(day)}>Auto meals</Button>
+                    <Button variant="danger" onClick={() => handleRecreateDay(day)}>Recreate day</Button>
+                </div>}
             </div>
 
             {loading && <div className={styles.loading}>Loading…</div>}
@@ -813,7 +764,7 @@ export function DietPage() {
                             <MacroTile label="Carbs" consumed={day.totalCarbs} target={day.targetCarbs}/>
                             <MacroTile label="Fiber" consumed={day.totalFiber} target={day.targetFiber}/>
                         </div>
-                        <div className={styles.profileChips}>
+                        {more && <div className={styles.profileChips}>
                             {day.estimatedDailyKcal != null &&
                                 <span className={styles.chip}>TDEE: {day.estimatedDailyKcal} kcal</span>}
                             {effectiveTarget > 0 &&
@@ -824,10 +775,10 @@ export function DietPage() {
                             {day.heightCm != null && <span className={styles.chip}>{day.heightCm} cm</span>}
                             {day.activityLevel && <span className={styles.chip}>{day.activityLevel}</span>}
                             {day.notes && <span className={styles.chip} title={day.notes}>📝</span>}
-                        </div>
+                        </div>}
                     </div>
 
-                    <DietTraining day={day}/><GoalProgress date={date} refresh={day.weightKg}/>
+                    <DietTraining day={day}/>
                     {/* Meals */}
                     <div className={styles.meals}>
                         {allMealTypes.map(mt => {
@@ -841,6 +792,7 @@ export function DietPage() {
                             )
                         })}
                     </div>
+                    <GoalProgress date={date} refresh={day.weightKg}/>
                 </div>
             )}
 

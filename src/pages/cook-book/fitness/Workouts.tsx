@@ -1,14 +1,13 @@
 import { Cardio } from './Cardio'
 import { Suggestion } from './Suggestion'
 import { CreditPreview } from './DietTraining'
-import { today, sessionForPlan, setAnchor, scheduled } from './model'
+import { Summary } from './Summary'
+import { WorkoutStart } from './WorkoutStart'
+import { FaCheck, FaPlus, FaUndo } from 'react-icons/fa'
 import { Rest } from './Rest'
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useRef, useState, useLayoutEffect } from 'react'
 import {
   activity,
-  advance,
-  day,
   efforts,
   move,
   previous,
@@ -16,7 +15,6 @@ import {
   Result,
   resultText,
   Session,
-  start,
   target,
   timed,
   upsert,
@@ -27,104 +25,27 @@ import { useFitness } from './useFitness'
 import { Exercises } from './Exercises'
 import { Button, Field, Pick } from './ui'
 import s from './fitness.module.css'
-export function Summary({ w }: { w: Session }) {
-  return (
-    <section className={s.stack}>
-      <h3>
-        {w.name} · {Math.round(((w.ended || Date.now()) - w.started) / 60000)} min
-      </h3>
-      {w.items.map((a) => (
-        <div key={a.id}>
-          <strong>{a.x.name}</strong> · {a.skipped ? 'Skipped' : a.count + ' planned'}
-          <div className={s.grid}>
-            <div>
-              <p>
-                Target · {a.count} × {timed(a.x) ? a.seconds + ' s' : a.min + '–' + a.max + ' reps'}{' '}
-                {weighted(a.x) ? a.kg + ' kg' : ''}
-              </p>
-              <p>
-                Rest {a.rest}s · {a.notes}
-              </p>
-            </div>
-            <div>
-              {a.sets.length
-                ? a.sets.map((r, i) => (
-                    <p key={r.id} id={setAnchor(w.id, a.id, r.id)} tabIndex={-1}>
-                      Set {i + 1} · {resultText(a.x, r)}
-                    </p>
-                  ))
-                : 'No sets recorded'}
-            </div>
-          </div>
-        </div>
-      ))}
-    </section>
-  )
-}
 export function Workouts() {
   const { data, save } = useFitness()
   const { draft: w, sessions } = data
-  const [params] = useSearchParams()
-  const date = params.get('date') || today()
   const [picker, pick] = useState(''),
     [review, show] = useState(false)
   const [editing, edit] = useState<Result>()
-  const p = data.plans.find((x) => x.id === data.activePlan)
-  const last = [...sessions].sort((a, b) => b.ended - a.ended)[0]
-  const selectedDay = p && (params.has('date') ? scheduled(p, date) : p.days[p.index])
-  if (!w)
-    return (
-      <div className={s.stack}>
-        <h2>Workouts</h2>
-        <p>Choose your next session or build one as you train.</p>
-        {p && selectedDay && (
-          <Button
-            variant="primary"
-            onClick={() =>
-              save({
-                draft: sessionForPlan(p, p.days.indexOf(selectedDay), date),
-                plans: !params.has('date') || p.date === date ? upsert(data.plans, advance(p)) : data.plans,
-              })
-            }
-          >
-            {selectedDay.items.length ? 'Start' : 'Rest'} {selectedDay.name} ·{' '}
-            {params.has('date') ? date : p.date}
-          </Button>
-        )}
-        <Button
-          variant={p ? 'secondary' : 'primary'}
-          onClick={() =>
-            save({
-              draft: start(day('Free workout'), '', '', date),
-            })
-          }
-        >
-          Start empty workout
-        </Button>
-        <div className={s.row}>
-          <Link to="/cook-book/plans">Training plans</Link>
-          <Link to={'/cook-book/diet?date=' + date}>Diet · {date}</Link>
-        </div>
-        {last && (
-          <>
-            <Summary w={last} />
-            {last.date !== date && <Link to={'/cook-book/diet?date=' + last.date}>Diet · {last.date}</Link>}
-            <Link to={'/cook-book/health?date=' + last.date}>Check in</Link>
-            <Button onClick={() => save({ draft: start(last, last.planName, last.planId, date) })}>
-              Repeat workout
-            </Button>
-          </>
-        )}
-      </div>
-    )
+  const log = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    log.current?.closest('.' + s.scroll)?.scrollTo({ top: 0 })
+  }, [w?.index, editing?.id, picker, review])
+  if (!w) return <WorkoutStart />
   const set = (patch: Partial<Session>) => save({ draft: { ...w, ...patch } })
   const a = w.items[w.index]
   const change = (v: typeof a) => set({ items: upsert(w.items, v) })
   if (review)
     return (
       <div className={s.stack}>
-        <Summary w={w} />
-        <CreditPreview w={w} />
+        <h1>Review workout</h1>
+        <div className={s.panel}>
+          <Summary w={w} />
+        </div>
         <Field
           label="Active calories (optional)"
           type="number"
@@ -133,6 +54,7 @@ export function Workouts() {
             if (+kcal >= 0) set({ kcal })
           }}
         />
+        <CreditPreview w={w} />
         <Field label="Workout notes" value={w.notes} on={(notes) => set({ notes })} />
         <Button
           variant="primary"
@@ -150,6 +72,12 @@ export function Workouts() {
   if (picker || !a)
     return (
       <>
+        <div className={s.heading}>
+          <h1>{picker === 'replace' ? 'Replace exercise' : 'Add exercise'}</h1>
+          <Button variant="ghost" onClick={() => (a ? pick('') : save({ draft: null }))}>
+            Cancel
+          </Button>
+        </div>
         <Exercises
           choose={(x) => {
             const items = [...w.items]
@@ -159,43 +87,64 @@ export function Workouts() {
             pick('')
           }}
         />
-        <Button onClick={() => (a ? pick('') : save({ draft: null }))}>Cancel</Button>
       </>
     )
   const prev = previous(sessions, a.x, w.date)
   const working = a.sets.filter((r) => r.kind !== 'Warm-up')
-  const suggestion = prev.filter((r) => r.kind !== 'Warm-up')[working.length] ?? working[working.length - 1]
+  const previousSet = prev.filter((r) => r.kind !== 'Warm-up')[working.length]
+  const suggestion = previousSet ?? working[working.length - 1]
   const jump = (index: number) => {
     edit(undefined)
     set({ index })
   }
   return (
     <div className={s.stack + ' ' + s.live}>
-      <div className={s.row}>
-        <h2>{w.name}</h2>
-        <Button onClick={() => show(true)}>Finish</Button>
-      </div>
-      <div className={s.strip}>
-        {w.items.map((v, i) => (
-          <Button key={v.id} aria-pressed={i === w.index} onClick={() => jump(i)}>
-            {i + 1} · {v.x.name}
-          </Button>
-        ))}
+      <div className={s.heading}>
+        <strong>{w.name}</strong>
+        <Button icon={<FaCheck />} onClick={() => show(true)}>
+          Finish
+        </Button>
       </div>
       <div className={s.split}>
-        <section className={s.stack}>
-          <h2>{a.x.name}</h2>
+        <section ref={log} className={s.log}>
+          <div className={s.heading}>
+            <h1>{a.x.name}</h1>
+            <span className={s.count}>
+              {working.length} / {a.count} sets
+            </span>
+          </div>
+          <progress
+            aria-label="Working sets completed"
+            value={Math.min(working.length, a.count)}
+            max={a.count}
+          />
+          <div className={s.comparison}>
+            <div>
+              <span>Target per set</span>
+              <strong>
+                {weighted(a.x) && a.kg > 0 ? a.kg + ' kg × ' : ''}
+                {timed(a.x) ? a.seconds + ' s' : (a.min === a.max ? a.min : a.min + '–' + a.max) + ' reps'}
+              </strong>
+            </div>
+            <div>
+              <span>Last workout</span>
+              <strong>
+                {previousSet
+                  ? resultText(a.x, previousSet)
+                  : prev.length
+                    ? resultText(a.x, prev[prev.length - 1])
+                    : 'First session'}
+              </strong>
+            </div>
+          </div>
           <Rest w={w} set={set} />
-          {(a.x.instructions || a.x.notes || a.notes) && (
-            <p>
-              {a.x.instructions} {a.x.notes} {a.notes}
-            </p>
+          {(a.x.instructions || a.x.notes || a.notes || prev.length > 1) && (
+            <details>
+              <summary>Exercise details</summary>
+              <p>{[a.x.instructions, a.x.notes, a.notes].filter(Boolean).join(' ')}</p>
+              {!!prev.length && <p>Previous sets · {prev.map((r) => resultText(a.x, r)).join(', ')}</p>}
+            </details>
           )}
-          <strong>
-            Target · {a.count} × {timed(a.x) ? a.seconds + ' s' : a.min + '–' + a.max + ' reps'}{' '}
-            {weighted(a.x) ? a.kg + ' kg' : ''}
-          </strong>
-          <p>Previous · {prev.map((r) => resultText(a.x, r)).join(' · ') || 'First session'}</p>
           <Suggestion key={a.id} a={a} prev={prev} change={change} />
           <SetEntry
             key={a.id + a.decision + ':' + (editing?.id ?? a.sets.length)}
@@ -218,25 +167,30 @@ export function Workouts() {
           {editing && <Button onClick={() => edit(undefined)}>Cancel edit</Button>}
         </section>
         <section className={s.stack}>
-          <h3>Recorded sets</h3>
+          <div className={s.heading}>
+            <h3>Recorded sets</h3>
+            <Button
+              variant="ghost"
+              icon={<FaUndo />}
+              disabled={!w.lastSetId && !a.sets.length}
+              onClick={() => {
+                edit(undefined)
+                set(undoSet(w))
+              }}
+            >
+              Undo last set
+            </Button>
+          </div>
+          {!a.sets.length && <p>No sets yet for {a.x.name}.</p>}
           {a.sets.map((r, i) => (
             <Button key={r.id} onClick={() => edit(r)}>
               Edit {i + 1} · {resultText(a.x, r)}
             </Button>
           ))}
-          <Button
-            disabled={!w.lastSetId && !a.sets.length}
-            onClick={() => {
-              edit(undefined)
-              set(undoSet(w))
-            }}
-          >
-            Undo last set
-          </Button>
-          <Field label="Superset group" value={a.group || ''} on={(group) => change({ ...a, group })} />
-          <Field label="Exercise notes" value={a.notes} on={(notes) => change({ ...a, notes })} />
-          <div className={s.row}>
+          <div className={s.heading}>
+            <h3>Exercises</h3>
             <Button
+              icon={<FaPlus />}
               onClick={() => {
                 edit(undefined)
                 pick('add')
@@ -244,41 +198,69 @@ export function Workouts() {
             >
               Add exercise
             </Button>
-            <Button disabled={!!a.sets.length} onClick={() => pick('replace')}>
-              Replace
-            </Button>
-            <Button
-              onClick={() => {
-                edit(undefined)
-                set({
-                  items: upsert(w.items, { ...a, skipped: !a.skipped }),
-                  index: (w.index + 1) % w.items.length,
-                })
-              }}
-            >
-              {a.skipped ? 'Restore' : 'Skip'}
-            </Button>
-            {[-1, 1].map((n) => (
+          </div>
+          <div className={s.queue}>
+            {w.items.map((v, i) => (
               <Button
-                key={n}
-                disabled={!w.items[w.index + n]}
-                onClick={() => set({ items: move(w.items, w.index, n), index: w.index + n })}
+                key={v.id}
+                aria-pressed={i === w.index}
+                variant={i === w.index ? 'secondary' : 'ghost'}
+                onClick={() => jump(i)}
               >
-                {n < 0 ? 'Earlier' : 'Later'}
+                <span>
+                  {i + 1}. {v.x.name}
+                </span>
+                <span>
+                  {v.skipped
+                    ? 'Skipped'
+                    : v.sets.filter((r) => r.kind !== 'Warm-up').length + ' / ' + v.count}
+                </span>
               </Button>
             ))}
           </div>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              if (confirm('Discard workout?')) {
-                edit(undefined)
-                save({ draft: null })
-              }
-            }}
-          >
-            Discard workout
-          </Button>
+          <details className={s.settings}>
+            <summary>More workout options</summary>
+            <div className={s.stack}>
+              <Field label="Superset group" value={a.group || ''} on={(group) => change({ ...a, group })} />
+              <Field label="Exercise notes" value={a.notes} on={(notes) => change({ ...a, notes })} />
+              <div className={s.row}>
+                <Button disabled={!!a.sets.length} onClick={() => pick('replace')}>
+                  Replace
+                </Button>
+                <Button
+                  onClick={() => {
+                    edit(undefined)
+                    set({
+                      items: upsert(w.items, { ...a, skipped: !a.skipped }),
+                      index: (w.index + 1) % w.items.length,
+                    })
+                  }}
+                >
+                  {a.skipped ? 'Restore' : 'Skip'}
+                </Button>
+                {[-1, 1].map((n) => (
+                  <Button
+                    key={n}
+                    disabled={!w.items[w.index + n]}
+                    onClick={() => set({ items: move(w.items, w.index, n), index: w.index + n })}
+                  >
+                    {n < 0 ? 'Earlier' : 'Later'}
+                  </Button>
+                ))}
+              </div>
+              <Button
+                variant="danger"
+                onClick={() => {
+                  if (confirm('Discard workout?')) {
+                    edit(undefined)
+                    save({ draft: null })
+                  }
+                }}
+              >
+                Discard workout
+              </Button>
+            </div>
+          </details>
         </section>
       </div>
     </div>
@@ -300,7 +282,7 @@ function SetEntry({
     ? r.seconds <= 0 || (r.km ?? 0) < 0
     : r.kg < 0 || r.reps < 1 || !Number.isInteger(r.reps)
   return (
-    <div className={s.stack}>
+    <div className={s.setForm}>
       <h3>{i >= 0 ? 'Edit set ' + (i + 1) : 'Set ' + (a.sets.length + 1)}</h3>
       <div className={s.entry}>
         {(['kg', 'reps', 'seconds'] as const).map(
@@ -335,6 +317,23 @@ function SetEntry({
         )}
       </div>
       {timed(a.x) && <Cardio r={r} set={set} exercise={a.x} />}
+      <p>{i >= 0 ? 'Tap an effort to update this set' : 'Tap an effort to save this set'}</p>
+      <div className={s.effort}>
+        {efforts.map((e) => (
+          <Button
+            key={e}
+            variant={r.effort === e ? 'primary' : 'secondary'}
+            disabled={invalid}
+            aria-pressed={r.effort === e}
+            onClick={() => submit({ ...r, effort: e })}
+          >
+            {e}
+          </Button>
+        ))}
+      </div>
+      <Button className={s.saveSet} disabled={invalid} variant="primary" onClick={() => submit(r)}>
+        {i >= 0 ? 'Save correction' : 'Save set'}
+      </Button>
       <details>
         <summary>Set type and advanced effort</summary>
         <Pick
@@ -355,21 +354,6 @@ function SetEntry({
           on={(effort) => set({ ...r, effort: effort === 'Unrated' ? '' : effort })}
         />
       </details>
-      <div className={s.effort}>
-        {efforts.map((e) => (
-          <Button
-            key={e}
-            disabled={invalid}
-            aria-pressed={r.effort === e}
-            onClick={() => submit({ ...r, effort: e })}
-          >
-            {e}
-          </Button>
-        ))}
-      </div>
-      <Button className={s.saveSet} disabled={invalid} variant="primary" onClick={() => submit(r)}>
-        {i >= 0 ? 'Save correction' : 'Save set'}
-      </Button>
     </div>
   )
 }

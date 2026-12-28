@@ -1,49 +1,58 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { FaChartLine, FaDumbbell, FaHeartbeat, FaHome, FaLeaf, FaThLarge } from 'react-icons/fa'
+import { TabNav } from '../../components/layout/TabNav'
 import { FitnessProvider } from './fitness/FitnessProvider'
 import { useFitness } from './fitness/useFitness'
 import { sections, currentSection } from './fitness/navigation'
 import s from './fitness/fitness.module.css'
+
 const icons = [FaThLarge, FaLeaf, FaDumbbell, FaHeartbeat, FaChartLine]
 export function HealthNav() {
   const { pathname } = useLocation()
   const index = currentSection(pathname)
-  const links = sections[index]?.links || []
-  const { data } = useFitness()
+  const group = sections[index]
+  const { data, status } = useFitness()
   const live = !!data.draft && pathname.endsWith('/workouts')
+  const showStatus = pathname.endsWith('/workouts') || pathname.endsWith('/exercises')
   return (
-    <header className={s.header}>
-      <div className={s.top}>
-        <Link className={s.brand} to="/home">
-          <FaHome /> Body &amp; Health
+    <>
+      <div className={s.brandRow}>
+        <Link className={s.brand} to="/home" title="Back to My Tools">
+          <FaHome aria-hidden /> Body &amp; Health
         </Link>
+        {showStatus && (status === 'Synced' || status === 'Pending sync') && (
+          <small className={s.sync} role="status">
+            {status}
+          </small>
+        )}
         {data.draft && !live && (
           <Link className={s.resume} to="/cook-book/workouts">
             Resume workout
           </Link>
         )}
       </div>
-      <nav className={s.nav} aria-label="Body & Health">
-        {sections.map(({ name, links }, i) => {
-          const Icon = icons[i]
-          return (
-            <Link key={name} to={'/cook-book/' + links[0][0]} aria-current={index === i ? 'true' : undefined}>
-              <Icon />
-              {name}
-            </Link>
-          )
-        })}
-      </nav>
-      {links.length > 1 && !live && (
-        <nav className={s.subnav} aria-label={sections[index].name}>
-          {links.map(([route, label]) => (
-            <NavLink key={route} to={'/cook-book/' + route}>
-              {label}
-            </NavLink>
-          ))}
-        </nav>
+      <TabNav
+        label="Body & Health"
+        className={s.primaryNav}
+        tabs={sections.map(({ name, links }, i) => ({
+          label: name,
+          path: '/cook-book/' + links[0][0],
+          icon: icons[i],
+          active: index === i,
+        }))}
+      />
+      {group?.links.length > 1 && !live && (
+        <TabNav
+          label={group.name}
+          className={s.sectionNav}
+          tabs={group.links.map(([route, label]) => ({
+            path: '/cook-book/' + route,
+            label,
+            active: pathname.split('/')[2] === route,
+          }))}
+        />
       )}
-    </header>
+    </>
   )
 }
 export function CookBookLayout() {

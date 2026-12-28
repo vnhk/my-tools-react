@@ -6,7 +6,7 @@ export function Rest({ w, set }: { w: Session; set: (patch: Partial<Session>) =>
   const [now, tick] = useState(Date.now)
   const interval =
     w.items.find((a) => a.sets.some((r) => r.id === w.lastSetId))?.rest ?? w.items[w.index].rest
-  const n = remaining(w.deadline, now)
+  const n = remaining(w.deadline, Math.max(now, Date.now()))
   useEffect(() => {
     if (!w.deadline) return
     const id = setInterval(() => {
@@ -33,12 +33,20 @@ export function Rest({ w, set }: { w: Session; set: (patch: Partial<Session>) =>
       <details>
         <summary>Rest controls</summary>
         <div className={s.row}>
-          <Button aria-pressed={w.autoRest} onClick={() => set({ autoRest: !w.autoRest })}>
+          <Button
+            variant={w.autoRest ? 'success' : 'secondary'}
+            aria-pressed={w.autoRest}
+            onClick={() => set({ autoRest: !w.autoRest })}
+          >
             Auto-start
           </Button>
           <Button onClick={() => set({ deadline: Date.now() + interval * 1000 })}>Restart</Button>
           {'vibrate' in navigator && (
-            <Button aria-pressed={w.buzz} onClick={() => set({ buzz: !w.buzz })}>
+            <Button
+              variant={w.buzz ? 'success' : 'secondary'}
+              aria-pressed={w.buzz}
+              onClick={() => set({ buzz: !w.buzz })}
+            >
               Vibration
             </Button>
           )}

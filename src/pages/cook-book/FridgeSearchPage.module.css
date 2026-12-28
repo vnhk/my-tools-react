@@ -38,21 +38,9 @@
 }
 .input::placeholder { color: var(--color-text-secondary); }
 
-.btn {
-  padding: 6px 14px;
-  border-radius: 6px;
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-  white-space: nowrap;
-}
-.btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.primary { background: var(--color-primary, #6366f1); border-color: var(--color-primary, #6366f1); color: #fff; }
-.btn:hover:not(:disabled) { opacity: 0.85; }
+
+
+
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {

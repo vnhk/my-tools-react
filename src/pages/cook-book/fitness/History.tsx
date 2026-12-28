@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { efforts, history, plus, scheduled, Session, start, timed, today, upsert, weighted } from './model'
 import { useFitness } from './useFitness'
-import { Summary } from './Workouts'
+import { Summary } from './Summary'
 import { CreditPreview } from './DietTraining'
 import { Button, Field, Pick } from './ui'
 import s from './fitness.module.css'
@@ -115,60 +115,80 @@ export function History() {
     )
   return (
     <div className={s.stack}>
-      <h2>Training history</h2>
-      <div className={s.grid}>
-        <Field
-          label="From"
-          type="date"
-          value={from}
-          on={(v) => {
-            setFrom(v)
-            select('')
-          }}
-        />
-        <Field
-          label="To"
-          type="date"
-          value={to}
-          on={(v) => {
-            setTo(v)
-            select('')
-          }}
-        />
-        <Pick
-          label="Exercise"
-          value={exercise}
-          on={choose}
-          options={['All', ...exercises.map((x) => ({ value: x.id, label: x.name + ' · ' + x.equipment }))]}
-        />
-        <Pick
-          label="Plan"
-          value={plan}
-          on={filter}
-          options={['All', ...Array.from(plans, ([value, label]) => ({ value, label }))]}
-        />
+      <div className={s.heading}>
+        <h1>Training history</h1>
+        <Link to="/cook-book/workouts">Workouts</Link>
       </div>
-      <div className={s.calendar}>
-        {Array.from({ length: 28 }, (_, i) => to && plus(to, i - 27))
-          .filter((d) => d && d >= from)
-          .map((d) => {
-            const completed = list.some((x) => x.date === d)
-            const planned = p && scheduled(p, d)
-            return (
-              <Button
-                key={d}
-                title={planned?.name}
-                aria-pressed={d === date}
-                onClick={() => select(d === date ? '' : d)}
-              >
-                {d.slice(5)}
-                <br />
-                {completed ? 'Done' : !planned?.items.length ? 'Rest' : d < today() ? 'Missed' : 'Planned'}
-              </Button>
-            )
-          })}
-      </div>
-      {!list.length && <p>No workouts in this period.</p>}
+      <details>
+        <summary>Filters and calendar</summary>
+        <div className={s.grid}>
+          <Field
+            label="From"
+            type="date"
+            value={from}
+            on={(v) => {
+              setFrom(v)
+              select('')
+            }}
+          />
+          <Field
+            label="To"
+            type="date"
+            value={to}
+            on={(v) => {
+              setTo(v)
+              select('')
+            }}
+          />
+          <Pick
+            label="Exercise"
+            value={exercise}
+            on={choose}
+            options={['All', ...exercises.map((x) => ({ value: x.id, label: x.name + ' · ' + x.equipment }))]}
+          />
+          <Pick
+            label="Plan"
+            value={plan}
+            on={filter}
+            options={['All', ...Array.from(plans, ([value, label]) => ({ value, label }))]}
+          />
+        </div>
+        <div className={s.calendar}>
+          {Array.from({ length: 28 }, (_, i) => to && plus(to, i - 27))
+            .filter((d) => d && d >= from)
+            .map((d) => {
+              const completed = list.some((x) => x.date === d)
+              const planned = p && scheduled(p, d)
+              return (
+                <Button
+                  key={d}
+                  title={planned?.name}
+                  aria-pressed={d === date}
+                  onClick={() => select(d === date ? '' : d)}
+                >
+                  {d.slice(5)}
+                  <br />
+                  {completed ? 'Done' : !planned?.items.length ? 'Rest' : d < today() ? 'Missed' : 'Planned'}
+                </Button>
+              )
+            })}
+        </div>
+      </details>
+      {date && (
+        <div className={s.heading}>
+          <strong>{date}</strong>
+          <Button
+            onClick={() => {
+              select('')
+              setFrom(plus(date, -20))
+              setTo(plus(date, 7))
+            }}
+          >
+            Show surrounding days
+          </Button>
+        </div>
+      )}
+      {!list.some((w) => !date || w.date === date) && <p>No workouts in this period.</p>}
       {list
         .filter((v) => !date || v.date === date)
         .map((v) => (
@@ -176,7 +196,8 @@ export function History() {
             <Link to={'/cook-book/diet?date=' + v.date}>Diet · {v.date}</Link>
             <Summary w={v} />
             <p>
-              {v.notes} · {v.kcal ? v.kcal + ' kcal' : 'Calories missing'}
+              {v.notes && v.notes + ' · '}
+              {v.kcal ? v.kcal + ' kcal' : 'Calories missing'}
             </p>
             <div className={s.row}>
               <Button onClick={() => edit(v)}>Correct</Button>
@@ -189,6 +210,7 @@ export function History() {
                 Repeat
               </Button>
               <Button
+                variant="danger"
                 onClick={() => {
                   if (confirm('Delete this workout?'))
                     save({ sessions: data.sessions.filter((x) => x.id !== v.id) })

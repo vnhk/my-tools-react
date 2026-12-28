@@ -38,6 +38,7 @@ export function Goals() {
           {directions.map((direction) => (
             <Button
               key={direction}
+              variant={g.direction === direction ? 'primary' : 'secondary'}
               aria-pressed={g.direction === direction}
               onClick={() =>
                 edit({ ...draft!, direction, upper: direction === directions[2] ? draft!.upper : '' })
@@ -96,15 +97,18 @@ export function Goals() {
     )
   return (
     <div className={s.stack}>
-      <div className={s.row}>
-        <h2>Weight goals</h2>
+      <div className={s.heading}>
+        <h1>Weight goals</h1>
         <Button variant="primary" onClick={() => edit(goal())}>
           New goal
         </Button>
       </div>
       <p>Latest weight · {measurement?.kg ?? '—'} kg</p>
+      {!goals.length && (
+        <p>Set a target to lose, gain or maintain weight. Your progress will appear in Diet.</p>
+      )}
       {goals.map((v) => (
-        <section key={v.id} className={s.stack}>
+        <section key={v.id} className={s.panel}>
           <h3>
             {v.direction} · {v.status}
           </h3>

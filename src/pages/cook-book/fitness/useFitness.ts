@@ -5,6 +5,7 @@ export const Context = createContext<{
   editActivity: (day: DietDayDto) => void
   activityVersion: number
   revision?: number
+  status: string
   data: FitnessData
   save: (patch: Partial<FitnessData>) => Promise<boolean>
 } | null>(null)

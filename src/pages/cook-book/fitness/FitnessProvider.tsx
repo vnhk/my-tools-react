@@ -17,38 +17,44 @@ export function FitnessProvider({ children }: { children: ReactNode }) {
     <Context.Provider
       value={{
         data,
+        status,
         revision: state?.revision,
         save,
         editActivity: reviews.edit,
         activityVersion: reviews.activityVersion,
       }}
     >
-      <div className={s.row} role="status">
-        {(status !== 'Synced' ||
-          location.pathname.endsWith('/workouts') ||
-          location.pathname.endsWith('/exercises')) && <small>{status}</small>}
-        {status.startsWith('Another tab') && <Button onClick={() => window.location.reload()}>Reload</Button>}
-        {reviews.failed && <Button onClick={reviews.retry}>Retry loading activity changes</Button>}
-        {status === 'Workout conflict' ? (
-          <>
-            <span>
-              The server has a finished workout or another workout in progress. Your local edits are still on
-              this device.
-            </span>
-            <Button onClick={() => resolve(false)}>Use server</Button>
-          </>
-        ) : status === 'Conflict' ? (
-          <>
-            The server rejected a pending change.
-            <Button onClick={() => resolve(false)}>Use server</Button>
-            <Button onClick={() => resolve(true)}>Apply local edits</Button>
-          </>
-        ) : (
-          ['Offline', 'Sync failed', 'Fitness data unavailable'].includes(status) && (
-            <Button onClick={retry}>Retry</Button>
-          )
-        )}
-      </div>
+      {(!['Synced', 'Pending sync'].includes(status) || reviews.failed) && (
+        <div className={s.notice} role="status">
+          {status !== 'Synced' && <strong>{status}</strong>}
+          {status === 'Offline' && state && (
+            <span>Changes are saved on this device until you reconnect.</span>
+          )}
+          {status.startsWith('Another tab') && (
+            <Button onClick={() => window.location.reload()}>Reload</Button>
+          )}
+          {reviews.failed && <Button onClick={reviews.retry}>Retry loading activity changes</Button>}
+          {status === 'Workout conflict' ? (
+            <>
+              <span>
+                The server has a finished workout or another workout in progress. Your local edits are still
+                on this device.
+              </span>
+              <Button onClick={() => resolve(false)}>Use server</Button>
+            </>
+          ) : status === 'Conflict' ? (
+            <>
+              The server rejected a pending change.
+              <Button onClick={() => resolve(false)}>Use server</Button>
+              <Button onClick={() => resolve(true)}>Apply local edits</Button>
+            </>
+          ) : (
+            ['Offline', 'Sync failed', 'Fitness data unavailable'].includes(status) && (
+              <Button onClick={retry}>Retry</Button>
+            )
+          )}
+        </div>
+      )}
       {(state || !location.pathname.match(/\/(workouts|exercises|plans|health|goals|progress|history)$/)) &&
         children}
       {day && (
@@ -71,7 +77,7 @@ export function FitnessProvider({ children }: { children: ReactNode }) {
 export function Fitness({ children }: { children: ReactNode }) {
   return (
     <div className={s.scroll}>
-      <main className={s.page}>{children}</main>
+      <div className={s.page}>{children}</div>
     </div>
   )
 }

@@ -10,6 +10,7 @@ export function Exercises({ choose }: { choose?: (x: Exercise) => void }) {
     data: { exercises },
     save,
   } = useFitness()
+  const [expanded, expand] = useState('')
   const [draft, edit] = useState<Exercise>()
   const [q, search] = useState(''),
     [equipment, equip] = useState('All'),
@@ -81,59 +82,78 @@ export function Exercises({ choose }: { choose?: (x: Exercise) => void }) {
     )
   return (
     <section className={s.stack}>
-      <div className={s.row}>
-        <h2>Exercises</h2>
-        <Button variant="primary" onClick={() => edit(exercise())}>
+      <div className={s.heading}>
+        {choose ? <h3>Exercise library</h3> : <h1>Exercises</h1>}
+        <Button variant={choose ? 'secondary' : 'primary'} onClick={() => edit(exercise())}>
           New exercise
         </Button>
       </div>
       <Field label="Search exercises" value={q} on={search} />
-      <div className={s.grid}>
-        <Pick
-          label="Equipment"
-          value={equipment}
-          options={options(exercises.map((x) => x.equipment))}
-          on={equip}
-        />
-        <Pick
-          label="Muscle"
-          options={options(exercises.flatMap((x) => [x.muscle, x.secondary]))}
-          value={muscle}
-          on={filter}
-        />
-      </div>
-      <Button aria-pressed={fav} onClick={() => star(!fav)}>
-        ★ Favorites
-      </Button>
-      {!shown.length && 'No exercises match these filters.'}
-      {shown.map((x) => (
-        <article key={x.id} className={s.line}>
-          <div>
-            <strong>{x.name}</strong>
-            <p>{[x.muscle, x.equipment, x.mode].filter(Boolean).join(' · ')}</p>
-          </div>
-          <div className={s.row}>
+      <details>
+        <summary>Filters{fav || equipment !== 'All' || muscle !== 'All' ? ' applied' : ''}</summary>
+        <div className={s.grid}>
+          <Pick
+            label="Equipment"
+            value={equipment}
+            options={options(exercises.map((x) => x.equipment))}
+            on={equip}
+          />
+          <Pick
+            label="Muscle"
+            options={options(exercises.flatMap((x) => [x.muscle, x.secondary]))}
+            value={muscle}
+            on={filter}
+          />
+          <Button variant={fav ? 'success' : 'secondary'} aria-pressed={fav} onClick={() => star(!fav)}>
+            ★ Favorites
+          </Button>
+        </div>
+      </details>
+      <div>
+        {!shown.length && 'No exercises match these filters.'}
+        {shown.map((x) => (
+          <article key={x.id} className={s.line}>
+            <div className={s.exerciseName}>
+              <strong>{x.name}</strong>
+              <p>{[x.muscle, x.equipment, x.mode].filter(Boolean).join(' · ')}</p>
+            </div>
             {choose ? (
-              <Button onClick={() => choose(x)}>Add {x.name}</Button>
+              <Button aria-label={'Add ' + x.name} onClick={() => choose(x)}>
+                Add
+              </Button>
             ) : (
               <>
                 <Button
+                  variant={x.favorite ? 'success' : 'ghost'}
                   aria-label={'Favorite ' + x.name}
                   aria-pressed={x.favorite}
                   onClick={() => update({ ...x, favorite: !x.favorite })}
                 >
-                  ★
+                  {x.favorite ? '★' : '☆'}
                 </Button>
-                <Button onClick={() => edit(x)}>Edit</Button>
-                <Button onClick={() => edit({ ...x, id: crypto.randomUUID(), name: x.name + ' copy' })}>
-                  Duplicate
+                <Button
+                  aria-label={'Options for ' + x.name}
+                  aria-expanded={expanded === x.id}
+                  onClick={() => expand(expanded === x.id ? '' : x.id)}
+                >
+                  •••
                 </Button>
-                <Button onClick={() => update({ ...x, archived: true })}>Archive</Button>
+                {expanded === x.id && (
+                  <div className={s.actions}>
+                    <Button onClick={() => edit(x)}>Edit</Button>
+                    <Button onClick={() => edit({ ...x, id: crypto.randomUUID(), name: x.name + ' copy' })}>
+                      Duplicate
+                    </Button>
+                    <Button variant="ghost" onClick={() => update({ ...x, archived: true })}>
+                      Archive
+                    </Button>
+                  </div>
+                )}
               </>
             )}
-          </div>
-        </article>
-      ))}
+          </article>
+        ))}
+      </div>
     </section>
   )
 }

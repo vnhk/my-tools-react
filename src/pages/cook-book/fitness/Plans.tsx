@@ -20,8 +20,8 @@ export function Plans() {
   if (!p)
     return (
       <div className={s.stack}>
-        <div className={s.row}>
-          <h2>Training plans</h2>
+        <div className={s.heading}>
+          <h1>Training plans</h1>
           <Button
             variant="primary"
             onClick={() => {
@@ -32,11 +32,14 @@ export function Plans() {
             New plan
           </Button>
         </div>
+        {!plans.some((p) => !p.archived) && (
+          <p>Create a plan to choose exercises, set targets and schedule rest days.</p>
+        )}
         {draft && <p>Ready to train · {draft.name}</p>}
         {plans
           .filter((x) => !x.archived)
           .map((x) => (
-            <section key={x.id} className={s.stack}>
+            <section key={x.id} className={s.panel}>
               <h3>
                 {x.name} {activePlan === x.id ? '· Active' : ''}
               </h3>
@@ -65,8 +68,7 @@ export function Plans() {
                 ))}
               </div>
               <div className={s.row}>
-                <Button onClick={() => save({ activePlan: x.id })}>Activate</Button>
-                <Button onClick={() => update(advance(x))}>Skip day</Button>
+                {activePlan !== x.id && <Button onClick={() => save({ activePlan: x.id })}>Activate</Button>}
                 <Button
                   onClick={() => {
                     edit(x)
@@ -75,17 +77,23 @@ export function Plans() {
                 >
                   Edit
                 </Button>
-                <Button onClick={() => update(copyPlan(x))}>Duplicate</Button>
-                <Button
-                  onClick={() =>
-                    save({
-                      plans: upsert(plans, { ...x, archived: true }),
-                      activePlan: activePlan === x.id ? '' : activePlan,
-                    })
-                  }
-                >
-                  Archive
-                </Button>
+                <details>
+                  <summary>More options</summary>
+                  <div className={s.row}>
+                    <Button onClick={() => update(advance(x))}>Skip day</Button>
+                    <Button onClick={() => update(copyPlan(x))}>Duplicate</Button>
+                    <Button
+                      onClick={() =>
+                        save({
+                          plans: upsert(plans, { ...x, archived: true }),
+                          activePlan: activePlan === x.id ? '' : activePlan,
+                        })
+                      }
+                    >
+                      Archive
+                    </Button>
+                  </div>
+                </details>
               </div>
             </section>
           ))}
@@ -103,8 +111,9 @@ export function Plans() {
     })
   }
   return (
-    <div className={picker ? s.split : s.stack}>
+    <div className={picker ? s.split + ' ' + s.picking : s.stack}>
       <section className={s.stack}>
+        <h1>{plans.some((v) => v.id === p.id) ? 'Edit plan' : 'Create a plan'}</h1>
         <DynamicForm
           className={s.grid}
           entityName="TrainingPlan"
@@ -112,34 +121,47 @@ export function Plans() {
           values={{ name: p.name, nextDate: p.date }}
           onChange={(field, value) => edit({ ...p, [field === 'nextDate' ? 'date' : field]: value })}
         />
+        <h3>Schedule</h3>
         <div className={s.row}>
           <Button aria-pressed={p.weekly} onClick={() => edit({ ...p, weekly: !p.weekly })}>
             {p.weekly ? 'Weekly' : 'Rotating'}
           </Button>
+        </div>
+        <div className={s.row}>
           {p.days.map((v, j) => (
-            <Button key={v.id} aria-pressed={j === i} onClick={() => select(j)}>
+            <Button
+              key={v.id}
+              variant={j === i ? 'primary' : 'secondary'}
+              aria-pressed={j === i}
+              onClick={() => select(j)}
+            >
               {v.name}
             </Button>
           ))}
-          <Button disabled={i === p.index} onClick={() => edit({ ...p, index: i })}>
-            Make next
-          </Button>
-          <Button disabled={p.weekly && p.days.length >= 7} onClick={() => add()}>
-            Add day
-          </Button>
-          <Button disabled={p.weekly && p.days.length >= 7} onClick={() => add(true)}>
-            Copy day
-          </Button>
-          <Button
-            disabled={p.days.length === 1}
-            onClick={() => {
-              edit({ ...p, index: 0, days: p.days.filter((_, j) => j !== i) })
-              select(0)
-            }}
-          >
-            Remove day
-          </Button>
         </div>
+        <details>
+          <summary>Day options</summary>
+          <div className={s.row}>
+            <Button disabled={i === p.index} onClick={() => edit({ ...p, index: i })}>
+              Make next
+            </Button>
+            <Button disabled={p.weekly && p.days.length >= 7} onClick={() => add()}>
+              Add day
+            </Button>
+            <Button disabled={p.weekly && p.days.length >= 7} onClick={() => add(true)}>
+              Copy day
+            </Button>
+            <Button
+              disabled={p.days.length === 1}
+              onClick={() => {
+                edit({ ...p, index: 0, days: p.days.filter((_, j) => j !== i) })
+                select(0)
+              }}
+            >
+              Remove day
+            </Button>
+          </div>
+        </details>
         <Field label="Day name" value={d.name} on={(name) => change({ name })} />
         {!d.items.length && <p>Leave empty for a rest day.</p>}
         {d.items.map((t, j) => {
@@ -245,12 +267,17 @@ export function Plans() {
         </div>
       </section>
       {picker && (
-        <Exercises
-          choose={(x) => {
-            items([...d.items, target(x)])
-            pick(false)
-          }}
-        />
+        <aside className={s.picker}>
+          <Button variant="ghost" onClick={() => pick(false)}>
+            Back to plan
+          </Button>
+          <Exercises
+            choose={(x) => {
+              items([...d.items, target(x)])
+              pick(false)
+            }}
+          />
+        </aside>
       )}
     </div>
   )

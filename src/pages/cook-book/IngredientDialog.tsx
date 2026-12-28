@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/Button'
 import {useEffect, useRef, useState} from 'react'
 import {
     type IngredientDto,
@@ -106,7 +107,7 @@ export function IngredientDialog({
                     <span className={styles.dialogTitle}>
                         {isEdit ? 'Edit Ingredient' : 'Add Ingredient'}
                     </span>
-                    <button className={styles.closeBtn} onClick={onClose}>×</button>
+                    <Button variant="ghost" aria-label="Close" onClick={onClose}>×</Button>
                 </div>
                 <div className={styles.dialogBody}>
                     <label className={styles.dialogLabel}>Ingredient</label>
@@ -202,10 +203,10 @@ export function IngredientDialog({
                     </label>
                 </div>
                 <div className={styles.dialogFooter}>
-                    <button className={`${styles.btn} ${styles.primary}`} onClick={handleSave}>
+                    <Button variant="primary" onClick={handleSave}>
                         {isEdit ? 'Save Changes' : 'Add'}
-                    </button>
-                    <button className={styles.btn} onClick={onClose}>Cancel</button>
+                    </Button>
+                    <Button onClick={onClose}>Cancel</Button>
                 </div>
             </div>
         </div>

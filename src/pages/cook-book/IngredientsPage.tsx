@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/Button'
 import {useEffect, useRef, useState} from 'react'
 import {DataTable} from '../../components/table/DataTable'
 import {DynamicFormDialog} from '../../components/ui/DynamicFormDialog.tsx'
@@ -216,12 +217,12 @@ export function IngredientsPage() {
             {/* ── Scan button ─────────────────────────────────────────────── */}
 
             <div style={{marginBottom: 12}}>
-                <button
-                    className={styles.scanBtn}
+                <Button
+                    variant="secondary"
                     onClick={() => scanInputRef.current?.click()}
                 >
                     Scan Nutrition Table
-                </button>
+                </Button>
 
                 <input
                     ref={scanInputRef}

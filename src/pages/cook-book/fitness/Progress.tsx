@@ -21,7 +21,7 @@ export function Progress() {
   const unit = timed(x) ? 'seconds' : weighted(x) && x.mode !== 'Assisted kg' ? 'kg' : 'reps'
   return (
     <div className={s.stack}>
-      <h2>Training progress</h2>
+      <h1>Training progress</h1>
       <div className={s.grid}>
         <Field label="From" type="date" value={from} on={setFrom} />
         <Field label="To" type="date" value={to} on={setTo} />
@@ -37,7 +37,7 @@ export function Progress() {
         )}
       </div>
       <div className={s.split}>
-        <section className={s.stack}>
+        <section className={s.panel}>
           <h3>{x.name} · Personal records</h3>
           {!records.length && <p>No matching working sets. Try another range or load.</p>}
           {records.map((v) => (
@@ -67,7 +67,7 @@ export function Progress() {
           ))}
           <p>Volume sums external kg × reps. Warm-ups, assisted and bodyweight-only sets are excluded.</p>
         </section>
-        <section className={s.stack}>
+        <section className={s.panel}>
           <h3>Weekly working sets</h3>
           <p>All exercises by primary muscle, weeks starting Monday.</p>
           {weekly.map(([key, n]) => (

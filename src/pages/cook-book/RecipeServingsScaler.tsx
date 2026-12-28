@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/Button'
 import React from 'react'
 import styles from './RecipeServingsScaler.module.css'
 
@@ -57,27 +58,27 @@ export const RecipeServingsScaler: React.FC<RecipeServingsScalerProps> = ({
                 </div>
 
                 {isScaled && (
-                    <button
-                        className={styles.resetBtn}
+                    <Button
+                        variant="ghost"
                         onClick={onReset}
                         title="Reset back to original recipe servings"
                     >
                         ↺ Reset to Original ({effectiveBase})
-                    </button>
+                    </Button>
                 )}
             </div>
 
             <div className={styles.scalerControls}>
                 <div className={styles.stepperGroup}>
-                    <button
+                    <Button
                         type="button"
-                        className={styles.stepBtn}
+                        size="sm"
                         onClick={handleStepDown}
                         disabled={currentServings <= 0.5}
                         aria-label="Decrease servings"
                     >
                         −
-                    </button>
+                    </Button>
 
                     <div className={styles.inputWrapper}>
                         <input
@@ -93,14 +94,14 @@ export const RecipeServingsScaler: React.FC<RecipeServingsScalerProps> = ({
                         </span>
                     </div>
 
-                    <button
+                    <Button
                         type="button"
-                        className={styles.stepBtn}
+                        size="sm"
                         onClick={handleStepUp}
                         aria-label="Increase servings"
                     >
                         +
-                    </button>
+                    </Button>
                 </div>
 
                 <div className={styles.multiplierBadge}>
@@ -114,34 +115,34 @@ export const RecipeServingsScaler: React.FC<RecipeServingsScalerProps> = ({
                 </div>
 
                 <div className={styles.presets}>
-                    <button
+                    <Button
                         type="button"
-                        className={`${styles.presetBtn} ${Math.abs(multiplier - 0.5) < 0.05 ? styles.presetActive : ''}`}
+                        variant={Math.abs(multiplier - 0.5) < 0.05 ? "primary" : "secondary"} size="sm"
                         onClick={() => setScalePreset(0.5)}
                     >
                         ½x
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
-                        className={`${styles.presetBtn} ${Math.abs(multiplier - 1.0) < 0.05 ? styles.presetActive : ''}`}
+                        variant={Math.abs(multiplier - 1.0) < 0.05 ? "primary" : "secondary"} size="sm"
                         onClick={() => setScalePreset(1.0)}
                     >
                         1x
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
-                        className={`${styles.presetBtn} ${Math.abs(multiplier - 2.0) < 0.05 ? styles.presetActive : ''}`}
+                        variant={Math.abs(multiplier - 2.0) < 0.05 ? "primary" : "secondary"} size="sm"
                         onClick={() => setScalePreset(2.0)}
                     >
                         2x
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
-                        className={`${styles.presetBtn} ${Math.abs(multiplier - 3.0) < 0.05 ? styles.presetActive : ''}`}
+                        variant={Math.abs(multiplier - 3.0) < 0.05 ? "primary" : "secondary"} size="sm"
                         onClick={() => setScalePreset(3.0)}
                     >
                         3x
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

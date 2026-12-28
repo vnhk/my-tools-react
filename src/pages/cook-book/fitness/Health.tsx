@@ -12,8 +12,10 @@ export function Health() {
   const [date, set] = useState(new URLSearchParams(location.search).get('date') || today())
   return (
     <div className={s.stack}>
-      <h2>Daily check-in</h2>
-      <Link to="/cook-book/goals">Weight goals</Link>
+      <div className={s.heading}>
+        <h1>Daily check-in</h1>
+        <Link to="/cook-book/goals">Weight goals</Link>
+      </div>
       <Field label="Check-in date" value={date} type="date" on={set} />
       {date && <Daily key={date} date={date} />}
     </div>
@@ -38,7 +40,7 @@ function Daily({ date }: { date: string }) {
     }
   }, [date])
   return (
-    <section className={s.stack}>
+    <section className={s.panel}>
       <div className={s.grid}>
         <Field
           label="Weight (kg)"
@@ -50,6 +52,7 @@ function Daily({ date }: { date: string }) {
           }}
         />
       </div>
+      <h3>Recovery</h3>
       <DynamicForm
         className={s.grid}
         entityName="HealthCheckIn"
@@ -63,6 +66,7 @@ function Daily({ date }: { date: string }) {
           })
         }
       />
+      <h3>Body measurements</h3>
       {c.measurements.map((m, i) => (
         <div key={m.id} className={s.grid}>
           {(['name', 'cm'] as const).map((k) => (
@@ -115,7 +119,7 @@ export function Recovery({ chart, from, to }: { chart?: DietChartDataDto; from: 
   const points = recoverySeries(data.checks, data.sessions, from, to, chart)
   if (!data.checks.length || !points.length) return null
   return (
-    <section className={s.stack}>
+    <section className={s.panel}>
       <h3>Recovery trends</h3>
       <div className={s.row}>
         {[
@@ -131,6 +135,7 @@ export function Recovery({ chart, from, to }: { chart?: DietChartDataDto; from: 
         ].map((k) => (
           <Button
             key={k}
+            variant={shown.includes(k) ? "secondary" : "ghost"}
             aria-pressed={shown.includes(k)}
             onClick={() => toggle(shown.includes(k) ? shown.filter((v) => v !== k) : [...shown, k])}
           >

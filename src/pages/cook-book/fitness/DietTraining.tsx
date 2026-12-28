@@ -15,36 +15,53 @@ export function DietTraining({ day }: { day: DietDayDto }) {
   const kcal = burned(sessions, day.date)
   const source = day.activityKcal == null ? 'Workouts' : day.activitySource || 'Manual'
   return (
-    <div className={s.line}>
-      <Link to="/cook-book/goals">Weight goals</Link>
-      <Link to={'/cook-book/health?date=' + day.date}>Check in</Link>
-      <div>
-        <strong>
-          Activity credit · +
-          {activityCredit(day.activityKcal, source, kcal, day.activityKcalPercent).toFixed(0)} kcal
-        </strong>
-        <p>
-          Base {day.targetKcal ?? '—'} · Manual {day.activityKcal ?? '—'} · Workouts {kcal} · {source} at{' '}
-          {day.activityKcalPercent ?? 100}%
-        </p>
+    <section className={s.activity} aria-label="Daily activity">
+      <div className={s.heading}>
+        <div>
+          <strong>
+            Activity credit · +
+            {activityCredit(day.activityKcal, source, kcal, day.activityKcalPercent).toFixed(0)} kcal
+          </strong>
+          <p>
+            {source === 'Manual'
+              ? 'Manual daily total'
+              : source === 'Separate'
+                ? 'Manual plus workouts'
+                : 'From workouts'}{' '}
+            at {day.activityKcalPercent ?? 100}%
+          </p>
+        </div>
         <Button onClick={() => editActivity(day)}>Edit activity</Button>
-        {sessions
-          .filter((w) => w.date === day.date)
-          .map((w) => (
-            <Link key={w.id} to={'/cook-book/history?date=' + day.date + '#' + w.id}>
-              {w.name} · {w.kcal ? w.kcal + ' kcal' : 'Add calories'}{' '}
-            </Link>
-          ))}
       </div>
-      {planDay && <span>{planDay.items.length ? 'Planned · ' + planDay.name : 'Rest day'}</span>}
-      <Link to={'/cook-book/workouts?date=' + day.date}>
-        {draft
-          ? 'Resume ' + draft.name + ' · ' + draft.date
-          : planDay?.items.length
-            ? 'Start ' + planDay.name
-            : 'Start workout'}
-      </Link>
-    </div>
+      <details>
+        <summary>Calorie breakdown</summary>
+        <dl>
+          {[
+            ['Base target', day.targetKcal],
+            ['Manual', day.activityKcal],
+            ['Workouts', kcal],
+          ].map(([label, n]) => (
+            <div className={s.heading} key={label}>
+              <dt>{label}</dt>
+              <dd>{n == null ? 'Not set' : n + ' kcal'}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      {sessions
+        .filter((w) => w.date === day.date)
+        .map((w) => (
+          <Link key={w.id} to={'/cook-book/history?date=' + day.date + '#' + w.id}>
+            {w.name} · {w.kcal ? w.kcal + ' kcal' : 'Add calories'}
+          </Link>
+        ))}
+      <div className={s.heading}>
+        <Link to={'/cook-book/workouts?date=' + day.date}>
+          {draft ? 'Resume ' + draft.name : planDay?.items.length ? 'Start ' + planDay.name : 'Start workout'}
+        </Link>
+        <Link to={'/cook-book/health?date=' + day.date}>Check in</Link>
+      </div>
+    </section>
   )
 }
 export function TrainingWeek() {
@@ -53,10 +70,17 @@ export function TrainingWeek() {
   } = useFitness()
   const week = sessions.filter((w) => w.date >= plus(today(), -6) && w.date <= today())
   return (
-    <p>
-      <Link to="/cook-book/goals">Weight goals</Link> · Last 7 days · {week.length} workouts ·{' '}
-      {Math.round(week.reduce((n, w) => n + w.ended - w.started, 0) / 60000)} min
-    </p>
+    <section className={s.panel}>
+      <h3>Training this week</h3>
+      <p>
+        {week.length} workouts in the last 7 days,{' '}
+        {Math.round(week.reduce((n, w) => n + w.ended - w.started, 0) / 60000)} minutes total.
+      </p>
+      <div className={s.dashboardLinks}>
+        <Link to="/cook-book/workouts">Workouts</Link>
+        <Link to="/cook-book/history">History</Link>
+      </div>
+    </section>
   )
 }
 export function CreditPreview({ w }: { w: Session }) {

@@ -1,5 +1,6 @@
+import { Button } from '../../components/ui/Button'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { useNotification } from '../../components/ui/Notification'
 import { recipesApi, type RecipeDto } from '../../api/cookBook'
@@ -61,6 +62,7 @@ function ImportDialog({ scrapers, onImport, onClose }: {
 }
 
 export function RecipeListPage() {
+  const navigate = useNavigate()
   const { showSuccess, showError } = useNotification()
   const [recipes, setRecipes] = useState<RecipeDto[]>([])
   const [total, setTotal] = useState(0)
@@ -137,16 +139,16 @@ export function RecipeListPage() {
           value={filterTag}
           onChange={setFilterTag}
         />
-        <button
-          className={`${styles.filterBtn} ${filterFav ? styles.filterActive : ''}`}
+        <Button
+          aria-pressed={filterFav} variant={filterFav ? "primary" : "secondary"}
           onClick={() => setFilterFav(f => !f)}
-        >★ Favorites</button>
-        <button className={`${styles.btn} ${styles.accent}`} onClick={() => setShowImport(true)}>
+        >★ Favorites</Button>
+        <Button variant="secondary" onClick={() => setShowImport(true)}>
           Import
-        </button>
-        <Link to="/cook-book/recipes/new" className={`${styles.btn} ${styles.primary}`}>
+        </Button>
+        <Button onClick={() => navigate("/cook-book/recipes/new")} variant="primary">
           + New Recipe
-        </Link>
+        </Button>
       </div>
 
       {loading && <div className={styles.state}>Loading...</div>}
@@ -177,16 +179,16 @@ export function RecipeListPage() {
               )}
             </div>
             <div className={styles.cardActions}>
-              <button
-                className={`${styles.iconBtn} ${r.favorite ? styles.favActive : ''}`}
+              <Button
+                aria-pressed={!!r.favorite} variant={r.favorite ? "success" : "ghost"}
                 title="Toggle favorite"
                 onClick={e => handleToggleFav(e, r.id)}
-              >★</button>
-              <button
-                className={`${styles.iconBtn} ${styles.danger}`}
+              >★</Button>
+              <Button
+                variant="danger"
                 title="Delete"
                 onClick={e => handleDelete(e, r.id)}
-              >✕</button>
+              >✕</Button>
             </div>
           </Link>
         ))}
@@ -194,9 +196,9 @@ export function RecipeListPage() {
 
       {totalPages > 1 && (
         <div className={styles.pagination}>
-          <button className={styles.pageBtn} disabled={page === 0} onClick={() => setPage(p => p - 1)}>‹ Prev</button>
+          <Button variant="secondary" disabled={page === 0} onClick={() => setPage(p => p - 1)}>‹ Prev</Button>
           <span className={styles.pageInfo}>{page + 1} / {totalPages}</span>
-          <button className={styles.pageBtn} disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next ›</button>
+          <Button variant="secondary" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next ›</Button>
         </div>
       )}
 

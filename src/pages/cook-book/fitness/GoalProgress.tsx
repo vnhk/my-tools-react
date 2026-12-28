@@ -6,7 +6,12 @@ import s from './fitness.module.css'
 export function GoalProgress({ date = today(), refresh }: { date?: string; refresh?: number | null }) {
   const g = useFitness().data.goals.find((v) => v.status === 'Active')
   const { measurement, error } = useWeight(g ? date : '', refresh)
-  if (!g) return <Link to="/cook-book/goals">Set a weight goal</Link>
+  if (!g)
+    return (
+      <div className={s.dashboardLinks}>
+        <Link to="/cook-book/goals">Set a weight goal</Link>
+      </div>
+    )
   const latest = measurement && measurement.date >= g.start ? measurement : undefined
   const p = goalProgress(g, latest?.kg ?? +g.base)
   return (

@@ -1,3 +1,4 @@
+import { Button } from '../../components/ui/Button'
 import {useEffect, useRef, useState} from 'react'
 import {useNavigate, useParams} from 'react-router-dom'
 import {useNotification} from '../../components/ui/Notification'
@@ -62,8 +63,8 @@ function InlineText({label, value, onSave}: { label: string; value: string | nul
                 }}
                 autoFocus
             />
-            <button className={`${styles.btn} ${styles.success}`} onClick={save}>Save</button>
-            <button className={styles.btn} onClick={() => setEditing(false)}>Cancel</button>
+            <Button variant="success" onClick={save}>Save</Button>
+            <Button onClick={() => setEditing(false)}>Cancel</Button>
         </div>
     ) : (
         <div className={styles.inlineView} onClick={() => {
@@ -100,8 +101,8 @@ function InlineNumber({label, value, onSave, suffix = ''}: {
                 autoFocus
             />
             {suffix && <span className={styles.suffix}>{suffix}</span>}
-            <button className={`${styles.btn} ${styles.success}`} onClick={save}>Save</button>
-            <button className={styles.btn} onClick={() => setEditing(false)}>Cancel</button>
+            <Button variant="success" onClick={save}>Save</Button>
+            <Button onClick={() => setEditing(false)}>Cancel</Button>
         </div>
     ) : (
         <div className={styles.inlineView} onClick={() => {
@@ -151,7 +152,7 @@ function AddToCartDialog({recipeId, onClose}: { recipeId: string; onClose: () =>
             <div className={styles.dialog} onClick={e => e.stopPropagation()}>
                 <div className={styles.dialogHeader}>
                     <span className={styles.dialogTitle}>Add to Shopping Cart</span>
-                    <button className={styles.closeBtn} onClick={onClose}>×</button>
+                    <Button variant="ghost" aria-label="Close" onClick={onClose}>×</Button>
                 </div>
                 <div className={styles.dialogBody}>
                     <label className={styles.dialogLabel}>Cart</label>
@@ -172,8 +173,8 @@ function AddToCartDialog({recipeId, onClose}: { recipeId: string; onClose: () =>
                     />
                 </div>
                 <div className={styles.dialogFooter}>
-                    <button className={`${styles.btn} ${styles.primary}`} onClick={handleAdd}>Add</button>
-                    <button className={styles.btn} onClick={onClose}>Cancel</button>
+                    <Button variant="primary" onClick={handleAdd}>Add</Button>
+                    <Button onClick={onClose}>Cancel</Button>
                 </div>
             </div>
         </div>
@@ -202,19 +203,19 @@ function RateDialog({recipeId, onRated, onClose}: { recipeId: string; onRated: (
             <div className={styles.dialog} onClick={e => e.stopPropagation()}>
                 <div className={styles.dialogHeader}>
                     <span className={styles.dialogTitle}>Rate Recipe</span>
-                    <button className={styles.closeBtn} onClick={onClose}>×</button>
+                    <Button variant="ghost" aria-label="Close" onClick={onClose}>×</Button>
                 </div>
                 <div className={styles.dialogBody}>
                     <label className={styles.dialogLabel}>Rating (1–5)</label>
                     <div className={styles.starPicker}>
                         {[1, 2, 3, 4, 5].map(n => (
-                            <button
+                            <Button
                                 key={n}
-                                className={`${styles.starBtn} ${n <= rating ? styles.starActive : ''}`}
+                                aria-label={n+" stars"} variant={n <= rating ? "primary" : "secondary"} size="sm"
                                 onClick={() => setRating(n)}
                             >
                                 ★
-                            </button>
+                            </Button>
                         ))}
                     </div>
                     <label className={styles.dialogLabel}>Comment (optional)</label>
@@ -226,8 +227,8 @@ function RateDialog({recipeId, onRated, onClose}: { recipeId: string; onRated: (
                     />
                 </div>
                 <div className={styles.dialogFooter}>
-                    <button className={`${styles.btn} ${styles.primary}`} onClick={handleRate}>Submit</button>
-                    <button className={styles.btn} onClick={onClose}>Cancel</button>
+                    <Button variant="primary" onClick={handleRate}>Submit</Button>
+                    <Button onClick={onClose}>Cancel</Button>
                 </div>
             </div>
         </div>
@@ -379,25 +380,25 @@ export function RecipeDetailPage() {
     return (
         <div className={styles.page}>
             <div className={styles.toolbar}>
-                <button className={styles.backBtn} onClick={() => navigate('/cook-book/recipes')}>← Back</button>
+                <Button variant="ghost" onClick={() => navigate('/cook-book/recipes')}>← Back</Button>
                 <div style={{flex: 1}}/>
                 {!isNew && <>
-                    <button
-                        className={`${styles.btn} ${recipe.favorite ? styles.favActive : ''}`}
+                    <Button
+                        variant={recipe.favorite ? "success" : "secondary"} aria-pressed={!!recipe.favorite}
                         onClick={handleToggleFav}
                     >
                         {recipe.favorite ? '★ Favorite' : '☆ Favorite'}
-                    </button>
-                    <button className={`${styles.btn} ${styles.primary}`} onClick={() => setShowRate(true)}>
+                    </Button>
+                    <Button variant="primary" onClick={() => setShowRate(true)}>
                         Rate
-                    </button>
-                    <button className={`${styles.btn} ${styles.success}`} onClick={() => setShowAddCart(true)}>
+                    </Button>
+                    <Button variant="success" onClick={() => setShowAddCart(true)}>
                         Add to Cart
-                    </button>
-                    <button className={`${styles.btn} ${styles.danger}`} onClick={handleDelete}>Delete</button>
+                    </Button>
+                    <Button variant="danger" onClick={handleDelete}>Delete</Button>
                 </>}
                 {isNew && (
-                    <button className={`${styles.btn} ${styles.primary}`} onClick={() => patch({})}>Create</button>
+                    <Button variant="primary" onClick={() => patch({})}>Create</Button>
                 )}
             </div>
 
@@ -459,9 +460,9 @@ export function RecipeDetailPage() {
                                     </span>
                                 )}
                             </span>
-                            <button className={`${styles.btn} ${styles.primary}`} onClick={() => setShowAddIng(true)}>
+                            <Button variant="primary" onClick={() => setShowAddIng(true)}>
                                 + Add
-                            </button>
+                            </Button>
                             <ColumnVisibilityChooser columns={INGREDIENT_COLUMNS} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
                         </div>
                         {recipe.ingredients.length === 0
@@ -512,22 +513,22 @@ export function RecipeDetailPage() {
                                                 {columnVisibility.isVisible(INGREDIENT_COLUMNS[3]) && <td className={styles.origCell}>{ri.originalText ?? ''}</td>}
                                                 {columnVisibility.isVisible(INGREDIENT_COLUMNS[4]) && <td>{ri.optional && <span className={styles.optBadge}>optional</span>}</td>}
                                                 <td>
-                                                    <button
-                                                        className={styles.editRiBtn}
+                                                    <Button
+                                                        size="sm"
                                                         title="Edit ingredient & variable"
                                                         onClick={() => setEditingIngredient(ri)}
                                                     >
                                                         ✎
-                                                    </button>
+                                                    </Button>
                                                 </td>
                                                 <td>
-                                                    <button
-                                                        className={styles.removeBtn}
+                                                    <Button
+                                                        variant="danger" size="sm"
                                                         title="Remove ingredient"
                                                         onClick={() => handleRemoveIng(ri)}
                                                     >
                                                         ×
-                                                    </button>
+                                                    </Button>
                                                 </td>
                                             </tr>
                                         )
@@ -544,15 +545,15 @@ export function RecipeDetailPage() {
                     <div className={styles.sectionHeader}>
                         <span className={styles.sectionTitle}>Instructions</span>
                         {!editingInstruction && (
-                            <button
-                                className={`${styles.btn} ${styles.primary}`}
+                            <Button
+                                variant="primary"
                                 onClick={() => {
                                     setInstructionDraft(recipe.instruction ?? '')
                                     setEditingInstruction(true)
                                 }}
                             >
                                 Edit
-                            </button>
+                            </Button>
                         )}
                     </div>
                     {editingInstruction ? (
@@ -566,15 +567,15 @@ export function RecipeDetailPage() {
                                         {recipe.ingredients.map((ri, idx) => {
                                             const v = getPrimaryVariableName(ri, idx + 1)
                                             return (
-                                                <button
+                                                <Button
                                                     key={ri.id}
                                                     type="button"
-                                                    className={styles.varChip}
+                                                    size="sm"
                                                     onClick={() => insertVariable(v)}
                                                     title={`${ri.ingredientName} (${ri.quantity ?? ''} ${ri.unitDisplayName ?? ''})`}
                                                 >
                                                     + &#123;{v}&#125; ({ri.ingredientName})
-                                                </button>
+                                                </Button>
                                             )
                                         })}
                                     </div>
@@ -589,12 +590,12 @@ export function RecipeDetailPage() {
                                 placeholder="Write recipe steps with variables, e.g.: Dodaj {ingredient1} mąki i wymieszaj z {ingredient2} masła..."
                             />
                             <div className={styles.editorActions}>
-                                <button className={`${styles.btn} ${styles.success}`} onClick={saveInstruction}>
+                                <Button variant="success" onClick={saveInstruction}>
                                     Save
-                                </button>
-                                <button className={styles.btn} onClick={() => setEditingInstruction(false)}>
+                                </Button>
+                                <Button onClick={() => setEditingInstruction(false)}>
                                     Cancel
-                                </button>
+                                </Button>
                             </div>
                         </>
                     ) : (
@@ -672,7 +673,7 @@ function TagEditor({value, allTags, onSave}: { value: string[]; allTags: string[
                 {draft.map(t => (
                     <span key={t} className={styles.tag}>
                         {t}
-                        <button className={styles.tagRemove} onClick={() => setDraft(d => d.filter(x => x !== t))}>×</button>
+                        <Button size="sm" variant="ghost" aria-label={"Remove " + t} onClick={() => setDraft(d => d.filter(x => x !== t))}>×</Button>
                     </span>
                 ))}
             </div>
@@ -693,13 +694,13 @@ function TagEditor({value, allTags, onSave}: { value: string[]; allTags: string[
                 {allTags.filter(t => !draft.includes(t)).map(t => <option key={t} value={t}/>)}
             </datalist>
             <div style={{display: 'flex', gap: 6, marginTop: 4}}>
-                <button className={`${styles.btn} ${styles.success}`} onClick={() => {
+                <Button variant="success" onClick={() => {
                     onSave(draft)
                     setEditing(false)
                 }}>
                     Save
-                </button>
-                <button className={styles.btn} onClick={() => setEditing(false)}>Cancel</button>
+                </Button>
+                <Button onClick={() => setEditing(false)}>Cancel</Button>
             </div>
         </div>
     )

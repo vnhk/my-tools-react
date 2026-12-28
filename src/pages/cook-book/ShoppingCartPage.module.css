@@ -26,22 +26,10 @@
   min-width: 200px;
 }
 
-.btn {
-  padding: 5px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-  white-space: nowrap;
-}
-.btn:hover:not(:disabled) { opacity: 0.85; }
-.primary { background: var(--color-primary, #6366f1); border-color: var(--color-primary, #6366f1); color: #fff; }
-.warning { background: var(--color-warning, #f59e0b); border-color: var(--color-warning, #f59e0b); color: #fff; }
-.danger  { background: var(--color-danger, #ef4444);  border-color: var(--color-danger, #ef4444);  color: #fff; }
+
+
+
+
 
 .checkLabel {
   display: flex; align-items: center; gap: 5px;
@@ -165,7 +153,7 @@
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
 .dialogTitle { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
-.closeBtn { background: none; border: none; color: var(--color-text-secondary); font-size: 20px; cursor: pointer; }
+
 .dialogBody { padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
 .dialogLabel { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase; }
 .dialogInput {
