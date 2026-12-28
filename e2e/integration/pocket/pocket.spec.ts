@@ -1,11 +1,11 @@
-import { test, expect, loginViaApi, apiRequest } from '../fixtures'
+import { test, expect, loginViaApi } from '../fixtures'
 
 test.describe('Pocket — integration', () => {
   test.beforeEach(async ({ page }) => {
     await loginViaApi(page)
   })
 
-  test('create pocket, verify it appears in list, then delete it', async ({ page, request }) => {
+  test('create pocket, verify it appears in list, then delete it', async ({ page }) => {
     // ── Login and navigate ──
     await page.goto('/pocket')
     await expect(page.getByRole('heading', { name: 'Pockets' })).toBeVisible()

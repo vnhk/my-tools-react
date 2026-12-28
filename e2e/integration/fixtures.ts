@@ -57,12 +57,13 @@ export async function apiRequest(
 }
 
 export const test = base.extend<{ authedPage: Page; token: string }>({
-  token: async ({ page }, use) => {
+  token: async ({ page }, provideToken) => {
     const jwt = await loginViaApi(page)
-    await use(jwt)
+    await provideToken(jwt)
   },
-  authedPage: async ({ page, token: _token }, use) => {
-    await use(page)
+  authedPage: async ({ page, token }, providePage) => {
+    if (!token) throw new Error('Authenticated page requires a valid login token')
+    await providePage(page)
   },
 })
 

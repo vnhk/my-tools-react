@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { test, expect, loginViaApi, BACKEND_URL, apiRequest } from '../fixtures'
+import { test, expect, loginViaApi, apiRequest } from '../fixtures'
 
 type CreatedRecipe = { id: string; name: string }
 

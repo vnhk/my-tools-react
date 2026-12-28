@@ -89,9 +89,9 @@ export async function setupAuth(page: Page, config: object = MOCK_CONFIG) {
 }
 
 export const test = base.extend<{ authedPage: Page }>({
-  authedPage: async ({ page }, use) => {
+  authedPage: async ({ page }, providePage) => {
     await setupAuth(page)
-    await use(page)
+    await providePage(page)
   },
 })
 

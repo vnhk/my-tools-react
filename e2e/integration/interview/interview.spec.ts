@@ -1,4 +1,4 @@
-import { test, expect, loginViaApi, apiRequest, BACKEND_URL } from '../fixtures'
+import { test, expect, loginViaApi, apiRequest } from '../fixtures'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
