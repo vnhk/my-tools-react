@@ -1,7 +1,6 @@
 .page {
+  composes: stack from "../../styles/layout.module.css";
   padding: var(--space-md);
-  display: flex;
-  flex-direction: column;
   gap: var(--space-lg);
 }
 

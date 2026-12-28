@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { usePagedRows } from '../../hooks/usePagedRows'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { DataTable, type TableAction } from '../../components/table/DataTable'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
@@ -35,10 +36,6 @@ export function PocketItemsPage() {
 
   const table = useTableState({ sortBy: 'orderInPocket', sortDir: 'asc' }, `pocket-items-${decodedName}`)
   const { filters, setFilter, clearFilters } = useEntityFilters()
-  const [rows, setRows] = useState<PocketItem[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false)
-
   const [editOpen, setEditOpen] = useState(false)
   const [editItem, setEditItem] = useState<Partial<PocketItem>>(EMPTY_ITEM)
   const [formErrors, setFormErrors] = useState<Record<string, string>>({})
@@ -92,16 +89,12 @@ export function PocketItemsPage() {
     ...EXTRA_COLUMNS,
   ]
 
-  const load = () => {
-    if (!decodedName) return
-    setLoading(true)
-    pocketItemsApi
-      .getByPocket(decodedName, { page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, ...filters })
-      .then((res) => { const p = toPage(res.data); setRows(p.content); setTotal(p.totalElements) })
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(load, [decodedName, table.page, table.pageSize, table.sortBy, table.sortDir, JSON.stringify(filters)])
+  const fetchItems = useCallback((params: Record<string, unknown>) => decodedName
+    ? pocketItemsApi.getByPocket(decodedName, params)
+    : Promise.resolve({ data: toPage<PocketItem>([]) }), [decodedName])
+  const { rows, loading, total, reload: load } = usePagedRows(fetchItems, {
+    page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, ...filters,
+  })
 
   const openEdit = (item: Partial<PocketItem>) => {
     setEditItem(item)
