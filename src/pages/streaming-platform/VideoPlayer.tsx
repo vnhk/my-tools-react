@@ -1,3 +1,4 @@
+import { videoTime as fmt } from '../../utils/mediaTime'
 import {hlsBufferConfig, monitorHlsBuffer} from './hooks/hlsBuffering'
 import {reportClientError} from '../../diagnostics/clientLogs'
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
@@ -82,16 +83,6 @@ function probeCodecSupport() {
   return Object.fromEntries(
     candidates.map(([mime, label]) => [label, MediaSource.isTypeSupported(mime)])
   )
-}
-
-function fmt(secs: number) {
-  if (!isFinite(secs) || secs < 0) return '0:00'
-  const h = Math.floor(secs / 3600)
-  const m = Math.floor((secs % 3600) / 60)
-  const s = Math.floor(secs % 60)
-  return h > 0
-    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-    : `${m}:${String(s).padStart(2, '0')}`
 }
 
 const VideoPlayer = forwardRef<VideoPlayerHandle, Props>(({

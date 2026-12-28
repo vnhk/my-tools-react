@@ -11,8 +11,7 @@
 /* CSS-only fullscreen fallback for remote-triggered toggles (no Fullscreen API
    permission needed — see VideoPlayer.tsx handleToggleFullscreen). */
 .pseudoFullscreen {
-  position: fixed;
-  inset: 0;
+  composes: overlay from "../../styles/layout.module.css";
   z-index: 9999;
   width: 100vw;
   height: 100vh;
@@ -65,8 +64,7 @@
 
 /* ── Controls row ── */
 .controlsRow {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
 }
 @media (max-width: 640px) {
@@ -76,8 +74,7 @@
 }
 
 .controlsRight {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   margin-left: auto;
 }

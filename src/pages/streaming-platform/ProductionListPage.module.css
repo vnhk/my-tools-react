@@ -1,15 +1,12 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   height: 100%;
   overflow: hidden;
 }
 
 /* ── Header ── */
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   padding: 16px 20px 8px;
   flex-shrink: 0;
   gap: 10px;
@@ -21,20 +18,16 @@
   margin: 0;
 }
 .headerActions {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
 }
 .iconBtn {
-  display: flex;
-  align-items: center;
+  composes: row caption from "../../styles/layout.module.css";
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
   font-weight: 600;
   cursor: pointer;
   font-family: var(--font-sans);
@@ -51,8 +44,7 @@
 
 /* ── Search bar ── */
 .searchBar {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 10px;
   padding: 4px 20px 8px;
   flex-shrink: 0;
@@ -80,18 +72,16 @@
 
 /* ── Filter panel ── */
 .filterPanel {
+  composes: stack from "../../styles/layout.module.css";
   padding: 10px 20px 14px;
   flex-shrink: 0;
   border-top: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
   gap: 10px;
 }
 .filterRow {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   align-items: flex-start;
   gap: 10px;
-  flex-wrap: wrap;
 }
 .filterLabel {
   font-size: var(--font-size-xs);
@@ -104,43 +94,10 @@
   flex-shrink: 0;
 }
 .filterChips {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 5px;
 }
-.chip {
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  transition: background var(--transition), border-color var(--transition), color var(--transition);
-}
-.chip:hover { background: rgba(255,255,255,0.05); color: var(--color-text-primary); }
-.chipActive {
-  composes: chip;
-  background: rgba(165,180,252,0.12);
-  border-color: var(--color-primary-dark);
-  color: var(--color-primary);
-}
-.filterClearBtn {
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  border: none;
-  background: transparent;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  cursor: pointer;
-  font-family: var(--font-sans);
-  transition: color var(--transition);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.filterClearBtn:hover { color: var(--color-text-secondary); }
+
 
 /* ── Scroll area ── */
 .scrollArea {
@@ -154,9 +111,7 @@
   margin-bottom: 20px;
 }
 .categoryHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   padding: 8px 20px 6px;
 }
 .categoryTitle {
@@ -203,8 +158,7 @@
 
 /* ── Production card ── */
 .card {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   border-radius: var(--radius-md);
   overflow: hidden;
   background: rgba(255,255,255,0.03);
@@ -246,9 +200,8 @@
 }
 
 .cardInfo {
+  composes: stack from "../../styles/layout.module.css";
   padding: 7px 8px;
-  display: flex;
-  flex-direction: column;
   gap: 3px;
 }
 .cardTitle {
@@ -262,10 +215,8 @@
   -webkit-box-orient: vertical;
 }
 .cardMeta {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 5px;
-  flex-wrap: wrap;
   font-size: 10px;
   color: var(--color-text-secondary);
 }
@@ -295,37 +246,4 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-}
-.addField {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.addLabel {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.addFileInput {
-  padding: 6px 10px;
-  background: rgba(255,255,255,0.04);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  cursor: pointer;
-  width: 100%;
-  box-sizing: border-box;
-}
-.addFileInput::file-selector-button {
-  padding: 3px 8px;
-  background: rgba(165,180,252,0.1);
-  border: 1px solid rgba(165,180,252,0.2);
-  border-radius: 3px;
-  color: var(--color-primary);
-  font-size: var(--font-size-xs);
-  cursor: pointer;
-  margin-right: 8px;
 }

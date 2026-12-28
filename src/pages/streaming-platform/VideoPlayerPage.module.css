@@ -1,14 +1,12 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   height: 100%;
   background: #000;
   overflow: hidden;
 }
 
 .topbar {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 12px;
   padding: 8px 14px;
   background: rgba(0,0,0,0.7);
@@ -30,28 +28,23 @@
 .backBtn:hover { color: #fff; background: rgba(255,255,255,0.1); }
 
 .title {
+  composes: stack from "../../styles/layout.module.css";
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
   gap: 1px;
 }
 
 .productionName {
+  composes: ellipsis from "../../styles/layout.module.css";
   font-size: 11px;
   color: rgba(255,255,255,0.45);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .episodeName {
+  composes: ellipsis from "../../styles/layout.module.css";
   font-size: 13px;
   font-weight: 600;
   color: rgba(255,255,255,0.9);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .roomBadge {
@@ -72,9 +65,7 @@
 }
 
 .loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  composes: center from "../../styles/layout.module.css";
   height: 100%;
   color: rgba(255,255,255,0.5);
   font-size: 14px;

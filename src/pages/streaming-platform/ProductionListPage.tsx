@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { FileField } from '../../components/fields/FileField'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { fetchProductions, reloadConfig, createProduction } from './api'
 import type { ProductionSummary } from './types'
@@ -81,7 +82,7 @@ function AddProductionDialog({ onClose, onCreated }: { onClose: () => void; onCr
   const [country, setCountry] = useState('')
   const [categories, setCategories] = useState('')
   const [tags, setTags] = useState('')
-  const posterRef = useRef<HTMLInputElement>(null)
+  const [poster, setPoster] = useState<File | null>(null)
 
   const submit = async () => {
     if (!name.trim()) { showNotification('Name is required', 'error'); return }
@@ -91,14 +92,11 @@ function AddProductionDialog({ onClose, onCreated }: { onClose: () => void; onCr
       fd.append('name', name.trim())
       fd.append('type', type)
       fd.append('videoFormat', format)
-      if (description) fd.append('description', description)
-      if (rating) fd.append('rating', rating)
-      if (yearStart) fd.append('yearStart', yearStart)
-      if (yearEnd) fd.append('yearEnd', yearEnd)
-      if (country) fd.append('country', country)
-      if (categories) fd.append('categories', categories)
-      if (tags) fd.append('tags', tags)
-      if (posterRef.current?.files?.[0]) fd.append('poster', posterRef.current.files[0])
+      const metadata = { description, rating, yearStart, yearEnd, country, categories, tags }
+      for (const [field, value] of Object.entries(metadata)) {
+        if (value) fd.append(field, value)
+      }
+      if (poster) fd.append('poster', poster)
       await createProduction(fd)
       showNotification(`Production "${name}" created`, 'success')
       onCreated()
@@ -140,10 +138,7 @@ function AddProductionDialog({ onClose, onCreated }: { onClose: () => void; onCr
       </div>
       <TextField label="Categories (comma-separated)" value={categories} onChange={(e) => setCategories(e.target.value)} placeholder="Action, Drama, Sci-Fi" />
       <TextField label="Tags (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} />
-      <div className={styles.addField}>
-        <label className={styles.addLabel}>Poster (image)</label>
-        <input ref={posterRef} className={styles.addFileInput} type="file" accept="image/*" />
-      </div>
+      <FileField label="Poster (image)" accept="image/*" value={poster} onChange={setPoster} />
     </DynamicFormDialog>
   )
 }
@@ -258,6 +253,25 @@ export default function ProductionListPage() {
     }
   }
 
+  function filterRow(key: keyof Filters, label: string, values: string[], format = (value: string) => value) {
+    if (!values.length) return null
+    const selected = filters[key]
+    return <div className={styles.filterRow}>
+      <span className={styles.filterLabel}>{label}</span>
+      <div className={styles.filterChips}>
+        {values.map(value => {
+          const active = selected instanceof Set ? selected.has(value) : selected === value
+          return <Button key={value} aria-pressed={active} variant={active ? 'primary' : 'secondary'} size="sm"
+            onClick={() => setFilters(current => {
+              const previous = current[key]
+              const next = previous instanceof Set ? toggleSet(previous, value) : previous === value ? null : value
+              return { ...current, [key]: next }
+            })}>{format(value)}</Button>
+        })}
+      </div>
+    </div>
+  }
+
   const clearFilters = () => { setFilters(emptyFilters()); setSearch('') }
 
   return (
@@ -299,128 +313,15 @@ export default function ProductionListPage() {
 
       {showFilters && (
         <div className={styles.filterPanel}>
-          <div className={styles.filterRow}>
-            <span className={styles.filterLabel}>Type</span>
-            <div className={styles.filterChips}>
-              {(['MOVIE', 'TV_SERIES', 'OTHER'] as const).map((t) => (
-                <button
-                  key={t}
-                  className={filters.types.has(t) ? styles.chipActive : styles.chip}
-                  onClick={() => setFilters((f) => ({ ...f, types: toggleSet(f.types, t) }))}
-                >
-                  {t === 'MOVIE' ? 'Movie' : t === 'TV_SERIES' ? 'TV Series' : 'Other'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {options.categories.length > 0 && (
-            <div className={styles.filterRow}>
-              <span className={styles.filterLabel}>Category</span>
-              <div className={styles.filterChips}>
-                {options.categories.map((c) => (
-                  <button
-                    key={c}
-                    className={filters.categories.has(c) ? styles.chipActive : styles.chip}
-                    onClick={() => setFilters((f) => ({ ...f, categories: toggleSet(f.categories, c) }))}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {options.countries.length > 0 && (
-            <div className={styles.filterRow}>
-              <span className={styles.filterLabel}>Country</span>
-              <div className={styles.filterChips}>
-                {options.countries.map((c) => (
-                  <button
-                    key={c}
-                    className={filters.countries.has(c) ? styles.chipActive : styles.chip}
-                    onClick={() => setFilters((f) => ({ ...f, countries: toggleSet(f.countries, c) }))}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {options.tags.length > 0 && (
-            <div className={styles.filterRow}>
-              <span className={styles.filterLabel}>Tags</span>
-              <div className={styles.filterChips}>
-                {options.tags.map((t) => (
-                  <button
-                    key={t}
-                    className={filters.tags.has(t) ? styles.chipActive : styles.chip}
-                    onClick={() => setFilters((f) => ({ ...f, tags: toggleSet(f.tags, t) }))}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className={styles.filterRow}>
-            {options.years.length > 0 && (
-              <>
-                <span className={styles.filterLabel}>Year</span>
-                <div className={styles.filterChips}>
-                  {options.years.map((y) => (
-                    <button
-                      key={y}
-                      className={filters.year === y ? styles.chipActive : styles.chip}
-                      onClick={() => setFilters((f) => ({ ...f, year: f.year === y ? null : y }))}
-                    >
-                      {y}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-
-          <div className={styles.filterRow}>
-            <span className={styles.filterLabel}>Rating</span>
-            <div className={styles.filterChips}>
-              {['6', '7', '8', '9'].map((r) => (
-                <button
-                  key={r}
-                  className={filters.minRating === r ? styles.chipActive : styles.chip}
-                  onClick={() => setFilters((f) => ({ ...f, minRating: f.minRating === r ? null : r }))}
-                >
-                  {r}+
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {options.langs.length > 0 && (
-            <div className={styles.filterRow}>
-              <span className={styles.filterLabel}>Audio</span>
-              <div className={styles.filterChips}>
-                {options.langs.map((l) => (
-                  <button
-                    key={l}
-                    className={filters.audioLang === l ? styles.chipActive : styles.chip}
-                    onClick={() => setFilters((f) => ({ ...f, audioLang: f.audioLang === l ? null : l }))}
-                  >
-                    {l.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {isActive && (
-            <button className={styles.filterClearBtn} onClick={clearFilters}>
-              Clear all filters
-            </button>
-          )}
+          {filterRow('types', 'Type', ['MOVIE', 'TV_SERIES', 'OTHER'],
+            type => type === 'MOVIE' ? 'Movie' : type === 'TV_SERIES' ? 'TV Series' : 'Other')}
+          {filterRow('categories', 'Category', options.categories)}
+          {filterRow('countries', 'Country', options.countries)}
+          {filterRow('tags', 'Tags', options.tags)}
+          {filterRow('year', 'Year', options.years)}
+          {filterRow('minRating', 'Rating', ['6', '7', '8', '9'], rating => rating + '+')}
+          {filterRow('audioLang', 'Audio', options.langs, lang => lang.toUpperCase())}
+          {isActive && <Button variant="ghost" size="sm" onClick={clearFilters}>Clear all filters</Button>}
         </div>
       )}
 
