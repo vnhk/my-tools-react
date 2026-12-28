@@ -9,7 +9,7 @@
   composes: row from "../../styles/layout.module.css";
   gap: 12px; padding: 10px 16px;
   border-radius: 8px; font-size: var(--font-size-sm, 13px); font-weight: 500;
-  min-width: 280px; max-width: 480px;
+  min-width: min(280px, 94vw); max-width: min(480px, 94vw); overflow-wrap: anywhere;
   pointer-events: all; animation: slideUp 0.2s ease-out; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 @keyframes slideUp {
@@ -21,10 +21,4 @@
 .warning { background: var(--color-warning, #d97706); color: #fff }
 .info { background: var(--color-primary, #7c3aed); color: #fff }
 .toast span { flex: 1 }
-.closeBtn {
-  background: none; border: none; color: rgba(255, 255, 255, 0.7); font-size: 12px;
-  cursor: pointer;
-  padding: 0;
-  line-height: 1;
-}
-.closeBtn:hover { color: #fff }
+.toast > button { color: inherit; padding: 6px; min-width: 32px }

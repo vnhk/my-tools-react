@@ -81,7 +81,7 @@ export function SpreadsheetEditorPage() {
       })
       .catch(() => showError('Failed to load spreadsheet'))
       .finally(() => setLoading(false))
-  }, [id])
+  }, [id, showError])
 
   useEffect(() => { load() }, [load])
 

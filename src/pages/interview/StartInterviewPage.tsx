@@ -1,3 +1,5 @@
+import {DIFFICULTY_COLORS} from './difficulty'
+import {DynamicFormDialog} from '../../components/ui/DynamicFormDialog'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useNotification } from '../../components/ui/Notification'
@@ -14,14 +16,6 @@ const SKILL_LEVELS = [
     { value: 'SENIOR', label: 'Senior', difficulties: [3, 4, 5] },
     { value: 'LEAD', label: 'Lead', difficulties: [4, 5] },
 ]
-
-const DIFFICULTY_COLORS: Record<number, string> = {
-    1: 'var(--color-success)',
-    2: 'var(--color-info)',
-    3: 'var(--color-warning)',
-    4: 'var(--color-danger)',
-    5: 'var(--color-danger)',
-}
 
 interface SkillRow {
     id: number
@@ -49,29 +43,30 @@ export function StartInterviewPage() {
 
     const [addQDialogOpen, setAddQDialogOpen] = useState(false)
     const [addQSearch, setAddQSearch] = useState('')
-    const [addQResults, setAddQResults] = useState<InterviewQuestion[]>([])
+    const [availableQuestions, setAvailableQuestions] = useState<InterviewQuestion[]>([])
 
     useEffect(() => {
-        questionConfigsApi.getAll({ page: 0, size: 1000 }).then(res => {
-            setConfigs(toPage(res.data).content)
-        })
+        questionConfigsApi.getAll({ page: 0, size: 1000 })
+            .then(res => setConfigs(toPage(res.data).content))
+            .catch(() => showError('Failed to load interview configurations'))
         interviewQuestionsApi.getTags().then(res => setTags(res.data))
-    }, [])
+            .catch(() => showError('Failed to load tags'))
+    }, [showError])
 
     useEffect(() => {
-        if (addQSearch.length < 2) { setAddQResults([]); return }
-        const usedIds = new Set(selectedQuestions.map(q => q.id))
-        interviewQuestionsApi.getAll({ page: 0, size: 200 })
-            .then(res => {
-                const all = toPage(res.data).content
-                setAddQResults(
-                    all
-                        .filter(q => !usedIds.has(q.id))
-                        .filter(q => q.name?.toLowerCase().includes(addQSearch.toLowerCase()))
-                        .slice(0, 20)
-                )
-            })
-    }, [addQSearch])
+        if (!addQDialogOpen) return
+        let active = true
+        interviewQuestionsApi.getAll({page: 0, size: 200})
+            .then(res => { if (active) setAvailableQuestions(toPage(res.data).content) })
+            .catch(() => { if (active) showError('Failed to load questions') })
+        return () => { active = false }
+    }, [addQDialogOpen, showError])
+
+    const usedIds = new Set(selectedQuestions.map(question => question.id))
+    const query = addQSearch.trim().toLowerCase()
+    const addQResults = query.length < 2 ? [] : availableQuestions
+        .filter(question => !usedIds.has(question.id) && question.name?.toLowerCase().includes(query))
+        .slice(0, 20)
 
     const addSkillRow = () => {
         setSkillRows(r => [...r, { id: nextId, tag: '', level: 'MID', count: 5 }])
@@ -309,35 +304,29 @@ export function StartInterviewPage() {
                 </>
             )}
 
-            {addQDialogOpen && (
-                <div className={styles.dialogOverlay} onClick={() => setAddQDialogOpen(false)}>
-                    <div className={styles.dialog} onClick={e => e.stopPropagation()}>
-                        <h3>Add Question</h3>
-                        <TextField
-                            label="Search by name"
-                            value={addQSearch}
-                            onChange={e => setAddQSearch(e.target.value)}
-                        />
-                        <div className={styles.dialogResults}>
-                            {addQResults.map(q => (
-                                <div key={q.id} className={styles.dialogResult}>
-                                    <span style={{ flex: 1 }}>{q.name} (L{q.difficulty})</span>
-                                    <span className={styles.reviewTags}>{q.tags}</span>
-                                    <Button variant="primary" size="sm" onClick={() => {
-                                        setSelectedQuestions(qs => [...qs, q].sort((a, b) => (a.difficulty ?? 0) - (b.difficulty ?? 0)))
-                                        setAddQSearch('')
-                                        setAddQDialogOpen(false)
-                                    }}>Add</Button>
-                                </div>
-                            ))}
-                            {addQSearch.length >= 2 && addQResults.length === 0 && (
-                                <div style={{ color: 'var(--color-text-tertiary)' }}>No matching questions found.</div>
-                            )}
+            <DynamicFormDialog open={addQDialogOpen} title="Add Question" onClose={() => setAddQDialogOpen(false)}>
+                <TextField
+                    label="Search by name"
+                    value={addQSearch}
+                    onChange={e => setAddQSearch(e.target.value)}
+                />
+                <div className={styles.dialogResults}>
+                    {addQResults.map(q => (
+                        <div key={q.id} className={styles.dialogResult}>
+                            <span style={{ flex: 1 }}>{q.name} (L{q.difficulty})</span>
+                            <span className={styles.reviewTags}>{q.tags}</span>
+                            <Button variant="primary" size="sm" onClick={() => {
+                                setSelectedQuestions(qs => [...qs, q].sort((a, b) => (a.difficulty ?? 0) - (b.difficulty ?? 0)))
+                                setAddQSearch('')
+                                setAddQDialogOpen(false)
+                            }}>Add</Button>
                         </div>
-                        <Button size="sm" onClick={() => setAddQDialogOpen(false)}>Close</Button>
-                    </div>
+                    ))}
+                    {addQSearch.length >= 2 && addQResults.length === 0 && (
+                        <div style={{ color: 'var(--color-text-tertiary)' }}>No matching questions found.</div>
+                    )}
                 </div>
-            )}
+            </DynamicFormDialog>
         </div>
     )
 }

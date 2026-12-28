@@ -1,35 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useNotification } from '../../components/ui/Notification'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
-import { interviewSessionsApi, InterviewSessionDto } from '../../api/interview'
-import { toPage } from '../../api/crud'
+import { interviewSessionsApi } from '../../api/interview'
+import { usePagedRows } from '../../hooks/usePagedRows'
 import styles from './InterviewSessionListPage.module.css'
 
 export function InterviewSessionListPage() {
     const navigate = useNavigate()
     const { showError } = useNotification()
-    const [sessions, setSessions] = useState<InterviewSessionDto[]>([])
-    const [loading, setLoading] = useState(false)
-
-    const load = () => {
-        setLoading(true)
-        interviewSessionsApi.getAll({ page: 0, size: 1000 })
-            .then(res => {
-                const p = toPage(res.data)
-                const sorted = [...p.content].sort((a, b) => {
-                    if (!a.modificationDate) return 1
-                    if (!b.modificationDate) return -1
-                    return b.modificationDate.localeCompare(a.modificationDate)
-                })
-                setSessions(sorted)
-            })
-            .catch(() => showError('Failed to load sessions'))
-            .finally(() => setLoading(false))
-    }
-
-    useEffect(load, [])
+    const {rows, loading, failed} = usePagedRows(interviewSessionsApi.getAll, {page: 0, size: 1000})
+    const sessions = [...rows].sort((a, b) => (b.modificationDate ?? '').localeCompare(a.modificationDate ?? ''))
+    useEffect(() => { if (failed) showError('Failed to load sessions') }, [failed, showError])
 
     const statusColor = (status: string) => {
         if (status === 'IN_PROGRESS') return 'info'

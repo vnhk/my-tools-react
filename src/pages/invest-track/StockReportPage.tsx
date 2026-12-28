@@ -155,7 +155,7 @@ export function StockReportPage() {
         if (list.length) setStrategy(list[0])
       })
       .catch(() => showError('Failed to load strategies'))
-  }, [])
+  }, [showError])
 
   useEffect(() => {
     if (!strategy) return
@@ -165,7 +165,7 @@ export function StockReportPage() {
       .then(res => { if (loadRef.current === id) setReport(res.data) })
       .catch(() => showError('Failed to load report'))
       .finally(() => { if (loadRef.current === id) setLoading(false) })
-  }, [date, strategy])
+  }, [date, strategy, showError])
 
   const trigger = (type: 'morning' | 'evening') => {
     setTriggering(type)

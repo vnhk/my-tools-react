@@ -1,10 +1,11 @@
+import {usePagedRows} from '../../hooks/usePagedRows'
 import {apiError} from '../../api/errors'
 import { Button } from '../../components/ui/Button'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { useNotification } from '../../components/ui/Notification'
-import { recipesApi, type RecipeDto } from '../../api/cookBook'
+import { recipesApi } from '../../api/cookBook'
 import { CustomSelect } from '../../components/fields/CustomSelect'
 import styles from './RecipeListPage.module.css'
 
@@ -65,9 +66,6 @@ function ImportDialog({ scrapers, onImport, onClose }: {
 export function RecipeListPage() {
   const navigate = useNavigate()
   const { showSuccess, showError } = useNotification()
-  const [recipes, setRecipes] = useState<RecipeDto[]>([])
-  const [total, setTotal] = useState(0)
-  const [loading, setLoading] = useState(false)
   const [search, setSearch] = useState('')
   const [filterTag, setFilterTag] = useState('')
   const [filterFav, setFilterFav] = useState(false)
@@ -77,21 +75,10 @@ export function RecipeListPage() {
   const [showImport, setShowImport] = useState(false)
   const PAGE_SIZE = 24
 
-  const load = () => {
-    setLoading(true)
-    recipesApi.getAll({
-      page, size: PAGE_SIZE,
-      ...(search ? { search } : {}),
-      ...(filterTag ? { tag: filterTag } : {}),
-      ...(filterFav ? { favorite: true } : {}),
-    })
-      .then(res => {
-        setRecipes(res.data.content ?? [])
-        setTotal(res.data.totalElements ?? 0)
-      })
-      .catch(() => showError('Failed to load recipes'))
-      .finally(() => setLoading(false))
-  }
+  const {rows: recipes, total, loading, failed, reload: load} = usePagedRows(recipesApi.getAll, {
+    page, size: PAGE_SIZE, search: search || undefined, tag: filterTag || undefined, favorite: filterFav || undefined,
+  })
+  useEffect(() => { if (failed) showError('Failed to load recipes') }, [failed, showError])
 
   useEffect(() => {
     recipesApi.getTags().then(r => setTags(r.data)).catch(() => {})
@@ -99,7 +86,6 @@ export function RecipeListPage() {
   }, [])
 
   useEffect(() => { setPage(0) }, [search, filterTag, filterFav])
-  useEffect(load, [page, search, filterTag, filterFav])
 
   const handleToggleFav = async (e: React.MouseEvent, id: string) => {
     e.preventDefault()

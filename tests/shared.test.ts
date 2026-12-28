@@ -268,3 +268,25 @@ test('Interrupting a mix cancels ramps and releases the previous media source', 
   } as unknown as HTMLAudioElement)
   assert.deepEqual(calls, ['cancel 0', '1 at 0', 'cancel 0', '20 at 0', 'pause', 'remove src', 'load'])
 })
+
+import { sessionWriter } from '../src/pages/interview/sessionWriter'
+
+test('Interview completion waits for a pending autosave even when the autosave fails', async t => {
+  const calls: string[] = []
+  let reject!: () => void
+  const pending = new Promise<never>((_, fail) => { reject = () => fail(new Error('Offline')) })
+  t.mock.method(client, 'put', async (url: string, payload: { notes: string }) => {
+    calls.push(url + ' ' + payload.notes)
+    if (calls.length === 1) return pending
+    return { data: payload }
+  })
+  const write = sessionWriter('id')
+  const first = write({ notes: 'Draft' })
+  const last = write({ notes: 'Latest', status: 'COMPLETED' })
+  await Promise.resolve()
+  assert.deepEqual(calls, ['/interview/sessions/id Draft'])
+  reject()
+  await assert.rejects(first, /Offline/)
+  assert.equal((await last).data.status, 'COMPLETED')
+  assert.deepEqual(calls, ['/interview/sessions/id Draft', '/interview/sessions/id Latest'])
+})

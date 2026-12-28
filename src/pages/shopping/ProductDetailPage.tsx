@@ -29,7 +29,7 @@ export function ProductDetailPage() {
       })
       .catch(() => showError('Failed to load product'))
       .finally(() => setLoading(false))
-  }, [id])
+  }, [id, showError])
 
   if (loading) return <div className={styles.page}><div className={styles.emptyState}>Loading...</div></div>
   if (!product) return <div className={styles.page}><div className={styles.emptyState}>Product not found.</div></div>

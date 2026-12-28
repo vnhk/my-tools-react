@@ -122,3 +122,20 @@ test('an empty label scan shows an error and lets the user retry the same file',
   await input.setInputFiles(file)
   await expect(page.getByRole('dialog', { name: 'Scanned Ingredient' })).toBeVisible()
 })
+
+test('the next autosave includes edits made after the session loaded', async ({page}) => {
+  await setupAuth(page)
+  await page.clock.install()
+  const saved: string[] = []
+  await page.route('**/api/interview/sessions/example', route => {
+    const initial = { id: 'example', status: 'IN_PROGRESS', candidateName: 'Alex', notes: 'Initial notes' }
+    if (route.request().method() === 'PUT') saved.push(route.request().postDataJSON().notes)
+    return route.fulfill({ json: initial })
+  })
+  await page.goto('/interview/sessions/example')
+  const notes = page.getByLabel('Interview Notes')
+  await expect(notes).toHaveValue('Initial notes')
+  await notes.fill('Latest notes')
+  await page.clock.fastForward(120_000)
+  await expect.poll(() => saved).toEqual(['Latest notes'])
+})

@@ -1,3 +1,5 @@
+import {DIFFICULTY_COLORS} from './difficulty'
+import {sessionWriter} from './sessionWriter'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useNotification } from '../../components/ui/Notification'
@@ -15,16 +17,12 @@ const ANSWER_STATUSES = [
     { value: 'INCORRECT', label: 'Incorrect', color: 'danger' },
 ] as const
 
-const DIFFICULTY_COLORS: Record<number, string> = {
-    1: 'var(--color-success)',
-    2: 'var(--color-info)',
-    3: 'var(--color-warning)',
-    4: 'var(--color-danger)',
-    5: 'var(--color-danger)',
-}
-
 export function InterviewSessionPage() {
     const { id } = useParams<{ id: string }>()
+    return id ? <Session key={id} id={id} /> : null
+}
+
+function Session({id}: {id: string}) {
     const navigate = useNavigate()
     const { showSuccess, showError } = useNotification()
 
@@ -36,40 +34,28 @@ export function InterviewSessionPage() {
     const [feedback, setFeedback] = useState('')
     const [openAnswerId, setOpenAnswerId] = useState<string | null>(null)
     const [aiDialogOpen, setAiDialogOpen] = useState(false)
-    const autoSaveRef = useRef<ReturnType<typeof setInterval> | null>(null)
-
-    const load = async () => {
-        if (!id) return
-        try {
-            const res = await interviewSessionsApi.getById(id)
-            const s = res.data
-            setSession(s)
-            setGlobalNotes(s.notes ?? '')
-            setFeedback(s.feedback ?? '')
-            setQuestions([...(s.sessionQuestions ?? [])])
-            setCodingTasks([...(s.sessionCodingTasks ?? [])])
-        } catch {
-            showError('Failed to load session')
-        } finally {
-            setLoading(false)
-        }
-    }
+    const [write] = useState(() => sessionWriter(id))
+    const [saving, setSaving] = useState(false)
+    const savingRef = useRef(false)
 
     useEffect(() => {
-        load()
-        return () => { if (autoSaveRef.current) clearInterval(autoSaveRef.current) }
-    }, [id])
+        let active = true
+        interviewSessionsApi.getById(id).then(({data}) => {
+            if (!active) return
+            setSession(data)
+            setGlobalNotes(data.notes ?? '')
+            setFeedback(data.feedback ?? '')
+            setQuestions(data.sessionQuestions ?? [])
+            setCodingTasks(data.sessionCodingTasks ?? [])
+        }).catch(() => { if (active) showError('Failed to load session') })
+          .finally(() => { if (active) setLoading(false) })
+        return () => { active = false }
+    }, [id, showError])
 
-    useEffect(() => {
-        if (!session || session.status !== 'IN_PROGRESS') return
-        autoSaveRef.current = setInterval(() => autoSave(), 2 * 60 * 1000)
-        return () => { if (autoSaveRef.current) clearInterval(autoSaveRef.current) }
-    }, [session?.status, id])
-
-    const buildUpdatePayload = (overrides?: { status?: string; feedback?: string }) => ({
+    const buildUpdatePayload = (status = session?.status) => ({
         notes: globalNotes,
-        status: overrides?.status ?? session?.status,
-        feedback: overrides?.feedback ?? feedback,
+        status,
+        feedback,
         sessionQuestions: questions.map(q => ({
             id: q.id,
             score: q.score ?? 0,
@@ -83,34 +69,35 @@ export function InterviewSessionPage() {
         })),
     })
 
-    const autoSave = async () => {
-        if (!id || !session || session.status !== 'IN_PROGRESS') return
-        try {
-            await interviewSessionsApi.update(id, buildUpdatePayload())
-        } catch { /* silently ignore autosave errors */ }
-    }
+    const latestDraft = useRef(buildUpdatePayload)
+    latestDraft.current = buildUpdatePayload
 
-    const handleSave = async () => {
-        if (!id) return
-        try {
-            await interviewSessionsApi.update(id, buildUpdatePayload())
-            showSuccess('Session saved.')
-        } catch {
-            showError('Failed to save session')
-        }
-    }
+    useEffect(() => {
+        if (session?.status !== 'IN_PROGRESS') return
+        let pending = false
+        const timer = setInterval(async () => {
+            if (pending || savingRef.current) return
+            pending = true
+            try { await write(latestDraft.current()) }
+            catch { showError('Automatic save failed. Please save your changes manually.') }
+            finally { pending = false }
+        }, 120_000)
+        return () => clearInterval(timer)
+    }, [session?.status, write, showError])
 
-    const handleComplete = async () => {
-        if (!id) return
-        if (autoSaveRef.current) clearInterval(autoSaveRef.current)
+    const save = async (complete = false) => {
+        if (savingRef.current) return
+        savingRef.current = true
+        setSaving(true)
         try {
-            const res = await interviewSessionsApi.update(id, buildUpdatePayload({ status: 'COMPLETED' }))
-            setSession(res.data)
-            setQuestions([...(res.data.sessionQuestions ?? [])])
-            setCodingTasks([...(res.data.sessionCodingTasks ?? [])])
-            showSuccess('Interview completed!')
+            const {data} = await write(buildUpdatePayload(complete ? 'COMPLETED' : session?.status))
+            if (complete) setSession(data)
+            showSuccess(complete ? 'Interview completed!' : 'Session saved.')
         } catch {
-            showError('Failed to complete interview')
+            showError(complete ? 'Failed to complete interview' : 'Failed to save session')
+        } finally {
+            savingRef.current = false
+            setSaving(false)
         }
     }
 
@@ -331,9 +318,9 @@ export function InterviewSessionPage() {
             </div>
 
             <div className={styles.actions}>
-                <Button variant="primary" size="sm" onClick={handleSave}>Save</Button>
+                <Button variant="primary" size="sm" disabled={saving} onClick={() => save()}>Save</Button>
                 {!isCompleted && (
-                    <Button variant="success" size="sm" onClick={handleComplete}>Complete Interview</Button>
+                    <Button variant="success" size="sm" disabled={saving} onClick={() => save(true)}>Complete Interview</Button>
                 )}
                 {isCompleted && (
                     <Button size="sm" onClick={() => setAiDialogOpen(true)}>

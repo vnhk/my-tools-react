@@ -36,7 +36,7 @@ export function InterviewPlanPage() {
             .then(res => setContent(res.data.content ?? ''))
             .catch(() => showError('Failed to load interview plan'))
             .finally(() => setLoading(false))
-    }, [])
+    }, [showError])
 
     const handleSave = async () => {
         setSaving(true)

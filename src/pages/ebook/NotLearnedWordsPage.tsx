@@ -56,7 +56,7 @@ export function NotLearnedWordsPage() {
       setEbooks(res.data ?? [])
       if (res.data?.length) setSelectedEbookId(res.data[0].id)
     }).catch(() => showError('Failed to load ebooks'))
-  }, [])
+  }, [showError])
 
   const loadWords = useCallback(() => {
     if (!selectedEbookId) return
@@ -68,7 +68,7 @@ export function NotLearnedWordsPage() {
       })
       .catch(() => showError('Failed to load words'))
       .finally(() => setLoading(false))
-  }, [selectedEbookId])
+  }, [selectedEbookId, showError])
 
   useEffect(() => { loadWords() }, [loadWords])
 

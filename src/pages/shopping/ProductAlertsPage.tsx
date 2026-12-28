@@ -1,3 +1,4 @@
+import {usePagedRows} from '../../hooks/usePagedRows'
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
@@ -22,18 +23,12 @@ export function ProductAlertsPage() {
   const visibility = useColumnVisibility('shopping-product-alerts', TABLE_COLUMNS)
   const visibleCount = TABLE_COLUMNS.filter(visibility.isVisible).length
   const { showSuccess, showError } = useNotification()
-  const [rows, setRows] = useState<ProductAlertDto[]>([])
   const [dialogOpen, setDialogOpen] = useState(false)
   const [form, setForm] = useState<ProductAlertDto>(EMPTY)
   const [loading, setLoading] = useState(false)
 
-  const load = () => {
-    shoppingApi.getProductAlerts()
-      .then((r) => setRows(r.data))
-      .catch(() => showError('Failed to load alerts'))
-  }
-
-  useEffect(load, [])
+  const {rows, reload: load, failed} = usePagedRows(shoppingApi.getProductAlerts, {})
+  useEffect(() => { if (failed) showError('Failed to load alerts') }, [failed, showError])
 
   const openCreate = () => { setForm({ ...EMPTY }); setDialogOpen(true) }
   const openEdit = (row: ProductAlertDto) => { setForm({ ...row }); setDialogOpen(true) }

@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useState, ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, ReactNode } from 'react'
+import { Button } from './Button'
 import styles from './Notification.module.css'
 
 type Variant = 'success' | 'error' | 'warning' | 'info'
@@ -34,20 +35,22 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   const dismiss = (id: number) => setToasts((prev) => prev.filter((t) => t.id !== id))
 
+  const actions = useMemo<NotificationContextValue>(() => ({
+    showNotification: add,
+    showSuccess: msg => add(msg, 'success'),
+    showError: msg => add(msg, 'error'),
+    showWarning: msg => add(msg, 'warning'),
+    showInfo: msg => add(msg, 'info'),
+  }), [add])
+
   return (
-    <NotificationContext.Provider value={{
-      showNotification: add,
-      showSuccess: (msg) => add(msg, 'success'),
-      showError: (msg) => add(msg, 'error'),
-      showWarning: (msg) => add(msg, 'warning'),
-      showInfo: (msg) => add(msg, 'info'),
-    }}>
+    <NotificationContext.Provider value={actions}>
       {children}
       <div className={styles.container}>
         {toasts.map((t) => (
           <div key={t.id} className={`${styles.toast} ${styles[t.variant]}`}>
-            <span>{t.message}</span>
-            <button className={styles.closeBtn} onClick={() => dismiss(t.id)}>✕</button>
+            <span role={t.variant === 'error' ? 'alert' : 'status'}>{t.message}</span>
+            <Button size="sm" variant="ghost" aria-label="Dismiss notification" onClick={() => dismiss(t.id)}>✕</Button>
           </div>
         ))}
       </div>

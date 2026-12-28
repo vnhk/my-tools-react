@@ -59,17 +59,6 @@
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 }
-.dialogOverlay {
-  composes: center overlay from "../../styles/layout.module.css";
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 1000;
-}
-.dialog {
-  composes: panel stack from "../../styles/layout.module.css";
-  background: var(--color-surface);
-  padding: var(--space-lg); width: 560px; max-width: 90vw; max-height: 80vh;
-  gap: var(--space-md);
-}
 .dialogResults {
   composes: stack from "../../styles/layout.module.css";
   gap: var(--space-xs); overflow-y: auto; max-height: 300px;

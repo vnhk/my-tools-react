@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export interface ColumnVisibilityOption {
   key: string
@@ -32,7 +32,6 @@ export function useColumnVisibility(tableId: string, columns: ColumnVisibilityOp
     values: readVisibility(storageKey),
   }))
   const values = persisted.storageKey === storageKey ? persisted.values : readVisibility(storageKey)
-  const columnSignature = useMemo(() => columns.map(column => column.key).join('|'), [columns])
   const visibleDataColumnCount = columns.reduce((count, column) =>
     count + (!column.required && (values[column.key] ?? column.visibleByDefault ?? true) ? 1 : 0), 0)
 
@@ -60,7 +59,7 @@ export function useColumnVisibility(tableId: string, columns: ColumnVisibilityOp
   }, [columns, persisted.storageKey, storageKey, values, visibleDataColumnCount])
 
   const isVisible = useCallback((column: ColumnVisibilityOption) =>
-    column.required || (values[column.key] ?? column.visibleByDefault ?? true), [values, columnSignature])
+    column.required || (values[column.key] ?? column.visibleByDefault ?? true), [values])
 
   const toggle = useCallback((key: string) => {
     const column = columns.find(item => item.key === key)
