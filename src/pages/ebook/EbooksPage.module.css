@@ -1,10 +1,2 @@
-.page {
-  padding: var(--space-md);
-  height: 100%;
-  overflow: auto;
-}
-
-.hint {
-  composes: finePrint from "../../styles/layout.module.css";
-  margin: 0;
-}
+.page { padding: var(--space-md); height: 100%; overflow: auto }
+.hint { composes: finePrint from "../../styles/layout.module.css"; margin: 0 }

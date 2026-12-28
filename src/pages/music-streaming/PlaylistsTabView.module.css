@@ -1,205 +1,89 @@
-.container {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 16px;
-}
-
-.topBar {
-  composes: toolbar from "../../styles/layout.module.css";
-  justify-content: space-between;
-  gap: 12px;
-}
-
+.container { composes: stack from "../../styles/layout.module.css"; gap: 16px }
+.topBar { composes: toolbar from "../../styles/layout.module.css"; justify-content: space-between; gap: 12px }
 .searchInput {
   composes: outlined bodyText from "../../styles/layout.module.css";
   padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  outline: none;
+  background: rgba(255, 255, 255, 0.05); outline: none;
   min-width: 260px;
 }
-
-.searchInput:focus {
-  border-color: var(--color-primary);
-}
-
+.searchInput:focus { border-color: var(--color-primary) }
 .createBtn {
   composes: row from "../../styles/layout.module.css";
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid var(--color-primary);
-  background: var(--color-primary);
-  color: #fff;
+  gap: 8px; padding: 8px 16px;
+  border-radius: var(--radius-sm); font-size: var(--font-size-sm); font-weight: 600; cursor: pointer;
+  border: 1px solid var(--color-primary); background: var(--color-primary); color: #fff;
   transition: all var(--transition);
 }
-
-.createBtn:hover {
-  background: var(--color-primary-dark);
-}
-
-.playlistGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
-}
-
+.createBtn:hover { background: var(--color-primary-dark) }
+.playlistGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px }
 .playlistCard {
   composes: panel stack from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.03);
-  padding: 16px;
-  gap: 12px;
+  padding: 16px; gap: 12px;
   transition: transform var(--transition), border-color var(--transition);
 }
-
-.playlistCard:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
-}
-
-.cardHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.titleArea {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 4px;
-}
-
-.playlistName {
-  composes: heading row from "../../styles/layout.module.css";
-  font-size: 16px;
-  gap: 8px;
-}
-
-.playlistDesc {
-  font-size: 12px;
-  color: var(--color-text-tertiary);
-  line-height: 1.4;
-}
-
-.filterBadgesRow {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 4px;
-  margin-top: 4px;
-}
-
+.playlistCard:hover { border-color: rgba(255, 255, 255, 0.2); transform: translateY(-2px) }
+.cardHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px }
+.titleArea { composes: stack from "../../styles/layout.module.css"; gap: 4px }
+.playlistName { composes: heading row from "../../styles/layout.module.css"; font-size: 16px; gap: 8px }
+.playlistDesc { font-size: 12px; color: var(--color-text-tertiary); line-height: 1.4 }
+.filterBadgesRow { composes: wrap from "../../styles/layout.module.css"; gap: 4px; margin-top: 4px }
 .filterBadge {
   font-size: 10px;
   padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--color-text-secondary);
+  border-radius: 4px; background: rgba(255, 255, 255, 0.08); color: var(--color-text-secondary);
 }
-
 .cardStats {
   composes: row from "../../styles/layout.module.css";
   gap: 12px;
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 11px; color: var(--color-text-tertiary); border-top: 1px solid rgba(255, 255, 255, 0.04);
   padding-top: 8px;
 }
-
 .cardActions {
   composes: between from "../../styles/layout.module.css";
-  gap: 8px;
-  margin-top: auto;
+  gap: 8px; margin-top: auto;
   border-top: 1px solid rgba(255, 255, 255, 0.04);
   padding-top: 10px;
 }
-
-.actionBtnGroup {
-  display: flex;
-  gap: 6px;
-}
-
+.actionBtnGroup { display: flex; gap: 6px }
 .playBtn {
   composes: inlineRow from "../../styles/layout.module.css";
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
+  gap: 6px; padding: 6px 12px;
+  border-radius: var(--radius-sm); background: var(--color-primary); border: 1px solid var(--color-primary);
+  color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
   transition: all 0.15s ease;
 }
-
-.playBtn:hover {
-  background: var(--color-primary-dark);
-}
-
+.playBtn:hover { background: var(--color-primary-dark) }
 .iconBtn {
   composes: outlined secondaryText inlineCenter from "../../styles/layout.module.css";
-  width: 30px;
-  height: 30px;
-  background: rgba(255, 255, 255, 0.04);
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.15s ease;
+  width: 30px; height: 30px;
+  background: rgba(255, 255, 255, 0.04); cursor: pointer; text-decoration: none; transition: all 0.15s ease;
 }
-
-.iconBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--color-text-primary);
-}
-
-.iconBtnDanger:hover {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: #ef4444;
-  color: #ef4444;
-}
+.iconBtn:hover { background: rgba(255, 255, 255, 0.1); color: var(--color-text-primary) }
+.iconBtnDanger:hover { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #ef4444 }
 
 /* Expanded tracklist section */
 .tracklistDrawer {
   margin-top: 8px;
   border-top: 1px solid var(--color-border);
-  padding-top: 8px;
-  max-height: 200px;
-  overflow-y: auto;
+  padding-top: 8px; max-height: 200px; overflow-y: auto;
 }
-
 .trackItem {
   composes: between from "../../styles/layout.module.css";
   padding: 5px 6px;
-  border-radius: 4px;
-  font-size: 11px;
-  cursor: pointer;
+  border-radius: 4px; font-size: 11px; cursor: pointer;
 }
-
-.trackItem:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.trackTitle {
-  composes: strong ellipsis from "../../styles/layout.module.css";
-  max-width: 200px;
-}
-
+.trackItem:hover { background: rgba(255, 255, 255, 0.05) }
+.trackTitle { composes: strong ellipsis from "../../styles/layout.module.css"; max-width: 200px }
 .trackArtist {
   composes: ellipsis from "../../styles/layout.module.css";
   color: var(--color-text-tertiary);
   max-width: 140px;
 }
-
 .emptyState {
   composes: row from "../../styles/layout.module.css";
   padding: 48px 16px;
-  text-align: center;
-  color: var(--color-text-tertiary);
-  flex-direction: column;
-  gap: 12px;
+  text-align: center; color: var(--color-text-tertiary);
+  flex-direction: column; gap: 12px;
 }
-
-.emptyIcon {
-  font-size: 40px;
-  color: var(--color-text-tertiary);
-  opacity: 0.6;
-}
+.emptyIcon { font-size: 40px; color: var(--color-text-tertiary); opacity: 0.6 }

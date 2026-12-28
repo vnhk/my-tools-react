@@ -1,99 +1,50 @@
 .helpContainer {
-    background: var(--glass-bg, rgba(255, 255, 255, 0.03));
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
-    border-radius: 12px;
-    overflow: hidden;
-    transition: all 0.2s ease;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1)); border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.2s ease;
 }
-
 .helpHeader {
-    composes: clickable between from "../../styles/layout.module.css";
-    padding: 10px 14px;
-    background: rgba(255, 255, 255, 0.02);
+  composes: clickable between from "../../styles/layout.module.css";
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.02);
 }
-
-.helpHeader:hover {
-    background: rgba(255, 255, 255, 0.05);
-}
-
+.helpHeader:hover { background: rgba(255, 255, 255, 0.05) }
 .headerTitle {
-    composes: row from "../../styles/layout.module.css";
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-text-primary, #fff);
+  composes: row from "../../styles/layout.module.css";
+  gap: 8px;
+  font-size: 12px; font-weight: 600; color: var(--color-text-primary, #fff);
 }
-
-.infoIcon {
-    font-size: 15px;
-}
-
+.infoIcon { font-size: 15px }
 .helpBody {
-    composes: stack from "../../styles/layout.module.css";
-    padding: 14px 16px;
-    gap: 12px;
-    border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
-    font-size: 12px;
-    color: var(--color-text-secondary, rgba(255, 255, 255, 0.8));
-    line-height: 1.6;
+  composes: stack from "../../styles/layout.module.css";
+  padding: 14px 16px; gap: 12px;
+  border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08)); font-size: 12px;
+  color: var(--color-text-secondary, rgba(255, 255, 255, 0.8)); line-height: 1.6;
 }
-
-.section h4 {
-    margin: 0 0 4px 0;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--color-text-primary, #fff);
-}
-
-.section p {
-    margin: 0 0 4px 0;
-}
-
+.section h4 { margin: 0 0 4px 0; font-size: 12px; font-weight: 700; color: var(--color-text-primary, #fff) }
+.section p { margin: 0 0 4px 0 }
 .highlight {
-    background: rgba(99, 102, 241, 0.1);
-    border-left: 3px solid var(--color-primary, #6366f1);
-    padding: 6px 10px;
-    border-radius: 0 6px 6px 0;
-    font-size: 11px;
-    color: var(--color-text-primary, #fff);
-    margin-top: 4px;
+  background: rgba(99, 102, 241, 0.1); border-left: 3px solid var(--color-primary, #6366f1);
+  padding: 6px 10px;
+  border-radius: 0 6px 6px 0; font-size: 11px; color: var(--color-text-primary, #fff);
+  margin-top: 4px;
 }
-
 .codeExample {
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
-    border-radius: 6px;
-    padding: 8px 12px;
-    margin: 6px 0;
-    font-family: monospace;
-    font-size: 12px;
-    color: #a5b4fc;
-    overflow-x: auto;
+  background: rgba(0, 0, 0, 0.35); border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1)); border-radius: 6px;
+  padding: 8px 12px; margin: 6px 0;
+  font-family: monospace; font-size: 12px; color: #a5b4fc;
+  overflow-x: auto;
 }
-
-.syntaxTable {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 6px;
-    font-size: 11px;
-}
-
+.syntaxTable { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 11px }
 .syntaxTable th,
 .syntaxTable td {
-    padding: 6px 8px;
-    text-align: left;
-    border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  padding: 6px 8px;
+  text-align: left; border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
 }
-
-.syntaxTable th {
-    color: var(--color-text-primary, #fff);
-    font-weight: 600;
-}
-
+.syntaxTable th { color: var(--color-text-primary, #fff); font-weight: 600 }
 .syntaxTable code {
-    background: rgba(255, 255, 255, 0.08);
-    padding: 2px 5px;
-    border-radius: 4px;
-    font-family: monospace;
-    color: #818cf8;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 5px;
+  border-radius: 4px; font-family: monospace; color: #818cf8;
 }

@@ -1,94 +1,43 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  padding: var(--space-md);
-  gap: 20px;
-}
-
+.page { composes: stack from "../../styles/layout.module.css"; padding: var(--space-md); gap: 20px }
 .header {
   composes: stack from "../../styles/layout.module.css";
-  background: var(--card-bg-elevated);
-  border: 1px solid var(--card-border);
-  border-radius: var(--card-radius);
-  padding: 20px 24px;
-  gap: 12px;
+  background: var(--card-bg-elevated); border: 1px solid var(--card-border); border-radius: var(--card-radius);
+  padding: 20px 24px; gap: 12px;
 }
-
-.headerTop {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: 12px;
-}
-
+.headerTop { composes: toolbar from "../../styles/layout.module.css"; gap: 12px }
 .projectNumber {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  color: var(--mono-color);
-  background: var(--mono-bg);
+  font-family: var(--font-mono); font-size: var(--font-size-xs); color: var(--mono-color); background: var(--mono-bg);
   padding: 2px 8px;
   border-radius: var(--radius-xs);
 }
-
-.projectName {
-  composes: heading from "../../styles/layout.module.css";
-  margin: 0;
-  font-size: 1.5rem;
-  flex: 1;
-}
-
-.inlineFields {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: var(--space-md);
-}
-
-.statsRow {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 12px;
-}
-
+.projectName { composes: heading from "../../styles/layout.module.css"; margin: 0; font-size: 1.5rem; flex: 1 }
+.inlineFields { composes: wrap from "../../styles/layout.module.css"; gap: var(--space-md) }
+.statsRow { composes: wrap from "../../styles/layout.module.css"; gap: 12px }
 .stat {
   composes: row from "../../styles/layout.module.css";
   position: relative;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm);
-  padding: 12px 18px;
-  flex-direction: column;
-  gap: var(--space-xs);
-  min-width: 90px;
+  background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-sm);
+  padding: 12px 18px; flex-direction: column; gap: var(--space-xs); min-width: 90px;
 }
-
 .statButton {
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  color: inherit; font: inherit; cursor: pointer; transition: border-color 0.15s, background 0.15s, transform 0.15s;
 }
-
-.statButton:hover {
-  border-color: var(--color-primary);
-  transform: translateY(-1px);
-}
-
+.statButton:hover { border-color: var(--color-primary); transform: translateY(-1px) }
 .statSelected {
   border: 2px solid var(--color-primary-dark, var(--color-primary));
   padding: 11px 17px;
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
+  background: var(--color-primary); color: var(--color-text-inverse);
   box-shadow: 0 0 0 2px var(--color-primary-subtle), var(--shadow-sm);
 }
-
 .statSelected .statValue,
 .statSelected .statLabel {
   color: var(--color-text-inverse);
 }
-
 :global(html[data-theme^="retro-"] button[aria-pressed="true"]).statButton.statSelected,
 :global(html[data-theme^="retro-"] button[aria-pressed="true"]).statButton.statSelected:hover {
-  border: 2px solid var(--color-primary-dark);
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
+  border: 2px solid var(--color-primary-dark); background: var(--color-primary); color: var(--color-text-inverse);
   box-shadow: var(--retro-button-shadow);
 }
-
 :global(html[data-theme^="retro-"] button[aria-pressed="true"]).statButton.statSelected .statValue,
 :global(html[data-theme^="retro-"] button[aria-pressed="true"]).statButton.statSelected .statLabel {
   color: var(--color-text-inverse);
@@ -97,74 +46,31 @@
 /* Outrank the generic Retro button reset so a selected tile stays unmistakable. */
 :global(html[data-theme="retro-light"] button[aria-pressed="true"]:not([class*="primary"]):not([class*="danger"]):not([class*="success"]):not([class*="ghost"])).statButton.statSelected,
 :global(html[data-theme="retro-light"] button[aria-pressed="true"]:not([class*="primary"]):not([class*="danger"]):not([class*="success"]):not([class*="ghost"])).statButton.statSelected:hover {
-  border: 2px solid #d52d25;
-  background: #171819;
-  color: #ffffff;
-  box-shadow: 3px 3px 0 #d52d25, 0 0 0 2px #171819;
+  border: 2px solid #d52d25; background: #171819; color: #ffffff; box-shadow: 3px 3px 0 #d52d25, 0 0 0 2px #171819;
 }
-
 .statSelectedMarker {
-  position: absolute;
-  top: 4px;
-  right: 7px;
-  font-size: var(--font-size-xs);
-  font-weight: 800;
-  line-height: 1;
+  position: absolute; top: 4px; right: 7px;
+  font-size: var(--font-size-xs); font-weight: 800; line-height: 1;
 }
-
-.statValue {
-  composes: heading from "../../styles/layout.module.css";
-  font-size: 1.6rem;
-}
-
+.statValue { composes: heading from "../../styles/layout.module.css"; font-size: 1.6rem }
 .statLabel {
   composes: caption from "../../styles/layout.module.css";
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  text-transform: uppercase; letter-spacing: 0.06em;
 }
-
-.statOverdue .statValue { color: var(--color-danger); }
-
+.statOverdue .statValue { color: var(--color-danger) }
 .section {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm);
+  background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-sm);
   padding: 16px 20px;
 }
-
-.sectionHeader {
-  composes: between from "../../styles/layout.module.css";
-  margin-bottom: 12px;
-}
-
-.sectionTitle {
-  composes: strong from "../../styles/layout.module.css";
-  font-size: var(--font-size-md);
-}
-
+.sectionHeader { composes: between from "../../styles/layout.module.css"; margin-bottom: 12px }
+.sectionTitle { composes: strong from "../../styles/layout.module.css"; font-size: var(--font-size-md) }
 .descView {
   composes: bodyText from "../../styles/layout.module.css";
   min-height: 40px;
   line-height: var(--line-height-normal);
 }
-
-.descEmpty {
-  composes: finePrint from "../../styles/layout.module.css";
-  font-style: italic;
-}
-
-.editorActions {
-  display: flex;
-  gap: var(--space-sm);
-  margin-top: var(--space-sm);
-}
-
-.nameLink {
-  color: var(--color-primary);
-  cursor: pointer;
-  font-weight: 500;
-}
-
-.nameLink:hover { text-decoration: underline; }
-
-.typeIcon { margin-right: 4px; }
+.descEmpty { composes: finePrint from "../../styles/layout.module.css"; font-style: italic }
+.editorActions { display: flex; gap: var(--space-sm); margin-top: var(--space-sm) }
+.nameLink { color: var(--color-primary); cursor: pointer; font-weight: 500 }
+.nameLink:hover { text-decoration: underline }
+.typeIcon { margin-right: 4px }

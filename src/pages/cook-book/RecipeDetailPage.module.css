@@ -1,19 +1,14 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  height: 100%;
-  overflow: hidden;
-}
-
+.page { composes: stack from "../../styles/layout.module.css"; height: 100%; overflow: hidden }
 .state {
   composes: center from "../../styles/layout.module.css";
-  height: 200px; color: var(--color-text-secondary); font-size: 14px;
+  height: 200px;
+  color: var(--color-text-secondary); font-size: 14px;
 }
 
 /* ── Toolbar ── */
 .toolbar {
   composes: row from "../../styles/layout.module.css";
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 8px; padding: 8px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.02));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
@@ -22,185 +17,123 @@
 /* ── Content ── */
 .content {
   composes: fillColumn from "../../styles/layout.module.css";
-  overflow-y: auto;
-  padding: 16px;
-  gap: 12px;
-  max-width: 900px;
-  width: 100%;
-  margin: 0 auto;
+  overflow-y: auto; padding: 16px; gap: 12px; max-width: 900px;
+  width: 100%; margin: 0 auto;
 }
 
 /* ── Image ── */
-.imgSection { width: 100%; }
-.mainImg {
-  width: 100%;
-  max-height: 360px;
-  object-fit: cover;
-  border-radius: 12px;
-}
+.imgSection { width: 100% }
+.mainImg { width: 100%; max-height: 360px; object-fit: cover; border-radius: 12px }
 .noImg {
   composes: center from "../../styles/layout.module.css";
-  width: 100%;
-  height: 120px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
-  border-radius: 12px;
-  font-size: 48px;
+  width: 100%; height: 120px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  border-radius: 12px; font-size: 48px;
 }
 
 /* ── Cards ── */
 .card {
   composes: stack from "../../styles/layout.module.css";
-  background: var(--glass-bg, rgba(255,255,255,0.03));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  background: var(--glass-bg, rgba(255,255,255,0.03)); border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
-  padding: 14px 16px;
-  gap: 6px;
+  padding: 14px 16px; gap: 6px;
 }
-
-.metaGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 4px;
-}
+.metaGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px }
 .metaGrid .inlineView,
-.metaGrid .inlineEdit { padding: 6px 8px; }
+.metaGrid .inlineEdit {
+  padding: 6px 8px;
+}
 
 /* ── Inline fields ── */
 .inlineView {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 4px 2px;
-  cursor: pointer;
-  border-radius: 6px;
-  transition: background 0.1s;
+  display: flex; align-items: baseline; gap: 8px; padding: 4px 2px;
+  cursor: pointer; border-radius: 6px; transition: background 0.1s;
 }
-.inlineView:hover { background: rgba(255,255,255,0.04); }
-
-.inlineEdit {
-  composes: row from "../../styles/layout.module.css";
-  gap: 8px;
-  padding: 4px 2px;
-}
-
+.inlineView:hover { background: rgba(255,255,255,0.04) }
+.inlineEdit { composes: row from "../../styles/layout.module.css"; gap: 8px; padding: 4px 2px }
 .fieldLabel {
   composes: label from "../../styles/layout.module.css";
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-  min-width: 80px;
-  flex-shrink: 0;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px;
+  min-width: 80px; flex-shrink: 0;
 }
-.fieldValue {
-  font-size: 13px;
-  color: var(--color-text-primary);
-}
-.empty { composes: secondaryText from "../../styles/layout.module.css"; font-style: italic; }
-
+.fieldValue { font-size: 13px; color: var(--color-text-primary) }
+.empty { composes: secondaryText from "../../styles/layout.module.css"; font-style: italic }
 .inlineInput {
-  flex: 1;
-  padding: 4px 8px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 13px;
+  flex: 1; padding: 4px 8px;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 13px;
 }
-.suffix { composes: label from "../../styles/layout.module.css"; }
+.suffix { composes: label from "../../styles/layout.module.css" }
 
 /* ── Stars ── */
-.stars { color: var(--color-warning, #f59e0b); font-size: 14px; }
-.ratingNum { composes: label from "../../styles/layout.module.css"; }
+.stars { color: var(--color-warning, #f59e0b); font-size: 14px }
+.ratingNum { composes: label from "../../styles/layout.module.css" }
 
 /* ── Tags ── */
-.tagRow { composes: toolbar from "../../styles/layout.module.css"; gap: 4px; cursor: pointer; min-height: 24px; }
+.tagRow { composes: toolbar from "../../styles/layout.module.css"; gap: 4px; cursor: pointer; min-height: 24px }
 .tag {
-  composes: inlineRow from "../../styles/layout.module.css"; gap: 3px;
-  font-size: 11px; padding: 2px 8px; border-radius: 10px;
-  background: rgba(99,102,241,0.15); color: var(--color-primary, #6366f1);
+  composes: inlineRow from "../../styles/layout.module.css";
+  gap: 3px;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px; background: rgba(99,102,241,0.15); color: var(--color-primary, #6366f1);
 }
-
-.tagEditor { composes: stack from "../../styles/layout.module.css"; gap: 6px; }
+.tagEditor { composes: stack from "../../styles/layout.module.css"; gap: 6px }
 .tagInput {
   padding: 4px 8px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 12px;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 12px;
 }
 
 /* ── Section header ── */
-.sectionHeader {
-  composes: between from "../../styles/layout.module.css";
-  margin-bottom: 8px;
-}
-.sectionTitle { composes: heading from "../../styles/layout.module.css"; font-size: 14px; }
-.emptyMsg { composes: secondaryText from "../../styles/layout.module.css"; }
+.sectionHeader { composes: between from "../../styles/layout.module.css"; margin-bottom: 8px }
+.sectionTitle { composes: heading from "../../styles/layout.module.css"; font-size: 14px }
+.emptyMsg { composes: secondaryText from "../../styles/layout.module.css" }
 
 /* ── Ingredients table ── */
-.ingTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-}
+.ingTable { width: 100%; border-collapse: collapse; font-size: 12px }
 .ingTable th {
   text-align: left;
   padding: 5px 8px;
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
+  font-size: 10px; font-weight: 700; color: var(--color-text-secondary); text-transform: uppercase;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
 .ingTable td {
   padding: 5px 8px;
-  color: var(--color-text-primary);
-  border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.04));
+  color: var(--color-text-primary); border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.04));
 }
-.ingTable tbody tr:hover { background: rgba(255,255,255,0.03); }
-.optionalRow td { opacity: 0.65; }
-.qtyCell { white-space: nowrap; color: var(--color-text-secondary); }
-.origCell { color: var(--color-text-secondary); font-style: italic; }
-.cat { color: var(--color-text-secondary); }
+.ingTable tbody tr:hover { background: rgba(255,255,255,0.03) }
+.optionalRow td { opacity: 0.65 }
+.qtyCell { white-space: nowrap; color: var(--color-text-secondary) }
+.origCell { color: var(--color-text-secondary); font-style: italic }
+.cat { color: var(--color-text-secondary) }
 .optBadge {
-  font-size: 10px; padding: 1px 6px; border-radius: 4px;
-  background: rgba(255,255,255,0.07); color: var(--color-text-secondary);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px; background: rgba(255,255,255,0.07); color: var(--color-text-secondary);
 }
 
 /* ── Instructions ── */
 .instructionEditor {
-  width: 100%;
-  padding: 10px;
-  background: var(--glass-bg, rgba(255,255,255,0.04));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 8px;
-  color: var(--color-text-primary);
-  font-size: 13px;
-  line-height: 1.6;
+  width: 100%; padding: 10px;
+  background: var(--glass-bg, rgba(255,255,255,0.04)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 8px; color: var(--color-text-primary); font-size: 13px; line-height: 1.6;
   font-family: inherit;
   resize: vertical;
 }
-.editorActions { display: flex; gap: 8px; margin-top: 6px; }
-.instructionView {
-  font-size: 13px;
-  color: var(--color-text-primary);
-  line-height: 1.7;
-}
-.instructionView img { max-width: 100%; border-radius: 8px; }
+.editorActions { display: flex; gap: 8px; margin-top: 6px }
+.instructionView { font-size: 13px; color: var(--color-text-primary); line-height: 1.7 }
+.instructionView img { max-width: 100%; border-radius: 8px }
 
 /* ── Dialogs ── */
 .overlay {
   composes: center overlay from "../../styles/layout.module.css";
   background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(4px);
-  z-index: 1000;
+  backdrop-filter: blur(4px); z-index: 1000;
 }
 .dialog {
   composes: stack from "../../styles/layout.module.css";
-  background: var(--glass-bg, rgba(20,20,35,0.97));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
+  background: var(--glass-bg, rgba(20,20,35,0.97)); border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
   border-radius: 14px;
   width: 500px; max-width: 95vw; max-height: 80vh;
 }
@@ -209,135 +142,72 @@
   padding: 14px 18px;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
-.dialogTitle { composes: heading from "../../styles/layout.module.css"; font-size: 14px; }
-
+.dialogTitle { composes: heading from "../../styles/layout.module.css"; font-size: 14px }
 .dialogBody {
   composes: stack from "../../styles/layout.module.css";
-  padding: 16px 18px; gap: 8px;
-  overflow-y: auto; position: relative;
+  padding: 16px 18px; gap: 8px; overflow-y: auto; position: relative;
 }
-.dialogRow { display: flex; gap: 12px; }
-.dialogField { composes: stack from "../../styles/layout.module.css"; gap: 4px; flex: 1; }
-.dialogLabel { composes: label from "../../styles/layout.module.css"; font-weight: 600; text-transform: uppercase; }
+.dialogRow { display: flex; gap: 12px }
+.dialogField { composes: stack from "../../styles/layout.module.css"; gap: 4px; flex: 1 }
+.dialogLabel { composes: label from "../../styles/layout.module.css"; font-weight: 600; text-transform: uppercase }
 .dialogInput {
   padding: 6px 10px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 13px;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 13px;
 }
 .dialogSelect {
   padding: 6px 10px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 13px;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 13px;
 }
 .dialogTextarea {
   padding: 8px 10px;
-  background: var(--glass-bg, rgba(255,255,255,0.04));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 13px;
-  font-family: inherit;
+  background: var(--glass-bg, rgba(255,255,255,0.04)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 13px; font-family: inherit;
   resize: vertical;
 }
 .dialogFooter {
-  display: flex; gap: 8px;
-  padding: 12px 18px;
+  display: flex; gap: 8px; padding: 12px 18px;
   border-top: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   justify-content: flex-end;
 }
-
 .suggestions {
-  position: absolute;
-  left: 18px; right: 18px;
-  background: var(--glass-bg, rgba(20,20,35,0.99));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  position: absolute; left: 18px; right: 18px;
+  background: var(--glass-bg, rgba(20,20,35,0.99)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
   border-radius: 8px;
-  z-index: 10;
-  max-height: 200px;
-  overflow-y: auto;
+  z-index: 10; max-height: 200px; overflow-y: auto;
 }
-
 .suggestion { padding: var(--space-sm); cursor: pointer }
 .suggestion:hover { background: var(--color-surface-hover) }
-.suggCat { composes: label from "../../styles/layout.module.css"; }
-
-.checkLabel {
-  composes: secondaryText row from "../../styles/layout.module.css"; gap: 6px; cursor: pointer;
-}
+.suggCat { composes: label from "../../styles/layout.module.css" }
+.checkLabel { composes: secondaryText row from "../../styles/layout.module.css"; gap: 6px; cursor: pointer }
 
 /* ── Star picker ── */
-.starPicker { display: flex; gap: 6px; }
+.starPicker { display: flex; gap: 6px }
 
 /* ── Dynamic Ingredient Variables ── */
 :global(.recipe-ingredient-var) {
-  display: inline-block;
-  padding: 1px 6px;
-  margin: 0 2px;
-  background: rgba(99, 102, 241, 0.16);
-  border: 1px solid rgba(99, 102, 241, 0.35);
-  border-radius: 4px;
-  color: #818cf8;
-  font-weight: 600;
-  cursor: help;
-  transition: all 0.15s;
+  display: inline-block; padding: 1px 6px; margin: 0 2px;
+  background: rgba(99, 102, 241, 0.16); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 4px; color: #818cf8;
+  font-weight: 600; cursor: help; transition: all 0.15s;
 }
-:global(.recipe-ingredient-var:hover) {
-  background: rgba(99, 102, 241, 0.28);
-  border-color: #a5b4fc;
-}
-
+:global(.recipe-ingredient-var:hover) { background: rgba(99, 102, 241, 0.28); border-color: #a5b4fc }
 .varPill {
   composes: clickable inlineRow from "../../styles/layout.module.css";
   gap: 4px;
-  font-family: monospace;
-  font-size: 11px;
+  font-family: monospace; font-size: 11px;
   padding: 2px 7px;
-  background: rgba(99, 102, 241, 0.1);
-  border: 1px solid rgba(99, 102, 241, 0.25);
-  border-radius: 4px;
-  color: #818cf8;
+  background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: 4px; color: #818cf8;
   transition: all 0.15s;
 }
-.varPill:hover {
-  background: rgba(99, 102, 241, 0.22);
-  border-color: #818cf8;
-}
-
-.copyIcon {
-  font-size: 10px;
-  opacity: 0.7;
-}
-
-.scaledQty {
-  color: #818cf8;
-  font-weight: 600;
-}
-.baseQtyMuted {
-  font-size: 10px;
-  color: var(--color-text-secondary, rgba(255, 255, 255, 0.45));
-  margin-left: 4px;
-}
-
+.varPill:hover { background: rgba(99, 102, 241, 0.22); border-color: #818cf8 }
+.copyIcon { font-size: 10px; opacity: 0.7 }
+.scaledQty { color: #818cf8; font-weight: 600 }
+.baseQtyMuted { font-size: 10px; color: var(--color-text-secondary, rgba(255, 255, 255, 0.45)); margin-left: 4px }
 .varToolbar {
   composes: stack from "../../styles/layout.module.css";
-  gap: 6px;
-  margin-bottom: 8px;
-  padding: 8px 10px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
-  border-radius: 6px;
+  gap: 6px; margin-bottom: 8px; padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.2); border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08)); border-radius: 6px;
 }
-.varToolbarTitle {
-  composes: label from "../../styles/layout.module.css";
-  font-weight: 600;
-}
-.varChips {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 6px;
-}
+.varToolbarTitle { composes: label from "../../styles/layout.module.css"; font-weight: 600 }
+.varChips { composes: wrap from "../../styles/layout.module.css"; gap: 6px }

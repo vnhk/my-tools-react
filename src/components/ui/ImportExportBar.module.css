@@ -1,4 +1,1 @@
-.bar {
-  composes: row from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
+.bar { composes: row from "../../styles/layout.module.css"; gap: var(--space-sm) }

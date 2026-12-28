@@ -1,170 +1,84 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  height: 100%;
-  overflow: hidden;
-}
+.page { composes: stack from "../../styles/layout.module.css"; height: 100%; overflow: hidden }
 
 /* ── Toolbar ── */
-.toolbar {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: 8px;
-  padding: 12px 20px 8px;
-  flex-shrink: 0;
-}
-
-.breadcrumb {
-  composes: grow toolbar from "../../styles/layout.module.css";
-  gap: 4px;
-}
+.toolbar { composes: toolbar from "../../styles/layout.module.css"; gap: 8px; padding: 12px 20px 8px; flex-shrink: 0 }
+.breadcrumb { composes: grow toolbar from "../../styles/layout.module.css"; gap: 4px }
 .breadcrumbPart {
   composes: muted from "../../styles/layout.module.css";
-  background: none;
-  border: none;
-  cursor: pointer;
+  background: none; border: none; cursor: pointer;
   padding: 2px 4px;
-  border-radius: 3px;
-  font-family: var(--font-sans);
-  transition: color var(--transition), background var(--transition);
+  border-radius: 3px; font-family: var(--font-sans); transition: color var(--transition), background var(--transition);
   white-space: nowrap;
 }
-.breadcrumbPart:hover { color: var(--color-text-primary); background: rgba(255,255,255,0.05); }
-.breadcrumbCurrent {
-  composes: breadcrumbPart;
-  color: var(--color-text-primary);
-  font-weight: 600;
-  cursor: default;
-}
-.breadcrumbSep { color: var(--color-text-tertiary); font-size: 12px; user-select: none; }
-
+.breadcrumbPart:hover { color: var(--color-text-primary); background: rgba(255,255,255,0.05) }
+.breadcrumbCurrent { composes: breadcrumbPart; color: var(--color-text-primary); font-weight: 600; cursor: default }
+.breadcrumbSep { color: var(--color-text-tertiary); font-size: 12px; user-select: none }
 .deleteList {
-  max-height: 35vh;
-  overflow: auto;
-  overflow-wrap: anywhere;
-  padding-left: var(--space-lg);
+  max-height: 35vh; overflow: auto; overflow-wrap: anywhere; padding-left: var(--space-lg);
   color: var(--color-text-secondary);
 }
-
-.toolbarActions {
-  composes: toolbar from "../../styles/layout.module.css";
-  max-width: 100%;
-  gap: 6px;
-  flex-shrink: 0;
-}
+.toolbarActions { composes: toolbar from "../../styles/layout.module.css"; max-width: 100%; gap: 6px; flex-shrink: 0 }
 
 /* ── Search ── */
-.searchBar {
-  padding: 0 20px 8px;
-  flex-shrink: 0;
-}
+.searchBar { padding: 0 20px 8px; flex-shrink: 0 }
 .searchInput {
   composes: outlined bodyText from "../../styles/layout.module.css";
-  width: 100%;
-  padding: 8px 14px 8px 36px;
-  background: rgba(255,255,255,0.05);
-  font-family: var(--font-sans);
-  outline: none;
+  width: 100%; padding: 8px 14px 8px 36px;
+  background: rgba(255,255,255,0.05); font-family: var(--font-sans); outline: none;
   box-sizing: border-box;
   transition: border-color var(--transition), box-shadow var(--transition);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: 12px center;
+  background-repeat: no-repeat; background-position: 12px center;
 }
-.searchInput:focus { border-color: var(--color-primary-dark); box-shadow: 0 0 0 3px rgba(165,180,252,0.12); }
-.searchInput::placeholder { color: var(--color-text-tertiary); }
+.searchInput:focus { border-color: var(--color-primary-dark); box-shadow: 0 0 0 3px rgba(165,180,252,0.12) }
+.searchInput::placeholder { color: var(--color-text-tertiary) }
 
 /* ── File list ── */
-.scrollArea {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0 20px 20px;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
+.scrollArea { flex: 1; overflow-y: auto; padding: 0 20px 20px }
+.table { width: 100%; border-collapse: collapse }
 .tableHead th {
   padding: 8px 10px;
-  text-align: left;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--color-border);
-  white-space: nowrap;
+  text-align: left; font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-tertiary);
+  text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--color-border); white-space: nowrap;
   cursor: pointer;
   user-select: none;
 }
-.tableHead th:hover { color: var(--color-text-secondary); }
-.colName { width: 100%; }
-.colSize { min-width: 80px; text-align: right; }
-.colDate { min-width: 130px; }
-.colActions { min-width: 80px; text-align: right; }
-
-.row {
-  border-bottom: 1px solid rgba(255,255,255,0.04);
-  transition: background var(--transition);
-}
-.row:hover { background: rgba(255,255,255,0.03); }
-.rowSelected { background: rgba(165,180,252,0.06); }
-
-.cell {
-  composes: muted from "../../styles/layout.module.css";
-  padding: 9px 10px;
-  vertical-align: middle;
-}
+.tableHead th:hover { color: var(--color-text-secondary) }
+.colName { width: 100% }
+.colSize { min-width: 80px; text-align: right }
+.colDate { min-width: 130px }
+.colActions { min-width: 80px; text-align: right }
+.row { border-bottom: 1px solid rgba(255,255,255,0.04); transition: background var(--transition) }
+.row:hover { background: rgba(255,255,255,0.03) }
+.rowSelected { background: rgba(165,180,252,0.06) }
+.cell { composes: muted from "../../styles/layout.module.css"; padding: 9px 10px; vertical-align: middle }
 .cellName {
   composes: cell;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  color: var(--color-text-primary);
+  display: flex; align-items: center; gap: 8px;
+  cursor: pointer; color: var(--color-text-primary);
 }
-.cellName:hover { color: var(--color-primary); }
-
-.fileIcon { font-size: 16px; flex-shrink: 0; width: 20px; text-align: center; }
-.fileName {
-  composes: grow ellipsis from "../../styles/layout.module.css"; }
+.cellName:hover { color: var(--color-primary) }
+.fileIcon { font-size: 16px; flex-shrink: 0; width: 20px; text-align: center }
+.fileName { composes: grow ellipsis from "../../styles/layout.module.css" }
 .encBadge {
   font-size: 9px;
   padding: 1px 5px;
-  border-radius: 3px;
-  background: rgba(251,191,36,0.12);
-  color: #fbbf24;
-  border: 1px solid rgba(251,191,36,0.2);
+  border-radius: 3px; background: rgba(251,191,36,0.12); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2);
   flex-shrink: 0;
 }
-
-.rowActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.row:hover .rowActions { opacity: 1; }
-
+.rowActions { display: flex; justify-content: flex-end; gap: 4px; opacity: 0; transition: opacity 0.15s }
+.row:hover .rowActions { opacity: 1 }
 .actionBtn {
-  background: none;
-  border: none;
-  color: var(--color-text-tertiary);
-  cursor: pointer;
+  background: none; border: none; color: var(--color-text-tertiary); cursor: pointer;
   padding: 3px 6px;
-  border-radius: 3px;
-  font-size: 13px;
-  line-height: 1;
+  border-radius: 3px; font-size: 13px; line-height: 1;
   transition: background var(--transition), color var(--transition);
 }
-.actionBtn:hover { background: rgba(255,255,255,0.08); color: var(--color-text-primary); }
-.actionBtnDanger:hover { background: rgba(239,68,68,0.12); color: var(--color-danger); }
-
+.actionBtn:hover { background: rgba(255,255,255,0.08); color: var(--color-text-primary) }
+.actionBtnDanger:hover { background: rgba(239,68,68,0.12); color: var(--color-danger) }
 .loading, .empty {
   padding: 40px 0;
-  text-align: center;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  text-align: center; color: var(--color-text-secondary); font-size: var(--font-size-sm);
 }
 
 /* ── Upload drop zone ── */
@@ -172,9 +86,7 @@
 /* ── Inline rename ── */
 .renameInput {
   composes: bodyText from "../../styles/layout.module.css";
-  background: rgba(255,255,255,0.06);
-  border: 1px solid var(--color-primary-dark);
-  border-radius: 3px;
+  background: rgba(255,255,255,0.06); border: 1px solid var(--color-primary-dark); border-radius: 3px;
   font-family: var(--font-sans);
   padding: 2px 6px;
   outline: none;
@@ -183,110 +95,66 @@
 
 /* ── Upload dialog ── */
 .uploadTabs {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 14px;
+  display: flex; gap: 4px; margin-bottom: 14px;
   border-bottom: 1px solid var(--color-border);
   padding-bottom: 0;
 }
 .uploadTab {
   composes: muted from "../../styles/layout.module.css";
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  padding: 6px 16px;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  transition: color var(--transition), border-color var(--transition);
+  background: none; border: none; border-bottom: 2px solid transparent;
+  margin-bottom: -1px; padding: 6px 16px;
+  font-family: var(--font-sans); cursor: pointer; transition: color var(--transition), border-color var(--transition);
 }
-.uploadTab:hover { color: var(--color-text-primary); }
+.uploadTab:hover { color: var(--color-text-primary) }
 .uploadTabActive {
   composes: uploadTab;
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
-  font-weight: 600;
+  color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: 600;
 }
-
 .dropZone {
-  border: 2px dashed var(--color-border);
-  border-radius: var(--radius-sm);
+  border: 2px dashed var(--color-border); border-radius: var(--radius-sm);
   padding: 28px 20px;
-  text-align: center;
-  cursor: pointer;
-  transition: border-color var(--transition), background var(--transition);
+  text-align: center; cursor: pointer; transition: border-color var(--transition), background var(--transition);
   background: rgba(255,255,255,0.02);
 }
-.dropZone:hover { border-color: var(--color-primary-dark); background: rgba(165,180,252,0.04); }
-.dropZoneDragging { border-color: var(--color-primary) !important; background: rgba(165,180,252,0.08) !important; }
-.dropZonePlaceholder { color: var(--color-text-tertiary); font-size: var(--font-size-sm); }
-.dropZoneFile { composes: bodyText from "../../styles/layout.module.css"; word-break: break-all; }
+.dropZone:hover { border-color: var(--color-primary-dark); background: rgba(165,180,252,0.04) }
+.dropZoneDragging { border-color: var(--color-primary) !important; background: rgba(165,180,252,0.08) !important }
+.dropZonePlaceholder { color: var(--color-text-tertiary); font-size: var(--font-size-sm) }
+.dropZoneFile { composes: bodyText from "../../styles/layout.module.css"; word-break: break-all }
 
 /* ── View toggle ── */
 .viewToggle {
   composes: outlined from "../../styles/layout.module.css";
-  background: rgba(255,255,255,0.05);
-  color: var(--color-text-secondary);
-  cursor: pointer;
+  background: rgba(255,255,255,0.05); color: var(--color-text-secondary); cursor: pointer;
   padding: 6px 10px;
-  font-size: 16px;
-  line-height: 1;
-  transition: background var(--transition), color var(--transition);
+  font-size: 16px; line-height: 1; transition: background var(--transition), color var(--transition);
 }
-.viewToggle:hover { background: rgba(255,255,255,0.1); color: var(--color-text-primary); }
+.viewToggle:hover { background: rgba(255,255,255,0.1); color: var(--color-text-primary) }
 
 /* ── Checkbox ── */
-.checkbox {
-  width: 14px;
-  height: 14px;
-  accent-color: var(--color-primary);
-  cursor: pointer;
-}
-.colCheck { width: 32px; padding-left: 10px; }
+.checkbox { width: 14px; height: 14px; accent-color: var(--color-primary); cursor: pointer }
+.colCheck { width: 32px; padding-left: 10px }
 
 /* ── Tile / Grid view ── */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 12px;
-  padding: 4px 0;
-}
-
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; padding: 4px 0 }
 .tile {
   composes: outlined row from "../../styles/layout.module.css";
-  position: relative;
-  flex-direction: column;
-  padding: 12px 8px 8px;
-  background: rgba(255,255,255,0.02);
-  cursor: pointer;
+  position: relative; flex-direction: column; padding: 12px 8px 8px;
+  background: rgba(255,255,255,0.02); cursor: pointer;
   transition: background var(--transition), border-color var(--transition);
   min-height: 110px;
 }
-.tile:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
-.tileSelected { border-color: var(--color-primary-dark) !important; background: rgba(165,180,252,0.06) !important; }
-
-.tileCheckWrap {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  z-index: 1;
-}
-
+.tile:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12) }
+.tileSelected { border-color: var(--color-primary-dark) !important; background: rgba(165,180,252,0.06) !important }
+.tileCheckWrap { position: absolute; top: 6px; left: 6px; z-index: 1 }
 .tileThumb {
   composes: center from "../../styles/layout.module.css";
-  width: 64px;
-  height: 64px;
+  width: 64px; height: 64px;
   border-radius: 6px;
   overflow: hidden;
   background: rgba(255,255,255,0.03);
-  flex-shrink: 0;
-  margin-bottom: 8px;
+  flex-shrink: 0; margin-bottom: 8px;
 }
-.tileImg {
-  composes: fullSize from "../../styles/layout.module.css";
-  object-fit: cover;
-}
-
+.tileImg { composes: fullSize from "../../styles/layout.module.css"; object-fit: cover }
 .tileName {
   composes: ellipsis caption from "../../styles/layout.module.css";
   text-align: center;
@@ -296,89 +164,43 @@
 
 /* ── File viewer ── */
 .viewerBody {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  min-height: 200px;
-  max-height: 70vh;
-  overflow: auto;
+  display: flex; justify-content: center; align-items: flex-start; min-height: 200px;
+  max-height: 70vh; overflow: auto;
 }
-.viewerImage {
-  max-width: 100%;
-  max-height: 70vh;
-  object-fit: contain;
-  border-radius: var(--radius-sm);
-}
-.viewerVideo {
-  width: 100%;
-  max-height: 70vh;
-  background: #000;
-  border-radius: var(--radius-sm);
-}
-.viewerAudio {
-  width: min(100%, 560px);
-  margin: auto;
-}
-.viewerPdf {
-  width: 100%;
-  height: 65vh;
-  border: none;
-  border-radius: var(--radius-sm);
-}
+.viewerImage { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: var(--radius-sm) }
+.viewerVideo { width: 100%; max-height: 70vh; background: #000; border-radius: var(--radius-sm) }
+.viewerAudio { width: min(100%, 560px); margin: auto }
+.viewerPdf { width: 100%; height: 65vh; border: none; border-radius: var(--radius-sm) }
 .viewerText {
   composes: caption from "../../styles/layout.module.css";
   width: 100%;
-  font-family: var(--font-mono, monospace);
-  white-space: pre-wrap;
-  word-break: break-word;
-  margin: 0;
-  padding: 4px;
-  max-height: 65vh;
-  overflow-y: auto;
+  font-family: var(--font-mono, monospace); white-space: pre-wrap; word-break: break-word;
+  margin: 0; padding: 4px; max-height: 65vh; overflow-y: auto;
 }
 .viewerTextEdit {
   composes: outlined from "../../styles/layout.module.css";
-  width: 100%;
-  height: 60vh;
-  font-family: var(--font-mono, monospace);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-primary);
+  width: 100%; height: 60vh;
+  font-family: var(--font-mono, monospace); font-size: var(--font-size-xs); color: var(--color-text-primary);
   background: rgba(255,255,255,0.04);
-  padding: 10px;
-  resize: vertical;
-  outline: none;
-  line-height: 1.5;
+  padding: 10px; resize: vertical;
+  outline: none; line-height: 1.5;
   box-sizing: border-box;
 }
-.viewerTextEdit:focus { border-color: var(--color-primary-dark); }
+.viewerTextEdit:focus { border-color: var(--color-primary-dark) }
 
 /* ── Move dialog folder list ── */
-.folderList {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 2px;
-  max-height: 280px;
-  overflow-y: auto;
-}
+.folderList { composes: stack from "../../styles/layout.module.css"; gap: 2px; max-height: 280px; overflow-y: auto }
 .folderItem {
   composes: row muted from "../../styles/layout.module.css";
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: background var(--transition), color var(--transition);
-  background: none;
-  border: none;
+  gap: 8px; padding: 8px 10px;
+  border-radius: var(--radius-sm); cursor: pointer; transition: background var(--transition), color var(--transition);
+  background: none; border: none;
   width: 100%;
-  text-align: left;
-  font-family: var(--font-sans);
+  text-align: left; font-family: var(--font-sans);
 }
-.folderItem:hover { background: rgba(255,255,255,0.05); color: var(--color-text-primary); }
-
-.spinning {
-  animation: spin 1s linear infinite;
-}
-
+.folderItem:hover { background: rgba(255,255,255,0.05); color: var(--color-text-primary) }
+.spinning { animation: spin 1s linear infinite }
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from { transform: rotate(0deg) }
+  to { transform: rotate(360deg) }
 }

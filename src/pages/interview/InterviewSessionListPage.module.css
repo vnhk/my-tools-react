@@ -1,51 +1,18 @@
-.page {
-    composes: stack from "../../styles/layout.module.css";
-    padding: var(--space-md);
-    gap: var(--space-lg);
-}
-
-.header { composes: between from "../../styles/layout.module.css"; }
-
+.page { composes: stack from "../../styles/layout.module.css"; padding: var(--space-md); gap: var(--space-lg) }
+.header { composes: between from "../../styles/layout.module.css" }
 .loading,
 .empty {
-    color: var(--color-text-secondary);
-    text-align: center;
-    padding: var(--space-xl);
+  color: var(--color-text-secondary); text-align: center;
+  padding: var(--space-xl);
 }
-
-.list {
-    composes: stack from "../../styles/layout.module.css";
-    gap: var(--space-sm);
-}
-
+.list { composes: stack from "../../styles/layout.module.css"; gap: var(--space-sm) }
 .card {
-    composes: panel from "../../styles/layout.module.css";
-    padding: var(--space-md);
-    background: var(--glass-bg);
-    cursor: pointer;
-    transition: background var(--transition);
+  composes: panel from "../../styles/layout.module.css";
+  padding: var(--space-md);
+  background: var(--glass-bg); cursor: pointer; transition: background var(--transition);
 }
-
-.card:hover {
-    background: var(--color-surface-hover);
-}
-
-.cardHeader {
-    composes: between from "../../styles/layout.module.css";
-    margin-bottom: var(--space-xs);
-}
-
-.candidateName {
-    font-weight: 600;
-    font-size: var(--font-size-md);
-}
-
-.cardMeta {
-    composes: wrap muted from "../../styles/layout.module.css";
-    gap: var(--space-md);
-}
-
-.date {
-    margin-left: auto;
-    color: var(--color-text-tertiary);
-}
+.card:hover { background: var(--color-surface-hover) }
+.cardHeader { composes: between from "../../styles/layout.module.css"; margin-bottom: var(--space-xs) }
+.candidateName { font-weight: 600; font-size: var(--font-size-md) }
+.cardMeta { composes: wrap muted from "../../styles/layout.module.css"; gap: var(--space-md) }
+.date { margin-left: auto; color: var(--color-text-tertiary) }

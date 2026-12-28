@@ -1,164 +1,69 @@
-.layout {
-  display: flex;
-  height: 100%;
-  overflow: hidden;
-  background: var(--color-bg);
-}
+.layout { display: flex; height: 100%; overflow: hidden; background: var(--color-bg) }
 
 /* ── Sidebar ── */
 .sidebar {
   composes: stack from "../../styles/layout.module.css";
-  width: 240px;
-  min-width: 240px;
-  border-right: 1px solid var(--color-border);
-  background: var(--color-bg-elevated);
+  width: 240px; min-width: 240px;
+  border-right: 1px solid var(--color-border); background: var(--color-bg-elevated);
   overflow: hidden;
 }
-
 .sidebarHeader {
   composes: stack from "../../styles/layout.module.css";
   padding: var(--space-sm) var(--space-md);
   border-bottom: 1px solid var(--color-border);
   gap: var(--space-sm);
 }
-
-.sidebarList {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--space-xs) 0;
-}
+.sidebarList { flex: 1; overflow-y: auto; padding: var(--space-xs) 0 }
 
 /* ── Category group ── */
-.categoryGroup {
-  margin-bottom: 2px;
-}
-
+.categoryGroup { margin-bottom: 2px }
 .categoryHeader {
   composes: clickable row caption from "../../styles/layout.module.css";
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-md);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  transition: var(--transition);
+  gap: var(--space-xs); padding: var(--space-xs) var(--space-md);
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; transition: var(--transition);
 }
-
-.categoryHeader:hover {
-  color: var(--color-text-primary);
-}
-
-.categoryChevron {
-  font-size: 10px;
-  transition: transform var(--transition);
-  flex-shrink: 0;
-}
-
-.categoryChevronOpen {
-  transform: rotate(90deg);
-}
-
-.categoryName {
-  composes: ellipsis from "../../styles/layout.module.css";
-  flex: 1;
-}
-
-.categoryCount {
-  composes: finePrint from "../../styles/layout.module.css";
-  font-variant-numeric: tabular-nums;
-}
+.categoryHeader:hover { color: var(--color-text-primary) }
+.categoryChevron { font-size: 10px; transition: transform var(--transition); flex-shrink: 0 }
+.categoryChevronOpen { transform: rotate(90deg) }
+.categoryName { composes: ellipsis from "../../styles/layout.module.css"; flex: 1 }
+.categoryCount { composes: finePrint from "../../styles/layout.module.css"; font-variant-numeric: tabular-nums }
 
 /* ── Page items ── */
 .pageItem {
   composes: row from "../../styles/layout.module.css";
   padding: var(--space-xs) var(--space-md) var(--space-xs) 32px;
-  cursor: pointer;
-  border-left: 2px solid transparent;
-  transition: var(--transition);
+  cursor: pointer; border-left: 2px solid transparent; transition: var(--transition);
   gap: var(--space-xs);
 }
-
-.pageItem:hover {
-  background: var(--color-surface-hover);
-}
-
-.pageItemActive {
-  background: var(--color-primary-subtle);
-  border-left-color: var(--color-primary);
-}
-
-.pageItemActive .pageName {
-  color: var(--color-primary);
-}
-
-.pageName {
-  composes: bodyText ellipsis from "../../styles/layout.module.css";
-  flex: 1;
-}
-
-.pageDate {
-  composes: finePrint from "../../styles/layout.module.css";
-  flex-shrink: 0;
-}
+.pageItem:hover { background: var(--color-surface-hover) }
+.pageItemActive { background: var(--color-primary-subtle); border-left-color: var(--color-primary) }
+.pageItemActive .pageName { color: var(--color-primary) }
+.pageName { composes: bodyText ellipsis from "../../styles/layout.module.css"; flex: 1 }
+.pageDate { composes: finePrint from "../../styles/layout.module.css"; flex-shrink: 0 }
 
 /* ── Main editor area ── */
-.main {
-  composes: stack from "../../styles/layout.module.css";
-  flex: 1;
-  overflow: hidden;
-  background: var(--color-bg);
-}
-
+.main { composes: stack from "../../styles/layout.module.css"; flex: 1; overflow: hidden; background: var(--color-bg) }
 .editorHeader {
   composes: row from "../../styles/layout.module.css";
   padding: var(--space-md) var(--space-xl);
   border-bottom: 1px solid var(--color-border);
   gap: var(--space-md);
 }
-
 .editorHeader > div:first-child { flex: 1; min-width: 0 }
 .editorHeader .titleInput { font-size: var(--font-size-2xl); font-weight: 700 }
-
-.saveIndicator {
-  composes: finePrint from "../../styles/layout.module.css";
-  white-space: nowrap;
-}
-
-.saveIndicatorSaving {
-  color: var(--color-warning);
-}
-
-.saveIndicatorSaved {
-  color: var(--color-success);
-}
-
-.editorBody {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--space-xl);
-}
+.saveIndicator { composes: finePrint from "../../styles/layout.module.css"; white-space: nowrap }
+.saveIndicatorSaving { color: var(--color-warning) }
+.saveIndicatorSaved { color: var(--color-success) }
+.editorBody { flex: 1; overflow-y: auto; padding: var(--space-xl) }
 
 /* ── Empty state ── */
 .emptyState {
   composes: center from "../../styles/layout.module.css";
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-md);
+  flex: 1; flex-direction: column; gap: var(--space-md);
   color: var(--color-text-tertiary);
 }
-
-.emptyIcon {
-  font-size: 64px;
-  opacity: 0.3;
-}
-
-.emptyTitle {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
-.emptyHint {
-  font-size: var(--font-size-sm);
-}
+.emptyIcon { font-size: 64px; opacity: 0.3 }
+.emptyTitle { font-size: var(--font-size-lg); font-weight: 600; color: var(--color-text-secondary) }
+.emptyHint { font-size: var(--font-size-sm) }
 
 /* ── Dialog form ── */

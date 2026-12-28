@@ -1,26 +1,9 @@
 .container {
   composes: center from "../styles/layout.module.css";
-  flex-direction: column;
-  height: 100%;
-  gap: var(--space-md);
+  flex-direction: column; height: 100%; gap: var(--space-md);
   text-align: center;
   padding: var(--space-lg);
 }
-
-.title {
-  composes: heading from "../styles/layout.module.css";
-  font-size: 2.5rem;
-  margin: 0;
-}
-
-.code {
-  font-size: 1.5rem;
-  color: var(--color-text-secondary);
-  margin: 0;
-}
-
-.message {
-  font-size: var(--font-size-md);
-  color: var(--color-text-tertiary);
-  margin: 0;
-}
+.title { composes: heading from "../styles/layout.module.css"; font-size: 2.5rem; margin: 0 }
+.code { font-size: 1.5rem; color: var(--color-text-secondary); margin: 0 }
+.message { font-size: var(--font-size-md); color: var(--color-text-tertiary); margin: 0 }

@@ -1,184 +1,73 @@
 .page {
-    composes: scrollPage row from "../../styles/layout.module.css";
-    padding: var(--space-md);
-    flex-direction: column;
-    gap: var(--space-lg);
+  composes: scrollPage row from "../../styles/layout.module.css";
+  padding: var(--space-md); flex-direction: column; gap: var(--space-lg);
 }
-
-.filters {
-    composes: toolbar from "../../styles/layout.module.css";
-    gap: var(--space-sm);
-    justify-content: center;
-}
-
-.progress {
-    color: var(--color-text-secondary);
-    font-size: 13px;
-}
+.filters { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm); justify-content: center }
+.progress { color: var(--color-text-secondary); font-size: 13px }
 
 /* Card flip */
-.cardScene {
-    width: 500px;
-    max-width: 90vw;
-    height: 280px;
-    perspective: 1000px;
-    cursor: pointer;
-}
-
+.cardScene { width: 500px; max-width: 90vw; height: 280px; perspective: 1000px; cursor: pointer }
 .card {
-    composes: fullSize from "../../styles/layout.module.css";
-    position: relative;
-    transform-style: preserve-3d;
-    transition: transform 0.5s ease;
+  composes: fullSize from "../../styles/layout.module.css";
+  position: relative;
+  transform-style: preserve-3d; transition: transform 0.5s ease;
 }
-
-.card.flipped {
-    transform: rotateY(180deg);
-}
-
+.card.flipped { transform: rotateY(180deg) }
 .cardFace {
-    composes: fullSize center from "../../styles/layout.module.css";
-    position: absolute;
-    backface-visibility: hidden;
-    border-radius: var(--radius-lg);
-    background: var(--glass-bg);
-    border: 1px solid var(--color-border);
-    flex-direction: column;
-    gap: var(--space-sm);
-    padding: var(--space-lg);
-    text-align: center;
-    box-shadow: var(--shadow-md);
+  composes: fullSize center from "../../styles/layout.module.css";
+  position: absolute; backface-visibility: hidden;
+  border-radius: var(--radius-lg); background: var(--glass-bg); border: 1px solid var(--color-border);
+  flex-direction: column; gap: var(--space-sm); padding: var(--space-lg);
+  text-align: center; box-shadow: var(--shadow-md);
 }
-
-.cardBack {
-    transform: rotateY(180deg);
-    background: var(--color-bg-elevated);
-}
-
-.wordText {
-    composes: strong from "../../styles/layout.module.css";
-    font-size: 28px;
-}
-
-.sentenceText {
-    font-size: 14px;
-    color: var(--color-text-secondary);
-    font-style: italic;
-    max-width: 400px;
-}
-
+.cardBack { transform: rotateY(180deg); background: var(--color-bg-elevated) }
+.wordText { composes: strong from "../../styles/layout.module.css"; font-size: 28px }
+.sentenceText { font-size: 14px; color: var(--color-text-secondary); font-style: italic; max-width: 400px }
 .levelBadge {
-    font-size: 12px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--color-primary-subtle);
-    color: var(--color-primary);
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px; background: var(--color-primary-subtle); color: var(--color-primary);
 }
-
-.flipHint {
-    font-size: 12px;
-    color: var(--color-text-tertiary);
-}
-
+.flipHint { font-size: 12px; color: var(--color-text-tertiary) }
 .hintPanel {
-    composes: panel row from "../../styles/layout.module.css";
-    flex-direction: column;
-    gap: var(--space-sm);
-    width: min(500px, 90vw);
-    padding: var(--space-md);
-    background: var(--color-surface);
+  composes: panel row from "../../styles/layout.module.css";
+  flex-direction: column; gap: var(--space-sm); width: min(500px, 90vw); padding: var(--space-md);
+  background: var(--color-surface);
 }
-
-.hintLabel { composes: secondaryText from "../../styles/layout.module.css"; }
-
+.hintLabel { composes: secondaryText from "../../styles/layout.module.css" }
 .hintText {
-    color: var(--color-text-primary);
-    font-family: var(--font-mono, monospace);
-    font-size: 22px;
-    letter-spacing: 0.12em;
-    min-height: 1.4em;
-    overflow-wrap: anywhere;
-    text-align: center;
+  color: var(--color-text-primary); font-family: var(--font-mono, monospace); font-size: 22px; letter-spacing: 0.12em;
+  min-height: 1.4em; overflow-wrap: anywhere;
+  text-align: center;
 }
-
-.hintActions {
-    composes: wrap from "../../styles/layout.module.css";
-    justify-content: center;
-    gap: var(--space-sm);
-}
-
-.ratingButtons {
-    composes: wrap from "../../styles/layout.module.css";
-    gap: var(--space-sm);
-    justify-content: center;
-}
-
+.hintActions { composes: wrap from "../../styles/layout.module.css"; justify-content: center; gap: var(--space-sm) }
+.ratingButtons { composes: wrap from "../../styles/layout.module.css"; gap: var(--space-sm); justify-content: center }
 .ratingBtn {
-    composes: panel from "../../styles/layout.module.css";
-    padding: 8px 20px;
-    background: var(--color-surface);
-    color: var(--color-text-primary);
-    font-size: 14px;
-    cursor: pointer;
-    transition: background 0.15s, transform 0.1s;
+  composes: panel from "../../styles/layout.module.css";
+  padding: 8px 20px;
+  background: var(--color-surface); color: var(--color-text-primary); font-size: 14px; cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
 }
-
-.ratingBtn:hover {
-    background: var(--color-surface-hover);
-    transform: translateY(-1px);
-}
-
-.again { border-color: var(--color-danger); color: var(--color-danger); }
-.again:hover { background: var(--color-danger-subtle); }
-
-.hard { border-color: var(--color-warning); color: var(--color-warning); }
-.hard:hover { background: var(--color-warning-subtle); }
-
-.good { border-color: var(--color-success); color: var(--color-success); }
-.good:hover { background: var(--color-success-subtle); }
-
-.easy { border-color: var(--color-primary); color: var(--color-primary); }
-.easy:hover { background: var(--color-primary-subtle); }
-
+.ratingBtn:hover { background: var(--color-surface-hover); transform: translateY(-1px) }
+.again { border-color: var(--color-danger); color: var(--color-danger) }
+.again:hover { background: var(--color-danger-subtle) }
+.hard { border-color: var(--color-warning); color: var(--color-warning) }
+.hard:hover { background: var(--color-warning-subtle) }
+.good { border-color: var(--color-success); color: var(--color-success) }
+.good:hover { background: var(--color-success-subtle) }
+.easy { border-color: var(--color-primary); color: var(--color-primary) }
+.easy:hover { background: var(--color-primary-subtle) }
 .shortcuts {
-    composes: wrap from "../../styles/layout.module.css";
-    gap: var(--space-md);
-    justify-content: center;
-    color: var(--color-text-tertiary);
-    font-size: 11px;
+  composes: wrap from "../../styles/layout.module.css";
+  gap: var(--space-md); justify-content: center;
+  color: var(--color-text-tertiary); font-size: 11px;
 }
-
-.shortcut {
-    composes: row from "../../styles/layout.module.css";
-    gap: 4px;
-}
-
+.shortcut { composes: row from "../../styles/layout.module.css"; gap: 4px }
 .key {
-    display: inline-block;
-    padding: 1px 5px;
-    border: 1px solid var(--color-border);
-    border-radius: 3px;
-    font-size: 11px;
-    background: var(--color-surface);
+  display: inline-block; padding: 1px 5px;
+  border: 1px solid var(--color-border); border-radius: 3px; font-size: 11px; background: var(--color-surface);
 }
-
-.empty {
-    text-align: center;
-    color: var(--color-text-secondary);
-    padding: var(--space-2xl);
-}
-
-.done {
-    text-align: center;
-    padding: var(--space-2xl);
-}
-
-.doneTitle {
-    font-size: 24px;
-    color: var(--color-success);
-    margin-bottom: var(--space-md);
-}
-
-.doneText {
-    color: var(--color-text-secondary);
-}
+.empty { text-align: center; color: var(--color-text-secondary); padding: var(--space-2xl) }
+.done { text-align: center; padding: var(--space-2xl) }
+.doneTitle { font-size: 24px; color: var(--color-success); margin-bottom: var(--space-md) }
+.doneText { color: var(--color-text-secondary) }

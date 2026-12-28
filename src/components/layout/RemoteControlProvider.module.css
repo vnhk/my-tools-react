@@ -5,7 +5,6 @@
     z-index: 1000;
     pointer-events: none; /* don't block interactions with the page */
 }
-
 .badge {
     pointer-events: auto; /* allow tooltip hover */
     font-size: 12px;

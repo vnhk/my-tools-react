@@ -1,90 +1,28 @@
-.container {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 1.5rem;
-}
-
-.topRow { composes: between from "../../styles/layout.module.css"; }
-
-.title {
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  margin: 0;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.5rem;
-}
-
+.container { composes: stack from "../../styles/layout.module.css"; gap: 1.5rem }
+.topRow { composes: between from "../../styles/layout.module.css" }
+.title { font-size: var(--font-size-xl); font-weight: 700; margin: 0 }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem }
 .albumCard {
   composes: panel stack from "../../styles/layout.module.css";
   background: var(--color-surface);
   overflow: hidden;
-  text-decoration: none;
-  color: inherit;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  cursor: pointer;
+  text-decoration: none; color: inherit; transition: transform 0.15s ease, box-shadow 0.15s ease; cursor: pointer;
 }
-
-.albumCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-
+.albumCard:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) }
 .coverWrap {
   composes: center from "../../styles/layout.module.css";
   aspect-ratio: 16 / 10;
   background: rgba(255, 255, 255, 0.05);
-  position: relative;
-  overflow: hidden;
+  position: relative; overflow: hidden;
 }
-
-.coverImg {
-  composes: fullSize from "../../styles/layout.module.css";
-  object-fit: cover;
-}
-
-.coverPlaceholder {
-  font-size: 3rem;
-  color: var(--color-text-tertiary);
-  opacity: 0.4;
-}
-
-.cardBody {
-  composes: stack from "../../styles/layout.module.css";
-  padding: 1rem;
-  gap: 0.4rem;
-}
-
-.albumName {
-  composes: heading from "../../styles/layout.module.css";
-  font-size: var(--font-size-md);
-  margin: 0;
-}
-
-.albumDesc {
-  composes: caption from "../../styles/layout.module.css";
-  line-height: 1.4;
-}
-
-.cardFooter {
-  composes: finePrint between from "../../styles/layout.module.css";
-  margin-top: 0.5rem;
-}
-
-.tagPills {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 4px;
-}
-
-.tagPill {
-  background: rgba(255, 255, 255, 0.06);
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 10px;
-}
+.coverImg { composes: fullSize from "../../styles/layout.module.css"; object-fit: cover }
+.coverPlaceholder { font-size: 3rem; color: var(--color-text-tertiary); opacity: 0.4 }
+.cardBody { composes: stack from "../../styles/layout.module.css"; padding: 1rem; gap: 0.4rem }
+.albumName { composes: heading from "../../styles/layout.module.css"; font-size: var(--font-size-md); margin: 0 }
+.albumDesc { composes: caption from "../../styles/layout.module.css"; line-height: 1.4 }
+.cardFooter { composes: finePrint between from "../../styles/layout.module.css"; margin-top: 0.5rem }
+.tagPills { composes: wrap from "../../styles/layout.module.css"; gap: 4px }
+.tagPill { background: rgba(255, 255, 255, 0.06); padding: 1px 6px; border-radius: 4px; font-size: 10px }
 
 /* Modal styles */
-
 .form { display: grid; gap: var(--space-md) }

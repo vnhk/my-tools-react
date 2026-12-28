@@ -1,167 +1,97 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  height: 100%;
-  overflow: hidden;
-}
+.page { composes: stack from "../../styles/layout.module.css"; height: 100%; overflow: hidden }
 
 /* ── Toolbar ── */
 .toolbar {
   composes: toolbar from "../../styles/layout.module.css";
-  gap: 8px;
-  padding: 10px 16px;
+  gap: 8px; padding: 10px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.02));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
 }
-
 .searchInput {
-  flex: 1;
-  min-width: 160px;
-  padding: 5px 10px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 12px;
+  flex: 1; min-width: 160px; padding: 5px 10px;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 12px;
 }
-.searchInput::placeholder { color: var(--color-text-secondary); }
-
+.searchInput::placeholder { color: var(--color-text-secondary) }
 .tagSelect {
   padding: 5px 8px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 12px;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 12px;
 }
 
 /* ── Grid ── */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-  padding: 16px;
-  overflow-y: auto;
-  flex: 1;
-  min-height: 0;
-  align-content: start;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 16px;
+  overflow-y: auto; flex: 1; min-height: 0; align-content: start;
 }
-
 .state {
   composes: center from "../../styles/layout.module.css";
-  height: 200px; color: var(--color-text-secondary); font-size: 14px;
+  height: 200px;
+  color: var(--color-text-secondary); font-size: 14px;
 }
 
 /* ── Card ── */
 .card {
   composes: stack from "../../styles/layout.module.css";
-  background: var(--glass-bg, rgba(255,255,255,0.04));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  background: var(--glass-bg, rgba(255,255,255,0.04)); border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
   overflow: hidden;
   text-decoration: none;
   position: relative;
   transition: border-color 0.15s, transform 0.15s;
 }
-.card:hover {
-  border-color: var(--glass-border, rgba(255,255,255,0.18));
-  transform: translateY(-2px);
-}
-
-.cardImg {
-  width: 100%;
-  aspect-ratio: 16/9;
-  overflow: hidden;
-  background: rgba(255,255,255,0.03);
-  flex-shrink: 0;
-}
-.thumb { composes: fullSize from "../../styles/layout.module.css"; object-fit: cover; }
-.noImg {
-  composes: fullSize center from "../../styles/layout.module.css";
-  font-size: 36px;
-}
-
-.cardBody {
-  composes: stack from "../../styles/layout.module.css";
-  padding: 10px 12px;
-  gap: 5px;
-  flex: 1;
-}
+.card:hover { border-color: var(--glass-border, rgba(255,255,255,0.18)); transform: translateY(-2px) }
+.cardImg { width: 100%; aspect-ratio: 16/9; overflow: hidden; background: rgba(255,255,255,0.03); flex-shrink: 0 }
+.thumb { composes: fullSize from "../../styles/layout.module.css"; object-fit: cover }
+.noImg { composes: fullSize center from "../../styles/layout.module.css"; font-size: 36px }
+.cardBody { composes: stack from "../../styles/layout.module.css"; padding: 10px 12px; gap: 5px; flex: 1 }
 .cardName {
   composes: heading from "../../styles/layout.module.css";
-  font-size: 13px;
-  line-height: 1.3;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  font-size: 13px; line-height: 1.3;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
-
-.stars { color: var(--color-warning, #f59e0b); font-size: 12px; }
-.ratingNum { composes: label from "../../styles/layout.module.css"; }
-.noRating { composes: label from "../../styles/layout.module.css"; }
-
-.cardMeta { composes: wrap from "../../styles/layout.module.css"; gap: 4px; }
+.stars { color: var(--color-warning, #f59e0b); font-size: 12px }
+.ratingNum { composes: label from "../../styles/layout.module.css" }
+.noRating { composes: label from "../../styles/layout.module.css" }
+.cardMeta { composes: wrap from "../../styles/layout.module.css"; gap: 4px }
 .badge {
   font-size: 10px;
   padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(255,255,255,0.06);
-  color: var(--color-text-secondary);
+  border-radius: 4px; background: rgba(255,255,255,0.06); color: var(--color-text-secondary);
 }
-
-.tagRow { composes: wrap from "../../styles/layout.module.css"; gap: 3px; margin-top: 2px; }
+.tagRow { composes: wrap from "../../styles/layout.module.css"; gap: 3px; margin-top: 2px }
 .tag {
   font-size: 10px;
   padding: 1px 6px;
-  border-radius: 10px;
-  background: rgba(99,102,241,0.15);
-  color: var(--color-primary, #6366f1);
+  border-radius: 10px; background: rgba(99,102,241,0.15); color: var(--color-primary, #6366f1);
 }
-
 .cardActions {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: flex;
+  position: absolute; top: 8px; right: 8px; display: flex;
   gap: 4px;
-  opacity: 0;
-  transition: opacity 0.15s;
+  opacity: 0; transition: opacity 0.15s;
 }
-.card:hover .cardActions { opacity: 1; }
+.card:hover .cardActions { opacity: 1 }
 
 /* ── Pagination ── */
 .pagination {
   composes: center from "../../styles/layout.module.css";
-  gap: 12px;
-  padding: 12px;
-  flex-shrink: 0;
+  gap: 12px; padding: 12px; flex-shrink: 0;
   border-top: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
-
-.pageInfo { composes: secondaryText from "../../styles/layout.module.css"; }
+.pageInfo { composes: secondaryText from "../../styles/layout.module.css" }
 
 /* ── Import Dialog ── */
-.dialogBody {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 8px;
-}
-.dialogLabel { composes: label from "../../styles/layout.module.css"; font-weight: 600; text-transform: uppercase; }
+.dialogBody { composes: stack from "../../styles/layout.module.css"; gap: 8px }
+.dialogLabel { composes: label from "../../styles/layout.module.css"; font-weight: 600; text-transform: uppercase }
 .dialogSelect {
   padding: 6px 10px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 13px;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 13px;
 }
 .dialogTextarea {
   padding: 8px 10px;
-  background: var(--glass-bg, rgba(255,255,255,0.04));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 12px;
-  font-family: monospace;
+  background: var(--glass-bg, rgba(255,255,255,0.04)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 12px; font-family: monospace;
   resize: vertical;
 }

@@ -18,150 +18,87 @@
   position: relative;
   overflow: hidden;
 }
-
-.btn:active:not(:disabled) { transform: scale(0.97); }
-.btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.btn:active:not(:disabled) { transform: scale(0.97) }
+.btn:disabled { opacity: 0.38; cursor: not-allowed }
 
 /* ── Ripple effect overlay ── */
 .btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(255,255,255,0);
-  transition: background var(--transition);
+  content: ''; position: absolute; inset: 0;
+  background: rgba(255,255,255,0); transition: background var(--transition);
 }
-.btn:hover:not(:disabled)::after { background: rgba(255,255,255,0.06); }
-
-.icon { composes: row from "../../styles/layout.module.css"; }
-
+.btn:hover:not(:disabled)::after { background: rgba(255,255,255,0.06) }
+.icon { composes: row from "../../styles/layout.module.css" }
 .spinner {
-  width: 0.9em;
-  height: 0.9em;
-  flex: 0 0 0.9em;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
+  width: 0.9em; height: 0.9em; flex: 0 0 0.9em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
   animation: buttonSpin 0.7s linear infinite;
 }
-
 @keyframes buttonSpin {
-  to { transform: rotate(360deg); }
+  to { transform: rotate(360deg) }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .spinner { animation-duration: 1.5s; }
+  .spinner { animation-duration: 1.5s }
 }
 
 /* ── Sizes ── */
-.sm { padding: 5px 12px; font-size: var(--font-size-xs); border-radius: 6px; }
-.md { padding: 9px 18px; }
-.lg { padding: 12px 24px; font-size: var(--font-size-md); border-radius: var(--radius-md); }
+.sm { padding: 5px 12px; font-size: var(--font-size-xs); border-radius: 6px }
+.md { padding: 9px 18px }
+.lg { padding: 12px 24px; font-size: var(--font-size-md); border-radius: var(--radius-md) }
 
 /* ── Variants ── */
 .primary {
-  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%);
-  border-color: rgba(165, 180, 252, 0.3);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+  background: linear-gradient(135deg, #7c3aed 0%, #6366f1 50%, #4f46e5 100%); border-color: rgba(165, 180, 252, 0.3);
+  color: #fff; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3), inset 0 1px 0 rgba(255,255,255,0.1);
 }
 .primary:hover:not(:disabled) {
   background: linear-gradient(135deg, #8b5cf6 0%, #818cf8 50%, #6366f1 100%);
-  box-shadow: 0 4px 16px rgba(165, 180, 252, 0.35), inset 0 1px 0 rgba(255,255,255,0.15);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(165, 180, 252, 0.35), inset 0 1px 0 rgba(255,255,255,0.15); transform: translateY(-1px);
 }
-.primary:active:not(:disabled) { transform: scale(0.97) translateY(0); }
-
+.primary:active:not(:disabled) { transform: scale(0.97) translateY(0) }
 .secondary {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: var(--color-border);
-  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.07); border-color: var(--color-border); color: var(--color-text-primary);
 }
-.secondary:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: var(--color-border-strong);
-}
-
-.danger {
-  background: var(--color-danger-subtle);
-  border-color: rgba(248, 113, 113, 0.35);
-  color: var(--color-danger);
-}
+.secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.11); border-color: var(--color-border-strong) }
+.danger { background: var(--color-danger-subtle); border-color: rgba(248, 113, 113, 0.35); color: var(--color-danger) }
 .danger:hover:not(:disabled) {
-  background: rgba(248, 113, 113, 0.22);
-  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(248, 113, 113, 0.22); border-color: rgba(248, 113, 113, 0.55);
   box-shadow: 0 0 12px rgba(248, 113, 113, 0.2);
 }
-
 .success {
-  background: var(--color-success-subtle);
-  border-color: rgba(52, 211, 153, 0.35);
-  color: var(--color-success);
+  background: var(--color-success-subtle); border-color: rgba(52, 211, 153, 0.35); color: var(--color-success);
 }
 .success:hover:not(:disabled) {
-  background: rgba(52, 211, 153, 0.2);
-  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.2); border-color: rgba(52, 211, 153, 0.55);
   box-shadow: 0 0 12px rgba(52, 211, 153, 0.2);
 }
-
-.ghost {
-  background: transparent;
-  border-color: transparent;
-  color: var(--color-text-secondary);
-}
-.ghost:hover:not(:disabled) {
-  background: var(--color-surface-hover);
-  color: var(--color-text-primary);
-}
-
+.ghost { background: transparent; border-color: transparent; color: var(--color-text-secondary) }
+.ghost:hover:not(:disabled) { background: var(--color-surface-hover); color: var(--color-text-primary) }
 :global(html[data-theme^="retro-"]) .btn {
-  border-radius: 0;
-  box-shadow: var(--retro-button-shadow);
-  font-family: var(--font-sans);
-  font-weight: 700;
+  border-radius: 0; box-shadow: var(--retro-button-shadow); font-family: var(--font-sans); font-weight: 700;
   letter-spacing: 0;
   overflow: visible;
   transform: none;
 }
-
-:global(html[data-theme^="retro-"]) .btn::after { display: none; }
-:global(html[data-theme^="retro-"]) .btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-
+:global(html[data-theme^="retro-"]) .btn::after { display: none }
+:global(html[data-theme^="retro-"]) .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none }
 :global(html[data-theme^="retro-"]) .primary {
-  background: var(--color-primary);
-  border: 2px solid var(--color-primary-dark);
-  color: var(--color-text-inverse);
+  background: var(--color-primary); border: 2px solid var(--color-primary-dark); color: var(--color-text-inverse);
   box-shadow: var(--retro-button-shadow);
 }
 :global(html[data-theme^="retro-"]) .primary:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
-  box-shadow: var(--retro-button-shadow);
-  transform: translate(-1px, -1px);
+  background: var(--color-primary-dark); border-color: var(--color-primary-dark);
+  box-shadow: var(--retro-button-shadow); transform: translate(-1px, -1px);
 }
-
 :global(html[data-theme^="retro-"]) .secondary {
-  background: var(--control-surface);
-  border: 2px solid var(--control-border);
-  color: var(--color-text-primary);
+  background: var(--control-surface); border: 2px solid var(--control-border); color: var(--color-text-primary);
 }
 :global(html[data-theme^="retro-"]) .secondary:hover:not(:disabled) {
-  background: var(--control-hover);
-  border-color: var(--color-text-primary);
+  background: var(--control-hover); border-color: var(--color-text-primary);
 }
-
 :global(html[data-theme^="retro-"]) .danger {
-  background: var(--color-danger-subtle);
-  border: 2px solid var(--color-danger);
-  color: var(--color-danger);
+  background: var(--color-danger-subtle); border: 2px solid var(--color-danger); color: var(--color-danger);
 }
 :global(html[data-theme^="retro-"]) .success {
-  background: var(--color-success-subtle);
-  border: 2px solid var(--color-success);
-  color: var(--color-success);
+  background: var(--color-success-subtle); border: 2px solid var(--color-success); color: var(--color-success);
 }
-:global(html[data-theme^="retro-"]) .ghost:hover:not(:disabled) {
-  background: var(--color-surface-hover);
-}
+:global(html[data-theme^="retro-"]) .ghost:hover:not(:disabled) { background: var(--color-surface-hover) }

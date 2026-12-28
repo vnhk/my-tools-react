@@ -1,39 +1,12 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  padding: var(--space-md);
-  gap: var(--space-md);
-}
-
-.form {
-  composes: stack from "../../styles/layout.module.css";
-  gap: var(--space-md);
-}
-
-.contentPreview { composes: muted from "../../styles/layout.module.css"; }
-
-.encryptedBadge {
-  font-size: var(--font-size-sm);
-  color: var(--color-warning, #f59e0b);
-  font-style: italic;
-}
-
+.page { composes: stack from "../../styles/layout.module.css"; padding: var(--space-md); gap: var(--space-md) }
+.form { composes: stack from "../../styles/layout.module.css"; gap: var(--space-md) }
+.contentPreview { composes: muted from "../../styles/layout.module.css" }
+.encryptedBadge { font-size: var(--font-size-sm); color: var(--color-warning, #f59e0b); font-style: italic }
 .decryptBtn {
-  background: none;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-primary);
+  background: none; border: 1px solid var(--glass-border); border-radius: var(--radius-sm); color: var(--color-primary);
   font-size: var(--font-size-xs);
   padding: 3px 10px;
-  cursor: pointer;
-  transition: background var(--transition);
+  cursor: pointer; transition: background var(--transition);
 }
-
-.decryptBtn:hover {
-  background: rgba(var(--color-primary-rgb, 99, 102, 241), 0.1);
-}
-
-.decryptedContent {
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
+.decryptBtn:hover { background: rgba(var(--color-primary-rgb, 99, 102, 241), 0.1) }
+.decryptedContent { border: 1px solid var(--glass-border); border-radius: var(--radius-sm); overflow: hidden }

@@ -1,432 +1,174 @@
 .page {
-    composes: fullSize stack from "../../styles/layout.module.css";
-    overflow-y: auto;
-    padding: 12px;
-    max-width: 420px;
-    box-sizing: border-box;
-    margin: 0 auto;
+  composes: fullSize stack from "../../styles/layout.module.css";
+  overflow-y: auto; padding: 12px; max-width: 420px; box-sizing: border-box;
+  margin: 0 auto;
 }
-
-.header {
-    composes: row from "../../styles/layout.module.css";
-    gap: 10px;
-    margin-bottom: 16px;
-}
-
+.header { composes: row from "../../styles/layout.module.css"; gap: 10px; margin-bottom: 16px }
 .backBtn {
-    color: var(--color-text-secondary);
-    text-decoration: none;
-    font-size: 16px;
-    padding: 4px;
-    border-radius: 4px;
-    transition: color var(--transition), background var(--transition);
+  color: var(--color-text-secondary); text-decoration: none; font-size: 16px;
+  padding: 4px;
+  border-radius: 4px; transition: color var(--transition), background var(--transition);
 }
-
-.backBtn:hover {
-    color: var(--color-text-primary);
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.header h1 {
-    font-size: var(--font-size-md);
-    font-weight: 700;
-    color: var(--color-text-primary);
-    margin: 0;
-    flex: 1;
-}
-
-.connDot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.connDot.on {
-    background: var(--color-success);
-    box-shadow: 0 0 4px var(--color-success);
-}
-
-.connDot.off {
-    background: var(--color-border);
-}
+.backBtn:hover { color: var(--color-text-primary); background: rgba(255, 255, 255, 0.06) }
+.header h1 { font-size: var(--font-size-md); font-weight: 700; color: var(--color-text-primary); margin: 0; flex: 1 }
+.connDot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0 }
+.connDot.on { background: var(--color-success); box-shadow: 0 0 4px var(--color-success) }
+.connDot.off { background: var(--color-border) }
 
 /* Connect form */
-.connectSection {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 12px;
-}
-
-.connectSection p {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    margin: 0;
-}
+.connectSection { composes: stack from "../../styles/layout.module.css"; gap: 12px }
+.connectSection p { color: var(--color-text-secondary); font-size: var(--font-size-sm); margin: 0 }
 
 /* roomInput overrides the shared TextField to use large centered numeric style */
 .roomInput {
-    font-size: 20px !important;
-    font-weight: 700 !important;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.12em;
-    text-align: center;
+  font-size: 20px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums; letter-spacing: 0.12em;
+  text-align: center;
 }
 
 /* Remote controls */
-.status {
-    composes: toolbar muted from "../../styles/layout.module.css";
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.status strong {
-    color: var(--color-text-primary);
-}
-
-.statusDot {
-    font-size: 11px;
-}
-
-.statusDot.green {
-    color: var(--color-success);
-}
-
-.statusDot.red {
-    color: var(--color-danger);
-}
+.status { composes: toolbar muted from "../../styles/layout.module.css"; gap: 8px; margin-bottom: 12px }
+.status strong { color: var(--color-text-primary) }
+.statusDot { font-size: 11px }
+.statusDot.green { color: var(--color-success) }
+.statusDot.red { color: var(--color-danger) }
 
 /* Search UI */
-.searchSection {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 8px;
-    margin-bottom: 10px;
-}
-
-.searchHeader {
-    composes: between from "../../styles/layout.module.css";
-    gap: 8px;
-}
-
-.searchLabel { composes: caption from "../../styles/layout.module.css"; }
-
+.searchSection { composes: stack from "../../styles/layout.module.css"; gap: 8px; margin-bottom: 10px }
+.searchHeader { composes: between from "../../styles/layout.module.css"; gap: 8px }
+.searchLabel { composes: caption from "../../styles/layout.module.css" }
 .filterToggle,
 .filterToggleActive {
-    padding: 4px 8px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 600; cursor: pointer;
 }
-
 .filterToggleActive {
-    background: rgba(165, 180, 252, 0.14);
-    border-color: rgba(165, 180, 252, 0.4);
-    color: var(--color-text-primary);
+  background: rgba(165, 180, 252, 0.14); border-color: rgba(165, 180, 252, 0.4); color: var(--color-text-primary);
 }
-
 .filterPanel {
-    composes: outlined stack from "../../styles/layout.module.css";
-    gap: 8px;
-    padding: 8px;
-    background: rgba(255, 255, 255, 0.02);
+  composes: outlined stack from "../../styles/layout.module.css";
+  gap: 8px; padding: 8px;
+  background: rgba(255, 255, 255, 0.02);
 }
-
-.filterRow {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 4px;
-}
-
-.filterLabel {
-    composes: caption from "../../styles/layout.module.css";
-    font-weight: 600;
-}
-
-.filterChips {
-    composes: wrap from "../../styles/layout.module.css";
-    gap: 6px;
-}
-
+.filterRow { composes: stack from "../../styles/layout.module.css"; gap: 4px }
+.filterLabel { composes: caption from "../../styles/layout.module.css"; font-weight: 600 }
+.filterChips { composes: wrap from "../../styles/layout.module.css"; gap: 6px }
 .chip,
 .chipActive {
-    padding: 4px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-xs);
-    cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 999px; border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text-secondary); font-size: var(--font-size-xs); cursor: pointer;
 }
-
 .chipActive {
-    background: rgba(165, 180, 252, 0.18);
-    border-color: rgba(165, 180, 252, 0.5);
-    color: var(--color-text-primary);
+  background: rgba(165, 180, 252, 0.18); border-color: rgba(165, 180, 252, 0.5); color: var(--color-text-primary);
 }
-
 .filterClearBtn {
-    composes: caption from "../../styles/layout.module.css";
-    align-self: flex-start;
-    padding: 4px 0;
-    background: none;
-    border: none;
-    text-decoration: underline;
-    cursor: pointer;
+  composes: caption from "../../styles/layout.module.css";
+  align-self: flex-start; padding: 4px 0;
+  background: none; border: none; text-decoration: underline; cursor: pointer;
 }
-
 .searchInput {
-    composes: outlined bodyText from "../../styles/layout.module.css";
-    width: 100%;
-    padding: 8px 10px;
-    background: rgba(255, 255, 255, 0.02);
-    outline: none;
+  composes: outlined bodyText from "../../styles/layout.module.css";
+  width: 100%; padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.02); outline: none;
 }
-
-.results {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 6px;
-    max-height: 260px;
-    overflow: auto;
-}
-
-.noResults {
-    composes: muted from "../../styles/layout.module.css";
-    padding: 6px 2px;
-}
-
+.results { composes: stack from "../../styles/layout.module.css"; gap: 6px; max-height: 260px; overflow: auto }
+.noResults { composes: muted from "../../styles/layout.module.css"; padding: 6px 2px }
 .resultItem {
-    composes: outlined stack from "../../styles/layout.module.css";
-    gap: 8px;
-    padding: 8px;
-    background: rgba(255, 255, 255, 0.02);
+  composes: outlined stack from "../../styles/layout.module.css";
+  gap: 8px; padding: 8px;
+  background: rgba(255, 255, 255, 0.02);
 }
-
-.resultRow {
-    composes: between from "../../styles/layout.module.css";
-    gap: 8px;
-}
-
-.resultInfo { composes: grow from "../../styles/layout.module.css"; }
-
-.resultTitle {
-    composes: bodyText ellipsis from "../../styles/layout.module.css";
-    font-weight: 600;
-}
-
-.resultMeta { composes: caption from "../../styles/layout.module.css"; }
-
-.resultActions {
-    display: flex;
-    gap: 6px;
-}
-
+.resultRow { composes: between from "../../styles/layout.module.css"; gap: 8px }
+.resultInfo { composes: grow from "../../styles/layout.module.css" }
+.resultTitle { composes: bodyText ellipsis from "../../styles/layout.module.css"; font-weight: 600 }
+.resultMeta { composes: caption from "../../styles/layout.module.css" }
+.resultActions { display: flex; gap: 6px }
 .resultBtn {
-    composes: outlined strong from "../../styles/layout.module.css";
-    padding: 6px 8px;
-    background: rgba(255, 255, 255, 0.04);
-    font-size: var(--font-size-xs);
-    cursor: pointer;
+  composes: outlined strong from "../../styles/layout.module.css";
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.04); font-size: var(--font-size-xs); cursor: pointer;
 }
-
-.resultBtn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
+.resultBtn:disabled { opacity: 0.4; cursor: not-allowed }
 .resultBtnActive {
-    composes: resultBtn;
-    background: rgba(165, 180, 252, 0.18);
-    border-color: rgba(165, 180, 252, 0.5);
-    color: var(--color-text-primary);
+  composes: resultBtn;
+  background: rgba(165, 180, 252, 0.18); border-color: rgba(165, 180, 252, 0.5); color: var(--color-text-primary);
 }
-
-.playBtn {
-    background: rgba(22, 163, 74, 0.18);
-    border-color: rgba(22, 163, 74, 0.4);
-}
+.playBtn { background: rgba(22, 163, 74, 0.18); border-color: rgba(22, 163, 74, 0.4) }
 
 /* Season / episode picker */
 .episodesPanel {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 6px;
-    padding-top: 6px;
-    border-top: 1px solid var(--color-border);
+  composes: stack from "../../styles/layout.module.css";
+  gap: 6px; padding-top: 6px;
+  border-top: 1px solid var(--color-border);
 }
-
-.epLoading { composes: caption from "../../styles/layout.module.css"; }
-
-.seasonTabs {
-    composes: wrap from "../../styles/layout.module.css";
-    gap: 6px;
-}
-
+.epLoading { composes: caption from "../../styles/layout.module.css" }
+.seasonTabs { composes: wrap from "../../styles/layout.module.css"; gap: 6px }
 .seasonTab,
 .seasonTabActive {
-    padding: 4px 8px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 600; cursor: pointer;
 }
-
 .seasonTabActive {
-    background: rgba(165, 180, 252, 0.18);
-    border-color: rgba(165, 180, 252, 0.5);
-    color: var(--color-text-primary);
+  background: rgba(165, 180, 252, 0.18); border-color: rgba(165, 180, 252, 0.5); color: var(--color-text-primary);
 }
-
-.episodeList {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 4px;
-    max-height: 180px;
-    overflow: auto;
-}
-
+.episodeList { composes: stack from "../../styles/layout.module.css"; gap: 4px; max-height: 180px; overflow: auto }
 .episodeItem {
-    composes: outlined between from "../../styles/layout.module.css";
-    gap: 8px;
-    padding: 6px 8px;
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-xs);
-    cursor: pointer;
-    text-align: left;
+  composes: outlined between from "../../styles/layout.module.css";
+  gap: 8px; padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03); color: var(--color-text-primary); font-size: var(--font-size-xs);
+  cursor: pointer; text-align: left;
 }
-
-.episodeItem:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-.epName { composes: ellipsis from "../../styles/layout.module.css"; }
+.episodeItem:disabled { opacity: 0.4; cursor: not-allowed }
+.epName { composes: ellipsis from "../../styles/layout.module.css" }
 
 /* Now playing / seek bar */
 .nowPlaying {
-    composes: panel stack from "../../styles/layout.module.css";
-    gap: 6px;
-    padding: 10px;
-    margin-bottom: 10px;
-    background: rgba(255, 255, 255, 0.02);
+  composes: panel stack from "../../styles/layout.module.css";
+  gap: 6px; padding: 10px; margin-bottom: 10px;
+  background: rgba(255, 255, 255, 0.02);
 }
-
-.nowPlayingTitle {
-    composes: bodyText row from "../../styles/layout.module.css";
-    gap: 6px;
-    font-weight: 600;
-}
-
-.nowPlayingName { composes: ellipsis from "../../styles/layout.module.css"; }
-
-.seekBar {
-    width: 100%;
-    accent-color: #a5b4fc;
-    cursor: pointer;
-}
-
-.seekBar:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
+.nowPlayingTitle { composes: bodyText row from "../../styles/layout.module.css"; gap: 6px; font-weight: 600 }
+.nowPlayingName { composes: ellipsis from "../../styles/layout.module.css" }
+.seekBar { width: 100%; accent-color: #a5b4fc; cursor: pointer }
+.seekBar:disabled { opacity: 0.4; cursor: not-allowed }
 .seekTimes {
-    composes: caption from "../../styles/layout.module.css";
-    display: flex;
-    justify-content: space-between;
-    font-variant-numeric: tabular-nums;
+  composes: caption from "../../styles/layout.module.css";
+  display: flex; justify-content: space-between;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Controls */
-.controls {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 10px;
-}
-
-.section {
-    composes: panel from "../../styles/layout.module.css";
-    background: rgba(255, 255, 255, 0.02);
-    padding: 10px;
-}
-
-.row {
-    display: flex;
-    gap: 6px;
-}
-
+.controls { composes: stack from "../../styles/layout.module.css"; gap: 10px }
+.section { composes: panel from "../../styles/layout.module.css"; background: rgba(255, 255, 255, 0.02); padding: 10px }
+.row { display: flex; gap: 6px }
 .remoteBtn {
-    composes: outlined bodyText from "../../styles/layout.module.css";
-    flex: 1;
-    padding: 10px 8px;
-    background: rgba(255, 255, 255, 0.04);
-    font-weight: 600;
-    cursor: pointer;
-    font-family: var(--font-sans);
-    transition: background var(--transition), border-color var(--transition);
-    text-align: center;
+  composes: outlined bodyText from "../../styles/layout.module.css";
+  flex: 1; padding: 10px 8px;
+  background: rgba(255, 255, 255, 0.04); font-weight: 600; cursor: pointer; font-family: var(--font-sans);
+  transition: background var(--transition), border-color var(--transition); text-align: center;
 }
-
-.remoteBtn:hover:not(:disabled) {
-    background: rgba(165, 180, 252, 0.08);
-    border-color: rgba(165, 180, 252, 0.3);
-}
-
-.remoteBtn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-}
-
-.remoteBtnLg {
-    composes: remoteBtn;
-    font-size: 18px;
-    padding: 14px 8px;
-}
-
+.remoteBtn:hover:not(:disabled) { background: rgba(165, 180, 252, 0.08); border-color: rgba(165, 180, 252, 0.3) }
+.remoteBtn:disabled { opacity: 0.35; cursor: not-allowed }
+.remoteBtnLg { composes: remoteBtn; font-size: 18px; padding: 14px 8px }
 @media (max-width: 420px) {
-    .page {
-        padding: 10px;
-    }
-
-    .remoteBtn {
-        padding: 9px 6px;
-    }
-
-    .remoteBtnLg {
-        font-size: 17px;
-        padding: 12px 6px;
-    }
+  .page { padding: 10px }
+  .remoteBtn { padding: 9px 6px }
+  .remoteBtnLg { font-size: 17px; padding: 12px 6px }
 }
 
 /* App switcher — lets one paired connection drive Streaming, Invest-Track or
    Files-Storage without reconnecting/re-pairing. */
-.tabBar {
-    composes: wrap from "../../styles/layout.module.css";
-    gap: 6px;
-    margin-bottom: 12px;
-}
-
+.tabBar { composes: wrap from "../../styles/layout.module.css"; gap: 6px; margin-bottom: 12px }
 .tabBtn {
-    composes: outlined muted from "../../styles/layout.module.css";
-    flex: 1;
-    padding: 8px 6px;
-    background: rgba(255, 255, 255, 0.03);
-    font-weight: 600;
-    cursor: pointer;
-    font-family: var(--font-sans);
-    transition: background var(--transition), border-color var(--transition), color var(--transition);
+  composes: outlined muted from "../../styles/layout.module.css";
+  flex: 1; padding: 8px 6px;
+  background: rgba(255, 255, 255, 0.03); font-weight: 600; cursor: pointer; font-family: var(--font-sans);
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
-
-.tabBtn:hover {
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--color-text-primary);
-}
-
+.tabBtn:hover { background: rgba(255, 255, 255, 0.06); color: var(--color-text-primary) }
 .tabBtnActive {
-    composes: tabBtn;
-    background: rgba(165, 180, 252, 0.16);
-    border-color: rgba(165, 180, 252, 0.5);
-    color: var(--color-text-primary);
+  composes: tabBtn;
+  background: rgba(165, 180, 252, 0.16); border-color: rgba(165, 180, 252, 0.5); color: var(--color-text-primary);
 }

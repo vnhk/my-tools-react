@@ -1,10 +1,5 @@
 .filters {
   composes: toolbar from "../../../styles/layout.module.css";
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
+  gap: var(--space-sm); margin-bottom: var(--space-md);
 }
-
-.label {
-  composes: muted from "../../../styles/layout.module.css";
-  font-weight: 600;
-}
+.label { composes: muted from "../../../styles/layout.module.css"; font-weight: 600 }

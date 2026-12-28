@@ -1,89 +1,33 @@
 .page {
   composes: stack from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-  padding: var(--space-md);
-  height: 100%;
-  overflow: hidden;
+  gap: var(--space-sm); padding: var(--space-md); height: 100%; overflow: hidden;
 }
-
-.toolbar {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
-.stats {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-tertiary);
-}
-
+.toolbar { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.stats { font-size: var(--font-size-sm); color: var(--color-text-tertiary) }
 .wordGrid {
   composes: wrap from "../../styles/layout.module.css";
-  gap: var(--space-xs);
-  overflow-y: auto;
-  flex: 1;
-  align-content: flex-start;
+  gap: var(--space-xs); overflow-y: auto; flex: 1; align-content: flex-start;
 }
-
 .wordCard {
   composes: row from "../../styles/layout.module.css";
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-sm) var(--space-md);
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
+  flex-direction: column; gap: 2px; padding: var(--space-sm) var(--space-md);
+  background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md); cursor: pointer;
   transition: var(--transition);
   min-width: 100px;
 }
-
-.wordCard:hover {
-  background: var(--color-surface-hover);
-  border-color: var(--color-primary);
-}
-
-.wordCardActive {
-  background: var(--color-primary-subtle);
-  border-color: var(--color-primary);
-}
-
-.wordName {
-  composes: strong from "../../styles/layout.module.css";
-  font-size: var(--font-size-md);
-}
-
-.wordCount {
-  composes: finePrint from "../../styles/layout.module.css";
-  font-family: var(--font-mono);
-}
-
-.empty {
-  color: var(--color-text-tertiary);
-  padding: var(--space-xl);
-  font-size: var(--font-size-md);
-}
+.wordCard:hover { background: var(--color-surface-hover); border-color: var(--color-primary) }
+.wordCardActive { background: var(--color-primary-subtle); border-color: var(--color-primary) }
+.wordName { composes: strong from "../../styles/layout.module.css"; font-size: var(--font-size-md) }
+.wordCount { composes: finePrint from "../../styles/layout.module.css"; font-family: var(--font-mono) }
+.empty { color: var(--color-text-tertiary); padding: var(--space-xl); font-size: var(--font-size-md) }
 
 /* Dialog overlay */
-
-.dialogCount { composes: muted from "../../styles/layout.module.css"; }
-
-.dialogActions {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
-.dialogHint {
-  composes: finePrint from "../../styles/layout.module.css";
-  text-align: center;
-}
-
+.dialogCount { composes: muted from "../../styles/layout.module.css" }
+.dialogActions { composes: wrap from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.dialogHint { composes: finePrint from "../../styles/layout.module.css"; text-align: center }
 .kbd {
-  display: inline-block;
-  padding: 1px 5px;
-  font-size: var(--font-size-xs);
-  font-family: var(--font-mono);
-  background: var(--mono-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xs);
+  display: inline-block; padding: 1px 5px;
+  font-size: var(--font-size-xs); font-family: var(--font-mono); background: var(--mono-bg);
+  border: 1px solid var(--color-border); border-radius: var(--radius-xs);
   margin-left: 4px;
 }

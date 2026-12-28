@@ -1,72 +1,34 @@
-.page { composes: stack from "../../styles/layout.module.css"; gap: 0; }
-
+.page { composes: stack from "../../styles/layout.module.css"; gap: 0 }
 .kpiRow {
   composes: wrap from "../../styles/layout.module.css";
-  gap: 12px;
-  padding: 16px;
+  gap: 12px; padding: 16px;
   background: var(--glass-bg, rgba(255,255,255,0.04));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
-
-.kpi {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 4px;
-  min-width: 130px;
-}
-
-.kpiLabel {
-  composes: label from "../../styles/layout.module.css";
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.kpiValue {
-  composes: heading from "../../styles/layout.module.css";
-  font-size: 18px;
-}
-
-.value { font-weight: 600; }
-.positive { color: var(--color-success, #22c55e); }
-.negative { color: var(--color-danger, #ef4444); }
-
+.kpi { composes: stack from "../../styles/layout.module.css"; gap: 4px; min-width: 130px }
+.kpiLabel { composes: label from "../../styles/layout.module.css"; text-transform: uppercase; letter-spacing: 0.5px }
+.kpiValue { composes: heading from "../../styles/layout.module.css"; font-size: 18px }
+.value { font-weight: 600 }
+.positive { color: var(--color-success, #22c55e) }
+.negative { color: var(--color-danger, #ef4444) }
 .chartSection {
-  width: 100%;
-  padding: 16px 20px 8px;
+  width: 100%; padding: 16px 20px 8px;
   background: var(--glass-bg, rgba(255, 255, 255, 0.02));
   border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
   box-sizing: border-box;
 }
-
 .chartTitle {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
+  font-size: 13px; font-weight: 600; color: var(--color-text-secondary); text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 12px;
 }
-
 .tooltip {
-  background: var(--color-bg-elevated, #0c0e1a);
-  border: 1px solid var(--color-border, rgba(255, 255, 255, 0.12));
+  background: var(--color-bg-elevated, #0c0e1a); border: 1px solid var(--color-border, rgba(255, 255, 255, 0.12));
   border-radius: var(--radius-sm, 8px);
   padding: 8px 12px;
   box-shadow: var(--shadow-md);
 }
-
-.tooltipLabel {
-  composes: label from "../../styles/layout.module.css";
-  margin-bottom: 4px;
-}
-
-.form { composes: stack from "../../styles/layout.module.css"; gap: 12px; }
-.autoSnapshotValidationActions {
-  composes: inlineRow from "../../styles/layout.module.css";
-  gap: var(--space-2, 8px);
-}
-
-.autoSnapshotValidationSuccess {
-  color: var(--color-success, #16a34a);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
+.tooltipLabel { composes: label from "../../styles/layout.module.css"; margin-bottom: 4px }
+.form { composes: stack from "../../styles/layout.module.css"; gap: 12px }
+.autoSnapshotValidationActions { composes: inlineRow from "../../styles/layout.module.css"; gap: var(--space-2, 8px) }
+.autoSnapshotValidationSuccess { color: var(--color-success, #16a34a); font-size: 0.875rem; font-weight: 600 }

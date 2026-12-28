@@ -1,13 +1,11 @@
 .nav {
   composes: toolbar from "../../styles/layout.module.css";
-  gap: 4px;
-  padding: 8px 16px;
+  gap: 4px; padding: 8px 16px;
   border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
   background: var(--glass-bg);
   backdrop-filter: blur(8px);
 }
-
 .tab {
   composes: row from "../../styles/layout.module.css";
   gap: 6px;
@@ -25,18 +23,11 @@
     box-shadow var(--transition);
   white-space: nowrap;
 }
-
 .tab:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text-primary);
-  border-color: var(--color-border);
+  background: var(--color-surface-hover); color: var(--color-text-primary); border-color: var(--color-border);
 }
-
 .active {
-  background: var(--color-surface-active);
-  color: var(--color-primary);
-  border-color: var(--color-border-strong);
+  background: var(--color-surface-active); color: var(--color-primary); border-color: var(--color-border-strong);
   box-shadow: var(--shadow-sm);
 }
-
-.icon { font-size: 0.95em; }
+.icon { font-size: 0.95em }

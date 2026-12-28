@@ -1,304 +1,126 @@
 .page {
   composes: stack from "../../styles/layout.module.css";
-  padding: 24px;
-  gap: 24px;
-  max-width: 1200px;
-  margin: 0 auto;
-  width: 100%;
-  box-sizing: border-box;
+  padding: 24px; gap: 24px; max-width: 1200px; margin: 0 auto;
+  width: 100%; box-sizing: border-box;
 }
-
 .backBtn {
   composes: inlineRow muted from "../../styles/layout.module.css";
   gap: 8px;
-  text-decoration: none;
-  transition: color var(--transition);
+  text-decoration: none; transition: color var(--transition);
   margin-bottom: 8px;
 }
-
-.backBtn:hover {
-  color: var(--color-text-primary);
-}
+.backBtn:hover { color: var(--color-text-primary) }
 
 /* ── Hero Banner ── */
 .albumBanner {
   composes: wrap from "../../styles/layout.module.css";
   gap: 28px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  align-items: flex-end;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  padding: 24px; align-items: flex-end;
 }
-
 .coverWrapper {
   composes: panel center from "../../styles/layout.module.css";
-  width: 220px;
-  height: 220px;
-  overflow: hidden;
-  position: relative;
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  width: 220px; height: 220px; overflow: hidden; position: relative;
+  background: rgba(255, 255, 255, 0.05); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   flex-shrink: 0;
 }
-
-.coverImage {
-  composes: fullSize from "../../styles/layout.module.css";
-  object-fit: cover;
-}
-
-.coverPlaceholder {
-  font-size: 64px;
-  color: var(--color-text-tertiary);
-}
-
+.coverImage { composes: fullSize from "../../styles/layout.module.css"; object-fit: cover }
+.coverPlaceholder { font-size: 64px; color: var(--color-text-tertiary) }
 .changeCoverOverlay {
   composes: center cover from "../../styles/layout.module.css";
-  background: rgba(0, 0, 0, 0.6);
-  opacity: 0;
-  cursor: pointer;
-  transition: opacity var(--transition);
-  font-size: var(--font-size-xs);
-  color: #fff;
-  font-weight: 600;
-  text-align: center;
+  background: rgba(0, 0, 0, 0.6); opacity: 0; cursor: pointer; transition: opacity var(--transition);
+  font-size: var(--font-size-xs); color: #fff; font-weight: 600; text-align: center;
   padding: 10px;
 }
-
-.coverWrapper:hover .changeCoverOverlay {
-  opacity: 1;
-}
-
-.bannerDetails {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 8px;
-  flex: 1;
-  min-width: 280px;
-}
-
+.coverWrapper:hover .changeCoverOverlay { opacity: 1 }
+.bannerDetails { composes: stack from "../../styles/layout.module.css"; gap: 8px; flex: 1; min-width: 280px }
 .albumTypeBadge {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--color-primary);
+  font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--color-primary);
   letter-spacing: 1px;
 }
-
-.albumTitle {
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--color-text-primary);
-  margin: 0;
-  line-height: 1.15;
-}
-
-.albumArtist {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
+.albumTitle { font-size: 32px; font-weight: 800; color: var(--color-text-primary); margin: 0; line-height: 1.15 }
+.albumArtist { font-size: 18px; font-weight: 600; color: var(--color-text-secondary) }
 .albumMetadataRow {
   composes: toolbar from "../../styles/layout.module.css";
   gap: 12px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-tertiary);
+  font-size: var(--font-size-sm); color: var(--color-text-tertiary);
   margin-top: 4px;
 }
-
-.genreChips {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 6px;
-}
-
+.genreChips { composes: wrap from "../../styles/layout.module.css"; gap: 6px }
 .genreChip {
   composes: label from "../../styles/layout.module.css";
   padding: 2px 8px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px; background: rgba(255, 255, 255, 0.08);
 }
-
-.albumDescription {
-  composes: muted from "../../styles/layout.module.css";
-  line-height: 1.5;
-  margin-top: 6px;
-}
+.albumDescription { composes: muted from "../../styles/layout.module.css"; line-height: 1.5; margin-top: 6px }
 
 /* ── Actions Row ── */
-.actionsRow {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: 12px;
-  margin-top: 8px;
-}
-
+.actionsRow { composes: toolbar from "../../styles/layout.module.css"; gap: 12px; margin-top: 8px }
 .mainPlayBtn {
   composes: center from "../../styles/layout.module.css";
-  background: var(--color-primary);
-  color: #fff;
-  border: none;
-  border-radius: 50%;
-  width: 52px;
-  height: 52px;
-  font-size: 20px;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
-  transition: all var(--transition);
+  background: var(--color-primary); color: #fff; border: none; border-radius: 50%;
+  width: 52px; height: 52px;
+  font-size: 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4); transition: all var(--transition);
 }
-
-.mainPlayBtn:hover {
-  transform: scale(1.08);
-  background: var(--color-primary-dark);
-}
-
+.mainPlayBtn:hover { transform: scale(1.08); background: var(--color-primary-dark) }
 .actionButton {
   composes: outlined strong row from "../../styles/layout.module.css";
-  gap: 6px;
-  padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.04);
-  font-size: var(--font-size-xs);
-  cursor: pointer;
-  text-decoration: none;
+  gap: 6px; padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.04); font-size: var(--font-size-xs); cursor: pointer; text-decoration: none;
   transition: all var(--transition);
 }
-
-.actionButton:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-}
+.actionButton:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2) }
 
 /* ── Mismatch Alert ── */
 .mismatchAlert {
   composes: toolbar from "../../styles/layout.module.css";
-  background: rgba(234, 179, 8, 0.12);
-  border: 1px solid rgba(234, 179, 8, 0.35);
-  border-radius: var(--radius-md);
-  padding: 12px 18px;
-  justify-content: space-between;
-  gap: 16px;
-  color: #fde047;
-  font-size: var(--font-size-sm);
+  background: rgba(234, 179, 8, 0.12); border: 1px solid rgba(234, 179, 8, 0.35); border-radius: var(--radius-md);
+  padding: 12px 18px; justify-content: space-between; gap: 16px;
+  color: #fde047; font-size: var(--font-size-sm);
 }
-
 .syncBtn {
-  background: #eab308;
-  color: #000;
-  border: none;
-  border-radius: var(--radius-sm);
+  background: #eab308; color: #000; border: none; border-radius: var(--radius-sm);
   padding: 6px 12px;
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  cursor: pointer;
-  transition: background var(--transition);
+  font-size: var(--font-size-xs); font-weight: 700; cursor: pointer; transition: background var(--transition);
 }
-
-.syncBtn:hover {
-  background: #facc15;
-}
+.syncBtn:hover { background: #facc15 }
 
 /* ── Track Table ── */
-.trackTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--font-size-sm);
-}
-
+.trackTable { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm) }
 .trackTable th {
   text-align: left;
   padding: 10px 14px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-tertiary);
-  text-transform: uppercase;
+  font-size: 11px; font-weight: 700; color: var(--color-text-tertiary); text-transform: uppercase;
   border-bottom: 1px solid var(--color-border);
 }
-
-.trackRow {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-  transition: background var(--transition);
-}
-
-.trackRow:hover {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.trackRowActive {
-  background: rgba(99, 102, 241, 0.1) !important;
-}
-
-.trackCell {
-  padding: 12px 14px;
-  vertical-align: middle;
-}
-
+.trackRow { border-bottom: 1px solid rgba(255, 255, 255, 0.04); transition: background var(--transition) }
+.trackRow:hover { background: rgba(255, 255, 255, 0.04) }
+.trackRowActive { background: rgba(99, 102, 241, 0.1) !important }
+.trackCell { padding: 12px 14px; vertical-align: middle }
 .rowPlayBtn {
   composes: noBorder center from "../../styles/layout.module.css";
-  color: var(--color-text-primary);
-  cursor: pointer;
-  font-size: 12px;
+  color: var(--color-text-primary); cursor: pointer; font-size: 12px;
 }
-
-.rowPlayBtn:hover {
-  color: var(--color-primary);
-}
-
-.trackTitleArea {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 2px;
-}
-
-.trackTitleText { composes: strong from "../../styles/layout.module.css"; }
-
-.trackRowActive .trackTitleText {
-  color: var(--color-primary);
-}
-
-.trackArtistText { composes: caption from "../../styles/layout.module.css"; }
-
-.trackWarning {
-  color: #eab308;
-  margin-left: 8px;
-  font-size: 13px;
-  vertical-align: middle;
-  cursor: help;
-}
-
-.trackGenresList {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 4px;
-  margin-top: 3px;
-}
-
+.rowPlayBtn:hover { color: var(--color-primary) }
+.trackTitleArea { composes: stack from "../../styles/layout.module.css"; gap: 2px }
+.trackTitleText { composes: strong from "../../styles/layout.module.css" }
+.trackRowActive .trackTitleText { color: var(--color-primary) }
+.trackArtistText { composes: caption from "../../styles/layout.module.css" }
+.trackWarning { color: #eab308; margin-left: 8px; font-size: 13px; vertical-align: middle; cursor: help }
+.trackGenresList { composes: wrap from "../../styles/layout.module.css"; gap: 4px; margin-top: 3px }
 .trackGenreBadge {
   display: inline-block;
-  font-size: 10px;
-  line-height: 1.2;
+  font-size: 10px; line-height: 1.2;
   padding: 2px 6px;
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-full); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--color-text-secondary);
 }
-
-.trackActions {
-  composes: row from "../../styles/layout.module.css";
-  gap: 8px;
-  justify-content: flex-end;
-}
-
+.trackActions { composes: row from "../../styles/layout.module.css"; gap: 8px; justify-content: flex-end }
 .iconActionBtn {
   composes: noBorder center from "../../styles/layout.module.css";
-  color: var(--color-text-tertiary);
-  cursor: pointer;
+  color: var(--color-text-tertiary); cursor: pointer;
   padding: 6px;
-  border-radius: var(--radius-sm);
-  transition: color var(--transition);
-  text-decoration: none;
+  border-radius: var(--radius-sm); transition: color var(--transition); text-decoration: none;
 }
-
-.iconActionBtn:hover {
-  color: var(--color-text-primary);
-}
-
-.iconActionBtnDanger:hover {
-  color: #ef4444;
-}
+.iconActionBtn:hover { color: var(--color-text-primary) }
+.iconActionBtnDanger:hover { color: #ef4444 }

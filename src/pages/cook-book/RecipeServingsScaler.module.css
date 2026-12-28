@@ -1,100 +1,40 @@
 .scalerContainer {
-    composes: stack from "../../styles/layout.module.css";
-    background: var(--glass-bg, rgba(255, 255, 255, 0.04));
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
-    border-radius: 12px;
-    padding: 12px 16px;
-    gap: 10px;
-    margin-bottom: 4px;
+  composes: stack from "../../styles/layout.module.css";
+  background: var(--glass-bg, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12)); border-radius: 12px;
+  padding: 12px 16px; gap: 10px; margin-bottom: 4px;
 }
-
-.scalerHeader {
-    composes: toolbar from "../../styles/layout.module.css";
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.scalerTitleGroup {
-    composes: row from "../../styles/layout.module.css";
-    gap: 10px;
-}
-
-.icon {
-    font-size: 20px;
-}
-
-.scalerTitle {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--color-text-primary, #fff);
-}
-
-.scalerSubtitle {
-    font-size: 11px;
-    color: var(--color-text-secondary, rgba(255, 255, 255, 0.6));
-}
-
-.scalerControls {
-    composes: toolbar from "../../styles/layout.module.css";
-    gap: 12px;
-}
-
+.scalerHeader { composes: toolbar from "../../styles/layout.module.css"; justify-content: space-between; gap: 8px }
+.scalerTitleGroup { composes: row from "../../styles/layout.module.css"; gap: 10px }
+.icon { font-size: 20px }
+.scalerTitle { font-size: 13px; font-weight: 700; color: var(--color-text-primary, #fff) }
+.scalerSubtitle { font-size: 11px; color: var(--color-text-secondary, rgba(255, 255, 255, 0.6)) }
+.scalerControls { composes: toolbar from "../../styles/layout.module.css"; gap: 12px }
 .stepperGroup {
-    composes: inlineRow from "../../styles/layout.module.css";
-    background: var(--glass-bg, rgba(255, 255, 255, 0.06));
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.16));
-    border-radius: 8px;
-    overflow: hidden;
+  composes: inlineRow from "../../styles/layout.module.css";
+  background: var(--glass-bg, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.16)); border-radius: 8px;
+  overflow: hidden;
 }
-
 .inputWrapper {
-    composes: row from "../../styles/layout.module.css";
-    gap: 6px;
-    padding: 0 8px;
-    border-left: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
-    border-right: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  composes: row from "../../styles/layout.module.css";
+  gap: 6px; padding: 0 8px;
+  border-left: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
+  border-right: 1px solid var(--glass-border, rgba(255, 255, 255, 0.1));
 }
-
 .servingsInput {
-    composes: noBorder from "../../styles/layout.module.css";
-    color: var(--color-text-primary, #fff);
-    font-size: 14px;
-    font-weight: 700;
-    width: 44px;
-    text-align: center;
-    outline: none;
+  composes: noBorder from "../../styles/layout.module.css";
+  color: var(--color-text-primary, #fff); font-size: 14px; font-weight: 700;
+  width: 44px;
+  text-align: center; outline: none;
 }
-
-.servingsUnit {
-    font-size: 12px;
-    color: var(--color-text-secondary, rgba(255, 255, 255, 0.6));
-}
-
+.servingsUnit { font-size: 12px; color: var(--color-text-secondary, rgba(255, 255, 255, 0.6)) }
 .multiplierBadge {
-    composes: row from "../../styles/layout.module.css";
-    gap: 6px;
-    padding: 5px 10px;
-    background: rgba(99, 102, 241, 0.12);
-    border: 1px solid rgba(99, 102, 241, 0.3);
-    border-radius: 6px;
-    font-size: 12px;
+  composes: row from "../../styles/layout.module.css";
+  gap: 6px; padding: 5px 10px;
+  background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 6px; font-size: 12px;
 }
-
-.badgeLabel {
-    color: var(--color-text-secondary, rgba(255, 255, 255, 0.6));
-}
-
-.badgeValue {
-    color: var(--color-primary, #818cf8);
-}
-
-.baseLabel {
-    font-size: 11px;
-    color: var(--color-text-secondary, rgba(255, 255, 255, 0.5));
-}
-
-.presets {
-    display: flex;
-    gap: 6px;
-    margin-left: auto;
-}
+.badgeLabel { color: var(--color-text-secondary, rgba(255, 255, 255, 0.6)) }
+.badgeValue { color: var(--color-primary, #818cf8) }
+.baseLabel { font-size: 11px; color: var(--color-text-secondary, rgba(255, 255, 255, 0.5)) }
+.presets { display: flex; gap: 6px; margin-left: auto }

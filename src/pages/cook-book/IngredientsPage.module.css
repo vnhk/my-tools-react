@@ -7,14 +7,10 @@
     height: 100%;
     overflow-y: auto;
 }
-
 .catBadge {
-    padding: 2px 8px;
-    border-radius: 9999px;
-    background: rgba(99, 102, 241, 0.15);
-    color: var(--color-primary, #818cf8);
-    font-size: 11px;
-    white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 9999px; background: rgba(99, 102, 241, 0.15); color: var(--color-primary, #818cf8); font-size: 11px;
+  white-space: nowrap;
 }
 
 /* Dialog form */

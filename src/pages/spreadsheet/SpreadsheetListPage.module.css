@@ -1,6 +1,4 @@
 .page {
   composes: stack from "../../styles/layout.module.css";
-  padding: var(--space-md);
-  height: 100%;
-  overflow: hidden;
+  padding: var(--space-md); height: 100%; overflow: hidden;
 }

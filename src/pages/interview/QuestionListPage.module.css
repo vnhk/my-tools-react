@@ -1,10 +1,4 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  padding: var(--space-md);
-  gap: var(--space-lg);
-}
-
-
+.page { composes: stack from "../../styles/layout.module.css"; padding: var(--space-md); gap: var(--space-lg) }
 .form { display: grid; gap: var(--space-md) }
 .numbers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm) }
 .hint { composes: muted from "../../styles/layout.module.css" }

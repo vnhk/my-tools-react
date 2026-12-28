@@ -1,113 +1,60 @@
-.shell {
-    display: flex;
-    height: 100vh;
-    overflow: hidden;
-    background: var(--color-bg);
-}
+.shell { display: flex; height: 100vh; overflow: hidden; background: var(--color-bg) }
 
 /* ══ Main ══════════════════════════════════════════════════════════════════════ */
-.main {
-    composes: stack from "../../styles/layout.module.css";
-    flex: 1;
-    overflow: auto;
-    padding: var(--space-lg);
-}
-
-.tv-client {
-    cursor: none;
-}
+.main { composes: stack from "../../styles/layout.module.css"; flex: 1; overflow: auto; padding: var(--space-lg) }
+.tv-client { cursor: none }
 
 /* ══ Mobile Styles ═════════════════════════════════════════════════════════════ */
 @media (max-width: 768px) {
-    .sidebar {
-        width: var(--sidebar-collapsed-width);
-    }
-
-    .shell:not(.collapsed) .sidebar {
-        width: var(--sidebar-collapsed-width);
-    }
-
-    .collapseBtn {
-        display: none;
-    }
-
-    .main {
-        padding: var(--space-md);
-    }
+  .sidebar { width: var(--sidebar-collapsed-width) }
+  .shell:not(.collapsed) .sidebar { width: var(--sidebar-collapsed-width) }
+  .collapseBtn { display: none }
+  .main { padding: var(--space-md) }
 }
 
 /* ══ Sidebar ══════════════════════════════════════════════════════════════════ */
 .sidebar {
-    composes: stack from "../../styles/layout.module.css";
-    width: var(--sidebar-width);
-    background: linear-gradient(180deg, rgba(12, 14, 26, 0.95) 0%, rgba(8, 9, 18, 0.98) 100%);
-    border-right: 1px solid var(--color-border);
-    transition: width var(--transition-slow);
-    flex-shrink: 0;
-    overflow: hidden;
-    position: relative;
+  composes: stack from "../../styles/layout.module.css";
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, rgba(12, 14, 26, 0.95) 0%, rgba(8, 9, 18, 0.98) 100%);
+  border-right: 1px solid var(--color-border); transition: width var(--transition-slow);
+  flex-shrink: 0; overflow: hidden; position: relative;
 }
 
 /* Accent line at top */
 .sidebar::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.5), transparent);
+  content: ''; position: absolute; top: 0; left: 0;
+  right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(165, 180, 252, 0.5), transparent);
 }
-
-.collapsed .sidebar {
-    width: var(--sidebar-collapsed-width);
-}
-
+.collapsed .sidebar { width: var(--sidebar-collapsed-width) }
 .sidebarHeader {
-    composes: between from "../../styles/layout.module.css";
-    padding: 0 var(--space-md);
-    min-height: var(--header-height);
-    border-bottom: 1px solid var(--color-border);
+  composes: between from "../../styles/layout.module.css";
+  padding: 0 var(--space-md); min-height: var(--header-height);
+  border-bottom: 1px solid var(--color-border);
 }
-
 .logo {
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--color-text-primary);
-    white-space: nowrap;
-    overflow: hidden;
-    letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #e0e7ff, #a5b4fc);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  font-size: 15px; font-weight: 800; color: var(--color-text-primary); white-space: nowrap;
+  overflow: hidden;
+  letter-spacing: -0.02em; background: linear-gradient(135deg, #e0e7ff, #a5b4fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
-
 .collapseBtn {
-    composes: noBorder center from "../../styles/layout.module.css";
-    color: var(--color-text-tertiary);
-    font-size: 16px;
-    cursor: pointer;
-    padding: 6px;
-    border-radius: var(--radius-sm);
-    flex-shrink: 0;
-    transition: color var(--transition), background var(--transition);
+  composes: noBorder center from "../../styles/layout.module.css";
+  color: var(--color-text-tertiary); font-size: 16px; cursor: pointer;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  transition: color var(--transition), background var(--transition);
 }
-
-.collapseBtn:hover {
-    color: var(--color-text-primary);
-    background: var(--color-surface-hover);
-}
+.collapseBtn:hover { color: var(--color-text-primary); background: var(--color-surface-hover) }
 
 /* ── Nav ── */
 .nav {
-    composes: stack from "../../styles/layout.module.css";
-    flex: 1;
-    padding: var(--space-sm);
-    gap: 2px;
-    overflow-y: auto;
+  composes: stack from "../../styles/layout.module.css";
+  flex: 1; padding: var(--space-sm); gap: 2px; overflow-y: auto;
 }
-
 .navItem {
     composes: row from "../../styles/layout.module.css";
     gap: 10px;
@@ -124,68 +71,32 @@
     overflow: hidden;
     position: relative;
 }
-
-.navItem:hover {
-    background: var(--color-surface-hover);
-    color: var(--color-text-primary);
-}
-
+.navItem:hover { background: var(--color-surface-hover); color: var(--color-text-primary) }
 .navItem.active {
-    background: var(--color-surface-active);
-    color: var(--color-primary);
-    box-shadow: inset 2px 0 0 var(--color-primary);
+  background: var(--color-surface-active); color: var(--color-primary); box-shadow: inset 2px 0 0 var(--color-primary);
 }
-
-.navItem.active .navIcon {
-    filter: drop-shadow(0 0 6px rgba(165, 180, 252, 0.6));
-}
-
-.navIcon {
-    font-size: 16px;
-    flex-shrink: 0;
-    transition: filter var(--transition);
-}
-
-.navLabel {
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
+.navItem.active .navIcon { filter: drop-shadow(0 0 6px rgba(165, 180, 252, 0.6)) }
+.navIcon { font-size: 16px; flex-shrink: 0; transition: filter var(--transition) }
+.navLabel { overflow: hidden; text-overflow: ellipsis }
 
 /* ── Footer ── */
 .sidebarFooter {
-    composes: between from "../../styles/layout.module.css";
-    padding: var(--space-sm) var(--space-md);
-    border-top: 1px solid var(--color-border);
-    gap: var(--space-sm);
+  composes: between from "../../styles/layout.module.css";
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--color-border);
+  gap: var(--space-sm);
 }
-
 :global(html[data-theme^="retro-"]) .sidebar {
-    background: var(--color-bg-elevated);
-    box-shadow: inset -1px 0 0 var(--color-border);
+  background: var(--color-bg-elevated); box-shadow: inset -1px 0 0 var(--color-border);
 }
-
-:global(html[data-theme^="retro-"]) .sidebar::before {
-    height: 3px;
-    background: var(--color-primary);
-}
-
+:global(html[data-theme^="retro-"]) .sidebar::before { height: 3px; background: var(--color-primary) }
 :global(html[data-theme^="retro-"]) .logo {
-    background: none;
-    color: var(--color-text-primary);
-    -webkit-text-fill-color: currentColor;
-    font-family: var(--font-display);
-    font-size: 11px;
-    letter-spacing: 0;
+  background: none; color: var(--color-text-primary);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--font-display); font-size: 11px; letter-spacing: 0;
 }
-
-:global(html[data-theme^="retro-"]) .navItem.active .navIcon {
-    filter: none;
-}
-
-:global(html[data-theme^="retro-"]) .main {
-    background: transparent;
-}
-
+:global(html[data-theme^="retro-"]) .navItem.active .navIcon { filter: none }
+:global(html[data-theme^="retro-"]) .main { background: transparent }
 :global(html[data-theme^="retro-"]) .shell {
     background-color: var(--color-bg);
     background-image:
@@ -196,45 +107,20 @@
     background-position: -1px -1px, -1px -1px, 3px 3px;
     background-attachment: fixed;
 }
-
-.username {
-    composes: finePrint ellipsis from "../../styles/layout.module.css";
-    font-family: var(--font-mono);
-}
-
+.username { composes: finePrint ellipsis from "../../styles/layout.module.css"; font-family: var(--font-mono) }
 .logoutBtn {
-    composes: noBorder row from "../../styles/layout.module.css";
-    color: var(--color-text-tertiary);
-    font-size: 16px;
-    cursor: pointer;
-    padding: 5px;
-    border-radius: var(--radius-sm);
-    transition: color var(--transition), background var(--transition);
-    flex-shrink: 0;
+  composes: noBorder row from "../../styles/layout.module.css";
+  color: var(--color-text-tertiary); font-size: 16px; cursor: pointer;
+  padding: 5px;
+  border-radius: var(--radius-sm); transition: color var(--transition), background var(--transition);
+  flex-shrink: 0;
 }
-
-.logoutBtn:hover {
-    color: var(--color-danger);
-    background: var(--color-danger-subtle);
-}
+.logoutBtn:hover { color: var(--color-danger); background: var(--color-danger-subtle) }
 
 /* ══ Main ══════════════════════════════════════════════════════════════════════ */
-.main {
-    composes: stack from "../../styles/layout.module.css";
-    flex: 1;
-    overflow: auto;
-    padding: var(--space-lg);
-}
-
+.main { composes: stack from "../../styles/layout.module.css"; flex: 1; overflow: auto; padding: var(--space-lg) }
 @media (max-width: 768px) {
-    .shell:has([data-body-health]) {
-        height: 100dvh;
-    }
-    .shell:has([data-body-health]) .sidebar {
-        display: none;
-    }
-    .main:has([data-body-health]) {
-        padding: 0;
-        min-width: 0;
-    }
+  .shell:has([data-body-health]) { height: 100dvh }
+  .shell:has([data-body-health]) .sidebar { display: none }
+  .main:has([data-body-health]) { padding: 0; min-width: 0 }
 }

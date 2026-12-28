@@ -1,15 +1,11 @@
 .badge {
   composes: inlineRow from "../../styles/layout.module.css";
   padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  white-space: nowrap;
+  border-radius: var(--radius-pill); font-size: var(--font-size-xs); font-weight: 600; white-space: nowrap;
 }
-
-.primary  { background: var(--color-primary-subtle); color: var(--color-primary); }
-.success  { background: var(--color-success-subtle); color: var(--color-success); }
-.warning  { background: var(--color-warning-subtle); color: var(--color-warning); }
-.danger   { background: var(--color-danger-subtle);  color: var(--color-danger); }
-.info     { background: var(--color-info-subtle);    color: var(--color-info); }
-.neutral  { background: var(--color-surface-hover);  color: var(--color-text-secondary); }
+.primary { background: var(--color-primary-subtle); color: var(--color-primary) }
+.success { background: var(--color-success-subtle); color: var(--color-success) }
+.warning { background: var(--color-warning-subtle); color: var(--color-warning) }
+.danger { background: var(--color-danger-subtle); color: var(--color-danger) }
+.info { background: var(--color-info-subtle); color: var(--color-info) }
+.neutral { background: var(--color-surface-hover); color: var(--color-text-secondary) }

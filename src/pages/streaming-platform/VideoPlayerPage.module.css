@@ -1,59 +1,31 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  height: 100%;
-  background: #000;
-  overflow: hidden;
-}
-
+.page { composes: stack from "../../styles/layout.module.css"; height: 100%; background: #000; overflow: hidden }
 .topbar {
   composes: row from "../../styles/layout.module.css";
-  gap: 12px;
-  padding: 8px 14px;
+  gap: 12px; padding: 8px 14px;
   background: rgba(0,0,0,0.7);
   flex-shrink: 0;
   border-bottom: 1px solid rgba(255,255,255,0.06);
   z-index: 10;
 }
-
 .backBtn {
-  color: rgba(255,255,255,0.6);
-  text-decoration: none;
-  font-size: 18px;
-  line-height: 1;
+  color: rgba(255,255,255,0.6); text-decoration: none; font-size: 18px; line-height: 1;
   padding: 4px;
-  border-radius: 4px;
-  transition: color 0.15s, background 0.15s;
+  border-radius: 4px; transition: color 0.15s, background 0.15s;
   flex-shrink: 0;
 }
-.backBtn:hover { color: #fff; background: rgba(255,255,255,0.1); }
-
-.title {
-  composes: grow stack from "../../styles/layout.module.css";
-  gap: 1px;
-}
-
+.backBtn:hover { color: #fff; background: rgba(255,255,255,0.1) }
+.title { composes: grow stack from "../../styles/layout.module.css"; gap: 1px }
 .productionName {
   composes: ellipsis from "../../styles/layout.module.css";
-  font-size: 11px;
-  color: rgba(255,255,255,0.45);
+  font-size: 11px; color: rgba(255,255,255,0.45);
 }
-
 .episodeName {
   composes: ellipsis from "../../styles/layout.module.css";
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255,255,255,0.9);
+  font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9);
 }
-
-.playerWrapper {
-  flex: 1;
-  overflow: hidden;
-}
-
+.playerWrapper { flex: 1; overflow: hidden }
 .loading {
   composes: center from "../../styles/layout.module.css";
   height: 100%;
-  color: rgba(255,255,255,0.5);
-  font-size: 14px;
-  background: #000;
+  color: rgba(255,255,255,0.5); font-size: 14px; background: #000;
 }

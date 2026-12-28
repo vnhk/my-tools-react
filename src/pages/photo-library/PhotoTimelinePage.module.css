@@ -1,212 +1,100 @@
-.pageContainer {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 1.5rem;
-  padding-bottom: 5rem;
-}
-
+.pageContainer { composes: stack from "../../styles/layout.module.css"; gap: 1.5rem; padding-bottom: 5rem }
 .filterBar {
   composes: panel stack from "../../styles/layout.module.css";
   gap: 0.75rem;
   background: var(--color-surface);
   padding: 1rem;
 }
-
-.searchRow {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: 0.75rem;
-}
-
-.searchRow > div {
-  flex: 1 1 12rem;
-  min-width: 0;
-}
-
+.searchRow { composes: toolbar from "../../styles/layout.module.css"; gap: 0.75rem }
+.searchRow > div { flex: 1 1 12rem; min-width: 0 }
 .searchInput {
   composes: outlined bodyText from "../../styles/layout.module.css";
   width: 100%;
   background: var(--color-bg);
   padding: 0.6rem 1rem;
 }
-
-.searchInput:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
-
+.searchInput:focus { outline: none; border-color: var(--color-primary) }
 .tagSearch,
 .tagRow {
-  display: flex;
-  gap: var(--space-sm);
+  display: flex; gap: var(--space-sm);
 }
-
-.tagSearch {
-  flex-direction: column;
-  min-width: 0;
-}
-
-.tagRow {
-  flex-wrap: wrap;
-  align-items: center;
-}
-
+.tagSearch { flex-direction: column; min-width: 0 }
+.tagRow { flex-wrap: wrap; align-items: center }
 .tagSearch .tagChip {
-  border-radius: var(--radius-lg);
-  border-color: var(--color-primary);
-  white-space: normal;
+  border-radius: var(--radius-lg); border-color: var(--color-primary); white-space: normal;
   overflow-wrap: anywhere;
 }
-
-.tagHint { composes: muted from "../../styles/layout.module.css"; }
-
+.tagHint { composes: muted from "../../styles/layout.module.css" }
 .tagOptions {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
-  gap: var(--space-md);
-  max-height: min(16rem, 40vh);
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-  padding: var(--space-sm);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: var(--space-md);
+  max-height: min(16rem, 40vh); overflow-y: auto; overflow-wrap: anywhere; padding: var(--space-sm);
 }
-
-.tagSearch [id]:not([hidden]) > .tagRow {
-  margin-bottom: var(--space-sm);
-}
+.tagSearch [id]:not([hidden]) > .tagRow { margin-bottom: var(--space-sm) }
 
 /* Timeline Groups */
-.groupSection {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 0.75rem;
-}
-
+.groupSection { composes: stack from "../../styles/layout.module.css"; gap: 0.75rem }
 .groupHeader {
   composes: heading from "../../styles/layout.module.css";
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  font-size: var(--font-size-lg);
-  border-bottom: 1px solid var(--color-border);
+  display: flex; align-items: baseline; gap: 0.75rem;
+  font-size: var(--font-size-lg); border-bottom: 1px solid var(--color-border);
   padding-bottom: 0.4rem;
 }
-
-.groupCount {
-  composes: finePrint from "../../styles/layout.module.css";
-  font-weight: 500;
-}
+.groupCount { composes: finePrint from "../../styles/layout.module.css"; font-weight: 500 }
 
 /* Photo Grid */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 10px;
-}
-
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px }
 @media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 12px;
-  }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px }
 }
-
 .card {
   composes: outlined from "../../styles/layout.module.css";
-  position: relative;
-  aspect-ratio: 1;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.03);
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative; aspect-ratio: 1; overflow: hidden;
+  background: rgba(255, 255, 255, 0.03); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-}
-
-.cardSelected {
-  border: 2px solid var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-light);
-}
-
-.thumbImg {
-  composes: fullSize from "../../styles/layout.module.css";
-  object-fit: cover;
-  display: block;
-}
-
+.card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) }
+.cardSelected { border: 2px solid var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary-light) }
+.thumbImg { composes: fullSize from "../../styles/layout.module.css"; object-fit: cover; display: block }
 .overlayTop {
   composes: between from "../../styles/layout.module.css";
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  right: 6px;
+  position: absolute; top: 6px; left: 6px; right: 6px;
   z-index: 2;
-  opacity: 0;
-  transition: opacity 0.15s ease;
+  opacity: 0; transition: opacity 0.15s ease;
 }
-
 .card:focus-within .overlayTop,
 .card:hover .overlayTop,
 .cardSelected .overlayTop {
   opacity: 1;
 }
-
 @media (hover: none), (pointer: coarse) {
-  .overlayTop {
-    opacity: 1;
-  }
+  .overlayTop { opacity: 1 }
 }
-
 .overlayTop input.checkbox[type="checkbox"] {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.5rem; height: 1.5rem;
   cursor: pointer;
   accent-color: var(--color-primary);
 }
-
 .favBtn {
   composes: center from "../../styles/layout.module.css";
-  background: rgba(0, 0, 0, 0.6);
-  border: none;
-  color: #fff;
-  border-radius: 50%;
-  width: 26px;
-  height: 26px;
-  cursor: pointer;
-  font-size: 12px;
+  background: rgba(0, 0, 0, 0.6); border: none; color: #fff; border-radius: 50%;
+  width: 26px; height: 26px;
+  cursor: pointer; font-size: 12px;
 }
-
-.favBtnActive {
-  color: #ef4444;
-}
-
+.favBtnActive { color: #ef4444 }
 .videoBadge {
   composes: row from "../../styles/layout.module.css";
-  position: absolute;
-  bottom: 6px;
-  left: 6px;
+  position: absolute; bottom: 6px; left: 6px;
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(4px);
   color: #fff;
   padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 11px;
+  border-radius: 4px; font-size: 11px;
   gap: 4px;
   font-weight: 600;
 }
-
-.tagsBadge {
-  position: absolute;
-  bottom: 6px;
-  right: 6px;
-  display: flex;
-  gap: 3px;
-}
-
+.tagsBadge { position: absolute; bottom: 6px; right: 6px; display: flex; gap: 3px }
 .singleTagPill {
   composes: ellipsis from "../../styles/layout.module.css";
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
-  font-size: 10px;
+  background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 10px;
   padding: 1px 5px;
   border-radius: 3px;
   max-width: 80px;
@@ -215,51 +103,27 @@
 /* Floating Batch Actions Bar */
 .floatingBar {
   composes: toolbar from "../../styles/layout.module.css";
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
+  position: fixed; bottom: 24px; left: 50%;
   transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 2rem);
-  box-sizing: border-box;
-  justify-content: center;
+  width: max-content; max-width: calc(100vw - 2rem); box-sizing: border-box; justify-content: center;
   background: var(--color-surface);
   backdrop-filter: blur(16px);
   border: 1px solid var(--color-border);
   padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
-  gap: var(--space-sm);
-  z-index: 1000;
+  border-radius: var(--radius-lg); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  gap: var(--space-sm); z-index: 1000;
   color: var(--color-text-primary);
 }
-
-.batchCount {
-  font-weight: 700;
-  font-size: var(--font-size-sm);
-}
-
+.batchCount { font-weight: 700; font-size: var(--font-size-sm) }
 @media (max-width: 640px) {
-  .floatingBar {
-    bottom: calc(var(--space-sm) + env(safe-area-inset-bottom));
-    padding: var(--space-sm);
-  }
-
-  .pageContainer {
-    padding-bottom: 10rem;
-  }
+  .floatingBar { bottom: calc(var(--space-sm) + env(safe-area-inset-bottom)); padding: var(--space-sm) }
+  .pageContainer { padding-bottom: 10rem }
 }
-
 .emptyState {
   composes: row from "../../styles/layout.module.css";
   text-align: center;
   padding: 5rem 1rem;
   color: var(--color-text-tertiary);
-  flex-direction: column;
-  gap: 1rem;
+  flex-direction: column; gap: 1rem;
 }
-
-.emptyIcon {
-  font-size: 3rem;
-  opacity: 0.5;
-}
+.emptyIcon { font-size: 3rem; opacity: 0.5 }

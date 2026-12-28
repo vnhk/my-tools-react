@@ -1,152 +1,54 @@
 .page {
-    composes: scrollPage stack from "../../styles/layout.module.css";
-    padding: var(--space-md);
-    gap: var(--space-md);
+  composes: scrollPage stack from "../../styles/layout.module.css";
+  padding: var(--space-md); gap: var(--space-md);
 }
-
-.filters {
-    composes: toolbar from "../../styles/layout.module.css";
-    gap: var(--space-sm);
-}
-
-.actions {
-    composes: wrap from "../../styles/layout.module.css";
-    gap: var(--space-sm);
-}
-
-.gameContainer {
-    composes: wrap from "../../styles/layout.module.css";
-    gap: var(--space-lg);
-    align-items: flex-start;
-}
-
-.gridWrapper {
-    flex-shrink: 0;
-}
-
-.grid {
-    display: grid;
-    gap: 2px;
-}
-
-.cell {
-    width: 32px;
-    height: 32px;
-    position: relative;
-}
-
-.cellActive {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: 2px;
-}
-
-.cellEmpty {
-    background: transparent;
-}
-
+.filters { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.actions { composes: wrap from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.gameContainer { composes: wrap from "../../styles/layout.module.css"; gap: var(--space-lg); align-items: flex-start }
+.gridWrapper { flex-shrink: 0 }
+.grid { display: grid; gap: 2px }
+.cell { width: 32px; height: 32px; position: relative }
+.cellActive { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 2px }
+.cellEmpty { background: transparent }
 .cellNumber {
-    position: absolute;
-    top: 1px;
-    left: 2px;
-    font-size: 8px;
-    color: var(--color-text-tertiary);
-    pointer-events: none;
-    z-index: 1;
-    line-height: 1;
+  position: absolute; top: 1px; left: 2px;
+  font-size: 8px; color: var(--color-text-tertiary); pointer-events: none;
+  z-index: 1;
+  line-height: 1;
 }
-
 .cellInput {
-    composes: strong fullSize noBorder from "../../styles/layout.module.css";
-    outline: none;
-    text-align: center;
-    font-size: 14px;
-    text-transform: uppercase;
-    padding-top: 6px;
-    cursor: pointer;
-    caret-color: transparent;
+  composes: strong fullSize noBorder from "../../styles/layout.module.css";
+  outline: none; text-align: center; font-size: 14px; text-transform: uppercase;
+  padding-top: 6px;
+  cursor: pointer;
+  caret-color: transparent;
 }
-
-.cellInput:focus {
-    background: var(--color-surface-active);
-}
-
-.cellCorrect {
-    background: var(--color-success-subtle);
-    border-color: var(--color-success);
-}
-
-.cellCorrect .cellInput {
-    color: var(--color-success);
-}
-
-.cellIncorrect {
-    background: var(--color-danger-subtle);
-    border-color: var(--color-danger);
-}
-
-.cellIncorrect .cellInput {
-    color: var(--color-danger);
-}
-
-.cluesContainer {
-    flex: 1;
-    min-width: 200px;
-    max-width: 350px;
-}
-
+.cellInput:focus { background: var(--color-surface-active) }
+.cellCorrect { background: var(--color-success-subtle); border-color: var(--color-success) }
+.cellCorrect .cellInput { color: var(--color-success) }
+.cellIncorrect { background: var(--color-danger-subtle); border-color: var(--color-danger) }
+.cellIncorrect .cellInput { color: var(--color-danger) }
+.cluesContainer { flex: 1; min-width: 200px; max-width: 350px }
 .cluesTitle {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    margin-bottom: var(--space-sm);
-    margin-top: var(--space-md);
+  font-size: 14px; font-weight: 600; color: var(--color-text-secondary);
+  margin-bottom: var(--space-sm); margin-top: var(--space-md);
 }
-
 .clueItem {
-    font-size: 13px;
-    color: var(--color-text-primary);
-    padding: 3px 0;
-    border-bottom: 1px solid var(--color-border);
+  font-size: 13px; color: var(--color-text-primary);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--color-border);
 }
-
-.clueNumber {
-    color: var(--color-primary);
-    font-weight: 600;
-    margin-right: 4px;
-}
-
+.clueNumber { color: var(--color-primary); font-weight: 600; margin-right: 4px }
 .results {
-    composes: panel from "../../styles/layout.module.css";
-    padding: var(--space-md);
-    background: var(--color-surface);
-    text-align: center;
+  composes: panel from "../../styles/layout.module.css";
+  padding: var(--space-md);
+  background: var(--color-surface); text-align: center;
 }
-
-.score {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--color-primary);
-}
-
+.score { font-size: 20px; font-weight: 600; color: var(--color-primary) }
 .scoreBar {
-    width: 100%;
-    height: 8px;
-    background: var(--color-surface-hover);
-    border-radius: 4px;
-    overflow: hidden;
-    margin: var(--space-sm) 0;
+  width: 100%; height: 8px;
+  background: var(--color-surface-hover); border-radius: 4px;
+  overflow: hidden; margin: var(--space-sm) 0;
 }
-
-.scoreBarFill {
-    height: 100%;
-    background: var(--color-success);
-    border-radius: 4px;
-    transition: width 0.5s ease;
-}
-
-.empty {
-    text-align: center;
-    color: var(--color-text-secondary);
-    padding: var(--space-2xl);
-}
+.scoreBarFill { height: 100%; background: var(--color-success); border-radius: 4px; transition: width 0.5s ease }
+.empty { text-align: center; color: var(--color-text-secondary); padding: var(--space-2xl) }

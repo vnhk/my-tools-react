@@ -1,16 +1,5 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  height: 100%;
-  overflow: hidden;
-}
-
-.hero {
-  composes: stack from "../../styles/layout.module.css";
-  flex-shrink: 0;
-  padding: 16px 20px 12px;
-  gap: 12px;
-}
-
+.page { composes: stack from "../../styles/layout.module.css"; height: 100%; overflow: hidden }
+.hero { composes: stack from "../../styles/layout.module.css"; flex-shrink: 0; padding: 16px 20px 12px; gap: 12px }
 .backBtn {
   composes: inlineRow muted from "../../styles/layout.module.css";
   gap: 6px;
@@ -18,232 +7,114 @@
   width: fit-content;
   transition: color var(--transition);
 }
-.backBtn:hover { color: var(--color-text-primary); }
-
-.heroContent {
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
-}
-
+.backBtn:hover { color: var(--color-text-primary) }
+.heroContent { display: flex; gap: 20px; align-items: flex-start }
 .heroPoster {
   composes: panel from "../../styles/layout.module.css";
-  flex-shrink: 0;
-  width: 100px;
-  aspect-ratio: 2/3;
-  overflow: hidden;
+  flex-shrink: 0; width: 100px; aspect-ratio: 2/3; overflow: hidden;
   background: rgba(255,255,255,0.04);
 }
-.heroPoster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.heroInfo {
-  composes: grow stack from "../../styles/layout.module.css";
-  gap: 6px;
-}
+.heroPoster img { width: 100%; height: 100%; object-fit: cover; display: block }
+.heroInfo { composes: grow stack from "../../styles/layout.module.css"; gap: 6px }
 .heroInfo h1 {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  color: var(--color-text-primary);
+  font-size: var(--font-size-lg); font-weight: 700; color: var(--color-text-primary);
   margin: 0;
   line-height: 1.25;
 }
-
-.heroMeta { composes: muted from "../../styles/layout.module.css"; }
-
+.heroMeta { composes: muted from "../../styles/layout.module.css" }
 .heroDesc {
   composes: muted from "../../styles/layout.module.css";
   line-height: 1.5;
-  margin: 0;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
+  margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
 }
-
-.heroTags {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 6px;
-}
+.heroTags { composes: wrap from "../../styles/layout.module.css"; gap: 6px }
 .tag {
   padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: rgba(165,180,252,0.1);
-  color: var(--color-primary);
-  font-size: var(--font-size-xs);
-  border: 1px solid rgba(165,180,252,0.2);
+  border-radius: var(--radius-pill); background: rgba(165,180,252,0.1); color: var(--color-primary);
+  font-size: var(--font-size-xs); border: 1px solid rgba(165,180,252,0.2);
 }
-
-.divider {
-  height: 1px;
-  background: var(--color-border);
-  flex-shrink: 0;
-  margin: 0 20px;
-}
-
+.divider { height: 1px; background: var(--color-border); flex-shrink: 0; margin: 0 20px }
 .episodesSection {
   composes: stack from "../../styles/layout.module.css";
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px 20px 20px;
-  gap: 8px;
+  flex: 1; overflow-y: auto; padding: 12px 20px 20px; gap: 8px;
 }
-
-.seasonAccordion {
-  composes: panel from "../../styles/layout.module.css";
-  overflow: hidden;
-}
-
+.seasonAccordion { composes: panel from "../../styles/layout.module.css"; overflow: hidden }
 .seasonHeader {
   composes: bodyText between from "../../styles/layout.module.css";
-  width: 100%;
-  padding: 10px 14px;
-  background: rgba(255,255,255,0.03);
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font-sans);
-  transition: background var(--transition);
+  width: 100%; padding: 10px 14px;
+  background: rgba(255,255,255,0.03); border: none; font-weight: 600; cursor: pointer;
+  font-family: var(--font-sans); transition: background var(--transition);
 }
-.seasonHeader:hover { background: rgba(255,255,255,0.06); }
-
-.chevron {
-  font-size: 10px;
-  color: var(--color-text-tertiary);
-}
-
-.episodesList { composes: stack from "../../styles/layout.module.css"; }
-
+.seasonHeader:hover { background: rgba(255,255,255,0.06) }
+.chevron { font-size: 10px; color: var(--color-text-tertiary) }
+.episodesList { composes: stack from "../../styles/layout.module.css" }
 .episodeItem {
   composes: between muted from "../../styles/layout.module.css";
   padding: 9px 14px;
-  text-decoration: none;
-  border-top: 1px solid var(--color-border);
+  text-decoration: none; border-top: 1px solid var(--color-border);
   transition: background var(--transition), color var(--transition);
   gap: 12px;
 }
-.episodeItem:hover {
-  background: rgba(165,180,252,0.06);
-  color: var(--color-text-primary);
-}
-
-.epName {
-  composes: grow ellipsis from "../../styles/layout.module.css"; }
-
-.epPlay {
-  flex-shrink: 0;
-  color: var(--color-primary);
-  font-size: 12px;
-  opacity: 0.7;
-}
-.episodeItem:hover .epPlay { opacity: 1; }
+.episodeItem:hover { background: rgba(165,180,252,0.06); color: var(--color-text-primary) }
+.epName { composes: grow ellipsis from "../../styles/layout.module.css" }
+.epPlay { flex-shrink: 0; color: var(--color-primary); font-size: 12px; opacity: 0.7 }
+.episodeItem:hover .epPlay { opacity: 1 }
 
 /* Flat episode list (movies) */
-.episodesFlat {
-  composes: panel stack from "../../styles/layout.module.css";
-  overflow: hidden;
-}
-.episodesFlat .episodeItem { border-top: 1px solid var(--color-border); }
-.episodesFlat .episodeItem:first-child { border-top: none; }
-
+.episodesFlat { composes: panel stack from "../../styles/layout.module.css"; overflow: hidden }
+.episodesFlat .episodeItem { border-top: 1px solid var(--color-border) }
+.episodesFlat .episodeItem:first-child { border-top: none }
 .loading, .empty {
   padding: 40px 20px;
-  text-align: center;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  text-align: center; color: var(--color-text-secondary); font-size: var(--font-size-sm);
 }
 
 /* ── Admin section ── */
-.adminWrapper {
-  flex-shrink: 0;
-  padding: 0 20px 20px;
-}
+.adminWrapper { flex-shrink: 0; padding: 0 20px 20px }
 .adminToggleBtn {
   composes: outlined finePrint row from "../../styles/layout.module.css";
-  gap: 6px;
-  padding: 6px 14px;
-  background: rgba(255,255,255,0.03);
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font-sans);
+  gap: 6px; padding: 6px 14px;
+  background: rgba(255,255,255,0.03); font-weight: 600; cursor: pointer; font-family: var(--font-sans);
   transition: background var(--transition), color var(--transition);
 }
-.adminToggleBtn:hover { background: rgba(255,255,255,0.06); color: var(--color-text-secondary); }
-
+.adminToggleBtn:hover { background: rgba(255,255,255,0.06); color: var(--color-text-secondary) }
 .adminSection {
   composes: panel stack from "../../styles/layout.module.css";
   margin-top: 8px;
   background: rgba(255,255,255,0.02);
-  padding: 16px;
-  gap: 14px;
+  padding: 16px; gap: 14px;
 }
-.adminBlock {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 8px;
-}
+.adminBlock { composes: stack from "../../styles/layout.module.css"; gap: 8px }
 .adminBlockTitle {
   composes: finePrint from "../../styles/layout.module.css";
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
 }
-.adminRow {
-  composes: wrap from "../../styles/layout.module.css";
-  align-items: flex-end;
-  gap: 8px;
-}
-
+.adminRow { composes: wrap from "../../styles/layout.module.css"; align-items: flex-end; gap: 8px }
 .adminFileBtn {
   composes: caption from "../../styles/layout.module.css";
   padding: 6px 10px;
-  background: rgba(255,255,255,0.04);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.04); border: 1px dashed var(--color-border); border-radius: var(--radius-sm);
   cursor: pointer;
-  flex: 1;
-  min-width: 160px;
+  flex: 1; min-width: 160px;
 }
 .adminFileBtn::file-selector-button {
   padding: 3px 8px;
-  background: rgba(165,180,252,0.1);
-  border: 1px solid rgba(165,180,252,0.2);
-  border-radius: 3px;
-  color: var(--color-primary);
-  font-size: var(--font-size-xs);
-  cursor: pointer;
+  background: rgba(165,180,252,0.1); border: 1px solid rgba(165,180,252,0.2); border-radius: 3px;
+  color: var(--color-primary); font-size: var(--font-size-xs); cursor: pointer;
   margin-right: 8px;
 }
-
-.posterResults {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: var(--space-md);
-}
+.posterResults { composes: wrap from "../../styles/layout.module.css"; gap: var(--space-md) }
 .posterCandidate {
   composes: outlined from "../../styles/layout.module.css";
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px;
+  display: flex; align-items: flex-start; gap: 12px; padding: 10px;
 }
 .posterCandidate img {
-  width: 120px;
-  aspect-ratio: 2 / 3;
-  object-fit: contain;
-  border-radius: var(--radius-sm);
-  background: rgba(255,255,255,0.04);
+  width: 120px; aspect-ratio: 2 / 3; object-fit: contain;
+  border-radius: var(--radius-sm); background: rgba(255,255,255,0.04);
 }
 .posterCandidateActions {
   composes: stack caption from "../../styles/layout.module.css";
-  align-items: flex-start;
-  gap: 10px;
+  align-items: flex-start; gap: 10px;
 }
-
-.adminDivider {
-  height: 1px;
-  background: var(--color-border);
-  opacity: 0.5;
-}
+.adminDivider { height: 1px; background: var(--color-border); opacity: 0.5 }

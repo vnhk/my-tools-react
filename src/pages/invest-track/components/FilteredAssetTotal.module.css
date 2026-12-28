@@ -1,40 +1,19 @@
 .total {
   composes: toolbar from "../../../styles/layout.module.css";
-  justify-content: flex-end;
-  gap: var(--space-3, 0.75rem);
-  margin-top: var(--space-3, 0.75rem);
+  justify-content: flex-end; gap: var(--space-3, 0.75rem); margin-top: var(--space-3, 0.75rem);
   padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
-  border: 1px solid var(--color-border, #d4d4d8);
-  border-radius: var(--radius-md, 0.5rem);
-  background: var(--color-surface-raised, var(--color-surface, #fff));
-  color: var(--color-text-primary, #18181b);
+  border: 1px solid var(--color-border, #d4d4d8); border-radius: var(--radius-md, 0.5rem);
+  background: var(--color-surface-raised, var(--color-surface, #fff)); color: var(--color-text-primary, #18181b);
 }
-
-.label {
-  color: var(--color-text-secondary, #71717a);
-  font-size: 0.875rem;
-}
-
+.label { color: var(--color-text-secondary, #71717a); font-size: 0.875rem }
 .amounts {
   composes: wrap from "../../../styles/layout.module.css";
-  justify-content: flex-end;
-  gap: var(--space-2, 0.5rem);
+  justify-content: flex-end; gap: var(--space-2, 0.5rem);
 }
-
 .amount {
-  color: var(--color-primary, #6366f1);
-  font-size: 1.05rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  color: var(--color-primary, #6366f1); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums;
 }
-
 @media (max-width: 480px) {
-  .total {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .amounts {
-    justify-content: flex-start;
-  }
+  .total { align-items: flex-start; flex-direction: column }
+  .amounts { justify-content: flex-start }
 }

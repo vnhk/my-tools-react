@@ -1,15 +1,3 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  padding: var(--space-md);
-  gap: var(--space-lg);
-}
-
-.nameLink {
-  color: var(--color-primary);
-  cursor: pointer;
-  font-weight: 500;
-}
-
-.nameLink:hover {
-  text-decoration: underline;
-}
+.page { composes: stack from "../../styles/layout.module.css"; padding: var(--space-md); gap: var(--space-lg) }
+.nameLink { color: var(--color-primary); cursor: pointer; font-weight: 500 }
+.nameLink:hover { text-decoration: underline }

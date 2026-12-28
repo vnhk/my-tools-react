@@ -1,53 +1,21 @@
-.wrapper {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 8px;
-    width: 100%;
-}
-
+.wrapper { composes: stack from "../../styles/layout.module.css"; gap: 8px; width: 100% }
 .toggleBtn {
-    align-self: flex-start;
-    padding: 4px 12px;
-    background: var(--color-bg-elevated, #0c0e1a);
-    border: 1px solid var(--color-border, #333);
-    border-radius: 4px;
-    color: var(--color-text-secondary, #ccc);
-    font-size: var(--font-size-sm, 13px);
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
+  align-self: flex-start; padding: 4px 12px;
+  background: var(--color-bg-elevated, #0c0e1a); border: 1px solid var(--color-border, #333); border-radius: 4px;
+  color: var(--color-text-secondary, #ccc); font-size: var(--font-size-sm, 13px); cursor: pointer;
+  transition: background 0.15s, color 0.15s;
 }
-
-.toggleBtn:hover {
-    background: var(--color-surface-hover, #2a2a3e);
-    color: var(--color-text-primary, #fff);
-}
+.toggleBtn:hover { background: var(--color-surface-hover, #2a2a3e); color: var(--color-text-primary, #fff) }
 
 /* Quill surfaces and controls follow the selected application theme. */
 :global(.ql-toolbar.ql-snow) {
-    background: var(--color-bg-elevated, #0c0e1a);
-    border-color: var(--color-border, #333);
-    border-radius: 4px 4px 0 0;
+  background: var(--color-bg-elevated, #0c0e1a); border-color: var(--color-border, #333); border-radius: 4px 4px 0 0;
 }
-
 :global(.ql-container.ql-snow) {
-    background: var(--color-bg-elevated, #0c0e1a);
-    border-color: var(--color-border, #333);
-    border-radius: 0 0 4px 4px;
-    color: var(--color-text-primary, #fff);
+  background: var(--color-bg-elevated, #0c0e1a); border-color: var(--color-border, #333); border-radius: 0 0 4px 4px;
+  color: var(--color-text-primary, #fff);
 }
-
-:global(.ql-snow .ql-editor) {
-    color: var(--color-text-primary, #fff) !important;
-    min-height: 100px;
-}
-
-:global(.ql-snow .ql-stroke) {
-    stroke: var(--color-text-secondary, #ccc) !important;
-}
-
-:global(.ql-snow .ql-fill) {
-    fill: var(--color-text-secondary, #ccc) !important;
-}
-
-:global(.ql-snow .ql-picker) {
-    color: var(--color-text-secondary, #ccc);
-}
+:global(.ql-snow .ql-editor) { color: var(--color-text-primary, #fff) !important; min-height: 100px }
+:global(.ql-snow .ql-stroke) { stroke: var(--color-text-secondary, #ccc) !important }
+:global(.ql-snow .ql-fill) { fill: var(--color-text-secondary, #ccc) !important }
+:global(.ql-snow .ql-picker) { color: var(--color-text-secondary, #ccc) }

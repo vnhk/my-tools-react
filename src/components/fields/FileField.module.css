@@ -1,22 +1,10 @@
-.group {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 6px;
-  width: 100%;
-}
-
+.group { composes: stack from "../../styles/layout.module.css"; gap: 6px; width: 100% }
 .label {
   composes: label row from "../../styles/layout.module.css";
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  user-select: none;
-  gap: 4px;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em;
+  user-select: none; gap: 4px;
 }
-
-.required {
-  color: var(--color-danger);
-}
-
+.required { color: var(--color-danger) }
 .dropzone {
   composes: center from "../../styles/layout.module.css";
   border: 2px dashed var(--color-border);
@@ -34,153 +22,56 @@
     box-shadow var(--transition),
     transform 0.15s ease;
 }
-
-.dropzone:hover:not(.disabled) {
-  border-color: var(--color-primary);
-  background: rgba(59, 130, 246, 0.05);
-}
-
-.dropzone:focus-visible {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-}
-
+.dropzone:hover:not(.disabled) { border-color: var(--color-primary); background: rgba(59, 130, 246, 0.05) }
+.dropzone:focus-visible { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) }
 .dragging {
-  border-color: var(--color-primary) !important;
-  background: rgba(59, 130, 246, 0.12) !important;
+  border-color: var(--color-primary) !important; background: rgba(59, 130, 246, 0.12) !important;
   transform: scale(1.01);
 }
-
-.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.uploadIcon {
-  font-size: 28px;
-  color: var(--color-primary);
-  margin-bottom: 2px;
-  transition: transform 0.2s ease;
-}
-
-.dropzone:hover .uploadIcon {
-  transform: translateY(-2px);
-}
-
-.promptText {
-  composes: strong from "../../styles/layout.module.css";
-  font-size: 13px;
-}
-
-.browseLink {
-  color: var(--color-primary);
-  text-decoration: underline;
-  margin-left: 4px;
-}
-
-.subText {
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-}
+.disabled { opacity: 0.5; cursor: not-allowed }
+.uploadIcon { font-size: 28px; color: var(--color-primary); margin-bottom: 2px; transition: transform 0.2s ease }
+.dropzone:hover .uploadIcon { transform: translateY(-2px) }
+.promptText { composes: strong from "../../styles/layout.module.css"; font-size: 13px }
+.browseLink { color: var(--color-primary); text-decoration: underline; margin-left: 4px }
+.subText { font-size: 11px; color: var(--color-text-tertiary) }
 
 /* File selected state */
 .fileCard {
   composes: between from "../../styles/layout.module.css";
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  background: rgba(59, 130, 246, 0.08);
-  padding: 12px 14px;
-  gap: 12px;
+  border: 1px solid var(--color-primary); border-radius: var(--radius-md); background: rgba(59, 130, 246, 0.08);
+  padding: 12px 14px; gap: 12px;
   transition: border-color var(--transition);
 }
-
-.fileCardInfo {
-  composes: grow row from "../../styles/layout.module.css";
-  gap: 12px;
-}
-
+.fileCardInfo { composes: grow row from "../../styles/layout.module.css"; gap: 12px }
 .fileIconWrapper {
   composes: center from "../../styles/layout.module.css";
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  background: rgba(59, 130, 246, 0.18);
-  color: var(--color-primary);
-  font-size: 18px;
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm); background: rgba(59, 130, 246, 0.18); color: var(--color-primary); font-size: 18px;
   flex-shrink: 0;
 }
-
 .fileThumbnail {
-  width: 40px;
-  height: 40px;
+  width: 40px; height: 40px;
   border-radius: var(--radius-sm);
-  object-fit: cover;
-  flex-shrink: 0;
+  object-fit: cover; flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
-
-.fileDetails {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 2px;
-  min-width: 0;
-}
-
-.fileName {
-  composes: strong ellipsis from "../../styles/layout.module.css";
-  font-size: 13px;
-}
-
-.fileSize {
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-  font-variant-numeric: tabular-nums;
-}
-
-.fileCardActions {
-  composes: row from "../../styles/layout.module.css";
-  gap: 8px;
-  flex-shrink: 0;
-}
-
+.fileDetails { composes: stack from "../../styles/layout.module.css"; gap: 2px; min-width: 0 }
+.fileName { composes: strong ellipsis from "../../styles/layout.module.css"; font-size: 13px }
+.fileSize { font-size: 11px; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums }
+.fileCardActions { composes: row from "../../styles/layout.module.css"; gap: 8px; flex-shrink: 0 }
 .changeBtn {
   composes: outlined label from "../../styles/layout.module.css";
-  background: rgba(255, 255, 255, 0.06);
-  font-weight: 600;
+  background: rgba(255, 255, 255, 0.06); font-weight: 600;
   padding: 5px 10px;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  cursor: pointer; transition: all 0.15s ease;
 }
-
-.changeBtn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--color-text-primary);
-}
-
+.changeBtn:hover { background: rgba(255, 255, 255, 0.12); color: var(--color-text-primary) }
 .removeBtn {
   composes: center from "../../styles/layout.module.css";
-  background: transparent;
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #ef4444;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-size: 12px;
-  transition: all 0.15s ease;
+  background: transparent; border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444;
+  width: 28px; height: 28px;
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; transition: all 0.15s ease;
 }
-
-.removeBtn:hover {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: #ef4444;
-}
-
-.error {
-  font-size: var(--font-size-xs);
-  color: var(--color-danger);
-  font-weight: 500;
-}
-
-.hint {
-  font-size: 11px;
-  color: var(--color-text-tertiary);
-}
+.removeBtn:hover { background: rgba(239, 68, 68, 0.15); border-color: #ef4444 }
+.error { font-size: var(--font-size-xs); color: var(--color-danger); font-weight: 500 }
+.hint { font-size: 11px; color: var(--color-text-tertiary) }

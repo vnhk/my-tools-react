@@ -1,135 +1,53 @@
 .page {
-    composes: scrollPage stack from "../../styles/layout.module.css";
-    padding: var(--space-md);
-    gap: var(--space-lg);
-    max-width: 800px;
-    margin: 0 auto;
+  composes: scrollPage stack from "../../styles/layout.module.css";
+  padding: var(--space-md); gap: var(--space-lg); max-width: 800px; margin: 0 auto;
 }
-
-.filters {
-    composes: toolbar from "../../styles/layout.module.css";
-    gap: var(--space-sm);
-}
-
+.filters { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm) }
 .wordBank {
-    composes: panel wrap from "../../styles/layout.module.css";
-    gap: var(--space-xs);
-    padding: var(--space-sm);
-    background: var(--color-surface);
+  composes: panel wrap from "../../styles/layout.module.css";
+  gap: var(--space-xs); padding: var(--space-sm);
+  background: var(--color-surface);
 }
-
 .wordBankTitle {
-    composes: secondaryText from "../../styles/layout.module.css";
-    margin-bottom: var(--space-xs);
-    width: 100%;
+  composes: secondaryText from "../../styles/layout.module.css";
+  margin-bottom: var(--space-xs); width: 100%;
 }
-
 .wordChip {
-    composes: clickable from "../../styles/layout.module.css";
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: var(--color-surface-hover);
-    color: var(--color-primary);
-    font-size: 13px;
-    border: 1px solid var(--color-border);
-    transition: background 0.15s;
+  composes: clickable from "../../styles/layout.module.css";
+  padding: 4px 12px;
+  border-radius: 999px; background: var(--color-surface-hover); color: var(--color-primary); font-size: 13px;
+  border: 1px solid var(--color-border); transition: background 0.15s;
 }
-
-.wordChip:hover {
-    background: var(--color-primary-subtle);
-}
-
-.wordChipUsed {
-    opacity: 0.35;
-    cursor: default;
-    text-decoration: line-through;
-}
-
-.questions {
-    composes: stack from "../../styles/layout.module.css";
-    gap: var(--space-md);
-}
-
+.wordChip:hover { background: var(--color-primary-subtle) }
+.wordChipUsed { opacity: 0.35; cursor: default; text-decoration: line-through }
+.questions { composes: stack from "../../styles/layout.module.css"; gap: var(--space-md) }
 .questionCard {
-    composes: panel stack from "../../styles/layout.module.css";
-    padding: var(--space-md);
-    background: var(--color-surface);
-    gap: var(--space-sm);
+  composes: panel stack from "../../styles/layout.module.css";
+  padding: var(--space-md);
+  background: var(--color-surface);
+  gap: var(--space-sm);
 }
-
-.questionCard.correct {
-    border-color: var(--color-success);
-    background: var(--color-success-subtle);
-}
-
-.questionCard.incorrect {
-    border-color: var(--color-danger);
-    background: var(--color-danger-subtle);
-}
-
-.questionNumber {
-    color: var(--color-text-tertiary);
-    font-size: 12px;
-}
-
-.questionSentence {
-    color: var(--color-text-primary);
-    font-size: 16px;
-}
-
+.questionCard.correct { border-color: var(--color-success); background: var(--color-success-subtle) }
+.questionCard.incorrect { border-color: var(--color-danger); background: var(--color-danger-subtle) }
+.questionNumber { color: var(--color-text-tertiary); font-size: 12px }
+.questionSentence { color: var(--color-text-primary); font-size: 16px }
 .blank {
-    display: inline-block;
-    min-width: 80px;
-    border-bottom: 2px solid var(--color-primary);
-    text-align: center;
-    color: var(--color-primary);
-    font-weight: 600;
-    padding: 0 4px;
+  display: inline-block; min-width: 80px;
+  border-bottom: 2px solid var(--color-primary); text-align: center; color: var(--color-primary); font-weight: 600;
+  padding: 0 4px;
 }
-
-.clue {
-    color: var(--color-text-secondary);
-    font-size: 13px;
-    font-style: italic;
-}
-
+.clue { color: var(--color-text-secondary); font-size: 13px; font-style: italic }
 .results {
-    composes: panel from "../../styles/layout.module.css";
-    padding: var(--space-md);
-    background: var(--color-surface);
-    text-align: center;
+  composes: panel from "../../styles/layout.module.css";
+  padding: var(--space-md);
+  background: var(--color-surface); text-align: center;
 }
-
-.score {
-    font-size: 24px;
-    font-weight: 600;
-    color: var(--color-primary);
-    margin-bottom: var(--space-sm);
-}
-
+.score { font-size: 24px; font-weight: 600; color: var(--color-primary); margin-bottom: var(--space-sm) }
 .scoreBar {
-    width: 100%;
-    height: 8px;
-    background: var(--color-surface-hover);
-    border-radius: 4px;
-    overflow: hidden;
-    margin-bottom: var(--space-sm);
+  width: 100%; height: 8px;
+  background: var(--color-surface-hover); border-radius: 4px;
+  overflow: hidden; margin-bottom: var(--space-sm);
 }
-
-.scoreBarFill {
-    height: 100%;
-    background: var(--color-success);
-    border-radius: 4px;
-    transition: width 0.5s ease;
-}
-
-.actions {
-    composes: wrap from "../../styles/layout.module.css";
-    gap: var(--space-sm);
-}
-
-.empty {
-    text-align: center;
-    color: var(--color-text-secondary);
-    padding: var(--space-2xl);
-}
+.scoreBarFill { height: 100%; background: var(--color-success); border-radius: 4px; transition: width 0.5s ease }
+.actions { composes: wrap from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.empty { text-align: center; color: var(--color-text-secondary); padding: var(--space-2xl) }

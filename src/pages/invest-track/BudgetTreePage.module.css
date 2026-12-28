@@ -1,190 +1,68 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  gap: var(--space-md);
-  padding: var(--space-md);
-}
-
-.toolbar {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
+.page { composes: stack from "../../styles/layout.module.css"; gap: var(--space-md); padding: var(--space-md) }
+.toolbar { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm) }
 .dateLabel {
   composes: row caption from "../../styles/layout.module.css";
   gap: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500;
 }
-
 .dateInput {
   composes: outlined bodyText from "../../styles/layout.module.css";
   background: var(--color-bg-elevated);
   padding: 5px 8px;
 }
-
-.balance {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  margin-left: var(--space-sm);
-}
-
-.empty {
-  text-align: center;
-  padding: var(--space-xl);
-  color: var(--color-text-secondary);
-}
-
-.tree {
-  composes: stack from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
+.balance { font-size: var(--font-size-sm); font-weight: 700; margin-left: var(--space-sm) }
+.empty { text-align: center; padding: var(--space-xl); color: var(--color-text-secondary) }
+.tree { composes: stack from "../../styles/layout.module.css"; gap: var(--space-sm) }
 .monthBlock {
   composes: panel from "../../styles/layout.module.css";
   background: var(--color-surface);
   overflow: hidden;
 }
-
 .monthHeader {
   composes: clickable row from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
+  gap: var(--space-sm); padding: var(--space-md) var(--space-lg);
   transition: background 0.15s;
 }
-
-.monthHeader:hover {
-  background: var(--color-surface-hover);
-}
-
-.monthLabel {
-  composes: strong from "../../styles/layout.module.css";
-  flex: 1;
-  font-size: var(--font-size-md);
-}
-
-.chevron {
-  font-size: 10px;
-  color: var(--color-text-secondary);
-  width: 14px;
-}
-
-.amount {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-.income { color: var(--color-success); }
-.expense { color: var(--color-danger); }
-
-.typeBadge {
-  font-size: var(--font-size-xs);
-  border-radius: var(--radius-pill);
-  padding: 2px 8px;
-  font-weight: 500;
-}
-
-.incomeBadge {
-  background: var(--color-success-subtle);
-  color: var(--color-success);
-}
-
-.expenseBadge {
-  background: var(--color-danger-subtle);
-  color: var(--color-danger);
-}
-
-.monthBody {
-  border-top: 1px solid var(--color-border);
-}
-
-.catBlock {
-  border-bottom: 1px solid var(--color-border);
-}
-
-.catBlock:last-child {
-  border-bottom: none;
-}
-
+.monthHeader:hover { background: var(--color-surface-hover) }
+.monthLabel { composes: strong from "../../styles/layout.module.css"; flex: 1; font-size: var(--font-size-md) }
+.chevron { font-size: 10px; color: var(--color-text-secondary); width: 14px }
+.amount { font-size: var(--font-size-sm); font-weight: 700 }
+.income { color: var(--color-success) }
+.expense { color: var(--color-danger) }
+.typeBadge { font-size: var(--font-size-xs); border-radius: var(--radius-pill); padding: 2px 8px; font-weight: 500 }
+.incomeBadge { background: var(--color-success-subtle); color: var(--color-success) }
+.expenseBadge { background: var(--color-danger-subtle); color: var(--color-danger) }
+.monthBody { border-top: 1px solid var(--color-border) }
+.catBlock { border-bottom: 1px solid var(--color-border) }
+.catBlock:last-child { border-bottom: none }
 .catHeader {
   composes: clickable row from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-  padding: var(--space-sm) var(--space-lg);
-  padding-left: calc(var(--space-lg) + 20px);
+  gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); padding-left: calc(var(--space-lg) + 20px);
   transition: background 0.15s;
 }
-
-.catHeader:hover {
-  background: var(--color-surface-hover);
-}
-
-.catName {
-  composes: bodyText from "../../styles/layout.module.css";
-  flex: 1;
-  font-weight: 500;
-}
-
-.itemCount { composes: finePrint from "../../styles/layout.module.css"; }
-
-.itemList {
-  background: var(--color-bg-elevated);
-  border-top: 1px solid var(--color-border);
-}
-
+.catHeader:hover { background: var(--color-surface-hover) }
+.catName { composes: bodyText from "../../styles/layout.module.css"; flex: 1; font-weight: 500 }
+.itemCount { composes: finePrint from "../../styles/layout.module.css" }
+.itemList { background: var(--color-bg-elevated); border-top: 1px solid var(--color-border) }
 .itemRow {
   composes: row from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-  padding: var(--space-xs) var(--space-lg);
-  padding-left: calc(var(--space-lg) + 40px);
-  border-bottom: 1px solid var(--color-border);
-  font-size: var(--font-size-sm);
+  gap: var(--space-sm); padding: var(--space-xs) var(--space-lg); padding-left: calc(var(--space-lg) + 40px);
+  border-bottom: 1px solid var(--color-border); font-size: var(--font-size-sm);
 }
-
-.itemRow:last-child {
-  border-bottom: none;
-}
-
-.itemDate {
-  composes: caption from "../../styles/layout.module.css";
-  min-width: 40px;
-}
-
-.itemName {
-  flex: 1;
-  color: var(--color-text-primary);
-}
-
-.itemAmount {
-  font-weight: 600;
-  font-size: var(--font-size-sm);
-}
-
+.itemRow:last-child { border-bottom: none }
+.itemDate { composes: caption from "../../styles/layout.module.css"; min-width: 40px }
+.itemName { flex: 1; color: var(--color-text-primary) }
+.itemAmount { font-weight: 600; font-size: var(--font-size-sm) }
 .recurringBadge {
-  font-size: var(--font-size-xs);
-  color: var(--color-info);
-  background: var(--color-info-subtle);
+  font-size: var(--font-size-xs); color: var(--color-info); background: var(--color-info-subtle);
   border-radius: var(--radius-pill);
   padding: 1px 5px;
 }
-
 .payMethod {
   composes: finePrint from "../../styles/layout.module.css";
-  background: var(--color-surface-hover);
-  border-radius: var(--radius-pill);
+  background: var(--color-surface-hover); border-radius: var(--radius-pill);
   padding: 1px 6px;
 }
-
-.itemNotes {
-  composes: ellipsis caption from "../../styles/layout.module.css";
-  font-style: italic;
-  max-width: 200px;
-}
-
-.pendingLabel {
-  composes: grow row from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
-.pendingLabel > :first-child {
-  flex-shrink: 0;
-}
+.itemNotes { composes: ellipsis caption from "../../styles/layout.module.css"; font-style: italic; max-width: 200px }
+.pendingLabel { composes: grow row from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.pendingLabel > :first-child { flex-shrink: 0 }

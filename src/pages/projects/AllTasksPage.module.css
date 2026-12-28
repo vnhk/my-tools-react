@@ -1,25 +1,9 @@
-.page {
-  padding: var(--space-md);
-}
-
+.page { padding: var(--space-md) }
 .pageHeader {
   composes: row from "../../styles/layout.module.css";
-  gap: var(--space-md);
-  margin-bottom: var(--space-sm);
+  gap: var(--space-md); margin-bottom: var(--space-sm);
 }
-
-.pageHeader h2 {
-  margin: 0;
-}
-
-.nameLink {
-  color: var(--color-primary);
-  cursor: pointer;
-  font-weight: 500;
-}
-
-.nameLink:hover {
-  text-decoration: underline;
-}
-
-.typeIcon { margin-right: 4px; }
+.pageHeader h2 { margin: 0 }
+.nameLink { color: var(--color-primary); cursor: pointer; font-weight: 500 }
+.nameLink:hover { text-decoration: underline }
+.typeIcon { margin-right: 4px }

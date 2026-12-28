@@ -15,67 +15,24 @@
   box-sizing: border-box;
   overflow: hidden;
 }
-
-.addCard {
-  opacity: 0.60;
-  border: 5px dotted var(--card-border);
-}
-
-.card[role="button"] {
-  cursor: pointer;
-}
-
+.addCard { opacity: 0.60; border: 5px dotted var(--card-border) }
+.card[role="button"] { cursor: pointer }
 .card[role="button"]:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-border-strong);
-  background: var(--color-surface-hover);
+  transform: translateY(-2px); border-color: var(--color-border-strong); background: var(--color-surface-hover);
 }
-
 .icon {
   composes: center from "../../styles/layout.module.css";
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background: var(--color-primary-subtle);
-  color: var(--color-primary);
+  flex-shrink: 0; width: 44px; height: 44px;
+  border-radius: var(--radius-md); background: var(--color-primary-subtle); color: var(--color-primary);
   font-size: var(--font-size-lg);
 }
-
-.body { composes: grow from "../../styles/layout.module.css"; }
-
-.title {
-  composes: strong ellipsis from "../../styles/layout.module.css";
-  margin: 0;
-  font-size: var(--font-size-md);
-}
-
-.subtitle {
-  composes: ellipsis muted from "../../styles/layout.module.css";
-  margin: 2px 0 0;
-}
-
-.meta {
-  composes: stack from "../../styles/layout.module.css";
-  flex-shrink: 0;
-  align-items: flex-end;
-  gap: 2px;
-}
-
+.body { composes: grow from "../../styles/layout.module.css" }
+.title { composes: strong ellipsis from "../../styles/layout.module.css"; margin: 0; font-size: var(--font-size-md) }
+.subtitle { composes: ellipsis muted from "../../styles/layout.module.css"; margin: 2px 0 0 }
+.meta { composes: stack from "../../styles/layout.module.css"; flex-shrink: 0; align-items: flex-end; gap: 2px }
 .value {
   composes: strong from "../../styles/layout.module.css";
-  font-size: var(--font-size-md);
-  font-family: var(--font-mono);
+  font-size: var(--font-size-md); font-family: var(--font-mono);
 }
-
-.positive {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-success);
-}
-
-.negative {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-danger);
-}
+.positive { font-size: var(--font-size-xs); font-weight: 600; color: var(--color-success) }
+.negative { font-size: var(--font-size-xs); font-weight: 600; color: var(--color-danger) }

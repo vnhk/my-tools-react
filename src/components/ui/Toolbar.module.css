@@ -1,4 +1,1 @@
-.toolbar {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
+.toolbar { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm) }

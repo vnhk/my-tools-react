@@ -1,34 +1,9 @@
-.page {
-  composes: stack from "../styles/layout.module.css";
-  padding: var(--space-md);
-  gap: var(--space-lg);
-}
-
-.form {
-  composes: stack from "../styles/layout.module.css";
-  gap: var(--space-md);
-}
-
-.checkboxRow {
-  composes: bodyText row from "../styles/layout.module.css";
-  gap: var(--space-sm);
-  cursor: pointer;
-}
-
-.checkboxRow input[type="checkbox"] {
-  accent-color: var(--color-primary);
-  width: 15px;
-  height: 15px;
-}
-
-.details {
-  margin-top: var(--space-sm);
-}
-
+.page { composes: stack from "../styles/layout.module.css"; padding: var(--space-md); gap: var(--space-lg) }
+.form { composes: stack from "../styles/layout.module.css"; gap: var(--space-md) }
+.checkboxRow { composes: bodyText row from "../styles/layout.module.css"; gap: var(--space-sm); cursor: pointer }
+.checkboxRow input[type="checkbox"] { accent-color: var(--color-primary); width: 15px; height: 15px }
+.details { margin-top: var(--space-sm) }
 .details h4 {
   margin: 0 0 var(--space-sm);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: var(--font-size-sm); color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em;
 }

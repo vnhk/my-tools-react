@@ -1,148 +1,77 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 0;
-  height: 100%;
-  overflow: hidden;
-}
+.page { composes: stack from "../../styles/layout.module.css"; gap: 0; height: 100%; overflow: hidden }
 
 /* ── KPI ── */
-.kpiSection {
-  padding: 16px 16px 0;
-}
-
+.kpiSection { padding: 16px 16px 0 }
 .sectionLabel {
   composes: label from "../../styles/layout.module.css";
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
   margin: 12px 0 8px;
 }
-
-.kpiRow {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 10px;
-  margin-bottom: 4px;
-}
-
+.kpiRow { composes: wrap from "../../styles/layout.module.css"; gap: 10px; margin-bottom: 4px }
 .kpiCard {
   composes: stack from "../../styles/layout.module.css";
-  gap: 3px;
-  min-width: 130px;
-  flex: 1 1 130px;
-  max-width: 200px;
+  gap: 3px; min-width: 130px; flex: 1 1 130px; max-width: 200px;
   padding: 12px 14px;
-  background: var(--glass-bg, rgba(255,255,255,0.04));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  background: var(--glass-bg, rgba(255,255,255,0.04)); border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 10px;
 }
-
 .kpiLabel {
   composes: label inlineRow from "../../styles/layout.module.css";
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+  text-transform: uppercase; letter-spacing: 0.4px;
 }
-
 .kpiInfoIcon {
   composes: inlineCenter from "../../styles/layout.module.css";
-  margin-left: 5px;
-  width: 14px;
-  height: 14px;
-  font-size: 10px;
-  font-weight: 700;
-  font-style: normal;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--color-text-secondary);
-  cursor: help;
-  line-height: 1;
+  margin-left: 5px; width: 14px; height: 14px;
+  font-size: 10px; font-weight: 700; font-style: normal; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12); color: var(--color-text-secondary); cursor: help; line-height: 1;
   user-select: none;
   transition: background var(--transition), color var(--transition);
 }
-
 .kpiInfoIcon:hover,
 .kpiInfoIcon:focus {
-  background: var(--color-primary, #6366f1);
-  color: #ffffff;
+  background: var(--color-primary, #6366f1); color: #ffffff;
 }
-
-.kpiValue {
-  composes: heading from "../../styles/layout.module.css";
-  font-size: 20px;
-  line-height: 1.2;
-}
-
-.kpiSub { composes: label from "../../styles/layout.module.css"; }
-
-.positive { color: var(--color-success, #22c55e) !important; }
-.negative { color: var(--color-danger, #ef4444) !important; }
+.kpiValue { composes: heading from "../../styles/layout.module.css"; font-size: 20px; line-height: 1.2 }
+.kpiSub { composes: label from "../../styles/layout.module.css" }
+.positive { color: var(--color-success, #22c55e) !important }
+.negative { color: var(--color-danger, #ef4444) !important }
 
 /* ── Wallet filter bar (Balance / Earnings) ── */
 .walletFilterRow {
   composes: toolbar from "../../styles/layout.module.css";
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 8px; padding: 8px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.02));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
 }
-
-.walletFilterLabel {
-  composes: label from "../../styles/layout.module.css";
-  font-weight: 600;
-}
-
+.walletFilterLabel { composes: label from "../../styles/layout.module.css"; font-weight: 600 }
 .walletFilterSelect {
   padding: 4px 8px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 12px;
-  cursor: pointer;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 12px; cursor: pointer;
 }
-
 .walletFilterDate {
   padding: 4px 8px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 12px;
-  color-scheme: dark;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 12px; color-scheme: dark;
 }
 
 /* ── Filter bar ── */
-.filterRow {
-  display: flex;
-  gap: 6px;
-  padding: 12px 16px;
-}
-
+.filterRow { display: flex; gap: 6px; padding: 12px 16px }
 .filterBtn {
   composes: secondaryText from "../../styles/layout.module.css";
   padding: 4px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.12));
-  background: transparent;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
+  border-radius: 6px; border: 1px solid var(--glass-border, rgba(255,255,255,0.12)); background: transparent;
+  font-weight: 600; cursor: pointer; transition: all 0.15s;
 }
-.filterBtn:hover { background: var(--glass-bg, rgba(255,255,255,0.08)); }
+.filterBtn:hover { background: var(--glass-bg, rgba(255,255,255,0.08)) }
 .filterActive {
-  background: var(--color-primary, #6366f1) !important;
-  border-color: var(--color-primary, #6366f1) !important;
+  background: var(--color-primary, #6366f1) !important; border-color: var(--color-primary, #6366f1) !important;
   color: #fff !important;
 }
 
 /* ── Charts ── */
-.chartGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  padding: 0 16px 24px;
-}
-
+.chartGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px 24px }
 .chartCard {
   background: var(--glass-bg, rgba(255,255,255,0.04));
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
@@ -150,115 +79,61 @@
   padding: 16px;
   min-width: 0; /* allow Recharts container to use full available width inside grid/flex */
 }
-
-.chartCardWide {
-  grid-column: 1 / -1;
-}
-
-.chartTitle {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  margin: 0 0 12px;
-}
+.chartCardWide { grid-column: 1 / -1 }
+.chartTitle { font-size: 13px; font-weight: 600; color: var(--color-text-secondary); margin: 0 0 12px }
 
 /* ── Tooltip ── */
 .tooltip {
-  background: rgba(20,20,30,0.95);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 8px;
+  background: rgba(20,20,30,0.95); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
   padding: 8px 12px;
   font-size: 12px;
 }
-.tooltipLabel {
-  composes: strong from "../../styles/layout.module.css";
-  margin: 0 0 4px;
-}
+.tooltipLabel { composes: strong from "../../styles/layout.module.css"; margin: 0 0 4px }
 
 /* ── Heatmap ── */
-.heatmap { overflow-x: auto; }
-
-.heatmapGrid {
-  display: grid;
-  grid-template-columns: 40px repeat(12, 1fr);
-  gap: 3px;
-  min-width: 500px;
-}
-
-.heatmapCorner { }
-.heatmapMonthLabel {
-  composes: label from "../../styles/layout.module.css";
-  text-align: center;
-}
-.heatmapYearLabel {
-  composes: label row from "../../styles/layout.module.css"; }
+.heatmap { overflow-x: auto }
+.heatmapGrid { display: grid; grid-template-columns: 40px repeat(12, 1fr); gap: 3px; min-width: 500px }
+.heatmapCorner {  }
+.heatmapMonthLabel { composes: label from "../../styles/layout.module.css"; text-align: center }
+.heatmapYearLabel { composes: label row from "../../styles/layout.module.css" }
 .heatmapCell {
   composes: center from "../../styles/layout.module.css";
   height: 30px;
-  border-radius: 4px;
-  cursor: default;
-  transition: opacity 0.15s;
+  border-radius: 4px; cursor: default; transition: opacity 0.15s;
 }
-.heatmapCell:hover { opacity: 0.8; }
-.heatmapVal {
-  font-size: 10px;
-  font-weight: 600;
-  color: rgba(255,255,255,0.9);
-  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
-}
+.heatmapCell:hover { opacity: 0.8 }
+.heatmapVal { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.9); text-shadow: 0 1px 2px rgba(0,0,0,0.5) }
 
 /* ── States ── */
 .loading, .empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 200px;
-  color: var(--color-text-secondary);
-  font-size: 14px;
+  display: flex; align-items: center; justify-content: center; height: 200px;
+  color: var(--color-text-secondary); font-size: 14px;
 }
 
 /* ── Inner tabs ── */
 .innerTabRow {
-  display: flex;
-  gap: 4px;
-  padding: 12px 16px 0;
+  display: flex; gap: 4px; padding: 12px 16px 0;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
 }
-
 .innerTabBtn {
   composes: secondaryText from "../../styles/layout.module.css";
   padding: 6px 16px;
-  border-radius: 6px 6px 0 0;
-  border: 1px solid transparent;
-  border-bottom: none;
-  background: transparent;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
+  border-radius: 6px 6px 0 0; border: 1px solid transparent; border-bottom: none; background: transparent;
+  font-weight: 600; cursor: pointer; transition: all 0.15s;
   margin-bottom: -1px;
 }
-.innerTabBtn:hover { color: var(--color-text-primary); }
+.innerTabBtn:hover { color: var(--color-text-primary) }
 .innerTabActive {
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border-color: var(--glass-border, rgba(255,255,255,0.12));
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border-color: var(--glass-border, rgba(255,255,255,0.12));
   color: var(--color-text-primary) !important;
 }
 
 /* ── Tab content wrapper (scrollable area) ── */
-.tabContent {
-  composes: fillColumn from "../../styles/layout.module.css";
-  overflow-y: auto;
-}
+.tabContent { composes: fillColumn from "../../styles/layout.module.css"; overflow-y: auto }
 
 /* ── Wallet grid (Balance / Earnings) ── */
-.walletGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  padding: 12px 16px 24px;
-}
-
+.walletGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 12px 16px 24px }
 .walletTile {
   background: var(--glass-bg, rgba(255,255,255,0.04));
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
@@ -268,245 +143,108 @@
 }
 
 /* ── FIRE tab ── */
-.fireContainer {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 12px;
-  padding: 12px 16px 24px;
-}
-
-.fireGoalRow {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: 12px;
-}
-
+.fireContainer { composes: stack from "../../styles/layout.module.css"; gap: 12px; padding: 12px 16px 24px }
+.fireGoalRow { composes: toolbar from "../../styles/layout.module.css"; gap: 12px }
 .fireGoalInput {
-  width: 140px;
-  padding: 6px 10px;
-  background: var(--glass-bg, rgba(255,255,255,0.06));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px;
-  color: var(--color-text-primary);
-  font-size: 14px;
+  width: 140px; padding: 6px 10px;
+  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
+  border-radius: 6px; color: var(--color-text-primary); font-size: 14px;
 }
 
 /* ── FIRE cards ── */
 .fireCard {
   composes: stack from "../../styles/layout.module.css";
-  background: var(--glass-bg, rgba(255,255,255,0.04));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  background: var(--glass-bg, rgba(255,255,255,0.04)); border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
-  padding: 16px;
-  gap: 10px;
+  padding: 16px; gap: 10px;
 }
-
-.fireCardTitle {
-  composes: heading from "../../styles/layout.module.css";
-  font-size: 14px;
-  margin: 0 0 4px;
-}
+.fireCardTitle { composes: heading from "../../styles/layout.module.css"; font-size: 14px; margin: 0 0 4px }
 
 /* ── Stages header ── */
 .stagesHeader {
-  display: grid;
-  grid-template-columns: 160px 44px 130px 130px 120px 1fr;
-  gap: 8px;
-  padding: 0 4px 4px;
-  border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
+  display: grid; grid-template-columns: 160px 44px 130px 130px 120px 1fr; gap: 8px; padding: 0 4px 4px;
+  border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08)); font-size: 10px; font-weight: 700;
+  color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.4px;
 }
-
 .stageRow {
-  display: grid;
-  grid-template-columns: 160px 44px 130px 130px 120px 1fr;
-  align-items: center;
-  gap: 8px;
+  display: grid; grid-template-columns: 160px 44px 130px 130px 120px 1fr; align-items: center; gap: 8px;
   padding: 5px 4px;
-  border-radius: 6px;
-  transition: background 0.1s;
+  border-radius: 6px; transition: background 0.1s;
 }
-.stageRow:hover { background: rgba(255,255,255,0.04); }
-
-.stageAchieved .stageName { color: #22c55e; }
-
-.stageName {
-  composes: strong ellipsis from "../../styles/layout.module.css";
-  font-size: 12px;
-}
-
-.stagePct {
-  composes: label from "../../styles/layout.module.css";
-  font-weight: 700;
-  text-align: right;
-}
-
-.stageAmount {
-  font-size: 12px;
-  color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.stageProgressCol {
-  composes: row from "../../styles/layout.module.css";
-  gap: 6px;
-}
-
-.progressBar {
-  flex: 1;
-  height: 8px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.progressFill {
-  height: 100%;
-  border-radius: 4px;
-  transition: width 0.3s ease;
-}
-
-.progressPct {
-  composes: label from "../../styles/layout.module.css";
-  min-width: 38px;
-  text-align: right;
-}
-
-.stageLeft {
-  composes: secondaryText from "../../styles/layout.module.css";
-  font-variant-numeric: tabular-nums;
-}
-
-.stageMonths { composes: label from "../../styles/layout.module.css"; }
-
-.stagesNote {
-  composes: label from "../../styles/layout.module.css";
-  line-height: 1.4;
-  margin-top: 4px;
-}
+.stageRow:hover { background: rgba(255,255,255,0.04) }
+.stageAchieved .stageName { color: #22c55e }
+.stageName { composes: strong ellipsis from "../../styles/layout.module.css"; font-size: 12px }
+.stagePct { composes: label from "../../styles/layout.module.css"; font-weight: 700; text-align: right }
+.stageAmount { font-size: 12px; color: var(--color-text-primary); font-variant-numeric: tabular-nums }
+.stageProgressCol { composes: row from "../../styles/layout.module.css"; gap: 6px }
+.progressBar { flex: 1; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden }
+.progressFill { height: 100%; border-radius: 4px; transition: width 0.3s ease }
+.progressPct { composes: label from "../../styles/layout.module.css"; min-width: 38px; text-align: right }
+.stageLeft { composes: secondaryText from "../../styles/layout.module.css"; font-variant-numeric: tabular-nums }
+.stageMonths { composes: label from "../../styles/layout.module.css" }
+.stagesNote { composes: label from "../../styles/layout.module.css"; line-height: 1.4; margin-top: 4px }
 
 /* ── FIRE mode toggle ── */
-.fireModeToggle {
-  composes: row from "../../styles/layout.module.css";
-  gap: 6px;
-}
+.fireModeToggle { composes: row from "../../styles/layout.module.css"; gap: 6px }
 
 /* ── FIRE controls row ── */
 .fireControlsRow {
   composes: wrap from "../../styles/layout.module.css";
-  gap: 20px;
-  align-items: flex-end;
-  padding: 4px 0;
+  gap: 20px; align-items: flex-end; padding: 4px 0;
   border-top: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
-
-.fireInputGroup {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 4px;
-}
+.fireInputGroup { composes: stack from "../../styles/layout.module.css"; gap: 4px }
 
 /* ── FIRE metric tiles ── */
 .fireMetricRow {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  padding: 4px 0 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 4px 0 0;
   border-top: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
-
 .metricBox {
   composes: stack from "../../styles/layout.module.css";
-  gap: 4px;
-  padding: 10px 12px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.06));
-  border-radius: 8px;
+  gap: 4px; padding: 10px 12px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border, rgba(255,255,255,0.06)); border-radius: 8px;
 }
-
-.metricValue {
-  composes: heading from "../../styles/layout.module.css";
-  font-size: 15px;
-  line-height: 1.2;
-}
-
+.metricValue { composes: heading from "../../styles/layout.module.css"; font-size: 15px; line-height: 1.2 }
 .metricLabel {
-  font-size: 10px;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
+  font-size: 10px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.3px;
   line-height: 1.3;
 }
 
 /* ── FIRE bottom info ── */
-.fireBottomInfo {
-  composes: secondaryText from "../../styles/layout.module.css";
-  padding-top: 4px;
-}
+.fireBottomInfo { composes: secondaryText from "../../styles/layout.module.css"; padding-top: 4px }
 
 /* ── Strategies tab ── */
-.strategyGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  padding: 16px;
-}
-
+.strategyGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 16px }
 .strategyCard {
   composes: stack from "../../styles/layout.module.css";
-  background: var(--glass-bg, rgba(255,255,255,0.04));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  background: var(--glass-bg, rgba(255,255,255,0.04)); border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 12px;
-  padding: 14px 16px;
-  gap: 8px;
+  padding: 14px 16px; gap: 8px;
 }
-
-.strategyHeader {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 2px;
-}
-
-.strategyName {
-  composes: heading from "../../styles/layout.module.css";
-  font-size: 12px;
-  line-height: 1.3;
-}
-
-.strategyOverall { composes: label from "../../styles/layout.module.css"; }
-
+.strategyHeader { composes: stack from "../../styles/layout.module.css"; gap: 2px }
+.strategyName { composes: heading from "../../styles/layout.module.css"; font-size: 12px; line-height: 1.3 }
+.strategyOverall { composes: label from "../../styles/layout.module.css" }
 @media (max-width: 900px) {
-  .chartGrid { grid-template-columns: 1fr; }
-  .chartCardWide { grid-column: 1; }
-  .walletGrid { grid-template-columns: 1fr; }
-  .strategyGrid { grid-template-columns: 1fr; }
-  .fireMetricRow { grid-template-columns: repeat(2, 1fr); }
-  .innerTabRow { flex-wrap: wrap; }
-  .stagesHeader { display: none; }
-  .stageRow { grid-template-columns: 1fr 44px 110px 1fr; }
-  .stageName { display: none; }
-  .stageMonths { display: none; }
+  .chartGrid { grid-template-columns: 1fr }
+  .chartCardWide { grid-column: 1 }
+  .walletGrid { grid-template-columns: 1fr }
+  .strategyGrid { grid-template-columns: 1fr }
+  .fireMetricRow { grid-template-columns: repeat(2, 1fr) }
+  .innerTabRow { flex-wrap: wrap }
+  .stagesHeader { display: none }
+  .stageRow { grid-template-columns: 1fr 44px 110px 1fr }
+  .stageName { display: none }
+  .stageMonths { display: none }
 }
 
 /* ── Wallet and Index check row styling ── */
 .walletSelectionRow {
   composes: toolbar from "../../styles/layout.module.css";
-  gap: 12px;
-  padding: 8px 16px;
+  gap: 12px; padding: 8px 16px;
   background: var(--glass-bg, rgba(255,255,255,0.01));
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.06));
 }
-
-.checkboxLabel {
-  composes: label clickable row from "../../styles/layout.module.css";
-  gap: 6px;
-}
-
-.checkboxLabel input[type="checkbox"] {
-  accent-color: var(--color-primary, #6366f1);
-  cursor: pointer;
-}
-
-.checkboxLabel:hover {
-  color: var(--color-text-primary);
-}
+.checkboxLabel { composes: label clickable row from "../../styles/layout.module.css"; gap: 6px }
+.checkboxLabel input[type="checkbox"] { accent-color: var(--color-primary, #6366f1); cursor: pointer }
+.checkboxLabel:hover { color: var(--color-text-primary) }

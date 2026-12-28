@@ -1,204 +1,87 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  gap: var(--space-lg);
-  padding: var(--space-md);
-}
-
+.page { composes: stack from "../../styles/layout.module.css"; gap: var(--space-lg); padding: var(--space-md) }
 .searchBar {
   composes: panel wrap from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-  align-items: flex-end;
+  gap: var(--space-sm); align-items: flex-end;
   background: var(--glass-bg, var(--color-surface));
   padding: var(--space-md);
 }
-
 .searchBar > div { flex: 1 1 150px; min-width: 0 }
 .formRow > div { flex: 1 1 145px; min-width: 0 }
-
-.productsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-md);
-}
-
+.productsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-md) }
 .productCard {
   composes: panel stack from "../../styles/layout.module.css";
   background: var(--color-surface);
-  padding: var(--space-md);
-  gap: var(--space-sm);
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  padding: var(--space-md); gap: var(--space-sm);
+  cursor: pointer; transition: border-color 0.15s, background 0.15s;
 }
-
-.productCard:hover {
-  border-color: var(--color-primary);
-  background: var(--color-surface-hover);
-}
-
+.productCard:hover { border-color: var(--color-primary); background: var(--color-surface-hover) }
 .productName {
   composes: strong from "../../styles/layout.module.css";
-  font-size: var(--font-size-md);
-  line-height: 1.3;
+  font-size: var(--font-size-md); line-height: 1.3;
 }
-
-.productShop { composes: caption from "../../styles/layout.module.css"; }
-
-.productPrices {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
-.currentPrice {
-  composes: heading from "../../styles/layout.module.css";
-  font-size: var(--font-size-lg);
-}
-
+.productShop { composes: caption from "../../styles/layout.module.css" }
+.productPrices { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.currentPrice { composes: heading from "../../styles/layout.module.css"; font-size: var(--font-size-lg) }
 .discount {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-success);
-  background: var(--color-success-subtle);
-  border-radius: var(--radius-pill);
+  font-size: var(--font-size-sm); font-weight: 600; color: var(--color-success);
+  background: var(--color-success-subtle); border-radius: var(--radius-pill);
   padding: 2px 8px;
 }
-
-.avgPrice { composes: caption from "../../styles/layout.module.css"; }
-
-.categories {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 4px;
-}
-
+.avgPrice { composes: caption from "../../styles/layout.module.css" }
+.categories { composes: wrap from "../../styles/layout.module.css"; gap: 4px }
 .categoryTag {
   composes: caption from "../../styles/layout.module.css";
-  background: var(--color-surface-hover);
-  border-radius: var(--radius-pill);
+  background: var(--color-surface-hover); border-radius: var(--radius-pill);
   padding: 2px 8px;
 }
-
-.pagination {
-  composes: center muted from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--font-size-sm);
-}
-
+.pagination { composes: center muted from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm) }
 .table th {
   text-align: left;
   padding: var(--space-sm) var(--space-md);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--color-border);
-  font-weight: 500;
+  color: var(--color-text-secondary); font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--color-border); font-weight: 500;
 }
-
 .table td {
   padding: var(--space-sm) var(--space-md);
-  color: var(--color-text-primary);
-  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-primary); border-bottom: 1px solid var(--color-border);
 }
-
-.table tr:last-child td {
-  border-bottom: none;
-}
-
+.table tr:last-child td { border-bottom: none }
 .tableWrapper {
   composes: panel from "../../styles/layout.module.css";
   background: var(--color-surface);
   overflow: auto;
 }
-
-.toolbar {
-  composes: toolbar from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
-.detailGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: var(--space-md);
-}
-
-.detailField {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 4px;
-}
-
+.toolbar { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.detailGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-md) }
+.detailField { composes: stack from "../../styles/layout.module.css"; gap: 4px }
 .detailLabel {
   composes: caption from "../../styles/layout.module.css";
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500;
 }
-
-.detailValue { composes: bodyText from "../../styles/layout.module.css"; }
-
+.detailValue { composes: bodyText from "../../styles/layout.module.css" }
 .card {
   composes: panel from "../../styles/layout.module.css";
   background: var(--color-surface);
   padding: var(--space-lg);
 }
-
-.card h2 {
-  margin: 0 0 var(--space-md);
-  font-size: 1.1rem;
-  color: var(--color-text-primary);
-}
-
-.formGroup {
-  composes: stack from "../../styles/layout.module.css";
-  gap: var(--space-sm);
-}
-
-.formRow {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: var(--space-md);
-}
-
-.formField {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 4px;
-  flex: 1;
-  min-width: 140px;
-}
-
+.card h2 { margin: 0 0 var(--space-md); font-size: 1.1rem; color: var(--color-text-primary) }
+.formGroup { composes: stack from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.formRow { composes: wrap from "../../styles/layout.module.css"; gap: var(--space-md) }
+.formField { composes: stack from "../../styles/layout.module.css"; gap: 4px; flex: 1; min-width: 140px }
 .formField label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  font-weight: 500;
-  text-transform: uppercase;
+  font-size: var(--font-size-xs); color: var(--color-text-secondary); font-weight: 500; text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-
 .formField input,
 .formField select {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
+  background: var(--color-bg-elevated); border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  color: var(--color-text-primary); font-size: var(--font-size-sm);
   padding: 8px 10px;
 }
-
 .formField input:focus,
 .formField select:focus {
-  outline: none;
-  border-color: var(--color-primary);
+  outline: none; border-color: var(--color-primary);
 }
-
-.dateButtons {
-  display: flex;
-  gap: var(--space-sm);
-}
-
-.emptyState {
-  text-align: center;
-  padding: var(--space-xl);
-  color: var(--color-text-secondary);
-}
+.dateButtons { display: flex; gap: var(--space-sm) }
+.emptyState { text-align: center; padding: var(--space-xl); color: var(--color-text-secondary) }

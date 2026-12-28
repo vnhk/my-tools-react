@@ -1,84 +1,34 @@
-.page {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 0;
-  padding: 24px;
-  max-width: 600px;
-}
-
-.section {
-  composes: stack from "../../styles/layout.module.css";
-  gap: 12px;
-}
-
-.sectionTitle {
-  composes: heading from "../../styles/layout.module.css";
-  font-size: 16px;
-}
-
-.desc {
-  font-size: 13px;
-  color: var(--color-text-secondary);
-  margin: 0;
-  line-height: 1.5;
-}
-
-.divider {
-  height: 1px;
-  background: var(--glass-border, rgba(255,255,255,0.08));
-  margin: 24px 0;
-}
-
+.page { composes: stack from "../../styles/layout.module.css"; gap: 0; padding: 24px; max-width: 600px }
+.section { composes: stack from "../../styles/layout.module.css"; gap: 12px }
+.sectionTitle { composes: heading from "../../styles/layout.module.css"; font-size: 16px }
+.desc { font-size: 13px; color: var(--color-text-secondary); margin: 0; line-height: 1.5 }
+.divider { height: 1px; background: var(--glass-border, rgba(255,255,255,0.08)); margin: 24px 0 }
 .btn {
   composes: inlineCenter from "../../styles/layout.module.css";
   padding: 8px 20px;
-  border-radius: 8px;
-  border: none;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.15s;
+  border-radius: 8px; border: none; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: opacity 0.15s;
   width: fit-content;
 }
-.btn:disabled, .btn.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
-
-.primary { background: var(--color-primary, #6366f1); color: #fff; }
-.success { background: var(--color-success, #22c55e); color: #fff; }
-.btn:hover:not(:disabled):not(.disabled) { opacity: 0.85; }
+.btn:disabled, .btn.disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none }
+.primary { background: var(--color-primary, #6366f1); color: #fff }
+.success { background: var(--color-success, #22c55e); color: #fff }
+.btn:hover:not(:disabled):not(.disabled) { opacity: 0.85 }
 
 /* ── Import result ── */
 .result {
   composes: stack from "../../styles/layout.module.css";
-  background: var(--glass-bg, rgba(255,255,255,0.04));
-  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  background: var(--glass-bg, rgba(255,255,255,0.04)); border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   border-radius: 10px;
-  padding: 14px 16px;
-  gap: 6px;
+  padding: 14px 16px; gap: 6px;
 }
-
-.resultRow {
-  composes: row from "../../styles/layout.module.css";
-  gap: 10px;
-  font-size: 13px;
-}
-
-.resultLabel {
-  composes: secondaryText from "../../styles/layout.module.css";
-  font-weight: 600;
-  min-width: 70px;
-}
-
-.resultSuccess { color: var(--color-success, #22c55e); font-weight: 700; font-size: 15px; }
-.resultWarn    { color: var(--color-warning, #f59e0b); font-weight: 700; font-size: 15px; }
-
-.errors {
-  composes: stack from "../../styles/layout.module.css";
-  margin-top: 4px;
-  gap: 2px;
-}
-
+.resultRow { composes: row from "../../styles/layout.module.css"; gap: 10px; font-size: 13px }
+.resultLabel { composes: secondaryText from "../../styles/layout.module.css"; font-weight: 600; min-width: 70px }
+.resultSuccess { color: var(--color-success, #22c55e); font-weight: 700; font-size: 15px }
+.resultWarn { color: var(--color-warning, #f59e0b); font-weight: 700; font-size: 15px }
+.errors { composes: stack from "../../styles/layout.module.css"; margin-top: 4px; gap: 2px }
 .errorRow {
-  font-size: 11px;
-  color: var(--color-danger, #ef4444);
+  font-size: 11px; color: var(--color-danger, #ef4444);
   padding: 2px 0;
   border-top: 1px solid var(--glass-border, rgba(255,255,255,0.04));
 }

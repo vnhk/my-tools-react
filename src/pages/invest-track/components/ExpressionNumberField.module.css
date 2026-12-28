@@ -1,10 +1,2 @@
-.field {
-  composes: stack from "../../../styles/layout.module.css";
-  gap: var(--space-1, 4px);
-}
-
-.hint {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 0.8rem;
-}
+.field { composes: stack from "../../../styles/layout.module.css"; gap: var(--space-1, 4px) }
+.hint { margin: 0; color: var(--color-text-secondary); font-size: 0.8rem }

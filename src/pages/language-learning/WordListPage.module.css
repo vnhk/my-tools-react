@@ -1,4 +1,1 @@
-.page {
-    composes: scrollPage from "../../styles/layout.module.css";
-    padding: var(--space-md);
-}
+.page { composes: scrollPage from "../../styles/layout.module.css"; padding: var(--space-md) }

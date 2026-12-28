@@ -1,8 +1,2 @@
-.page {
-  padding: 0;
-}
-
-.cardContainer {
-  composes: wrap from "../../styles/layout.module.css";
-  gap: 10px;
-}
+.page { padding: 0 }
+.cardContainer { composes: wrap from "../../styles/layout.module.css"; gap: 10px }

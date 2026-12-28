@@ -1,17 +1,13 @@
-.page { padding: 0; }
-.form { composes: stack from "../../styles/layout.module.css"; gap: 12px; }
+.page { padding: 0 }
+.form { composes: stack from "../../styles/layout.module.css"; gap: 12px }
 .configSection {
   composes: stack from "../../styles/layout.module.css";
-  gap: 10px;
-  padding: 12px;
-  background: var(--glass-bg, rgba(255,255,255,0.04));
-  border-radius: 8px;
+  gap: 10px; padding: 12px;
+  background: var(--glass-bg, rgba(255,255,255,0.04)); border-radius: 8px;
   border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
 .sectionLabel {
   composes: secondaryText from "../../styles/layout.module.css";
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
   margin: 0 0 4px 0;
 }

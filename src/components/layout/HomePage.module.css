@@ -1,87 +1,32 @@
 .page {
-    composes: stack from "../../styles/layout.module.css";
-    gap: var(--spacing-lg, 24px);
-    padding: var(--spacing-lg, 24px);
-    width: 100%;
+  composes: stack from "../../styles/layout.module.css";
+  gap: var(--spacing-lg, 24px); padding: var(--spacing-lg, 24px); width: 100%;
 }
-
-.header {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 8px;
-}
-
-.welcome {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--color-text-primary, #fff);
-    margin: 0;
-}
-
-.motivation {
-    color: var(--color-text-secondary, #ccc);
-    font-size: var(--font-size-md, 14px);
-    margin: 0;
-}
-
-.grid {
-    composes: wrap from "../../styles/layout.module.css";
-    gap: var(--spacing-md, 16px);
-}
-
+.header { composes: stack from "../../styles/layout.module.css"; gap: 8px }
+.welcome { font-size: 2rem; font-weight: 700; color: var(--color-text-primary, #fff); margin: 0 }
+.motivation { color: var(--color-text-secondary, #ccc); font-size: var(--font-size-md, 14px); margin: 0 }
+.grid { composes: wrap from "../../styles/layout.module.css"; gap: var(--spacing-md, 16px) }
 .card {
-    composes: row from "../../styles/layout.module.css";
-    flex-direction: column;
-    gap: 8px;
-    width: 180px;
-    height: 180px;
-    padding: 16px;
-    background: var(--color-bg-elevated, #0c0e1a);
-    border: 1px solid var(--color-border, #333);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: background 0.15s, transform 0.15s, border-color 0.15s;
-    text-align: center;
+  composes: row from "../../styles/layout.module.css";
+  flex-direction: column; gap: 8px; width: 180px; height: 180px;
+  padding: 16px;
+  background: var(--color-bg-elevated, #0c0e1a); border: 1px solid var(--color-border, #333); border-radius: 12px;
+  cursor: pointer; transition: background 0.15s, transform 0.15s, border-color 0.15s; text-align: center;
 }
-
 .card:hover {
-    background: var(--color-surface-hover, #2a2a3e);
-    border-color: var(--color-primary, #7c3aed);
-    transform: translateY(-2px);
+  background: var(--color-surface-hover, #2a2a3e); border-color: var(--color-primary, #7c3aed);
+  transform: translateY(-2px);
 }
-
-.cardIcon {
-    font-size: 2rem;
-    color: var(--color-primary, #7c3aed);
-}
-
-:global(html[data-theme="retro-light"]) .pocketIcon {
-    color: #171819;
-}
-
-.cardTitle {
-    font-size: var(--font-size-sm, 13px);
-    font-weight: 600;
-    color: var(--color-text-primary, #fff);
-    margin: 0;
-}
-
+.cardIcon { font-size: 2rem; color: var(--color-primary, #7c3aed) }
+:global(html[data-theme="retro-light"]) .pocketIcon { color: #171819 }
+.cardTitle { font-size: var(--font-size-sm, 13px); font-weight: 600; color: var(--color-text-primary, #fff); margin: 0 }
 .cardDesc {
-    font-size: var(--font-size-xs, 11px);
-    color: var(--color-text-secondary, #ccc);
-    margin: 0;
-    line-height: 1.4;
+  font-size: var(--font-size-xs, 11px); color: var(--color-text-secondary, #ccc);
+  margin: 0;
+  line-height: 1.4;
 }
-
 .footer {
-    background: var(--color-bg-elevated, #0c0e1a);
-    border: 1px solid var(--color-border, #333);
-    border-radius: 8px;
-    padding: var(--spacing-md, 16px);
+  background: var(--color-bg-elevated, #0c0e1a); border: 1px solid var(--color-border, #333); border-radius: 8px;
+  padding: var(--spacing-md, 16px);
 }
-
-.footerTitle {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--color-text-primary, #fff);
-    margin: 0 0 12px 0;
-}
+.footerTitle { font-size: 1rem; font-weight: 600; color: var(--color-text-primary, #fff); margin: 0 0 12px 0 }

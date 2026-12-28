@@ -1,271 +1,160 @@
 .page { composes: stack from "../../styles/layout.module.css"; min-height:0; overflow:auto; font-variant-numeric:tabular-nums }
-.page > * { flex-shrink:0 }
+.page > * { flex-shrink: 0 }
 .toolbar,.dates,.tools,.dayActions,.mealHeader,.mealActions,.profileChips,.itemRow,.tabBar,.sdRadioGroup {
-    display:flex; align-items:center; gap:var(--space-sm);
+  display: flex; align-items: center; gap: var(--space-sm);
 }
-.toolbar,.tools,.mealHeader,.itemRow,.profileChips,.tabBar { flex-wrap:wrap }
-.toolbar { padding:var(--space-md); justify-content:space-between }
-.tools { flex-basis:100% }
-.dates > div, .field, .sdField { min-width:0 }
-.page button,.page input,.dialog button { min-height:44px }
-.page button { white-space:normal }
-.dates button[aria-label] { min-width:44px; padding:0 }
+.toolbar,.tools,.mealHeader,.itemRow,.profileChips,.tabBar { flex-wrap: wrap }
+.toolbar { padding: var(--space-md); justify-content: space-between }
+.tools { flex-basis: 100% }
+.dates > div, .field, .sdField { min-width: 0 }
+.page button,.page input,.dialog button { min-height: 44px }
+.page button { white-space: normal }
+.dates button[aria-label] { min-width: 44px; padding: 0 }
 .content,.summary,.meals,.macroTiles,.macroTile {display:grid;align-content:start;gap:var(--space-sm);min-width:0}
-.content {padding:0 var(--space-md) var(--space-lg);gap:var(--space-md);grid-template-columns:minmax(0,1fr)}
+.content { padding: 0 var(--space-md) var(--space-lg); gap: var(--space-md); grid-template-columns: minmax(0,1fr) }
 .summary,.mealSection {background:var(--color-bg-elevated);border:1px solid var(--color-border);border-radius:var(--radius-md)}
-.summary {padding:var(--space-md)}
-.macroTiles {grid-template-columns:repeat(5,minmax(0,1fr))}
-.macroTile {gap:4px;padding-inline:var(--space-sm)}
-.macroLabel,.macroConsumed,.macroRemaining {font-weight:600}
-.macroConsumed {font-size:var(--font-size-lg)}
+.summary { padding: var(--space-md) }
+.macroTiles { grid-template-columns: repeat(5,minmax(0,1fr)) }
+.macroTile { gap: 4px; padding-inline: var(--space-sm) }
+.macroLabel,.macroConsumed,.macroRemaining { font-weight: 600 }
+.macroConsumed { font-size: var(--font-size-lg) }
 .macroTarget,.macroUnit,.mealMacros,.itemMacros,.chip,.mealEmpty {font-size:var(--font-size-sm);color:var(--color-text-secondary)}
-.macroUnit {margin-left:4px}
-.macroRemaining {font-size:var(--font-size-sm);color:var(--color-success)}
-.macroRemaining.over {color:var(--color-danger)}
-.macroBar {height:4px;background:var(--color-border);border-radius:var(--radius-sm);overflow:hidden}
-.macroBarFill {height:100%;background:var(--color-success)}
-.macroBarFill.overBar {background:var(--color-danger)}
-.mealHeader,.itemRow {padding:var(--space-sm) var(--space-md)}
-.mealName {font-size:var(--font-size-lg);font-weight:600}
-.mealActions,.itemMacros {margin-left:auto}
-.itemRow {border-top:1px solid var(--color-border)}
-.itemName {overflow-wrap:anywhere;flex:1}
-.loading {text-align:center;padding:var(--space-lg)}
-@media(min-width:1200px){
-  .content {grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:auto auto 1fr}
-  .summary {grid-column:1/-1}
-  .meals {grid-column:1;grid-row:2/5}
-  .content > :not(.summary,.meals) {grid-column:2;align-self:start}
+.macroUnit { margin-left: 4px }
+.macroRemaining { font-size: var(--font-size-sm); color: var(--color-success) }
+.macroRemaining.over { color: var(--color-danger) }
+.macroBar { height: 4px; background: var(--color-border); border-radius: var(--radius-sm); overflow: hidden }
+.macroBarFill { height: 100%; background: var(--color-success) }
+.macroBarFill.overBar { background: var(--color-danger) }
+.mealHeader,.itemRow { padding: var(--space-sm) var(--space-md) }
+.mealName { font-size: var(--font-size-lg); font-weight: 600 }
+.mealActions,.itemMacros { margin-left: auto }
+.itemRow { border-top: 1px solid var(--color-border) }
+.itemName { overflow-wrap: anywhere; flex: 1 }
+.loading { text-align: center; padding: var(--space-lg) }
+@media (min-width:1200px) {
+  .content { grid-template-columns: minmax(0,1.8fr) minmax(0,1fr); grid-template-rows: auto auto 1fr }
+  .summary { grid-column: 1/-1 }
+  .meals { grid-column: 1; grid-row: 2/5 }
+  .content > :not(.summary,.meals) { grid-column: 2; align-self: start }
 }
-@media(max-width:980px){
-  .macroTiles {grid-template-columns:minmax(0,1fr)}
-  .macroTile {grid-template-columns:minmax(60px,1fr) 1fr 1fr 1.25fr;align-items:baseline;padding:0;gap:4px}
-  .macroTile :is(.macroRemaining,.macroTarget,.macroConsumed) {text-align:right;font-size:.81rem}
-  .macroTile .macroTarget {grid-column:3;grid-row:1}
-  .macroBar {grid-column:1/-1;height:3px}
-  .macroLabel {font-size:.875rem}
-  .macroTile:first-child {grid-template-columns:auto 1fr;gap:0 6px}
-  .macroTile:first-child .macroLabel {font-size:1rem}
-  .macroTile:first-child .macroRemaining {font-size:1.35rem;grid-row:1;grid-column:2}
-  .macroTile:first-child .macroConsumed {grid-column:1;text-align:left}
-  .macroTile:first-child .macroTarget {grid-column:2;grid-row:2;text-align:left}
-  .macroTile:first-child .macroBar {grid-row:3;margin-block:6px}
+@media (max-width:980px) {
+  .macroTiles { grid-template-columns: minmax(0,1fr) }
+  .macroTile { grid-template-columns: minmax(60px,1fr) 1fr 1fr 1.25fr; align-items: baseline; padding: 0; gap: 4px }
+  .macroTile :is(.macroRemaining,.macroTarget,.macroConsumed) { text-align: right; font-size: .81rem }
+  .macroTile .macroTarget { grid-column: 3; grid-row: 1 }
+  .macroBar { grid-column: 1/-1; height: 3px }
+  .macroLabel { font-size: .875rem }
+  .macroTile:first-child { grid-template-columns: auto 1fr; gap: 0 6px }
+  .macroTile:first-child .macroLabel { font-size: 1rem }
+  .macroTile:first-child .macroRemaining { font-size: 1.35rem; grid-row: 1; grid-column: 2 }
+  .macroTile:first-child .macroConsumed { grid-column: 1; text-align: left }
+  .macroTile:first-child .macroTarget { grid-column: 2; grid-row: 2; text-align: left }
+  .macroTile:first-child .macroBar { grid-row: 3; margin-block: 6px }
 }
-@media(max-width:650px){
-  .toolbar,.summary,.content {padding:12px}
-  .content {padding-top:0;gap:12px}
-  .toolbar {gap:4px}
-  .dates,.dayActions {width:100%;gap:6px}
-  .dates > div {flex:1}
-  .dates input {padding-inline:6px;font-size:1rem}
-  .dayActions button {flex:1}
-  .mealHeader,.itemRow {padding:6px 12px}
-  .mealMacros {order:3;flex-basis:100%}
-  .itemMacros {order:3;flex-basis:100%}
-  .dialog .macroGrid5 {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dialog .tabBar {padding-inline:12px}
-  .tabBar button {flex:1;padding-inline:8px}
+@media (max-width:650px) {
+  .toolbar,.summary,.content { padding: 12px }
+  .content { padding-top: 0; gap: 12px }
+  .toolbar { gap: 4px }
+  .dates,.dayActions { width: 100%; gap: 6px }
+  .dates > div { flex: 1 }
+  .dates input { padding-inline: 6px; font-size: 1rem }
+  .dayActions button { flex: 1 }
+  .mealHeader,.itemRow { padding: 6px 12px }
+  .mealMacros { order: 3; flex-basis: 100% }
+  .itemMacros { order: 3; flex-basis: 100% }
+  .dialog .macroGrid5 { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .dialog .tabBar { padding-inline: 12px }
+  .tabBar button { flex: 1; padding-inline: 8px }
 }
+
 /* ── Dialog shared ── */
 .overlay {
-    composes: center overlay from "../../styles/layout.module.css";
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
-    z-index: 1000;
+  composes: center overlay from "../../styles/layout.module.css";
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px); z-index: 1000;
 }
-
 .dialog {
-    composes: stack from "../../styles/layout.module.css";
-    background: var(--glass-bg, rgba(20, 20, 35, 0.97));
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
-    border-radius: 14px;
-    width: 480px;
-    min-width: 50vw;
-    max-width: 95vw;
-    min-height: 50vh;
-    max-height: 85vh;
+  composes: stack from "../../styles/layout.module.css";
+  background: var(--glass-bg, rgba(20, 20, 35, 0.97)); border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  border-radius: 14px;
+  width: 480px; min-width: 50vw; max-width: 95vw; min-height: 50vh;
+  max-height: 85vh;
 }
-
 .dialogHeader {
-    composes: between from "../../styles/layout.module.css";
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  composes: between from "../../styles/layout.module.css";
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
 }
-
-.dialogTitle {
-    composes: heading from "../../styles/layout.module.css";
-    font-size: 14px;
-}
-
-.tabBar {
-    display: flex;
-    border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
-}
-
+.dialogTitle { composes: heading from "../../styles/layout.module.css"; font-size: 14px }
+.tabBar { display: flex; border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08)) }
 .dialogBody {
-    composes: stack from "../../styles/layout.module.css";
-    padding: 16px 18px;
-    gap: 10px;
-    overflow-y: auto;
-    min-height: 40vh;
+  composes: stack from "../../styles/layout.module.css";
+  padding: 16px 18px; gap: 10px; overflow-y: auto; min-height: 40vh;
 }
-
 .dialogFooter {
-    display: flex;
-    gap: 8px;
-    padding: 12px 18px;
-    border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
-    justify-content: flex-end;
+  display: flex; gap: 8px; padding: 12px 18px;
+  border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
+  justify-content: flex-end;
 }
-
-.field {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 4px;
-}
-
-.label {
-    composes: label from "../../styles/layout.module.css";
-    font-weight: 600;
-    text-transform: uppercase;
-}
-
+.field { composes: stack from "../../styles/layout.module.css"; gap: 4px }
+.label { composes: label from "../../styles/layout.module.css"; font-weight: 600; text-transform: uppercase }
 .input {
-    padding: 7px 10px;
-    background: var(--glass-bg, rgba(255, 255, 255, 0.06));
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
-    border-radius: 6px;
-    color: var(--color-text-primary);
-    font-size: 13px;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
+  padding: 7px 10px;
+  background: var(--glass-bg, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14)); border-radius: 6px;
+  color: var(--color-text-primary); font-size: 13px;
+  width: 100%; max-width: 100%; box-sizing: border-box;
 }
-
-.suggestWrap {
-    position: relative;
-}
-
+.suggestWrap { position: relative }
 .suggestions {
-    position: absolute;
-    top: calc(100% + 2px);
-    left: 0;
-    right: 0;
-    background: var(--glass-bg, rgba(20, 20, 35, 0.98));
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
-    border-radius: 8px;
-    z-index: 100;
-    max-height: 180px;
-    overflow-y: auto;
+  position: absolute; top: calc(100% + 2px); left: 0; right: 0;
+  background: var(--glass-bg, rgba(20, 20, 35, 0.98)); border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.14));
+  border-radius: 8px;
+  z-index: 100; max-height: 180px; overflow-y: auto;
 }
-
-.kcalHint {
-    composes: label from "../../styles/layout.module.css";
-    margin-left: auto;
-}
-
+.kcalHint { composes: label from "../../styles/layout.module.css"; margin-left: auto }
 .ingPreview {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 2px;
-    padding: 6px 10px;
-    background: rgba(255, 255, 255, 0.04);
-    border-radius: 6px;
-    font-size: 13px;
-    color: var(--color-text-primary);
+  composes: stack from "../../styles/layout.module.css";
+  gap: 2px; padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.04); border-radius: 6px; font-size: 13px; color: var(--color-text-primary);
 }
-
-.muted { composes: label from "../../styles/layout.module.css"; }
-
-.preview {
-    font-size: 13px;
-    color: var(--color-success, #22c55e);
-    padding: 4px 0;
-}
-
-.macroGrid5 {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-}
+.muted { composes: label from "../../styles/layout.module.css" }
+.preview { font-size: 13px; color: var(--color-success, #22c55e); padding: 4px 0 }
+.macroGrid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px }
 
 /* ── SetDataDialog layout ─────────────────────────────────────────────────── */
 .sdSection {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 10px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--color-border);
+  composes: stack from "../../styles/layout.module.css";
+  gap: 10px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
-
 .sdSectionTitle {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--color-text-tertiary);
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
 }
-
-.sdGrid2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-}
-
+.sdGrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 @media (max-width: 480px) {
-    .sdGrid2 {
-        grid-template-columns: 1fr;
-    }
+  .sdGrid2 { grid-template-columns: 1fr }
 }
-
-.sdField {
-    composes: stack from "../../styles/layout.module.css";
-    gap: 5px;
-}
-
+.sdField { composes: stack from "../../styles/layout.module.css"; gap: 5px }
 .sdLabel {
-    composes: label from "../../styles/layout.module.css";
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+  composes: label from "../../styles/layout.module.css";
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
 }
 
 /* Activity row: kcal field + accuracy select + info icon */
-.sdActivityRow {
-    display: flex;
-    align-items: flex-end;
-    gap: 10px;
-}
-
+.sdActivityRow { display: flex; align-items: flex-end; gap: 10px }
 .sdInfoIcon {
-    composes: center from "../../styles/layout.module.css";
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    color: var(--color-text-tertiary);
-    font-size: 15px;
-    cursor: help;
-    margin-bottom: 2px;
+  composes: center from "../../styles/layout.module.css";
+  flex-shrink: 0; width: 28px; height: 28px;
+  color: var(--color-text-tertiary); font-size: 15px; cursor: help;
+  margin-bottom: 2px;
 }
 
 /* Macro % row: 3 pct fields + sum badge */
-.sdMacroPctRow {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr auto;
-    gap: 10px;
-    align-items: flex-end;
-}
-
-.sdPctSum {
-    font-size: 12px;
-    font-weight: 600;
-    padding-bottom: 10px;
-    white-space: nowrap;
-}
-
-.sdPctOk {
-    color: var(--color-success);
-}
-
-.sdPctBad {
-    color: var(--color-danger);
-}
+.sdMacroPctRow { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: flex-end }
+.sdPctSum { font-size: 12px; font-weight: 600; padding-bottom: 10px; white-space: nowrap }
+.sdPctOk { color: var(--color-success) }
+.sdPctBad { color: var(--color-danger) }
 
 /* Gender radio buttons styled as pill toggle */
