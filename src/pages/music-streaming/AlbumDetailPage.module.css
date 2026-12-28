@@ -1,6 +1,5 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   padding: 24px;
   gap: 24px;
   max-width: 1200px;
@@ -10,11 +9,8 @@
 }
 
 .backBtn {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow muted from "../../styles/layout.module.css";
   gap: 8px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
   text-decoration: none;
   transition: color var(--transition);
   margin-bottom: 8px;
@@ -26,17 +22,17 @@
 
 /* ── Hero Banner ── */
 .albumBanner {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 28px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 24px;
   align-items: flex-end;
-  flex-wrap: wrap;
 }
 
 .coverWrapper {
+  composes: center from "../../styles/layout.module.css";
   width: 220px;
   height: 220px;
   border-radius: var(--radius-md);
@@ -46,9 +42,6 @@
   border: 1px solid var(--color-border);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .coverImage {
@@ -63,12 +56,8 @@
 }
 
 .changeCoverOverlay {
-  position: absolute;
-  inset: 0;
+  composes: center cover from "../../styles/layout.module.css";
   background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   opacity: 0;
   cursor: pointer;
   transition: opacity var(--transition);
@@ -84,8 +73,7 @@
 }
 
 .bannerDetails {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 8px;
   flex: 1;
   min-width: 280px;
@@ -114,19 +102,16 @@
 }
 
 .albumMetadataRow {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 12px;
   font-size: var(--font-size-sm);
   color: var(--color-text-tertiary);
-  flex-wrap: wrap;
   margin-top: 4px;
 }
 
 .genreChips {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 6px;
-  flex-wrap: wrap;
 }
 
 .genreChip {
@@ -138,31 +123,26 @@
 }
 
 .albumDescription {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
+  composes: muted from "../../styles/layout.module.css";
   line-height: 1.5;
   margin-top: 6px;
 }
 
 /* ── Actions Row ── */
 .actionsRow {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 12px;
-  flex-wrap: wrap;
   margin-top: 8px;
 }
 
 .mainPlayBtn {
+  composes: center from "../../styles/layout.module.css";
   background: var(--color-primary);
   color: #fff;
   border: none;
   border-radius: 50%;
   width: 52px;
   height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 20px;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
@@ -175,8 +155,7 @@
 }
 
 .actionButton {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 6px;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
@@ -197,17 +176,15 @@
 
 /* ── Mismatch Alert ── */
 .mismatchAlert {
+  composes: toolbar from "../../styles/layout.module.css";
   background: rgba(234, 179, 8, 0.12);
   border: 1px solid rgba(234, 179, 8, 0.35);
   border-radius: var(--radius-md);
   padding: 12px 18px;
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 16px;
   color: #fde047;
   font-size: var(--font-size-sm);
-  flex-wrap: wrap;
 }
 
 .syncBtn {
@@ -268,13 +245,11 @@
 }
 
 .rowPlayBtn {
+  composes: center from "../../styles/layout.module.css";
   background: transparent;
   border: none;
   color: var(--color-text-primary);
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 12px;
 }
 
@@ -283,8 +258,7 @@
 }
 
 .trackTitleArea {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 2px;
 }
 
@@ -297,10 +271,7 @@
   color: var(--color-primary);
 }
 
-.trackArtistText {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
+.trackArtistText { composes: caption from "../../styles/layout.module.css"; }
 
 .trackWarning {
   color: #eab308;
@@ -311,8 +282,7 @@
 }
 
 .trackGenresList {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 4px;
   margin-top: 3px;
 }
@@ -329,22 +299,19 @@
 }
 
 .trackActions {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   justify-content: flex-end;
 }
 
 .iconActionBtn {
+  composes: center from "../../styles/layout.module.css";
   background: transparent;
   border: none;
   color: var(--color-text-tertiary);
   cursor: pointer;
   padding: 6px;
   border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   transition: color var(--transition);
   text-decoration: none;
 }

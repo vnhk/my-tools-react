@@ -1,8 +1,7 @@
+import { TrackFields } from './MusicFields'
 import { useState } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { Button } from '../../components/ui/Button'
-import { TextField } from '../../components/fields/TextField'
-import { NumberField } from '../../components/fields/NumberField'
 import { FileField } from '../../components/fields/FileField'
 import { useNotification } from '../../components/ui/Notification'
 import { addTrackToAlbum } from './api'
@@ -95,34 +94,8 @@ export function AddTrackDialog({ album, onClose, onAdded }: Props) {
         />
       </div>
 
-      <TextField
-        label="Track Title (optional)"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="e.g. Bohemian Rhapsody"
-      />
-
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
-        <TextField
-          label="Track Artist"
-          value={artist}
-          onChange={(e) => setArtist(e.target.value)}
-        />
-        <NumberField
-          label="Track Number"
-          value={trackNumber === '' ? '' : Number(trackNumber)}
-          min={1}
-          max={999}
-          onChange={(v) => setTrackNumber(v === '' ? '' : String(v))}
-        />
-      </div>
-
-      <TextField
-        label="Genres (comma-separated)"
-        placeholder="e.g. Soundtrack, Classical, Instrumental"
-        value={genres}
-        onChange={(e) => setGenres(e.target.value)}
-      />
+      <TrackFields artist={[artist, setArtist]} title={[title, setTitle]} genres={[genres, setGenres]}
+        trackNumber={[trackNumber, setTrackNumber]} />
     </DynamicFormDialog>
   )
 }

@@ -1,9 +1,7 @@
+import { AlbumFields } from './MusicFields'
 import { useState } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { Button } from '../../components/ui/Button'
-import { TextField } from '../../components/fields/TextField'
-import { NumberField } from '../../components/fields/NumberField'
-import { TextArea } from '../../components/fields/TextArea'
 import { FileField } from '../../components/fields/FileField'
 import { useNotification } from '../../components/ui/Notification'
 import { createAlbum, enrichMetadataWithAi } from './api'
@@ -118,44 +116,8 @@ export function AddAlbumDialog({ onClose, onCreated }: Props) {
         </Button>
       </div>
 
-      <TextField
-        label="Artist / Band *"
-        value={artist}
-        onChange={(e) => setArtist(e.target.value)}
-        placeholder="e.g. Queen, Ludwig van Beethoven"
-        autoFocus
-      />
-
-      <TextField
-        label="Album Title *"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="e.g. A Night at the Opera"
-      />
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 12 }}>
-        <NumberField
-          label="Release Year"
-          value={releaseYear === '' ? '' : Number(releaseYear)}
-          min={1000}
-          max={2100}
-          onChange={(v) => setReleaseYear(v === '' ? '' : String(v))}
-        />
-        <TextField
-          label="Genres (comma-separated)"
-          value={genres}
-          onChange={(e) => setGenres(e.target.value)}
-          placeholder="Rock, Progressive Rock"
-        />
-      </div>
-
-      <TextArea
-        label="Description / Notes"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="Optional album description..."
-      />
-
+      <AlbumFields artist={[artist, setArtist]} title={[title, setTitle]} genres={[genres, setGenres]}
+        year={[releaseYear, setReleaseYear]} description={[description, setDescription]} adding />
       <div style={{ margin: '10px 0' }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 14 }}>
           <input

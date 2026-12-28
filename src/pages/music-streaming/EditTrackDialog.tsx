@@ -1,9 +1,8 @@
+import { TrackFields } from './MusicFields'
 import { useState } from 'react'
 import { FaMagic } from 'react-icons/fa'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { Button } from '../../components/ui/Button'
-import { TextField } from '../../components/fields/TextField'
-import { NumberField } from '../../components/fields/NumberField'
 import { useNotification } from '../../components/ui/Notification'
 import { updateTrack, aiEnrichTrack } from './api'
 import type { AudioAlbum, AudioTrack } from './types'
@@ -109,42 +108,8 @@ export function EditTrackDialog({ album, track, onClose, onUpdated }: Props) {
         </>
       }
     >
-      <TextField
-        label="Track Title *"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        autoFocus
-      />
-
-      <TextField
-        label="Track Artist"
-        value={artist}
-        onChange={(e) => setArtist(e.target.value)}
-      />
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-        <NumberField
-          label="Track Number"
-          value={trackNumber === '' ? '' : Number(trackNumber)}
-          min={1}
-          max={999}
-          onChange={(v) => setTrackNumber(v === '' ? '' : String(v))}
-        />
-        <NumberField
-          label="Year"
-          value={year === '' ? '' : Number(year)}
-          min={1000}
-          max={2100}
-          onChange={(v) => setYear(v === '' ? '' : String(v))}
-        />
-      </div>
-
-      <TextField
-        label="Genres (comma-separated)"
-        placeholder="e.g. Soundtrack, Classical, Instrumental"
-        value={genres}
-        onChange={(e) => setGenres(e.target.value)}
-      />
+      <TrackFields artist={[artist, setArtist]} title={[title, setTitle]} genres={[genres, setGenres]}
+        trackNumber={[trackNumber, setTrackNumber]} year={[year, setYear]} />
     </DynamicFormDialog>
   )
 }

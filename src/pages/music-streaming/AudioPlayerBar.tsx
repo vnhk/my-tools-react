@@ -1,3 +1,4 @@
+import { mediaTime as formatSeconds } from '../../utils/mediaTime'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -20,13 +21,6 @@ import { getCoverUrl } from './api'
 import { AudioVisualizer } from './AudioVisualizer'
 import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
 import styles from './AudioPlayerBar.module.css'
-
-function formatSeconds(secs: number): string {
-  if (isNaN(secs) || secs < 0) return '0:00'
-  const m = Math.floor(secs / 60)
-  const s = Math.floor(secs % 60)
-  return `${m}:${s < 10 ? '0' : ''}${s}`
-}
 
 export function AudioPlayerBar() {
   const {

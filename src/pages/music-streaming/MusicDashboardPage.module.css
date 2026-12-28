@@ -1,6 +1,5 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   padding: 24px;
   gap: 20px;
   max-width: 1400px;
@@ -11,16 +10,13 @@
 
 /* ── Header ── */
 .header {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 16px;
 }
 
 .titleArea {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 4px;
 }
 
@@ -41,15 +37,12 @@
 }
 
 .headerActions {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 10px;
-  flex-wrap: wrap;
 }
 
 .actionBtn {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
@@ -87,12 +80,11 @@
 }
 
 .statCard {
+  composes: stack from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 14px 18px;
-  display: flex;
-  flex-direction: column;
   gap: 4px;
 }
 
@@ -111,8 +103,7 @@
 
 /* ── Search & Filter ── */
 .searchFilterArea {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 12px;
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--color-border);
@@ -137,10 +128,8 @@
 }
 
 .filterChipsRow {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .filterLabel {
@@ -181,12 +170,11 @@
 }
 
 .albumCard {
+  composes: stack from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 12px;
-  display: flex;
-  flex-direction: column;
   gap: 10px;
   text-decoration: none;
   transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
@@ -200,15 +188,13 @@
 }
 
 .coverContainer {
+  composes: center from "../../styles/layout.module.css";
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--radius-sm);
   overflow: hidden;
   position: relative;
   background: rgba(255, 255, 255, 0.04);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .coverImg {
@@ -223,12 +209,8 @@
 }
 
 .playOverlay {
-  position: absolute;
-  inset: 0;
+  composes: center cover from "../../styles/layout.module.css";
   background: rgba(0, 0, 0, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   opacity: 0;
   transition: opacity var(--transition);
 }
@@ -238,15 +220,13 @@
 }
 
 .playOverlayBtn {
+  composes: center from "../../styles/layout.module.css";
   background: var(--color-primary);
   color: #fff;
   border: none;
   border-radius: 50%;
   width: 48px;
   height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 18px;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
@@ -259,39 +239,29 @@
 }
 
 .albumMeta {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 3px;
   overflow: hidden;
 }
 
 .albumTitle {
+  composes: ellipsis from "../../styles/layout.module.css";
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.albumArtist {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.albumArtist { composes: ellipsis caption from "../../styles/layout.module.css"; }
 
 .albumSub {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   font-size: 11px;
   color: var(--color-text-tertiary);
   margin-top: 2px;
 }
 
 .tagMismatchBadge {
+  composes: inlineRow from "../../styles/layout.module.css";
   background: rgba(234, 179, 8, 0.2);
   color: #eab308;
   border: 1px solid rgba(234, 179, 8, 0.4);
@@ -299,16 +269,12 @@
   padding: 1px 6px;
   font-size: 10px;
   font-weight: 700;
-  display: inline-flex;
-  align-items: center;
   gap: 3px;
 }
 
 .emptyState {
-  display: flex;
+  composes: center from "../../styles/layout.module.css";
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   padding: 60px 20px;
   gap: 12px;
   text-align: center;
@@ -329,8 +295,7 @@
 }
 
 .navTab {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   gap: 8px;
   padding: 8px 16px;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;

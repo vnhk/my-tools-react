@@ -1,41 +1,34 @@
 .container {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 18px;
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 8px;
 }
 
 .sectionTitle {
+  composes: between from "../../styles/layout.module.css";
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--color-text-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .filterPanel {
+  composes: stack from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 14px;
-  display: flex;
-  flex-direction: column;
   gap: 12px;
 }
 
 .filterControlsRow {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -52,16 +45,12 @@
 }
 
 .genreCheckboxLabel {
-  display: flex;
-  align-items: center;
+  composes: ellipsis row from "../../styles/layout.module.css";
   gap: 6px;
   font-size: 12px;
   color: var(--color-text-primary);
   cursor: pointer;
   user-select: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .genreCheckboxLabel input[type='checkbox'] {
@@ -84,9 +73,7 @@
 }
 
 .resultsHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   margin-top: 4px;
   font-size: 12px;
   color: var(--color-text-secondary);
@@ -151,20 +138,16 @@
 }
 
 .trackTitleCell {
+  composes: ellipsis from "../../styles/layout.module.css";
   font-weight: 600;
   max-width: 220px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .trackSubText {
+  composes: ellipsis from "../../styles/layout.module.css";
   font-size: 11px;
   color: var(--color-text-tertiary);
   margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .genreBadge {
@@ -177,6 +160,7 @@
 }
 
 .removeTrackBtn {
+  composes: inlineRow from "../../styles/layout.module.css";
   background: transparent;
   border: 1px solid rgba(239, 68, 68, 0.3);
   color: #ef4444;
@@ -184,8 +168,6 @@
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 11px;
-  display: inline-flex;
-  align-items: center;
   gap: 4px;
   transition: all 0.15s ease;
 }
@@ -196,6 +178,7 @@
 }
 
 .restoreTrackBtn {
+  composes: inlineRow from "../../styles/layout.module.css";
   background: transparent;
   border: 1px solid rgba(16, 185, 129, 0.3);
   color: #10b981;
@@ -203,8 +186,6 @@
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 11px;
-  display: inline-flex;
-  align-items: center;
   gap: 4px;
   transition: all 0.15s ease;
 }

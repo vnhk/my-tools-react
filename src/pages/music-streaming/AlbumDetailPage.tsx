@@ -1,3 +1,4 @@
+import { mediaTime as formatDuration } from '../../utils/mediaTime'
 import { useEffect, useState, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import {
@@ -43,13 +44,6 @@ const TRACK_COLUMNS: ColumnVisibilityOption[] = [
   { key: 'artist', label: 'Artist' }, { key: 'time', label: 'Time' },
   { key: 'actions', label: 'Actions', required: true },
 ]
-
-function formatDuration(secs?: number): string {
-  if (!secs || isNaN(secs) || secs < 0) return '0:00'
-  const m = Math.floor(secs / 60)
-  const s = Math.floor(secs % 60)
-  return `${m}:${s < 10 ? '0' : ''}${s}`
-}
 
 function formatAlbumTotal(secs?: number): string {
   if (!secs || isNaN(secs) || secs <= 0) return '0 min'

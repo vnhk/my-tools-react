@@ -1,3 +1,4 @@
+import { mediaTime as formatDuration } from '../../utils/mediaTime'
 import { useState, useMemo } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
@@ -22,13 +23,6 @@ interface Props {
   allTracks: AudioTrack[]
   availableGenres: string[]
   initialPlaylist?: AudioPlaylist | null
-}
-
-function formatDuration(secs?: number): string {
-  if (!secs || isNaN(secs) || secs < 0) return '0:00'
-  const m = Math.floor(secs / 60)
-  const s = Math.floor(secs % 60)
-  return `${m}:${s < 10 ? '0' : ''}${s}`
 }
 
 export function CreatePlaylistDialog({

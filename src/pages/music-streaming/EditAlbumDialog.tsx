@@ -1,9 +1,7 @@
+import { AlbumFields } from './MusicFields'
 import { useState } from 'react'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { Button } from '../../components/ui/Button'
-import { TextField } from '../../components/fields/TextField'
-import { NumberField } from '../../components/fields/NumberField'
-import { TextArea } from '../../components/fields/TextArea'
 import { useNotification } from '../../components/ui/Notification'
 import { updateAlbum } from './api'
 import type { AudioAlbum } from './types'
@@ -89,38 +87,8 @@ export function EditAlbumDialog({ album, onClose, onUpdated }: Props) {
         the folder on disk.
       </div>
 
-      <TextField
-        label="Artist *"
-        value={artist}
-        onChange={(e) => setArtist(e.target.value)}
-      />
-
-      <TextField
-        label="Album Title *"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 12 }}>
-        <NumberField
-          label="Release Year"
-          value={releaseYear === '' ? '' : Number(releaseYear)}
-          min={1000}
-          max={2100}
-          onChange={(v) => setReleaseYear(v === '' ? '' : String(v))}
-        />
-        <TextField
-          label="Genres (comma-separated)"
-          value={genres}
-          onChange={(e) => setGenres(e.target.value)}
-        />
-      </div>
-
-      <TextArea
-        label="Description"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-      />
+      <AlbumFields artist={[artist, setArtist]} title={[title, setTitle]} genres={[genres, setGenres]}
+        year={[releaseYear, setReleaseYear]} description={[description, setDescription]} />
     </DynamicFormDialog>
   )
 }

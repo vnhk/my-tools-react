@@ -1,3 +1,4 @@
+import { mediaTime as formatShortDuration } from '../../utils/mediaTime'
 import { useState, useMemo } from 'react'
 import {
   FaPlay,
@@ -34,13 +35,6 @@ function formatDuration(secs?: number): string {
     return `${h}h ${remM}m`
   }
   return `${m}m ${s < 10 ? '0' : ''}${s}s`
-}
-
-function formatShortDuration(secs?: number): string {
-  if (!secs || isNaN(secs) || secs < 0) return '0:00'
-  const m = Math.floor(secs / 60)
-  const s = Math.floor(secs % 60)
-  return `${m}:${s < 10 ? '0' : ''}${s}`
 }
 
 export function PlaylistsTabView({

@@ -1,3 +1,4 @@
+import { mediaTime as formatSeconds } from '../../utils/mediaTime'
 import { useEffect, useCallback, useState, useRef, type CSSProperties } from 'react'
 import { FaMusic, FaCompress } from 'react-icons/fa'
 import { useAudioPlayer } from './AudioPlayerContext'
@@ -8,13 +9,6 @@ import { AuthenticatedImage } from '../../components/ui/AuthenticatedImage'
 import { useAuthenticatedImage } from '../../common/hooks/useAuthenticatedImage'
 import { extractArtworkPalette, type ArtworkPalette } from './artworkPalette'
 import styles from './TvMusicNowPlaying.module.css'
-
-function formatSeconds(secs: number): string {
-  if (isNaN(secs) || secs < 0) return '0:00'
-  const m = Math.floor(secs / 60)
-  const s = Math.floor(secs % 60)
-  return `${m}:${s < 10 ? '0' : ''}${s}`
-}
 
 export function TvMusicNowPlaying() {
   const {

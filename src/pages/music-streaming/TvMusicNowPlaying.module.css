@@ -1,13 +1,10 @@
 .tvOverlay {
+  composes: stack overlay from "../../styles/layout.module.css";
   --artwork-accent: #8b5cf6;
   --artwork-deep: #0d0b18;
   --artwork-glow: #28133e;
-  position: fixed;
-  inset: 0;
   z-index: 1500;
   background: var(--artwork-deep);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   user-select: none;
   animation: tvFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -43,8 +40,7 @@
 }
 
 .paletteGlow {
-  position: absolute;
-  inset: 0;
+  composes: cover from "../../styles/layout.module.css";
   z-index: 1;
   background: radial-gradient(ellipse at 24% 38%, var(--artwork-glow) 0%, transparent 58%);
   opacity: 0.72;
@@ -53,8 +49,7 @@
 }
 
 .vignette {
-  position: absolute;
-  inset: 0;
+  composes: cover from "../../styles/layout.module.css";
   background: radial-gradient(
     circle at center,
     rgba(10, 14, 26, 0.3) 0%,
@@ -66,13 +61,11 @@
 
 /* ══ Floating Header (Appears only on mouse activity on desktop) ══ */
 .floatingHeader {
+  composes: between from "../../styles/layout.module.css";
   position: absolute;
   top: 28px;
   left: 48px;
   right: 48px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   z-index: 100;
   opacity: 0;
   pointer-events: none;
@@ -85,8 +78,7 @@
 }
 
 .remoteBadge {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -99,9 +91,7 @@
 }
 
 .floatingCloseBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  composes: center from "../../styles/layout.module.css";
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -122,21 +112,17 @@
 
 /* ══ Clean, Centered TV Stage ═════════════════════════════════════ */
 .content {
+  composes: center from "../../styles/layout.module.css";
   position: relative;
   z-index: 10;
-  display: flex;
   flex-direction: column;
   height: 100vh;
   padding: 48px 64px;
   box-sizing: border-box;
-  justify-content: center;
-  align-items: center;
 }
 
 .centerStage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  composes: center from "../../styles/layout.module.css";
   gap: 64px;
   max-width: 1280px;
   margin: 0 auto;
@@ -175,20 +161,17 @@
 }
 
 .coverPlaceholder {
+  composes: center from "../../styles/layout.module.css";
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: radial-gradient(circle at center, #2e1065, #0f0728);
   color: rgba(255, 255, 255, 0.35);
   font-size: 80px;
 }
 
 .trackDetails {
+  composes: stack from "../../styles/layout.module.css";
   flex: 1;
-  display: flex;
-  flex-direction: column;
   gap: 16px;
   max-width: 680px;
 }
@@ -215,10 +198,8 @@
 }
 
 .albumMeta {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 12px;
-  flex-wrap: wrap;
   font-size: 1.15rem;
   color: #94a3b8;
 }
@@ -266,6 +247,7 @@
 
 /* ══ Live Visualizer in TV View ═══════════════════════════════════ */
 .visualizerContainer {
+  composes: center from "../../styles/layout.module.css";
   margin-top: 6px;
   padding: 14px 18px;
   background: color-mix(in srgb, var(--artwork-deep) 72%, rgba(10, 14, 26, 0.75));
@@ -273,23 +255,18 @@
   border-radius: 18px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 0 24px color-mix(in srgb, var(--artwork-accent) 14%, transparent);
   transform: translateZ(0);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* ══ TV Progress Bar & Times ══════════════════════════════════════ */
 .progressSection {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 8px;
   margin-top: 6px;
   width: 100%;
 }
 
 .progressRow {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 16px;
 }
 
@@ -326,10 +303,9 @@
 
 /* ══ Subtle Up Next Indicator ═════════════════════════════════════ */
 .upNextHint {
+  composes: row from "../../styles/layout.module.css";
   margin-top: 4px;
   font-size: 14px;
-  display: flex;
-  align-items: center;
   gap: 8px;
   opacity: 0.85;
 }

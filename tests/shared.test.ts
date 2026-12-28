@@ -56,3 +56,11 @@ test('File browser and trash use the same size thresholds and missing values', (
   assert.equal(formatDate(date), '03 Mar 2026')
   assert.match(formatDate(date, true), /13:29/)
 })
+
+import { mediaTime, videoTime } from '../src/utils/mediaTime'
+
+test('Playback clocks preserve elapsed minutes and optional video hours', () => {
+  assert.deepEqual([undefined, NaN, -1, Infinity, 0, 60.9, 3601].map(mediaTime),
+    ['0:00', '0:00', '0:00', '0:00', '0:00', '1:00', '60:01'])
+  assert.deepEqual([3599.8, 3600, 3725, 36000].map(videoTime), ['59:59', '1:00:00', '1:02:05', '10:00:00'])
+})

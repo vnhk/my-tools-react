@@ -1,15 +1,12 @@
 .container {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 16px;
 }
 
 .topBar {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .searchInput {
@@ -28,8 +25,7 @@
 }
 
 .createBtn {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   padding: 8px 16px;
   border-radius: var(--radius-sm);
@@ -53,12 +49,11 @@
 }
 
 .playlistCard {
+  composes: stack from "../../styles/layout.module.css";
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 16px;
-  display: flex;
-  flex-direction: column;
   gap: 12px;
   transition: transform var(--transition), border-color var(--transition);
 }
@@ -76,17 +71,15 @@
 }
 
 .titleArea {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 4px;
 }
 
 .playlistName {
+  composes: row from "../../styles/layout.module.css";
   font-size: 16px;
   font-weight: 700;
   color: var(--color-text-primary);
-  display: flex;
-  align-items: center;
   gap: 8px;
 }
 
@@ -97,8 +90,7 @@
 }
 
 .filterBadgesRow {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 4px;
   margin-top: 4px;
 }
@@ -112,8 +104,7 @@
 }
 
 .cardStats {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 12px;
   font-size: 11px;
   color: var(--color-text-tertiary);
@@ -122,9 +113,7 @@
 }
 
 .cardActions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   gap: 8px;
   margin-top: auto;
   border-top: 1px solid rgba(255, 255, 255, 0.04);
@@ -137,8 +126,7 @@
 }
 
 .playBtn {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--radius-sm);
@@ -156,9 +144,7 @@
 }
 
 .iconBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  composes: inlineCenter from "../../styles/layout.module.css";
   width: 30px;
   height: 30px;
   border-radius: var(--radius-sm);
@@ -192,9 +178,7 @@
 }
 
 .trackItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   padding: 5px 6px;
   border-radius: 4px;
   font-size: 11px;
@@ -206,29 +190,24 @@
 }
 
 .trackTitle {
+  composes: ellipsis from "../../styles/layout.module.css";
   font-weight: 600;
   color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   max-width: 200px;
 }
 
 .trackArtist {
+  composes: ellipsis from "../../styles/layout.module.css";
   color: var(--color-text-tertiary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   max-width: 140px;
 }
 
 .emptyState {
+  composes: row from "../../styles/layout.module.css";
   padding: 48px 16px;
   text-align: center;
   color: var(--color-text-tertiary);
-  display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 12px;
 }
 
