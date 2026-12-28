@@ -1,25 +1,21 @@
 .page {
+  composes: stack from "../../styles/layout.module.css";
   padding: var(--space-md);
-  display: flex;
-  flex-direction: column;
   gap: 20px;
 }
 
 .header {
+  composes: stack from "../../styles/layout.module.css";
   background: var(--card-bg-elevated);
   border: 1px solid var(--card-border);
   border-radius: var(--card-radius);
   padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
   gap: 12px;
 }
 
 .headerTop {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .projectNumber {
@@ -40,26 +36,23 @@
 }
 
 .inlineFields {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   gap: var(--space-md);
-  flex-wrap: wrap;
 }
 
 .statsRow {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .stat {
+  composes: row from "../../styles/layout.module.css";
   position: relative;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-sm);
   padding: 12px 18px;
-  display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--space-xs);
   min-width: 90px;
 }
@@ -127,8 +120,7 @@
 }
 
 .statLabel {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  composes: caption from "../../styles/layout.module.css";
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -143,9 +135,7 @@
 }
 
 .sectionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   margin-bottom: 12px;
 }
 

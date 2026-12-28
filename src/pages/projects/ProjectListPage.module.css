@@ -3,9 +3,7 @@
 }
 
 .pageHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  composes: between from "../../styles/layout.module.css";
   margin-bottom: var(--space-sm);
 }
 

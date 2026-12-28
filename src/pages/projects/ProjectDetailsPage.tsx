@@ -1,29 +1,21 @@
+import { useTaskTable } from './useTaskTable'
 import { useEffect, useState } from 'react'
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useNotification } from '../../components/ui/Notification'
 import { DataTable } from '../../components/table/DataTable'
 import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
 import { DynamicForm, validateFields } from '../../components/ui/DynamicForm'
-import { buildColumnsFromConfig } from '../../components/table/configColumns'
 import { InlineEditableField } from '../../components/ui/InlineEditableField'
 import { Button } from '../../components/ui/Button'
-import { StatusBadge } from '../../components/ui/StatusBadge'
 import { TextArea } from '../../components/fields/TextArea'
 import { EntityFilters } from '../../components/ui/EntityFilters'
-import { useTableState } from '../../hooks/useTableState'
 import { useTableActions } from '../../hooks/useTableActions'
-import { useEntityFilters } from '../../hooks/useEntityFilters'
 import {
   projectsApi, tasksApi,
   type ProjectDto, type ProjectStats, type TaskDto, type TaskCreateRequest,
   DEFAULT_TASK_STATUSES, PROJECT_STATUSES, TASK_PRIORITIES,
 } from '../../api/projects'
-import { toPage } from '../../api/crud'
 import styles from './ProjectDetailsPage.module.css'
-
-const TYPE_ICONS: Record<string, string> = {
-  Task: '☑', Bug: '🐛', Story: '📖', Feature: '💡', Objective: '🎯',
-}
 
 const DEFAULT_TASK: Partial<TaskCreateRequest> = {
   status: 'Open', type: 'Task', priority: 'Medium',
@@ -32,18 +24,14 @@ const DEFAULT_TASK: Partial<TaskCreateRequest> = {
 export function ProjectDetailsPage() {
   const { projectId } = useParams<{ projectId: string }>()
   const navigate = useNavigate()
-  const [searchParams] = useSearchParams()
   const { showSuccess, showError } = useNotification()
-  const table = useTableState({ sortBy: 'number', sortDir: 'asc' }, `project-tasks-${projectId}`)
-  const requestedStatuses = searchParams.getAll('status').filter(Boolean)
-  const defaultFilters = { status: requestedStatuses.length ? requestedStatuses : DEFAULT_TASK_STATUSES }
-  const { filters, setFilter, clearFilters } = useEntityFilters(defaultFilters)
+  const {
+    table, filters, rows: tasks, total: taskTotal, loading: loadingTasks, reload: loadTasks,
+    columns: taskColumns, handleFilterChange: handleTaskFilterChange, resetFilters: resetTaskFilters,
+  } = useTaskTable(styles, projectId)
 
   const [project, setProject] = useState<ProjectDto | null>(null)
   const [stats, setStats] = useState<ProjectStats | null>(null)
-  const [tasks, setTasks] = useState<TaskDto[]>([])
-  const [taskTotal, setTaskTotal] = useState(0)
-  const [loadingTasks, setLoadingTasks] = useState(false)
   const [tasksVisible, setTasksVisible] = useState(true)
 
   const [editingDesc, setEditingDesc] = useState(false)
@@ -58,27 +46,7 @@ export function ProjectDetailsPage() {
     projectsApi.getStats(projectId).then((r) => setStats(r.data)).catch(() => {})
   }
 
-  const loadTasks = () => {
-    if (!projectId) return
-    setLoadingTasks(true)
-    tasksApi
-      .getByProject(projectId, { page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, search: table.search || undefined, ...filters })
-      .then((r) => { const p = toPage(r.data); setTasks(p.content); setTaskTotal(p.totalElements) })
-      .finally(() => setLoadingTasks(false))
-  }
-
   useEffect(() => { loadProject() }, [projectId])
-  useEffect(loadTasks, [projectId, table.page, table.pageSize, table.sortBy, table.sortDir, table.search, JSON.stringify(filters)])
-
-  const handleTaskFilterChange = (key: string, value: string | string[] | undefined) => {
-    table.setPage(0)
-    setFilter(key, value)
-  }
-
-  const resetTaskFilters = () => {
-    table.setPage(0)
-    clearFilters()
-  }
 
   const patchProject = async (fields: Partial<ProjectDto>) => {
     if (!project) return
@@ -90,23 +58,6 @@ export function ProjectDetailsPage() {
     await patchProject({ description: descDraft })
     setEditingDesc(false)
   }
-
-  const taskColumns = buildColumnsFromConfig<TaskDto>('Task', {
-    name: {
-      render: (row) => (
-        <span className={styles.nameLink}>
-          <span className={styles.typeIcon}>{TYPE_ICONS[row.type] ?? '☑'}</span>
-          {row.name}
-        </span>
-      ),
-    },
-    status: {
-      render: (row) => <StatusBadge value={row.status} />,
-    },
-    priority: {
-      render: (row) => <StatusBadge value={row.priority} />,
-    },
-  })
 
   const taskActions = useTableActions<TaskDto>({
     onDelete: async (selected) => { for (const t of selected) await tasksApi.delete(t.id) },
@@ -189,8 +140,7 @@ export function ProjectDetailsPage() {
                 className={className}
                 aria-pressed={selected}
                 onClick={() => {
-                  table.setPage(0)
-                  setFilter('status', selected ? DEFAULT_TASK_STATUSES : [s.status])
+                  handleTaskFilterChange('status', selected ? DEFAULT_TASK_STATUSES : [s.status])
                 }}
                 title={selected ? `Clear ${s.label} filter` : `Show ${s.label} tasks`}
               >
