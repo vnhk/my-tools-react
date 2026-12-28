@@ -1,6 +1,5 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: var(--space-sm);
   padding: var(--space-md);
   height: 100%;
@@ -8,10 +7,8 @@
 }
 
 .filters {
-  display: flex;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: var(--space-sm);
-  align-items: center;
-  flex-wrap: wrap;
 }
 
 .stats {
@@ -65,13 +62,9 @@
 }
 
 .colText {
+  composes: ellipsis caption from "../../styles/layout.module.css";
   max-width: 160px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--color-text-secondary);
   font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
 }
 
 .colMessage {
@@ -88,14 +81,11 @@
 }
 
 .pagination {
-  display: flex;
-  align-items: center;
+  composes: center from "../../styles/layout.module.css";
   gap: var(--space-xs);
-  justify-content: center;
 }
 
 .pageInfo {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
+  composes: muted from "../../styles/layout.module.css";
   padding: 0 var(--space-sm);
 }

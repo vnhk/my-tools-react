@@ -1,3 +1,5 @@
+import { Checkbox } from '../../components/fields/Checkbox'
+import { TextField } from '../../components/fields/TextField'
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
 import {type LogEntry, logsApi} from '../../api/logs'
 import {type Column} from '../../components/table/DataTable'
@@ -97,52 +99,6 @@ function ExpandableLog({text, forceExpanded, hiddenFields, format}: {
                 <Button variant="ghost" size="sm" onClick={() => setLocalExpanded(!localExpanded)}>
                     {expanded ? 'Collapse' : 'Expand'}
                 </Button>
-            )}
-        </div>
-    )
-}
-
-function JsonFieldsMenu({fields, hidden, onToggle}: {
-    fields: string[]
-    hidden: Set<string>
-    onToggle: (field: string) => void
-}) {
-    const [open, setOpen] = useState(false)
-    const wrapperRef = useRef<HTMLDivElement>(null)
-
-    useEffect(() => {
-        if (!open) return
-        const handleClick = (e: MouseEvent) => {
-            if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) setOpen(false)
-        }
-        document.addEventListener('mousedown', handleClick)
-        return () => document.removeEventListener('mousedown', handleClick)
-    }, [open])
-
-    const visibleCount = fields.length - hidden.size
-
-    return (
-        <div className={styles.fieldsMenu} ref={wrapperRef}>
-            <Button variant="secondary" size="sm" onClick={() => setOpen(v => !v)}>
-                Fields {fields.length > 0 ? `(${visibleCount}/${fields.length})` : ''}
-            </Button>
-            {open && (
-                <div className={styles.fieldsDropdown}>
-                    {fields.length === 0 ? (
-                        <div className={styles.fieldsEmpty}>No JSON fields seen yet</div>
-                    ) : (
-                        fields.map(f => (
-                            <label key={f} className={styles.fieldsOption}>
-                                <input
-                                    type="checkbox"
-                                    checked={!hidden.has(f)}
-                                    onChange={() => onToggle(f)}
-                                />
-                                {f}
-                            </label>
-                        ))
-                    )}
-                </div>
             )}
         </div>
     )
@@ -477,7 +433,8 @@ export function LogsPage() {
                 }}>
                     {logFormat === 'json' ? 'View as text' : 'View as JSON'}
                 </Button>
-                <JsonFieldsMenu fields={knownJsonFields} hidden={hiddenJsonFields} onToggle={toggleJsonField}/>
+                <ColumnVisibilityChooser fields columns={knownJsonFields.map(key => ({ key, label: key }))}
+                    isVisible={column => !hiddenJsonFields.has(column.key)} onToggle={toggleJsonField} />
                 <ColumnVisibilityChooser columns={columns.map(col => ({key: col.key, label: col.header}))} isVisible={columnVisibility.isVisible} onToggle={columnVisibility.toggle} onReset={columnVisibility.reset} />
                 {selectedIds.size > 0 && (
                     <Button variant="secondary" size="sm" onClick={handleCopySelected}>
@@ -487,8 +444,7 @@ export function LogsPage() {
                 <span className={styles.stats}>{total} total</span>
             </Toolbar>
 
-            <input
-                className={styles.searchInput}
+            <TextField aria-label="Search loaded logs"
                 placeholder="Search loaded logs…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -499,9 +455,7 @@ export function LogsPage() {
                     <thead>
                     <tr>
                         <th className={tableStyles.checkCell}>
-                            <input
-                                type="checkbox"
-                                checked={displayedRows.length > 0 && selectedIds.size === displayedRows.length}
+                            <Checkbox aria-label="Select all displayed logs" checked={displayedRows.length > 0 && selectedIds.size === displayedRows.length}
                                 onChange={toggleSelectAll}
                             />
                         </th>
@@ -538,9 +492,7 @@ export function LogsPage() {
                                 className={`${tableStyles.row} ${selectedIds.has(row.id) ? tableStyles.selectedRow : ''}`}
                             >
                                 <td className={tableStyles.checkCell} onClick={(e) => e.stopPropagation()}>
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedIds.has(row.id)}
+                                    <Checkbox aria-label="Select log" checked={selectedIds.has(row.id)}
                                         onChange={() => toggleSelect(row.id)}
                                     />
                                 </td>

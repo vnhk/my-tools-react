@@ -33,3 +33,5 @@
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-xs) var(--space-xs);
 }
+
+.panel[data-fields="true"] { right: auto; left: 0; z-index: 200 }
