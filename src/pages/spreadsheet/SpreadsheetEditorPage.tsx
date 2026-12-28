@@ -1,3 +1,5 @@
+import { DynamicFormDialog } from '../../components/ui/DynamicFormDialog'
+import { TextField } from '../../components/fields/TextField'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { FaSave, FaArrowLeft, FaPlus } from 'react-icons/fa'
@@ -171,45 +173,19 @@ export function SpreadsheetEditorPage() {
     }
   }
 
-  const handleAddRow = async () => {
-    if (!id) return
-    commitEdit()
-    const lastRow = rows[rows.length - 1]?.rowNumber ?? rows.length
-    try {
-      const res = await spreadsheetApi.rowOperation(id, serializeRows(rows), 'ADD_BELOW', lastRow)
-      setRows(res.data ?? rows)
-    } catch { showError('Failed to add row') }
-  }
-
-  const handleAddCol = async () => {
-    if (!id) return
-    commitEdit()
-    const lastCol = rows[0]?.cells.length ?? 0
-    try {
-      const res = await spreadsheetApi.columnOperation(id, serializeRows(rows), 'ADD_RIGHT', lastCol)
-      setRows(res.data ?? rows)
-    } catch { showError('Failed to add column') }
-  }
-
-  const handleRowContextAction = async (action: string, rowNumber: number) => {
+  async function changeGrid(axis: 'row' | 'column', action: string, index: number, error: string) {
     if (!id) return
     setContextMenu(null)
     commitEdit()
+    const operation = axis === 'row' ? spreadsheetApi.rowOperation : spreadsheetApi.columnOperation
     try {
-      const res = await spreadsheetApi.rowOperation(id, serializeRows(rows), action, rowNumber)
-      setRows(res.data ?? rows)
-    } catch { showError('Row operation failed') }
+      const result = await operation(id, serializeRows(rows), action, index)
+      setRows(result.data ?? rows)
+    } catch { showError(error) }
   }
 
-  const handleColContextAction = async (action: string, colNumber: number) => {
-    if (!id) return
-    setContextMenu(null)
-    commitEdit()
-    try {
-      const res = await spreadsheetApi.columnOperation(id, serializeRows(rows), action, colNumber)
-      setRows(res.data ?? rows)
-    } catch { showError('Column operation failed') }
-  }
+  const handleAddRow = () => changeGrid('row', 'ADD_BELOW', rows[rows.length - 1]?.rowNumber ?? rows.length, 'Failed to add row')
+  const handleAddCol = () => changeGrid('column', 'ADD_RIGHT', rows[0]?.cells.length ?? 0, 'Failed to add column')
 
   const handleFindReplaceAll = () => {
     if (!findText) return
@@ -365,51 +341,30 @@ export function SpreadsheetEditorPage() {
           style={{ top: contextMenu.y, left: contextMenu.x }}
           onClick={(e) => e.stopPropagation()}
         >
-          {contextMenu.rowNumber !== undefined && (
-            <>
-              <button className={styles.menuItem} onClick={() => handleRowContextAction('ADD_ABOVE', contextMenu.rowNumber!)}>Insert row above</button>
-              <button className={styles.menuItem} onClick={() => handleRowContextAction('ADD_BELOW', contextMenu.rowNumber!)}>Insert row below</button>
-              <button className={styles.menuItem} onClick={() => handleRowContextAction('DUPLICATE', contextMenu.rowNumber!)}>Duplicate row</button>
-              <div className={styles.menuDivider} />
-              <button className={`${styles.menuItem} ${styles.menuItemDanger}`} onClick={() => handleRowContextAction('DELETE', contextMenu.rowNumber!)}>Delete row</button>
-            </>
-          )}
-          {contextMenu.colNumber !== undefined && (
-            <>
-              <button className={styles.menuItem} onClick={() => handleColContextAction('ADD_LEFT', contextMenu.colNumber!)}>Insert column left</button>
-              <button className={styles.menuItem} onClick={() => handleColContextAction('ADD_RIGHT', contextMenu.colNumber!)}>Insert column right</button>
-              <button className={styles.menuItem} onClick={() => handleColContextAction('DUPLICATE', contextMenu.colNumber!)}>Duplicate column</button>
-              <div className={styles.menuDivider} />
-              <button className={`${styles.menuItem} ${styles.menuItemDanger}`} onClick={() => handleColContextAction('DELETE', contextMenu.colNumber!)}>Delete column</button>
-            </>
-          )}
+          {(['row', 'column'] as const).map(axis => {
+            const row = axis === 'row'
+            const index = row ? contextMenu.rowNumber : contextMenu.colNumber
+            if (index == null) return null
+            const actions = [
+              row ? ['ADD_ABOVE', 'Insert row above'] : ['ADD_LEFT', 'Insert column left'],
+              row ? ['ADD_BELOW', 'Insert row below'] : ['ADD_RIGHT', 'Insert column right'],
+              ['DUPLICATE', 'Duplicate ' + axis], ['DELETE', 'Delete ' + axis],
+            ]
+            return actions.map(([action, label]) => <Button key={axis + action}
+              variant={action === 'DELETE' ? 'danger' : 'ghost'} size="sm" className={styles.menuItem}
+              onClick={() => changeGrid(axis, action, index, row ? 'Row operation failed' : 'Column operation failed')}>
+              {label}
+            </Button>)
+          })}
         </div>
       )}
 
-      {/* Find & Replace */}
-      {findOpen && (
-        <div className={styles.overlay} onClick={() => setFindOpen(false)}>
-          <div className={styles.findDialog} onClick={(e) => e.stopPropagation()}>
-            <h3 className={styles.findTitle}>Find &amp; Replace</h3>
-            <input
-              className={styles.findInput}
-              placeholder="Find"
-              value={findText}
-              onChange={(e) => setFindText(e.target.value)}
-            />
-            <input
-              className={styles.findInput}
-              placeholder="Replace with"
-              value={replaceText}
-              onChange={(e) => setReplaceText(e.target.value)}
-            />
-            <div className={styles.findActions}>
-              <Button variant="primary" size="sm" onClick={handleFindReplaceAll}>Replace All</Button>
-              <Button variant="secondary" size="sm" onClick={() => setFindOpen(false)}>Cancel</Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <DynamicFormDialog open={findOpen} title="Find &amp; Replace" width="min(90vw, 420px)"
+        onClose={() => setFindOpen(false)} onConfirm={handleFindReplaceAll} confirmLabel="Replace All">
+        <TextField placeholder="Find" aria-label="Find" value={findText} onChange={e => setFindText(e.target.value)} />
+        <TextField placeholder="Replace with" aria-label="Replace with" value={replaceText}
+          onChange={e => setReplaceText(e.target.value)} />
+      </DynamicFormDialog>
     </div>
   )
 }

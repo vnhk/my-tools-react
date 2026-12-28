@@ -1,15 +1,12 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   height: 100%;
   overflow: hidden;
   background: var(--color-bg);
 }
 
 .loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  composes: center from "../../styles/layout.module.css";
   height: 100%;
   color: var(--color-text-tertiary);
   font-size: var(--font-size-md);
@@ -17,8 +14,7 @@
 
 /* ── Header ── */
 .header {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-md);
   border-bottom: 1px solid var(--color-border);
@@ -27,26 +23,22 @@
 }
 
 .sheetName {
+  composes: ellipsis from "../../styles/layout.module.css";
   flex: 1;
   font-size: var(--font-size-lg);
   font-weight: 700;
   color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .headerActions {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: var(--space-sm);
   flex-shrink: 0;
 }
 
 /* ── Formula bar ── */
 .formulaBar {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: var(--space-sm);
   padding: var(--space-xs) var(--space-md);
   border-bottom: 1px solid var(--color-border);
@@ -55,10 +47,9 @@
 }
 
 .cellRef {
+  composes: muted from "../../styles/layout.module.css";
   min-width: 52px;
-  font-size: var(--font-size-sm);
   font-family: var(--font-mono);
-  color: var(--color-text-secondary);
   text-align: center;
   border-right: 1px solid var(--color-border);
   padding-right: var(--space-sm);
@@ -112,6 +103,7 @@
 }
 
 .colHeader {
+  composes: caption from "../../styles/layout.module.css";
   position: sticky;
   top: 0;
   z-index: 2;
@@ -119,9 +111,7 @@
   border-bottom: 2px solid var(--color-border-strong);
   border-right: 1px solid var(--color-border);
   padding: var(--space-xs) var(--space-sm);
-  font-size: var(--font-size-xs);
   font-weight: 700;
-  color: var(--color-text-secondary);
   text-align: center;
   user-select: none;
   white-space: nowrap;
@@ -186,13 +176,11 @@
 }
 
 .cellText {
+  composes: ellipsis from "../../styles/layout.module.css";
   display: block;
   padding: 2px var(--space-xs);
   font-size: var(--font-size-sm);
   color: var(--color-text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   line-height: 24px;
 }
 
@@ -221,94 +209,4 @@
   padding: var(--space-xs) 0;
 }
 
-.menuItem {
-  display: block;
-  width: 100%;
-  padding: var(--space-xs) var(--space-md);
-  background: none;
-  border: none;
-  text-align: left;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-primary);
-  cursor: pointer;
-  font-family: var(--font-sans);
-  transition: var(--transition);
-}
-
-.menuItem:hover {
-  background: var(--color-surface-hover);
-}
-
-.menuItemDanger {
-  color: var(--color-danger);
-}
-
-.menuItemDanger:hover {
-  background: var(--color-danger-subtle);
-}
-
-.menuDivider {
-  height: 1px;
-  background: var(--color-border);
-  margin: var(--space-xs) 0;
-}
-
-/* ── Find & Replace overlay ── */
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.findDialog {
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg);
-  padding: var(--space-xl);
-  min-width: 360px;
-  max-width: 480px;
-  width: 90vw;
-  box-shadow: var(--shadow-xl);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-.findTitle {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.findInput {
-  width: 100%;
-  box-sizing: border-box;
-  padding: var(--space-sm) var(--space-md);
-  background: var(--input-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-  font-family: var(--font-sans);
-  outline: none;
-  transition: var(--transition);
-}
-
-.findInput:focus {
-  border-color: var(--color-primary);
-}
-
-.findInput::placeholder {
-  color: var(--color-text-tertiary);
-}
-
-.findActions {
-  display: flex;
-  gap: var(--space-sm);
-  justify-content: flex-end;
-}
+.contextMenu .menuItem { width: 100%; justify-content: flex-start }
