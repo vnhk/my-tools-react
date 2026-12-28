@@ -1,3 +1,4 @@
+import { ALL_LEVELS, LevelFilter } from './LevelFilter'
 import { useCallback, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { languageLearningApi, TranslationRecord } from '../../api/languageLearning'
@@ -5,7 +6,6 @@ import { Button } from '../../components/ui/Button'
 import { useNotification } from '../../components/ui/Notification'
 import styles from './QuizPage.module.css'
 
-const ALL_LEVELS = ['N/A', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
 interface QuizItem {
     record: TranslationRecord
@@ -34,11 +34,6 @@ export function QuizPage() {
     const [loading, setLoading] = useState(false)
     const [checked, setChecked] = useState(false)
 
-    const toggleLevel = (level: string) => {
-        setLevels((prev) =>
-            prev.includes(level) ? prev.filter((l) => l !== level) : [...prev, level]
-        )
-    }
 
     const loadQuiz = useCallback(async () => {
         if (levels.length === 0) return
@@ -110,13 +105,7 @@ export function QuizPage() {
         <div className={styles.page}>
             {/* Filters */}
             <div className={styles.filters}>
-                <span className={styles.filterLabel}>Levels:</span>
-                {ALL_LEVELS.map((l) => (
-                    <label key={l} className={styles.levelCheckbox}>
-                        <input type="checkbox" checked={levels.includes(l)} onChange={() => toggleLevel(l)} />
-                        {l}
-                    </label>
-                ))}
+                <LevelFilter levels={levels} onChange={setLevels} />
                 <Button variant="primary" size="sm" onClick={loadQuiz}>
                     {loading ? 'Loading…' : 'New Quiz'}
                 </Button>

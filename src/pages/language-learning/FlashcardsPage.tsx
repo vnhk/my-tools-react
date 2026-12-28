@@ -1,3 +1,4 @@
+import { ALL_LEVELS, LevelFilter } from './LevelFilter'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { languageLearningApi, ReviewScore, TranslationRecordDetail } from '../../api/languageLearning'
@@ -5,7 +6,6 @@ import { Button } from '../../components/ui/Button'
 import { useNotification } from '../../components/ui/Notification'
 import styles from './FlashcardsPage.module.css'
 
-const ALL_LEVELS = ['N/A', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
 function getHintText(answer: string, cardId: string, hiddenPercentage: number): string {
     const characters = Array.from(answer)
@@ -114,11 +114,6 @@ export function FlashcardsPage() {
         return () => document.removeEventListener('keydown', handleKey)
     }, [handleKey])
 
-    const toggleLevel = (level: string) => {
-        setLevels((prev) =>
-            prev.includes(level) ? prev.filter((l) => l !== level) : [...prev, level]
-        )
-    }
 
     const isDone = loaded && index >= cards.length
 
@@ -126,13 +121,7 @@ export function FlashcardsPage() {
         <div className={styles.page}>
             {/* Level filters */}
             <div className={styles.filters}>
-                <span className={styles.filterLabel}>Levels:</span>
-                {ALL_LEVELS.map((l) => (
-                    <label key={l} className={styles.levelCheckbox}>
-                        <input type="checkbox" checked={levels.includes(l)} onChange={() => toggleLevel(l)} />
-                        {l}
-                    </label>
-                ))}
+                <LevelFilter levels={levels} onChange={setLevels} />
                 <Button variant="primary" size="sm" onClick={loadCards}>
                     {loading ? 'Loading…' : loaded ? 'Reload' : 'Start'}
                 </Button>

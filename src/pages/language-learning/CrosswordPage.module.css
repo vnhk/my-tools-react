@@ -1,49 +1,24 @@
 .page {
+    composes: stack from "../../styles/layout.module.css";
     padding: var(--space-md);
-    display: flex;
-    flex-direction: column;
     gap: var(--space-md);
     height: 100%;
     overflow-y: auto;
 }
 
 .filters {
-    display: flex;
-    flex-wrap: wrap;
+    composes: toolbar from "../../styles/layout.module.css";
     gap: var(--space-sm);
-    align-items: center;
-}
-
-.filterLabel {
-    color: var(--color-text-secondary);
-    font-size: 13px;
-}
-
-.levelCheckbox {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--color-text-primary);
-    font-size: 13px;
-    cursor: pointer;
-    user-select: none;
-}
-
-.levelCheckbox input {
-    cursor: pointer;
-    accent-color: var(--color-primary);
 }
 
 .actions {
-    display: flex;
+    composes: wrap from "../../styles/layout.module.css";
     gap: var(--space-sm);
-    flex-wrap: wrap;
 }
 
 .gameContainer {
-    display: flex;
+    composes: wrap from "../../styles/layout.module.css";
     gap: var(--space-lg);
-    flex-wrap: wrap;
     align-items: flex-start;
 }
 
