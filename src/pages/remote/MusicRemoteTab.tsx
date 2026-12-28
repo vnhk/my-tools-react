@@ -1,4 +1,5 @@
-import { commandButton, SeekBar, type PlaybackProps as Props } from './PlaybackControls'
+import { commandButton } from './commandButton'
+import { SeekBar, type PlaybackProps as Props } from './PlaybackControls'
 import { useEffect, useMemo, useState } from 'react'
 import { fetchAlbums, fetchPlaylists, getCoverUrl } from '../music-streaming/api'
 import type { AudioAlbum, AudioPlaylist } from '../music-streaming/types'

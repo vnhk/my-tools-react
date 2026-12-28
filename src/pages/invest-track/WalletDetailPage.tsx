@@ -479,14 +479,8 @@ export function WalletDetailPage() {
         pinnedRows={pinnedPreviewRow}
         rowKey={(r) => r.id}
         loading={loading}
-        page={table.page}
-        pageSize={table.pageSize}
+        {...table.pagingProps}
         totalElements={snapshots.length}
-        onPageChange={table.setPage}
-        onPageSizeChange={table.setPageSize}
-        sortBy={table.sortBy}
-        sortDir={table.sortDir}
-        onSort={table.toggleSort}
         actions={actions}
         onRowClick={openSnapshotEdit}
         onAdd={() => openSnapshotEdit({ ...EMPTY_SNAPSHOT })}

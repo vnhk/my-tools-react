@@ -256,14 +256,8 @@ export function IngredientsPage() {
                 rows={rows}
                 rowKey={(r) => r.id}
                 loading={loading}
-                page={table.page}
-                pageSize={table.pageSize}
+                {...table.pagingProps}
                 totalElements={total}
-                onPageChange={table.setPage}
-                onPageSizeChange={table.setPageSize}
-                sortBy={table.sortBy}
-                sortDir={table.sortDir}
-                onSort={table.toggleSort}
                 actions={actions}
                 onRowClick={(item) => {
                     setEditItem({...item})

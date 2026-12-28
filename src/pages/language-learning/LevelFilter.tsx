@@ -1,7 +1,6 @@
+import { ALL_LEVELS } from './levels'
 import { Checkbox } from '../../components/fields/Checkbox'
 import styles from './LevelFilter.module.css'
-
-export const ALL_LEVELS = ['N/A', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 
 export function LevelFilter({ levels, onChange }: { levels: string[]; onChange: (levels: string[]) => void }) {
   return <>

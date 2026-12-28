@@ -15,7 +15,7 @@ export function usePagedRows<T>(getAll: ListRequest<T>, params: Record<string, u
     setLoading(true)
     setFailed(false)
     getAll(JSON.parse(query))
-      .then(({ data }) => { if (active) setResult(toPage(data)) })
+      .then(({ data }) => { if (active) setResult(toPage(data ?? [])) })
       .catch(() => { if (active) setFailed(true) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }

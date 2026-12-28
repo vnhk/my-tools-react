@@ -6,7 +6,6 @@ interface TableState {
   sortBy: string
   sortDir: 'asc' | 'desc'
   search: string
-  columnVisibility: Record<string, boolean>
 }
 
 function loadPersistedState(storageKey: string): Partial<TableState> | null {
@@ -28,26 +27,17 @@ function savePersistedState(storageKey: string, state: Partial<TableState>) {
 }
 
 export function useTableState(defaults?: Partial<TableState>, storageKey?: string) {
-  const persisted = storageKey ? loadPersistedState(storageKey) : null
-
-  const [state, setState] = useState<TableState>({
-    page: 0,
-    pageSize: 25,
-    sortBy: '',
-    sortDir: 'asc',
-    search: '',
-    columnVisibility: {},
-    ...defaults,
-    ...(persisted ? { pageSize: persisted.pageSize, columnVisibility: persisted.columnVisibility ?? {} } : {}),
+  const [state, setState] = useState<TableState>(() => {
+    const persisted = storageKey ? loadPersistedState(storageKey) : null
+    return {
+      page: 0, sortBy: '', sortDir: 'asc', search: '', ...defaults,
+      pageSize: persisted?.pageSize ?? defaults?.pageSize ?? 25,
+    }
   })
 
   useEffect(() => {
-    if (!storageKey) return
-    savePersistedState(storageKey, {
-      pageSize: state.pageSize,
-      columnVisibility: state.columnVisibility,
-    })
-  }, [storageKey, state.pageSize, state.columnVisibility])
+    if (storageKey) savePersistedState(storageKey, { pageSize: state.pageSize })
+  }, [storageKey, state.pageSize])
 
   const setPage = useCallback((page: number) => setState((s) => ({ ...s, page })), [])
   const setPageSize = useCallback((pageSize: number) => setState((s) => ({ ...s, page: 0, pageSize })), [])
@@ -61,23 +51,11 @@ export function useTableState(defaults?: Partial<TableState>, storageKey?: strin
       })),
     []
   )
-  const setColumnVisible = useCallback(
-    (key: string, visible: boolean) =>
-      setState((s) => ({
-        ...s,
-        columnVisibility: { ...s.columnVisibility, [key]: visible },
-      })),
-    []
-  )
-  const isColumnVisible = useCallback(
-    (key: string) => state.columnVisibility[key] ?? true,
-    [state.columnVisibility]
-  )
 
-  const tableProps = {
+  const pagingProps = {
     page: state.page, pageSize: state.pageSize, onPageChange: setPage, onPageSizeChange: setPageSize,
     sortBy: state.sortBy, sortDir: state.sortDir, onSort: toggleSort,
-    searchValue: state.search, onSearchChange: setSearch,
   }
-  return { ...state, tableProps, setPage, setPageSize, setSearch, toggleSort, setColumnVisible, isColumnVisible }
+  const tableProps = { ...pagingProps, searchValue: state.search, onSearchChange: setSearch }
+  return { ...state, pagingProps, tableProps, setPage, setPageSize, setSearch, toggleSort }
 }

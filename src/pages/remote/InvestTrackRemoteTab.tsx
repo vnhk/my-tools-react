@@ -1,4 +1,4 @@
-import { commandButton } from './PlaybackControls'
+import { commandButton } from './commandButton'
 import styles from './RemoteControlPage.module.css'
 
 interface Props {

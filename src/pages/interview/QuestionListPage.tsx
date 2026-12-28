@@ -8,6 +8,6 @@ export function QuestionListPage() {
     <h2>Interview Questions</h2>
     <EntityList tableId="interview-questions-list" entity="Question" label="Questions"
       api={interviewQuestionsApi} path="/interview/questions" initial={{ name: '' }}
-      columns={buildColumnsFromConfig<InterviewQuestion>('Question')} localSearch />
+      columns={buildColumnsFromConfig<InterviewQuestion>('Question')} queryMode="localSearch" />
   </div>
 }

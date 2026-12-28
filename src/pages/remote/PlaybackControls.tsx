@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/fields/TextField'
 import { mediaTime } from '../../utils/mediaTime'
 import type { RemoteStatus } from '../../common/hooks/useRemoteControl'
@@ -10,13 +9,6 @@ export interface PlaybackProps {
   connected: boolean
   send: Send
   status: RemoteStatus | null
-}
-
-export function commandButton(connected: boolean, send: Send) {
-  return (label: string, action: string, data?: Record<string, unknown>, large = false) => (
-    <Button className={large ? styles.remoteBtnLg : styles.remoteBtn} disabled={!connected}
-      onClick={() => send(action, data)}>{label}</Button>
-  )
 }
 
 export function SeekBar({ connected, send, status }: PlaybackProps) {

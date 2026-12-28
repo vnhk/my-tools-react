@@ -64,3 +64,21 @@ test('Playback clocks preserve elapsed minutes and optional video hours', () => 
     ['0:00', '0:00', '0:00', '0:00', '0:00', '1:00', '60:01'])
   assert.deepEqual([3599.8, 3600, 3725, 36000].map(videoTime), ['59:59', '1:00:00', '1:02:05', '10:00:00'])
 })
+
+import { useTableState } from '../src/hooks/useTableState'
+
+test('Shared pagination keeps per-view sort defaults and only exposes search when enabled', () => {
+  function TableProbe() {
+    const { pagingProps, tableProps } = useTableState({ sortBy: 'name', sortDir: 'desc', pageSize: 10 })
+    assert.equal(pagingProps.page, 0)
+    assert.equal(pagingProps.pageSize, 10)
+    assert.equal(pagingProps.sortBy, 'name')
+    assert.equal(pagingProps.sortDir, 'desc')
+    assert.equal('onSearchChange' in pagingProps, false)
+    assert.equal(tableProps.searchValue, '')
+    assert.equal(typeof tableProps.onSearchChange, 'function')
+    assert.equal(pagingProps.onPageChange, tableProps.onPageChange)
+    return null
+  }
+  renderToStaticMarkup(createElement(TableProbe))
+})

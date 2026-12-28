@@ -1,4 +1,5 @@
-import { commandButton, SeekBar, type PlaybackProps as Props } from './PlaybackControls'
+import { commandButton } from './commandButton'
+import { SeekBar, type PlaybackProps as Props } from './PlaybackControls'
 import {useEffect, useMemo, useState} from 'react'
 import {fetchProductionDetails, fetchProductions} from '../streaming-platform/api'
 import type {ProductionDetails, ProductionSummary} from '../streaming-platform/types'

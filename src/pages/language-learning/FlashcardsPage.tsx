@@ -1,4 +1,5 @@
-import { ALL_LEVELS, LevelFilter } from './LevelFilter'
+import { ALL_LEVELS } from './levels'
+import { LevelFilter } from './LevelFilter'
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { languageLearningApi, ReviewScore, TranslationRecordDetail } from '../../api/languageLearning'
