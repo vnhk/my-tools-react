@@ -1,13 +1,15 @@
+import { getEntityConfig } from '../../../api/entityConfig'
+import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { useState } from 'react'
 import { exercise, Exercise, matches, modes, upsert } from './model'
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { Field, Pick, Button } from './ui'
 import s from './fitness.module.css'
 export function Exercises({ choose }: { choose?: (x: Exercise) => void }) {
   const {
     data: { exercises },
     save,
-  } = useJournal()
+  } = useFitness()
   const [draft, edit] = useState<Exercise>()
   const [q, search] = useState(''),
     [equipment, equip] = useState('All'),
@@ -22,26 +24,43 @@ export function Exercises({ choose }: { choose?: (x: Exercise) => void }) {
     return (
       <section className={s.stack}>
         <h2>Exercise details</h2>
-        <div className={s.grid}>
-          {(
-            [
-              ['name', 'Exercise name'],
-              ['equipment', 'Equipment'],
-              ['muscle', 'Primary muscle'],
-              ['secondary', 'Secondary muscle'],
-              ['instructions', 'Instructions'],
-              ['notes', 'Personal cues'],
-            ] as const
-          ).map(([k, label]) => (
-            <Field key={k} label={label} value={draft[k]} on={(v) => edit({ ...draft, [k]: v })} />
-          ))}
+        <div className={s.stack}>
+          {getEntityConfig('Exercise') ? (
+            <DynamicForm
+              entityName="Exercise"
+              mode={exercises.some((x) => x.id === draft.id) ? 'edit' : 'save'}
+              className={s.grid}
+              values={{ ...draft, restSeconds: draft.rest }}
+              onChange={(field, value) =>
+                edit(
+                  field === 'restSeconds' ? { ...draft, rest: Number(value) } : { ...draft, [field]: value },
+                )
+              }
+            />
+          ) : (
+            // The workout shell can restart offline without the shared form configuration.
+            <>
+              {(
+                [
+                  ['name', 'Exercise name'],
+                  ['equipment', 'Equipment'],
+                  ['muscle', 'Primary muscle'],
+                  ['secondary', 'Secondary muscle'],
+                  ['instructions', 'Instructions'],
+                  ['notes', 'Personal cues'],
+                ] as const
+              ).map(([k, label]) => (
+                <Field key={k} label={label} value={draft[k]} on={(v) => edit({ ...draft, [k]: v })} />
+              ))}
+              <Field
+                label="Rest (seconds)"
+                type="number"
+                value={draft.rest}
+                on={(v) => edit({ ...draft, rest: +v })}
+              />
+            </>
+          )}
           <Pick label="Tracking" options={modes} value={draft.mode} on={(mode) => edit({ ...draft, mode })} />
-          <Field
-            label="Rest (seconds)"
-            type="number"
-            value={draft.rest}
-            on={(v) => edit({ ...draft, rest: +v })}
-          />
         </div>
         <div className={s.row}>
           <Button

@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { dietApi, DietDayDto } from '../../../api/cookBook'
 import { activityCredit, burned, plus, Session, today, scheduled } from './model'
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { Button } from './ui'
 import s from './fitness.module.css'
 export function DietTraining({ day }: { day: DietDayDto }) {
   const {
     data: { sessions, draft, plans, activePlan },
     editActivity,
-  } = useJournal()
+  } = useFitness()
   const p = plans.find((x) => x.id === activePlan)
   const planDay = p && scheduled(p, day.date)
   const kcal = burned(sessions, day.date)
@@ -50,7 +50,7 @@ export function DietTraining({ day }: { day: DietDayDto }) {
 export function TrainingWeek() {
   const {
     data: { sessions },
-  } = useJournal()
+  } = useFitness()
   const week = sessions.filter((w) => w.date >= plus(today(), -6) && w.date <= today())
   return (
     <p>
@@ -61,7 +61,7 @@ export function TrainingWeek() {
 }
 export function CreditPreview({ w }: { w: Session }) {
   const [d, set] = useState<DietDayDto>()
-  const { data } = useJournal()
+  const { data } = useFitness()
   useEffect(() => {
     let current = true
     set(undefined)

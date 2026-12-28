@@ -1,13 +1,13 @@
 import { createContext, useContext } from 'react'
-import type { Journal } from './model'
+import type { FitnessData } from './model'
 import type { DietDayDto } from '../../../api/cookBook'
 export const Context = createContext<{
   editActivity: (day: DietDayDto) => void
   activityVersion: number
   revision?: number
-  data: Journal
-  save: (patch: Partial<Journal>) => Promise<boolean>
+  data: FitnessData
+  save: (patch: Partial<FitnessData>) => Promise<boolean>
 } | null>(null)
-export function useJournal() {
+export function useFitness() {
   return useContext(Context)!
 }

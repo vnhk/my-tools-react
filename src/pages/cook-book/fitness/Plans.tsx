@@ -1,9 +1,10 @@
-import { sessionForPlan, efforts } from './model'
+import { DynamicForm } from '../../../components/ui/DynamicForm'
+import { sessionForPlan, efforts, copyPlan, copyDay } from './model'
 import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { advance, day, move, plan, Plan, target, Target, timed, upsert, weighted } from './model'
 import { Exercises } from './Exercises'
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { Button, Field, Pick } from './ui'
 import s from './fitness.module.css'
 export function Plans() {
@@ -11,7 +12,7 @@ export function Plans() {
   const {
     data: { plans, activePlan, draft },
     save,
-  } = useJournal()
+  } = useFitness()
   const [p, edit] = useState<Plan>(),
     [i, select] = useState(0)
   const [picker, pick] = useState(false)
@@ -45,7 +46,7 @@ export function Plans() {
               <div className={s.row}>
                 {x.days.map((d, j) => (
                   <Button
-                    key={j}
+                    key={d.id}
                     disabled={!!draft}
                     onClick={async () => {
                       if (
@@ -74,9 +75,7 @@ export function Plans() {
                 >
                   Edit
                 </Button>
-                <Button onClick={() => update({ ...x, id: crypto.randomUUID(), name: x.name + ' copy' })}>
-                  Duplicate
-                </Button>
+                <Button onClick={() => update(copyPlan(x))}>Duplicate</Button>
                 <Button
                   onClick={() =>
                     save({
@@ -100,23 +99,25 @@ export function Plans() {
     select(p.days.length)
     edit({
       ...p,
-      days: [
-        ...p.days,
-        copy ? { ...structuredClone(d), name: d.name + ' copy' } : day('Day ' + (p.days.length + 1)),
-      ],
+      days: [...p.days, copy ? { ...copyDay(d), name: d.name + ' copy' } : day('Day ' + (p.days.length + 1))],
     })
   }
   return (
     <div className={picker ? s.split : s.stack}>
       <section className={s.stack}>
-        <Field label="Plan name" value={p.name} on={(name) => edit({ ...p, name })} />
-        <Field label="Next date" type="date" value={p.date} on={(date) => edit({ ...p, date })} />
+        <DynamicForm
+          className={s.grid}
+          entityName="TrainingPlan"
+          mode={plans.some((x) => x.id === p.id) ? 'edit' : 'save'}
+          values={{ name: p.name, nextDate: p.date }}
+          onChange={(field, value) => edit({ ...p, [field === 'nextDate' ? 'date' : field]: value })}
+        />
         <div className={s.row}>
           <Button aria-pressed={p.weekly} onClick={() => edit({ ...p, weekly: !p.weekly })}>
             {p.weekly ? 'Weekly' : 'Rotating'}
           </Button>
           {p.days.map((v, j) => (
-            <Button key={j} aria-pressed={j === i} onClick={() => select(j)}>
+            <Button key={v.id} aria-pressed={j === i} onClick={() => select(j)}>
               {v.name}
             </Button>
           ))}
@@ -145,7 +146,7 @@ export function Plans() {
           const set = (patch: Partial<Target>) =>
             items(d.items.map((v, k) => (k === j ? { ...v, ...patch } : v)))
           return (
-            <div key={j} className={s.panel}>
+            <div key={t.id} className={s.panel}>
               <div className={s.row}>
                 <h3>{t.x.name}</h3>
                 <Button disabled={!j} onClick={() => items(move(d.items, j, -1))}>
@@ -212,6 +213,8 @@ export function Plans() {
                   !v.name.trim() ||
                   v.items.some(
                     (t) =>
+                      !Number.isInteger(t.min) ||
+                      !Number.isInteger(t.max) ||
                       t.min > t.max ||
                       t.min < 1 ||
                       t.count < 1 ||

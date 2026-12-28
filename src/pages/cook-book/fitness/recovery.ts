@@ -8,7 +8,7 @@ export function recoverySeries(
   to: string,
   chart?: DietChartDataDto,
 ) {
-  const entries = new Map(checks.map((c) => [c.id, c]))
+  const entries = new Map(checks.map((c) => [c.date, c]))
   const workouts = new Map<string, number>()
   for (const w of sessions) if (w.ended) workouts.set(w.date, (workouts.get(w.date) ?? 0) + 1)
   const calories = new Map<string, number>()

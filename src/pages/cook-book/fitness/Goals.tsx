@@ -1,15 +1,23 @@
+import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useWeight } from './useWeight'
 import { directions, goal, Goal, today, updateGoals, validGoal } from './model'
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { Button, Field } from './ui'
 import s from './fitness.module.css'
+const goalFields: Record<string, keyof Goal> = {
+  startDate: 'start',
+  targetDate: 'end',
+  baselineKg: 'base',
+  targetKg: 'target',
+  upperKg: 'upper',
+}
 export function Goals() {
   const {
     data: { goals },
     save,
-  } = useJournal()
+  } = useFitness()
   const [draft, edit] = useState<Goal>()
   const { measurement, error } = useWeight(draft?.start || today())
   const apply = async (g: Goal) => {
@@ -39,20 +47,31 @@ export function Goals() {
             </Button>
           ))}
         </div>
-        <div className={s.grid}>
+        <DynamicForm
+          className={s.grid}
+          entityName="HealthGoal"
+          mode={goals.some((x) => x.id === g.id) ? 'edit' : 'save'}
+          skip={g.direction === directions[2] ? ['targetKg'] : ['upperKg']}
+          values={{
+            startDate: g.start,
+            targetDate: g.end,
+            baselineKg: draft!.base,
+            targetKg: g.target,
+            upperKg: g.upper,
+          }}
+          onChange={(field, value) => {
+            const key = goalFields[field]
+            if (key) edit({ ...draft!, [key]: String(value ?? ''), ...(key === 'start' ? { base: '' } : {}) })
+          }}
+        />
+        {g.direction === directions[2] && (
           <Field
-            label="Start date"
-            type="date"
-            value={g.start}
-            on={(start) => edit({ ...g, start, base: '' })}
+            label="Lower bound (kg)"
+            type="number"
+            value={g.target}
+            on={(target) => edit({ ...draft!, target })}
           />
-          <Field
-            label="Target date (optional)"
-            type="date"
-            value={g.end}
-            on={(end) => edit({ ...draft!, end })}
-          />
-        </div>
+        )}
         {measurement ? (
           <p>
             Latest weigh-in by start date · {measurement.kg} kg on {measurement.date}
@@ -62,28 +81,6 @@ export function Goals() {
             {error ? 'Unable to load weight' : 'Log a first weigh-in'}
           </Link>
         )}
-        <div className={s.grid}>
-          <Field
-            label="Starting weight (kg)"
-            type="number"
-            value={draft!.base}
-            on={(base) => edit({ ...g, base })}
-          />
-          <Field
-            label={g.direction === directions[2] ? 'Lower bound (kg)' : 'Target weight (kg)'}
-            type="number"
-            value={g.target}
-            on={(target) => edit({ ...draft!, target })}
-          />
-          {g.direction === directions[2] && (
-            <Field
-              label="Upper bound (kg)"
-              type="number"
-              value={g.upper}
-              on={(upper) => edit({ ...draft!, upper })}
-            />
-          )}
-        </div>
         <p>
           Starting weight · {g.base || '—'} kg. Saving leaves your calorie and macro targets unchanged. Review
           daily targets in Diet before changing them.

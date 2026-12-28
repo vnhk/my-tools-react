@@ -21,17 +21,6 @@ export function exercise(
   }
 }
 export type Exercise = ReturnType<typeof exercise>
-export const starters = [
-  exercise('Bench press', 'Chest', 'Barbell', modes[0], 'bench'),
-  exercise('Squat', 'Legs', 'Barbell', modes[0], 'squat'),
-  exercise('Deadlift', 'Back', 'Barbell', modes[0], 'deadlift'),
-  exercise('Push-up', 'Chest', 'Bodyweight', 'Reps', 'push'),
-  exercise('Pull-up', 'Back', 'Bar', 'Added kg', 'pull'),
-  ...['Running', 'Cycling', 'Walking', 'Mobility'].map((name) =>
-    exercise(name, 'Full body', 'Outdoor', 'Cardio', 'cardio-' + name),
-  ),
-  exercise('Plank', 'Core', 'Bodyweight', 'Duration', 'plank'),
-]
 export function matches(x: Exercise, q = '', equipment = '', muscle = '', favorites = false) {
   return (
     !x.archived &&
@@ -42,7 +31,7 @@ export function matches(x: Exercise, q = '', equipment = '', muscle = '', favori
   )
 }
 export const initial = {
-  exercises: starters,
+  exercises: [] as Exercise[],
   plans: [] as Plan[],
   activePlan: '',
   draft: null as Session | null,
@@ -50,7 +39,7 @@ export const initial = {
   checks: [] as Check[],
   goals: [] as Goal[],
 }
-export type Journal = typeof initial
+export type FitnessData = typeof initial
 export function upsert<T extends { id: string }>(list: T[], item: T) {
   return list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item]
 }
@@ -63,6 +52,7 @@ export function plus(date: string, n: number) {
 }
 export function target(x: Exercise) {
   return {
+    id: crypto.randomUUID() as string,
     x,
     increment: 0,
     limit: 'Hard',
@@ -78,12 +68,12 @@ export function target(x: Exercise) {
 }
 export type Target = ReturnType<typeof target>
 export function day(name = 'Day A') {
-  return { name, items: [] as Target[] }
+  return { id: crypto.randomUUID() as string, name, items: [] as Target[] }
 }
 export type Day = ReturnType<typeof day>
 export function plan() {
   return {
-    id: crypto.randomUUID(),
+    id: crypto.randomUUID() as string,
     name: '',
     days: [day()],
     index: 0,
@@ -93,6 +83,16 @@ export function plan() {
   }
 }
 export type Plan = ReturnType<typeof plan>
+export function copyDay(d: Day) {
+  return {
+    ...d,
+    id: crypto.randomUUID(),
+    items: d.items.map((item) => ({ ...item, id: crypto.randomUUID() })),
+  }
+}
+export function copyPlan(p: Plan) {
+  return { ...p, id: crypto.randomUUID(), name: p.name + ' copy', days: p.days.map(copyDay) }
+}
 export function advance(p: Plan) {
   return {
     ...p,
@@ -107,7 +107,6 @@ export function move<T>(items: T[], i: number, by: number) {
 }
 export const timed = (x: Exercise) => x.mode === 'Duration' || x.mode === 'Cardio'
 export const weighted = (x: Exercise) => !timed(x) && x.mode !== 'Reps'
-export type Snapshot = { data: Partial<Journal>; revision: number }
 export const efforts = ['Easy', 'Just right', 'Hard', 'Failure']
 export type Result = {
   km?: number
@@ -120,12 +119,12 @@ export type Result = {
   effort: string
 }
 export function activity(t: Target) {
-  return { ...t, decision: '', id: crypto.randomUUID(), sets: [] as Result[], skipped: false }
+  return { ...t, decision: '', id: crypto.randomUUID() as string, sets: [] as Result[], skipped: false }
 }
 export type Activity = ReturnType<typeof activity>
-export function start(d: Day, planName = '', planId = '', date = today()) {
+export function start(d: Pick<Day, 'items' | 'name'>, planName = '', planId = '', date = today()) {
   return {
-    id: crypto.randomUUID(),
+    id: crypto.randomUUID() as string,
     name: d.name,
     planName,
     planId,
@@ -266,15 +265,16 @@ export function stats(sessions: Session[], x: Exercise, reps: number, kg: number
     weekly: Array.from(weekly),
   }
 }
-export function check(id: string) {
+export function check(date: string) {
   return {
-    id,
+    id: crypto.randomUUID() as string,
+    date,
     sleep: '',
     energy: '',
     soreness: '',
     waist: '',
     notes: '',
-    measurements: [] as { name: string; cm: string }[],
+    measurements: [] as { id: string; name: string; cm: string }[],
   }
 }
 export type Check = ReturnType<typeof check>
@@ -320,7 +320,7 @@ export const speed = (r: Result) =>
 export const directions = ['Lose weight', 'Gain weight', 'Maintain weight']
 export function goal() {
   return {
-    id: crypto.randomUUID(),
+    id: crypto.randomUUID() as string,
     direction: directions[0],
     start: today(),
     end: '',
@@ -368,9 +368,9 @@ export function setAnchor(session: string, activity: string, set: string) {
   return ['set', session, activity, set].join('-')
 }
 
-export function comparableExercises(journal: Journal) {
+export function comparableExercises(data: FitnessData) {
   const versions = new Map<string, Exercise>()
-  for (const x of [...journal.exercises, ...journal.sessions.flatMap((w) => w.items.map((a) => a.x))]) {
+  for (const x of [...data.exercises, ...data.sessions.flatMap((w) => w.items.map((a) => a.x))]) {
     const key = x.id + '|' + x.mode
     if (!versions.has(key)) versions.set(key, x)
   }

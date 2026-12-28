@@ -4,12 +4,24 @@ import { acknowledge, enqueue, hydrate, rebase } from '../src/pages/cook-book/fi
 import { currentSection, sections } from '../src/pages/cook-book/fitness/navigation'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import * as dto from '../src/pages/cook-book/fitness/records'
 import * as m from '../src/pages/cook-book/fitness/model'
+const starters = [
+  m.exercise('Bench press', 'Chest', 'Barbell', m.modes[0], 'bench'),
+  m.exercise('Squat', 'Legs', 'Barbell', m.modes[0], 'squat'),
+  m.exercise('Deadlift', 'Back', 'Barbell', m.modes[0], 'deadlift'),
+  m.exercise('Push-up', 'Chest', 'Bodyweight', 'Reps', 'push'),
+  m.exercise('Pull-up', 'Back', 'Bar', 'Added kg', 'pull'),
+  ...['Running', 'Cycling', 'Walking', 'Mobility'].map((name) =>
+    m.exercise(name, 'Full body', 'Outdoor', 'Cardio', 'cardio-' + name),
+  ),
+  m.exercise('Plank', 'Core', 'Bodyweight', 'Duration', 'plank'),
+]
 test('exercise filters and immutable archive', () => {
-  const x = m.starters[0]
+  const x = starters[0]
   assert.ok(m.matches(x, 'BEN', 'Barbell', 'Chest'))
   assert.ok(!m.matches(x, '', '', '', true))
-  assert.ok(!m.matches(m.upsert(m.starters, { ...x, archived: true })[0]))
+  assert.ok(!m.matches(m.upsert(starters, { ...x, archived: true })[0]))
   assert.ok(!x.archived)
 })
 test('Plan rotation and rest days', () => {
@@ -26,7 +38,7 @@ test('Rebasing an offline edit preserves other records', () => {
   assert.equal(merged.queue[0].operation, pending.queue[0].operation)
 })
 test('Log and correct a mobile set', () => {
-  const w = m.start({ name: 'A', items: [m.target(m.starters[0])] })
+  const w = m.start({ name: 'A', items: [m.target(starters[0])] })
   const r = { id: 'a', kg: 52.5, reps: 9, seconds: 0, effort: 'Hard' }
   const log = m.record(m.record(w, r), { ...r, reps: 8 })
   assert.deepEqual(log.items[0].sets, [{ ...r, reps: 8 }])
@@ -49,10 +61,10 @@ test('Filter history and preserve templates', () => {
   assert.notEqual(m.start(w).id, w.id)
 })
 test('Exclude warmups from records and volume', () => {
-  let w = m.start({ name: 'A', items: [m.target(m.starters[0])] })
+  let w = m.start({ name: 'A', items: [m.target(starters[0])] })
   const r = { kg: 50, reps: 10, id: 'one', seconds: 0, effort: '' }
   w = m.record(m.record(w, r), { ...r, id: 'two', kind: 'Warm-up', kg: 60 })
-  const stats = m.stats([w], m.starters[0], 10, 50)
+  const stats = m.stats([w], starters[0], 10, 50)
   assert.equal(stats.records[0].best, 50)
   assert.equal(stats.points[0].volume, 500)
 })
@@ -62,7 +74,7 @@ test('Check-in preserves zero and optional fields', () => {
   assert.ok(!m.validCheck({ ...c, sleep: '25' }))
 })
 test('Alternate supersets and rest after each round', () => {
-  let w = m.start({ name: 'A', items: m.starters.slice(0, 2).map((x) => ({ ...m.target(x), group: 'A' })) })
+  let w = m.start({ name: 'A', items: starters.slice(0, 2).map((x) => ({ ...m.target(x), group: 'A' })) })
   for (let i = 0; i < 6; i++) {
     w = m.record(w, { id: String(i), effort: 'RIR 2', kg: 40, reps: 9, seconds: 0 })
     assert.equal(w.deadline > 0, i % 2 === 1)
@@ -74,7 +86,7 @@ test('Alternate supersets and rest after each round', () => {
   assert.equal(m.record(w, w.items[1].sets[0]).items[1].sets.length, 3)
 })
 test('Progress only after complete comparable sets', () => {
-  const t = { ...m.target(m.starters[0]), increment: 2.5 }
+  const t = { ...m.target(starters[0]), increment: 2.5 }
   const r = { kg: 50, reps: 10, id: 'one', seconds: 0, effort: 'Hard' }
   assert.equal(m.progression(t, [r, r, r])?.kg, 52.5)
   assert.equal(m.progression(t, [r, r, { ...r, reps: 8 }])?.kg, 50)
@@ -113,13 +125,14 @@ test('A new account starts with an empty queue and sends only the first edit', (
   assert.deepEqual(cache.data, m.initial)
   const custom = m.exercise('Cable row')
   const pending = enqueue(cache, { exercises: [...cache.data.exercises, custom] })
-  assert.deepEqual(pending.queue[0].changes, { exercises: [custom] })
-  const saved = acknowledge(pending, { operation: pending.queue[0].operation, revision: 0 })
+  assert.equal(pending.queue[0].resource, 'exercises')
+  assert.deepEqual(pending.queue[0].value, custom)
+  const saved = acknowledge(pending, pending.queue[0].operation)
   assert.equal(saved.revision, 0)
   assert.deepEqual(saved.queue, [])
 })
 test('Only the active session is sent when recording a set', () => {
-  const draft = m.start({ name: 'A', items: [m.target(m.starters[0])] })
+  const draft = m.start({ name: 'A', items: [m.target(starters[0])] })
   const base = hydrate({
     revision: 2,
     data: { ...m.initial, sessions: [{ ...draft, id: crypto.randomUUID(), ended: 1 }] },
@@ -128,13 +141,14 @@ test('Only the active session is sent when recording a set', () => {
   const second = enqueue(first, { draft: { ...draft, notes: 'edit' } })
   const third = enqueue(second, { draft: { ...draft, notes: 'corrected' } })
   assert.equal(third.queue.length, 2)
-  assert.deepEqual(Object.keys(first.queue[0].changes), ['draft'])
+  assert.equal(first.queue[0].resource, 'workouts')
+  assert.deepEqual(first.queue[0].value, draft)
   assert.equal(third.queue[0].operation, first.queue[0].operation)
-  assert.equal(third.queue[1].changes.draft?.notes, 'corrected')
-  const synced = acknowledge(third, { revision: 3, operation: first.queue[0].operation })
+  assert.deepEqual(third.queue[1].value, { ...draft, notes: 'corrected' })
+  const synced = acknowledge(third, first.queue[0].operation)
   assert.equal(synced.revision, 3)
   assert.equal(synced.queue.length, 1)
-  assert.throws(() => acknowledge(synced, { revision: 3, operation: first.queue[0].operation }))
+  assert.throws(() => acknowledge(synced, first.queue[0].operation))
 })
 test('Finishing offline is atomic and survives a reload and rebase', () => {
   const w = m.start(m.day())
@@ -147,14 +161,17 @@ test('Finishing offline is atomic and survives a reload and rebase', () => {
   assert.equal(merged.data.draft, null)
   assert.equal(merged.data.checks.length, 1)
   assert.equal(merged.data.sessions[0].id, w.id)
-  assert.deepEqual(enqueue(merged, { sessions: [] }).queue[1].changes.deletedSessions, [w.id])
+  assert.equal(merged.queue.length, 1)
+  const removal = enqueue(merged, { sessions: [] }).queue[1]
+  assert.equal(removal.id, w.id)
+  assert.equal(removal.value, null)
 })
 test('Start on the selected Diet date and keep the original plan isolated', () => {
   const template = {
     ...m.plan(),
     name: 'A',
     date: '2026-03-29',
-    days: [{ name: 'Upper', items: [m.target(m.starters[0])] }, m.day('Rest')],
+    days: [{ ...m.day('Upper'), items: [m.target(starters[0])] }, m.day('Rest')],
   }
   const w = m.sessionForPlan(template, 0, template.date)!
   assert.equal(w.date, '2026-03-29')
@@ -167,7 +184,7 @@ test('Start on the selected Diet date and keep the original plan isolated', () =
   assert.equal(m.scheduled(template, '2026-03-30').name, 'Rest')
 })
 test('Undo after automatic advance restores the right exercise and clears the deadline', () => {
-  const w = m.start({ name: 'A', items: m.starters.slice(0, 2).map((x) => ({ ...m.target(x), count: 1 })) })
+  const w = m.start({ name: 'A', items: starters.slice(0, 2).map((x) => ({ ...m.target(x), count: 1 })) })
   const logged = m.record(w, { id: 'set', kg: 45, reps: 10, seconds: 0, effort: 'Hard' })
   assert.equal(logged.index, 1)
   assert.ok(logged.deadline > 0)
@@ -179,7 +196,7 @@ test('Undo after automatic advance restores the right exercise and clears the de
 test('A skipped movement does not hold up the round or disable rest', () => {
   const w = m.start({
     name: 'A',
-    items: m.starters.slice(0, 2).map((x) => ({ ...m.target(x), group: 'pair' })),
+    items: starters.slice(0, 2).map((x) => ({ ...m.target(x), group: 'pair' })),
   })
   w.items[1].skipped = true
   const r = { id: 'a', kg: 40, seconds: 0, reps: 8, effort: 'RPE 8' }
@@ -190,19 +207,19 @@ test('A skipped movement does not hold up the round or disable rest', () => {
   assert.equal(m.record({ ...w, autoRest: false }, r).deadline, 0)
 })
 test('Keep ties and link to individual source sets after an exercise changes mode', () => {
-  const w = m.start({ name: 'A', items: [m.target(m.starters[0])] })
+  const w = m.start({ name: 'A', items: [m.target(starters[0])] })
   const r = { id: 'a', kg: 42.5, reps: 8, seconds: 0, effort: 'Easy' }
   const log = { ...m.record(m.record(w, r), { ...r, id: 'b' }), ended: 1 }
-  const alternate = { ...m.starters[0], mode: 'Assisted kg' }
-  const journal = { ...m.initial, exercises: [alternate], sessions: [log] }
-  const results = m.stats([log], m.starters[0], 8, 42.5)
+  const alternate = { ...starters[0], mode: 'Assisted kg' }
+  const data = { ...m.initial, exercises: [alternate], sessions: [log] }
+  const results = m.stats([log], starters[0], 8, 42.5)
   assert.equal(results.records.length, 2)
   assert.notEqual(results.records[0].anchor, results.records[1].anchor)
   assert.equal(m.stats([log], alternate, 8, 42.5).records.length, 0)
-  assert.equal(m.comparableExercises(journal).filter((v) => v.x.id === alternate.id).length, 2)
+  assert.equal(m.comparableExercises(data).filter((v) => v.x.id === alternate.id).length, 2)
 })
 test('Only completed comparable routes and prior sessions are suggested', () => {
-  const run = m.starters.find((x) => x.name === 'Running')!
+  const run = starters.find((x) => x.name === 'Running')!
   const w = m.start({ name: 'Run', items: [m.target(run)] })
   const done = {
     ...m.record(w, { id: 'r', seconds: 1200, reps: 0, kg: 0, km: 3, route: 'Park', effort: '' }),
@@ -210,7 +227,7 @@ test('Only completed comparable routes and prior sessions are suggested', () => 
     date: '2026-08-03',
   }
   assert.deepEqual(m.routes([done, done], run), ['Park'])
-  assert.deepEqual(m.routes([done], m.starters[0]), [])
+  assert.deepEqual(m.routes([done], starters[0]), [])
   assert.deepEqual(m.previous([done], run, '2026-08-02'), [])
   assert.equal(m.previous([done], run, '2026-08-04')[0].route, 'Park')
 })
@@ -280,4 +297,119 @@ test('Manual calories accept zero and reject missing, negative and fractional va
   for (const value of ['0', '153']) assert.equal(validManualKcal(value), true)
   for (const value of ['', ' ', '-1', '12.5', 'Infinity', '2147483648'])
     assert.equal(validManualKcal(value), false)
+})
+test('The previous operation belongs to one resource and a retried write keeps its ID', () => {
+  const x = m.exercise('Cable row')
+  const plan = { ...m.plan(), name: 'Pull', days: [{ ...m.day(), items: [m.target(x)] }] }
+  const cache = enqueue(hydrate({ data: {}, revision: 0 }), {
+    exercises: [x],
+    plans: [plan],
+    activePlan: plan.id,
+    draft: m.sessionForPlan(plan),
+  })
+  assert.deepEqual(
+    cache.queue.map((op) => op.resource),
+    ['exercises', 'training-plans', 'workouts'],
+  )
+  const restored = hydrate(JSON.parse(JSON.stringify(cache)))
+  assert.deepEqual(
+    restored.queue.map((op) => op.operation),
+    cache.queue.map((op) => op.operation),
+  )
+  const next = acknowledge(restored, cache.queue[0].operation)
+  assert.deepEqual(next.versions, { ['exercises/' + x.id]: cache.queue[0].operation })
+})
+test('Switching active records refreshes both version tokens in one write', () => {
+  const a = m.plan(),
+    b = m.plan()
+  const pending = enqueue(hydrate({ data: { plans: [a, b], activePlan: a.id }, revision: 0 }), {
+    activePlan: b.id,
+  })
+  assert.equal(pending.queue.length, 1)
+  const saved = acknowledge(pending, pending.queue[0].operation)
+  assert.equal(saved.versions['training-plans/' + a.id], pending.queue[0].operation)
+  assert.equal(saved.versions['training-plans/' + b.id], pending.queue[0].operation)
+  const g = m.goal(),
+    h = m.goal()
+  const edited = enqueue(hydrate({ data: { goals: [g] }, revision: 0 }), { goals: m.updateGoals([g], h) })
+  assert.equal(edited.queue.length, 1)
+  assert.equal(edited.queue[0].deactivates, g.id)
+})
+test('An offline draft or discard cannot replace a completed workout on another device', () => {
+  const w = m.start(m.day())
+  const base = hydrate({ revision: 1, data: { draft: w } })
+  const remote = { revision: 2, data: { sessions: [{ ...w, ended: Date.now() }] } }
+  for (const draft of [w, null])
+    assert.throws(() => rebase(remote, enqueue(base, { draft }).queue), /already finished/)
+})
+test('Copies have new child IDs while plan edits retain the exercise reference', () => {
+  const x = m.exercise('Bench')
+  const p = { ...m.plan(), days: [{ ...m.day(), items: [m.target(x)] }] }
+  const copy = m.copyPlan(p)
+  assert.notEqual(copy.days[0].id, p.days[0].id)
+  assert.notEqual(copy.days[0].items[0].id, p.days[0].items[0].id)
+  const row = dto.planRecord(p, true)
+  assert.equal(row.days[0].items[0].exerciseId, x.id)
+  assert.deepEqual(dto.readPlan(row, new Map([[x.id, x]])), p)
+})
+test('Workout DTO preserves set order, effort, timestamps, zero kcal and exercise history', () => {
+  const x = m.exercise('Bench')
+  const w = m.start({ name: 'Push', items: [m.target(x)] })
+  const result = { id: crypto.randomUUID(), kg: 42.5, reps: 9, seconds: 0, effort: 'RIR 2', kind: 'Warm-up' }
+  const log = m.record(m.record(w, result), {
+    ...result,
+    id: crypto.randomUUID(),
+    effort: 'Just right',
+    kind: 'Working',
+  })
+  const wire = dto.workoutRecord({ ...log, kcal: '0' })
+  assert.equal(wire.kcal, 0)
+  assert.deepEqual(
+    wire.items[0].sets.map((s) => s.effort),
+    ['RIR_2', 'JUST_RIGHT'],
+  )
+  const restored = dto.readWorkout({
+    ...wire,
+    planName: null,
+    items: wire.items.map((a) => ({
+      ...a,
+      exerciseName: 'Original',
+      mode: 'WEIGHT_REPS',
+      muscle: 'Chest',
+      secondary: '',
+      equipment: '',
+      instructions: '',
+      cues: '',
+    })),
+  })
+  assert.equal(restored.started, w.started)
+  assert.equal(restored.lastSetId, log.lastSetId)
+  assert.equal(restored.items[0].x.name, 'Original')
+  assert.deepEqual(
+    restored.items[0].sets.map((s) => [s.kg, s.reps, s.effort, s.kind]),
+    [
+      [42.5, 9, 'RIR 2', 'Warm-up'],
+      [42.5, 9, 'Just right', 'Working'],
+    ],
+  )
+})
+test('Check-in and goal DTOs preserve zero, blank fields and measurement identity', () => {
+  const c = {
+    ...m.check('2026-12-27'),
+    energy: '0',
+    measurements: [{ id: crypto.randomUUID(), name: 'Hip', cm: '90.5' }],
+  }
+  assert.deepEqual(dto.readCheck(dto.checkRecord(c)), c)
+  const g = { ...m.goal(), base: '85', target: '78' }
+  assert.deepEqual(dto.readGoal(dto.goalRecord(g)), g)
+})
+test('A delayed workout response cannot erase newer set edits', () => {
+  const draft = m.start({ name: 'A', items: [m.target(starters[0])] })
+  let cache = enqueue(hydrate({ data: {}, revision: 0 }), { draft })
+  const updated = m.record(draft, { id: crypto.randomUUID(), kg: 50, reps: 9, seconds: 0, effort: 'Hard' })
+  cache = enqueue(cache, { draft: updated })
+  const pending = acknowledge(cache, cache.queue[0].operation, draft)
+  assert.equal(pending.data.draft?.items[0].sets.length, 1)
+  const saved = acknowledge(pending, pending.queue[0].operation, { ...updated, planName: 'Saved name' })
+  assert.equal(saved.data.draft?.planName, 'Saved name')
 })

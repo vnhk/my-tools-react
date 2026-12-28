@@ -2,17 +2,20 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
 import { comparableExercises, history, plus, stats, timed, today, weighted } from './model'
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { Field, Pick } from './ui'
 import s from './fitness.module.css'
 export function Progress() {
-  const { data } = useJournal()
+  const { data } = useFitness()
   const [from, setFrom] = useState(plus(today(), -90)),
     [to, setTo] = useState(today())
   const variants = comparableExercises(data)
-  const [id, select] = useState(variants[0].value),
+  const [id, select] = useState(
+      variants.find((v) => v.x.mode === 'Weight + reps')?.value ?? variants[0]?.value ?? '',
+    ),
     [reps, count] = useState('10'),
     [kg, load] = useState('0')
+  if (!variants.length) return <p>Add an exercise to start tracking progress.</p>
   const x = (variants.find((v) => v.value === id) ?? variants[0]).x
   const { points, records, weekly } = stats(history(data.sessions, from, to, '', ''), x, +reps, +kg)
   const unit = timed(x) ? 'seconds' : weighted(x) && x.mode !== 'Assisted kg' ? 'kg' : 'reps'

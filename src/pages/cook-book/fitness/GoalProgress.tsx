@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useWeight } from './useWeight'
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { goalProgress, today } from './model'
 import s from './fitness.module.css'
 export function GoalProgress({ date = today(), refresh }: { date?: string; refresh?: number | null }) {
-  const g = useJournal().data.goals.find((v) => v.status === 'Active')
+  const g = useFitness().data.goals.find((v) => v.status === 'Active')
   const { measurement, error } = useWeight(g ? date : '', refresh)
   if (!g) return <Link to="/cook-book/goals">Set a weight goal</Link>
   const latest = measurement && measurement.date >= g.start ? measurement : undefined

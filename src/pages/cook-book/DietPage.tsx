@@ -2,7 +2,7 @@ import {useSearchParams} from 'react-router-dom'
 import {TextField} from '../../components/fields/TextField'
 import {GoalProgress} from './fitness/GoalProgress'
 import {activityCredit,burned,plus,today} from './fitness/model'
-import {useJournal} from './fitness/useJournal'
+import {useFitness} from './fitness/useFitness'
 import {DietTraining} from './fitness/DietTraining'
 import {validManualKcal} from './fitness/activityReview'
 import {useEffect, useRef, useState} from 'react'
@@ -452,7 +452,7 @@ function SetDataDialog({day, onSaved, onClose}: {
     day: DietDayDto; onSaved: (d: DietDayDto) => void; onClose: () => void
 }) {
     const {showError, showSuccess} = useNotification()
-    const workouts = burned(useJournal().data.sessions, day.date)
+    const workouts = burned(useFitness().data.sessions, day.date)
     const [f, setF] = useState({
         targetKcal: day.targetKcal ?? '',
         estimatedDailyKcal: day.estimatedDailyKcal ?? '',
@@ -722,7 +722,7 @@ export function DietPage() {
     const [showAutoForm, setShowAutoForm] = useState(false)
 
     const [refresh, setRefresh] = useState(0)
-    const {data: {sessions}, activityVersion} = useJournal()
+    const {data: {sessions}, activityVersion} = useFitness()
     useEffect(() => {
         let current = true
         setLoading(true)

@@ -22,7 +22,7 @@ test('Plan rotation and rest days', async ({ authedPage: page }) => {
   await page.getByText('Save plan').click()
   await expect(page.getByText('Start Day A').first()).toBeVisible()
 })
-test('Retry and detect stale journal updates', async ({ authedPage: page }) => {
+test('Retry a pending exercise update after reconnecting', async ({ authedPage: page }) => {
   await page.goto('/cook-book/exercises')
   await expect(page.getByText('Synced')).toBeVisible()
   await page.context().setOffline(true)
@@ -179,13 +179,17 @@ test('A set syncs only its draft and preserves completed history', async ({ auth
   await page.getByText('Start empty workout').click()
   await page.getByText('Add Bench press', { exact: true }).click()
   await expect(page.getByText('Synced', { exact: true })).toBeVisible()
-  const request = page.waitForRequest((r) => r.method() !== 'GET' && r.url().endsWith('/cook-book/journal'))
+  const request = page.waitForRequest(
+    (r) => r.method() === 'PUT' && /\/cook-book\/workouts\/[a-f0-9-]+$/.test(r.url()),
+  )
   await page.getByText('Hard', { exact: true }).click()
   const write = await request
-  expect(write.method()).toBe('PATCH')
+  expect(write.headers()['x-previous-operation']).toBeTruthy()
   const body = write.postDataJSON()
-  expect(Object.keys(body.changes)).toEqual(['draft'])
-  expect(body.changes.draft.items[0].sets[0].effort).toBe('Hard')
+  expect(write.url()).toContain('/workouts/' + body.id)
+  expect(body.operationId).toBeTruthy()
+  expect(body).not.toHaveProperty('sessions')
+  expect(body.items[0].sets[0].effort).toBe('HARD')
   await expect(page.getByText('Synced', { exact: true })).toBeVisible()
   await page.reload()
   await expect(page.getByText('Synced', { exact: true })).toBeVisible()

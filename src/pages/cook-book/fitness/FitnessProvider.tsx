@@ -1,5 +1,5 @@
-import { Context } from './useJournal'
-import { useJournalSync } from './useJournalSync'
+import { Context } from './useFitness'
+import { useFitnessSync } from './useFitnessSync'
 import { useActivityReviews } from './useActivityReviews'
 import { ActivityDialog } from './ActivityDialog'
 import { ReactNode } from 'react'
@@ -7,9 +7,9 @@ import { useLocation } from 'react-router-dom'
 import { Button } from '../../../components/ui/Button'
 import { burned, initial } from './model'
 import s from './fitness.module.css'
-export function JournalProvider({ children }: { children: ReactNode }) {
+export function FitnessProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
-  const { state, save, status, retry, resolve, syncedSessions } = useJournalSync()
+  const { state, save, status, retry, resolve, syncedSessions } = useFitnessSync()
   const reviews = useActivityReviews(syncedSessions)
   const data = state?.data ?? initial
   const day = reviews.day
@@ -29,14 +29,22 @@ export function JournalProvider({ children }: { children: ReactNode }) {
           location.pathname.endsWith('/exercises')) && <small>{status}</small>}
         {status.startsWith('Another tab') && <Button onClick={() => window.location.reload()}>Reload</Button>}
         {reviews.failed && <Button onClick={reviews.retry}>Retry loading activity changes</Button>}
-        {status === 'Conflict' ? (
+        {status === 'Workout conflict' ? (
           <>
-            Newer changes exist on another device.
+            <span>
+              The server has a finished workout or another workout in progress. Your local edits are still on
+              this device.
+            </span>
+            <Button onClick={() => resolve(false)}>Use server</Button>
+          </>
+        ) : status === 'Conflict' ? (
+          <>
+            The server rejected a pending change.
             <Button onClick={() => resolve(false)}>Use server</Button>
             <Button onClick={() => resolve(true)}>Apply local edits</Button>
           </>
         ) : (
-          ['Offline', 'Sync failed', 'Journal unavailable'].includes(status) && (
+          ['Offline', 'Sync failed', 'Fitness data unavailable'].includes(status) && (
             <Button onClick={retry}>Retry</Button>
           )
         )}

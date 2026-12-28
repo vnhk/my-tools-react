@@ -1,10 +1,10 @@
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { useEffect, useState } from 'react'
 import { Exercise, Result, speed, routes } from './model'
 import { Button, Field, Pick } from './ui'
 import s from './fitness.module.css'
 export function Cardio({ r, set, exercise }: { exercise: Exercise; r: Result; set: (r: Result) => void }) {
-  const names = routes(useJournal().data.sessions, exercise)
+  const names = routes(useFitness().data.sessions, exercise)
   const [since, start] = useState(0)
   useEffect(() => {
     if (!since) return

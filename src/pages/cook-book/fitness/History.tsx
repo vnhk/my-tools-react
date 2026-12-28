@@ -1,13 +1,14 @@
+import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { efforts, history, plus, scheduled, Session, start, timed, today, upsert, weighted } from './model'
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { Summary } from './Workouts'
 import { CreditPreview } from './DietTraining'
 import { Button, Field, Pick } from './ui'
 import s from './fitness.module.css'
 export function History() {
-  const { data, save } = useJournal()
+  const { data, save } = useFitness()
   const navigate = useNavigate()
   const [date, select] = useState(new URLSearchParams(location.search).get('date') || '')
   const [from, setFrom] = useState(date || plus(today(), -20)),
@@ -36,9 +37,14 @@ export function History() {
     return (
       <div className={s.stack}>
         <h2>Correct workout</h2>
-        <Field label="Workout date" type="date" value={w.date} on={(date) => edit({ ...w, date })} />
-        <Field label="Active calories" type="number" value={w.kcal} on={(kcal) => edit({ ...w, kcal })} />
-        <Field label="Workout notes" value={w.notes} on={(notes) => edit({ ...w, notes })} />
+        <DynamicForm
+          entityName="WorkoutSession"
+          className={s.grid}
+          mode="edit"
+          values={w}
+          skip={['name']}
+          onChange={(field, value) => edit({ ...w, [field]: String(value ?? '') })}
+        />
         <CreditPreview w={w} />
         {w.items.map((a) => (
           <section key={a.id} className={s.stack}>

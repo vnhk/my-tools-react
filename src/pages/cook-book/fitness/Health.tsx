@@ -1,10 +1,11 @@
+import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { recoverySeries } from './recovery'
 import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
 import { dietApi, DietChartDataDto } from '../../../api/cookBook'
 import { check, today, upsert, validCheck } from './model'
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { Button, Field } from './ui'
 import s from './fitness.module.css'
 export function Health() {
@@ -19,8 +20,8 @@ export function Health() {
   )
 }
 function Daily({ date }: { date: string }) {
-  const { data, save } = useJournal()
-  const [c, set] = useState(data.checks.find((v) => v.id === date) ?? check(date))
+  const { data, save } = useFitness()
+  const [c, set] = useState(data.checks.find((v) => v.date === date) ?? check(date))
   const dirty = useRef(false)
   const [kg, weight] = useState(''),
     [msg, message] = useState('')
@@ -48,26 +49,22 @@ function Daily({ date }: { date: string }) {
             weight(v)
           }}
         />
-        {(
-          [
-            ['sleep', 'Sleep (hours)'],
-            ['energy', 'Energy (0–10)'],
-            ['soreness', 'Soreness (0–10)'],
-            ['waist', 'Waist (cm)'],
-            ['notes', 'Daily notes'],
-          ] as const
-        ).map(([k, label]) => (
-          <Field
-            key={k}
-            label={label}
-            value={c[k]}
-            type={k === 'notes' ? 'text' : 'number'}
-            on={(v) => set({ ...c, [k]: v })}
-          />
-        ))}
       </div>
+      <DynamicForm
+        className={s.grid}
+        entityName="HealthCheckIn"
+        mode={data.checks.some((x) => x.id === c.id) ? 'edit' : 'save'}
+        skip={['date']}
+        values={{ ...c, sleepHours: c.sleep, waistCm: c.waist }}
+        onChange={(field, value) =>
+          set({
+            ...c,
+            [field === 'sleepHours' ? 'sleep' : field === 'waistCm' ? 'waist' : field]: String(value ?? ''),
+          })
+        }
+      />
       {c.measurements.map((m, i) => (
-        <div key={i} className={s.grid}>
+        <div key={m.id} className={s.grid}>
           {(['name', 'cm'] as const).map((k) => (
             <Field
               key={k}
@@ -85,7 +82,11 @@ function Daily({ date }: { date: string }) {
         </div>
       ))}
       <div className={s.row}>
-        <Button onClick={() => set({ ...c, measurements: [...c.measurements, { name: '', cm: '' }] })}>
+        <Button
+          onClick={() =>
+            set({ ...c, measurements: [...c.measurements, { id: crypto.randomUUID(), name: '', cm: '' }] })
+          }
+        >
           Add measurement
         </Button>
         <Button
@@ -109,7 +110,7 @@ function Daily({ date }: { date: string }) {
   )
 }
 export function Recovery({ chart, from, to }: { chart?: DietChartDataDto; from: string; to: string }) {
-  const { data } = useJournal()
+  const { data } = useFitness()
   const [shown, toggle] = useState(['sleep', 'energy', 'training'])
   const points = recoverySeries(data.checks, data.sessions, from, to, chart)
   if (!data.checks.length || !points.length) return null
@@ -139,7 +140,7 @@ export function Recovery({ chart, from, to }: { chart?: DietChartDataDto; from: 
       </div>
       <ResponsiveContainer width="100%" height={210}>
         <LineChart accessibilityLayer data={points}>
-          <XAxis dataKey="id" />
+          <XAxis dataKey="date" />
           <YAxis />
           <YAxis hide yAxisId="kcal" />
           <Tooltip />

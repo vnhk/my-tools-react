@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { FaChartLine, FaDumbbell, FaHeartbeat, FaHome, FaLeaf, FaThLarge } from 'react-icons/fa'
-import { JournalProvider } from './fitness/Journal'
-import { useJournal } from './fitness/useJournal'
+import { FitnessProvider } from './fitness/FitnessProvider'
+import { useFitness } from './fitness/useFitness'
 import { sections, currentSection } from './fitness/navigation'
 import s from './fitness/fitness.module.css'
 const icons = [FaThLarge, FaLeaf, FaDumbbell, FaHeartbeat, FaChartLine]
@@ -9,7 +9,7 @@ export function HealthNav() {
   const { pathname } = useLocation()
   const index = currentSection(pathname)
   const links = sections[index]?.links || []
-  const { data } = useJournal()
+  const { data } = useFitness()
   const live = !!data.draft && pathname.endsWith('/workouts')
   return (
     <header className={s.header}>
@@ -49,10 +49,10 @@ export function HealthNav() {
 export function CookBookLayout() {
   return (
     <div className={s.module} data-body-health="">
-      <JournalProvider>
+      <FitnessProvider>
         <HealthNav />
         <Outlet />
-      </JournalProvider>
+      </FitnessProvider>
     </div>
   )
 }

@@ -23,7 +23,7 @@ import {
   undoSet,
   weighted,
 } from './model'
-import { useJournal } from './useJournal'
+import { useFitness } from './useFitness'
 import { Exercises } from './Exercises'
 import { Button, Field, Pick } from './ui'
 import s from './fitness.module.css'
@@ -62,7 +62,7 @@ export function Summary({ w }: { w: Session }) {
   )
 }
 export function Workouts() {
-  const { data, save } = useJournal()
+  const { data, save } = useFitness()
   const { draft: w, sessions } = data
   const [params] = useSearchParams()
   const date = params.get('date') || today()

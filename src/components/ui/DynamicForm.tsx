@@ -13,6 +13,7 @@ import {SelectField} from '../fields/SelectField'
 import {RichTextEditor} from './RichTextEditor'
 
 interface DynamicFormProps {
+    className?: string
     entityName: string
     mode: 'save' | 'edit'
     values: Record<string, unknown> | null
@@ -23,6 +24,7 @@ interface DynamicFormProps {
 }
 
 export function DynamicForm({
+                                className,
                                 entityName,
                                 mode,
                                 values,
@@ -46,7 +48,7 @@ export function DynamicForm({
     const visible = fields.filter((f) => !skip.includes(f.field))
 
     return (
-        <div style={{display: 'flex', flexDirection: 'column', gap: 'var(--space-md)'}}>
+        <div className={className} style={className ? undefined : {display: 'flex', flexDirection: 'column', gap: 'var(--space-md)'}}>
             {visible.map((f, i) => {
                 const val = values == null ? null : values[f.field]
 

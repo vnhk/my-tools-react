@@ -4,7 +4,7 @@ import {today} from './fitness/model'
 import {GoalProgress} from './fitness/GoalProgress'
 import {Recovery} from './fitness/Health'
 import {TrainingWeek} from './fitness/DietTraining'
-import {useJournal} from './fitness/useJournal'
+import {useFitness} from './fitness/useFitness'
 import { useEffect, useState } from 'react'
 import {
   ResponsiveContainer, BarChart, Bar, LineChart, Line,
@@ -47,7 +47,7 @@ function buildBarData(labels: string[], values: (number | null)[]): { label: str
 }
 
 export function DietDashboardPage() {
-  const {data:{goals},revision,activityVersion} = useJournal()
+  const {data:{goals},revision,activityVersion} = useFitness()
   const active = goals.find(g=>g.status==='Active')
   const targets = active ? [active.target,...(active.direction==='Maintain weight'?[active.upper]:[])] : []
   const { showNotification } = useNotification()

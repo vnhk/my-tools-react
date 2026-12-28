@@ -4,7 +4,7 @@ import {Progress} from "./pages/cook-book/fitness/Progress"
 import {History} from "./pages/cook-book/fitness/History"
 import {Workouts} from "./pages/cook-book/fitness/Workouts"
 import {Plans} from "./pages/cook-book/fitness/Plans"
-import {Fitness} from "./pages/cook-book/fitness/Journal"
+import {Fitness} from "./pages/cook-book/fitness/FitnessProvider"
 import {Exercises} from "./pages/cook-book/fitness/Exercises"
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
