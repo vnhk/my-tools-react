@@ -121,16 +121,8 @@ export function WordListPage() {
                 rows={displayedRows}
                 rowKey={(r) => r.id}
                 loading={loading}
-                page={table.page}
-                pageSize={table.pageSize}
+                {...table.tableProps}
                 totalElements={total}
-                onPageChange={table.setPage}
-                onPageSizeChange={table.setPageSize}
-                sortBy={table.sortBy}
-                sortDir={table.sortDir}
-                onSort={table.toggleSort}
-                searchValue={table.search}
-                onSearchChange={table.setSearch}
                 actions={actions}
                 onRowClick={(item) => {
                     setEditItem({...item});

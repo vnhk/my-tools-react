@@ -1,6 +1,4 @@
 .toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: var(--space-sm);
 }

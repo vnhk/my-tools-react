@@ -26,3 +26,22 @@ test('Shared resources keep the original paths, filters and nested IDs', async t
   assert.deepEqual(put.mock.calls[0].arguments,['/invest-track/wallets/wallet/snapshots/snapshot',{}])
   assert.deepEqual(remove.mock.calls[0].arguments,['/invest-track/vehicle/car/snapshots/snapshot'])
 })
+
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { TextField } from '../src/components/fields/TextField'
+import { NumberField } from '../src/components/fields/NumberField'
+import { TextArea } from '../src/components/fields/TextArea'
+
+test('Shared fields keep labels, errors and input-specific attributes', () => {
+  const name = renderToStaticMarkup(createElement(TextField, { label: 'First name', error: 'Missing name' }))
+  assert.match(name, /for="field-first-name"/)
+  assert.match(name, /id="field-first-name"/)
+  assert.match(name, /Missing name/)
+  const amount = renderToStaticMarkup(createElement(NumberField, { id: 'amount', label: 'Amount', value: 0, required: true }))
+  assert.match(amount, /for="amount"/)
+  assert.match(amount, /value="0"/)
+  assert.match(amount, /required=""/)
+  const details = renderToStaticMarkup(createElement(TextArea, { label: 'Notes', rows: 4 }))
+  assert.match(details, /<textarea id="field-notes".*rows="4"/)
+})

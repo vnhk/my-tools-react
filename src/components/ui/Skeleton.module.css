@@ -33,8 +33,7 @@
 }
 
 .row {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: var(--space-sm);
   padding: var(--space-sm) 0;
 }

@@ -74,5 +74,10 @@ export function useTableState(defaults?: Partial<TableState>, storageKey?: strin
     [state.columnVisibility]
   )
 
-  return { ...state, setPage, setPageSize, setSearch, toggleSort, setColumnVisible, isColumnVisible }
+  const tableProps = {
+    page: state.page, pageSize: state.pageSize, onPageChange: setPage, onPageSizeChange: setPageSize,
+    sortBy: state.sortBy, sortDir: state.sortDir, onSort: toggleSort,
+    searchValue: state.search, onSearchChange: setSearch,
+  }
+  return { ...state, tableProps, setPage, setPageSize, setSearch, toggleSort, setColumnVisible, isColumnVisible }
 }

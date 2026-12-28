@@ -1,6 +1,5 @@
 .group {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 6px;
 }
 
@@ -91,8 +90,7 @@
 }
 
 .checkboxGroup {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: var(--space-sm);
   cursor: pointer;
   user-select: none;

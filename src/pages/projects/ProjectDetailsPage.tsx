@@ -253,16 +253,8 @@ export function ProjectDetailsPage() {
           rows={tasks}
           rowKey={(r) => r.id}
           loading={loadingTasks}
-          page={table.page}
-          pageSize={table.pageSize}
+          {...table.tableProps}
           totalElements={taskTotal}
-          onPageChange={table.setPage}
-          onPageSizeChange={table.setPageSize}
-          sortBy={table.sortBy}
-          sortDir={table.sortDir}
-          onSort={table.toggleSort}
-          searchValue={table.search}
-          onSearchChange={table.setSearch}
           actions={taskActions}
           onRowClick={(row) => navigate(`/projects/tasks/${row.id}`)}
           onAdd={() => { setEditTask({ ...DEFAULT_TASK }); setTaskErrors({}); setTaskDialog(true) }}

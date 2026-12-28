@@ -1,18 +1,15 @@
 .nav {
-  display: flex;
-  align-items: center;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 4px;
   padding: 8px 16px;
   border-bottom: 1px solid var(--color-border);
-  flex-wrap: wrap;
   flex-shrink: 0;
   background: var(--glass-bg);
   backdrop-filter: blur(8px);
 }
 
 .tab {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 6px;
   padding: 6px 14px;
   border-radius: var(--radius-sm);

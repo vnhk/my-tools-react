@@ -92,16 +92,8 @@ export function ProjectListPage() {
         rows={rows}
         rowKey={(r) => r.id}
         loading={loading}
-        page={table.page}
-        pageSize={table.pageSize}
+        {...table.tableProps}
         totalElements={total}
-        onPageChange={table.setPage}
-        onPageSizeChange={table.setPageSize}
-        sortBy={table.sortBy}
-        sortDir={table.sortDir}
-        onSort={table.toggleSort}
-        searchValue={table.search}
-        onSearchChange={table.setSearch}
         actions={actions}
         onRowClick={(row) => navigate(`/projects/${row.id}`)}
         onAdd={() => { setEditItem({}); setFormErrors({}); setDialogOpen(true) }}

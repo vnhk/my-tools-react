@@ -4,9 +4,7 @@
 
 /* ── Trigger ── */
 .trigger {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    composes: between from "../../styles/layout.module.css";
     gap: 8px;
     background: var(--control-surface, rgba(255, 255, 255, 0.05));
     border: 1px solid var(--color-border);
@@ -42,10 +40,8 @@
 }
 
 .triggerLabel {
+    composes: ellipsis from "../../styles/layout.module.css";
     flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .triggerLabel.placeholder {
@@ -53,11 +49,10 @@
 }
 
 .chevron {
+    composes: row from "../../styles/layout.module.css";
     flex-shrink: 0;
     color: var(--color-text-tertiary);
     transition: transform var(--transition), color var(--transition);
-    display: flex;
-    align-items: center;
 }
 
 .trigger.open .chevron,
@@ -71,6 +66,7 @@
 
 /* ── Dropdown panel ── */
 .dropdown {
+    composes: stack from "../../styles/layout.module.css";
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
@@ -82,8 +78,6 @@
     box-shadow: var(--shadow-lg);
     overflow: hidden;
     max-height: 280px;
-    display: flex;
-    flex-direction: column;
     animation: dropIn 0.14s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -135,20 +129,14 @@
 
 /* ── Options ── */
 .option {
-    display: flex;
-    align-items: center;
+    composes: ellipsis row muted from "../../styles/layout.module.css";
     gap: 8px;
     padding: 8px 12px;
     border-radius: var(--radius-xs);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
     cursor: pointer;
     transition: background var(--transition),
     color var(--transition),
     box-shadow var(--transition);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     position: relative;
 }
 

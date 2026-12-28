@@ -76,42 +76,12 @@ export function useTableActions<T>({
   )
 
   const actions: TableAction<T>[] = []
-
-  if (onEdit) {
-    actions.push({
-      label: 'Edit',
-      variant: 'primary',
-      onClick: handleEdit,
-      requiresSelection: true,
-    })
+  function add(label: string, variant: TableAction<T>['variant'], onClick: TableAction<T>['onClick']) {
+    actions.push({ label, variant, onClick, requiresSelection: true })
   }
-
-  if (exportable && onExport) {
-    actions.push({
-      label: 'Export',
-      variant: 'success',
-      onClick: handleExport,
-      requiresSelection: true,
-    })
-  }
-
-  if (onDelete) {
-    actions.push({
-      label: 'Delete',
-      variant: 'danger',
-      onClick: handleDelete,
-      requiresSelection: true,
-    })
-  }
-
-  if (onCopy) {
-    actions.push({
-      label: 'Copy',
-      variant: 'secondary',
-      onClick: handleCopy,
-      requiresSelection: true,
-    })
-  }
-
+  if (onEdit) add('Edit', 'primary', handleEdit)
+  if (exportable && onExport) add('Export', 'success', handleExport)
+  if (onDelete) add('Delete', 'danger', handleDelete)
+  if (onCopy) add('Copy', 'secondary', handleCopy)
   return actions
 }

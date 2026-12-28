@@ -1,6 +1,5 @@
 .badge {
-  display: inline-flex;
-  align-items: center;
+  composes: inlineRow from "../../styles/layout.module.css";
   padding: 2px 8px;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-xs);

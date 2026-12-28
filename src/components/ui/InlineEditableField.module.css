@@ -1,6 +1,5 @@
 .field {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 2px;
   width: 100%;
 }
@@ -26,8 +25,7 @@
 }
 
 .display {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 6px;
 }
 
@@ -67,8 +65,7 @@
 }
 
 .multiEditor {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 4px;
   max-height: 200px;
   overflow-y: auto;
@@ -79,8 +76,7 @@
 }
 
 .multiOption {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 6px;
   font-size: var(--font-size-sm, 13px);
   color: var(--color-text-primary, #fff);

@@ -16,16 +16,14 @@
 .toggleBtn:hover { background: var(--color-surface-hover); }
 
 .overlay {
-  position: fixed;
-  inset: 0;
+  composes: overlay from "../../styles/layout.module.css";
   z-index: 1000;
   display: flex;
   justify-content: flex-end;
 }
 
 .backdrop {
-  position: absolute;
-  inset: 0;
+  composes: cover from "../../styles/layout.module.css";
   background: rgba(0,0,0,0.3);
 }
 
@@ -43,10 +41,9 @@
 
 /* Column */
 .column {
+  composes: stack from "../../styles/layout.module.css";
   width: 300px;
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
   border-right: 1px solid var(--glass-border, rgba(255,255,255,0.08));
 }
 
@@ -67,11 +64,10 @@
 }
 
 .itemsList {
+  composes: stack from "../../styles/layout.module.css";
   flex: 1;
   overflow-y: auto;
   padding: 8px;
-  display: flex;
-  flex-direction: column;
   gap: 6px;
 }
 
@@ -121,15 +117,13 @@
 
 /* Dialog content */
 .dialogActions {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 8px;
   margin-top: 12px;
-  flex-wrap: wrap;
 }
 
 .encryptRow {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 8px;
   margin-top: 8px;
   font-size: 13px;

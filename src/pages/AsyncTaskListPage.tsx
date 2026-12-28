@@ -47,16 +47,8 @@ export function AsyncTaskListPage() {
         rows={rows}
         rowKey={(r) => r.id}
         loading={loading}
-        page={table.page}
-        pageSize={table.pageSize}
+        {...table.tableProps}
         totalElements={total}
-        onPageChange={table.setPage}
-        onPageSizeChange={table.setPageSize}
-        sortBy={table.sortBy}
-        sortDir={table.sortDir}
-        onSort={table.toggleSort}
-        searchValue={table.search}
-        onSearchChange={table.setSearch}
         onRowClick={(row) => navigate(`/async/async-tasks/${row.id}`)}
       />
     </div>

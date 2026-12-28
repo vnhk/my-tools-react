@@ -1,3 +1,4 @@
+import { Field } from './Field'
 import React, { InputHTMLAttributes, useEffect, useState } from 'react'
 import styles from './Field.module.css'
 
@@ -63,17 +64,8 @@ export function NumberField({
     onBlur?.(e)
   }
 
-  const inputId = id ?? (label ? `field-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined)
-
-  return (
-    <div className={styles.group}>
-      {label && (
-        <label className={styles.label} htmlFor={inputId}>
-          {label}
-          {props.required && <span className={styles.required}>*</span>}
-        </label>
-      )}
-      <input
+  return <Field id={id} label={label} error={error} markRequired={props.required}>
+    {inputId => <input
         id={inputId}
         type="text"
         inputMode="decimal"
@@ -82,8 +74,6 @@ export function NumberField({
         onChange={handleChange}
         onBlur={handleBlur}
         {...props}
-      />
-      {error && <span className={styles.error}>{error}</span>}
-    </div>
-  )
+      />}
+  </Field>
 }

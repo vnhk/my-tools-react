@@ -1,7 +1,5 @@
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  composes: inlineCenter from "../../styles/layout.module.css";
   gap: 6px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
@@ -34,7 +32,7 @@
 }
 .btn:hover:not(:disabled)::after { background: rgba(255,255,255,0.06); }
 
-.icon { display: flex; align-items: center; }
+.icon { composes: row from "../../styles/layout.module.css"; }
 
 .spinner {
   width: 0.9em;
