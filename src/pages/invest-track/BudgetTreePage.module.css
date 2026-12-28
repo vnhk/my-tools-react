@@ -1,15 +1,5 @@
 .page { composes: stack from "../../styles/layout.module.css"; gap: var(--space-md); padding: var(--space-md) }
 .toolbar { composes: toolbar from "../../styles/layout.module.css"; gap: var(--space-sm) }
-.dateLabel {
-  composes: row caption from "../../styles/layout.module.css";
-  gap: 6px;
-  text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500;
-}
-.dateInput {
-  composes: outlined bodyText from "../../styles/layout.module.css";
-  background: var(--color-bg-elevated);
-  padding: 5px 8px;
-}
 .balance { font-size: var(--font-size-sm); font-weight: 700; margin-left: var(--space-sm) }
 .empty { text-align: center; padding: var(--space-xl); color: var(--color-text-secondary) }
 .tree { composes: stack from "../../styles/layout.module.css"; gap: var(--space-sm) }

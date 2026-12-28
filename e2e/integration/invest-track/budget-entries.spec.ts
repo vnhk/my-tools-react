@@ -10,11 +10,12 @@ test.describe('Invest Track — Budget Entries integration', () => {
 
         await page.getByRole('button', {name: /\+ New Entry/i}).click()
 
-        await page.getByLabel('Category').fill('E2ECategory')
-        await page.getByLabel('Name').fill('E2EBudgetEntry')
-        await page.getByLabel('Value').fill('99')
-        await page.getByLabel('Tags').fill('E2EBudgetTag, E2ESecondTag')
-        await page.getByLabel('Date').fill(new Date().toISOString().slice(0, 10))
+        const create = page.getByRole('dialog', {name: 'New Entry'})
+        await create.getByLabel('Category').fill('E2ECategory')
+        await create.getByLabel('Name').fill('E2EBudgetEntry')
+        await create.getByLabel('Value').fill('99')
+        await create.getByLabel('Tags').fill('E2EBudgetTag, E2ESecondTag')
+        await expect(create.getByLabel('Date')).toHaveValue(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)
 
         const saveResponse = page.waitForResponse(
             r => r.url().includes('/invest-track/budget-entries') && r.request().method() === 'POST',
@@ -51,6 +52,17 @@ test.describe('Invest Track — Budget Entries integration', () => {
         await page.getByTitle('Toggle Filters').click()
 
         await page.getByText('E2EBudgetEntry').click()
+        const writes: string[] = []
+        page.on('request', request => {
+            if (request.method() === 'PUT' && request.url().includes('/budget-entries/')) writes.push(request.url())
+        })
+        await page.getByRole('button', {name: 'Bulk Update'}).click()
+        const bulk = page.getByRole('dialog', {name: 'Bulk Update'})
+        await bulk.getByRole('button', {name: 'Save'}).click()
+        await expect(page.getByRole('alert').filter({hasText: 'Select a field'})).toBeVisible()
+        await expect(bulk).toBeVisible()
+        expect(writes).toEqual([])
+        await bulk.getByRole('button', {name: 'Cancel'}).click()
         page.once('dialog', (d) => d.accept())
         await page.getByRole('button', {name: 'Delete'}).first().click()
         await expect(page.getByText('E2EBudgetEntry')).not.toBeVisible()

@@ -1,7 +1,7 @@
+import {localDate} from '../../utils/localDate'
 import {ImageScanButton} from '../../components/fields/FilePickerButton'
 import {Button} from '../../components/ui/Button'
 import {TextField} from '../../components/fields/TextField'
-import {budgetDate} from './hooks/budgetPeriods'
 import {saveReceipt} from './hooks/saveReceipt'
 import {apiError} from '../../api/errors'
 import {useNotification} from "../../components/ui/Notification.tsx";
@@ -39,7 +39,7 @@ export function ScanReceipt({categories, onReload}: ScanReceiptProps) {
 
     async function scan(image: string, file: File) {
         try {
-            const {data} = await budgetEntriesApi.scanReceipt(image, budgetDate(new Date()))
+            const {data} = await budgetEntriesApi.scanReceipt(image, localDate())
             if (!Array.isArray(data) || !data.length) return showError('No items found on the receipt')
             setItems(data.map(entry => ({entry, skipped: false, errors: {}})))
             setReceiptFile(file)

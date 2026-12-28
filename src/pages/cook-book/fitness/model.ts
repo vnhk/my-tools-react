@@ -1,3 +1,6 @@
+import {localDate as today} from '../../../utils/localDate'
+export {today}
+
 export const modes = ['Weight + reps', 'Reps', 'Added kg', 'Assisted kg', 'Duration', 'Cardio']
 export function exercise(
   name = '',
@@ -43,8 +46,6 @@ export type FitnessData = typeof initial
 export function upsert<T extends { id: string }>(list: T[], item: T) {
   return list.some((x) => x.id === item.id) ? list.map((x) => (x.id === item.id ? item : x)) : [...list, item]
 }
-export const today = (date = new Date()) =>
-  new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 export function plus(date: string, n: number) {
   const d = new Date(date + 'T12:00:00')
   d.setDate(d.getDate() + n)

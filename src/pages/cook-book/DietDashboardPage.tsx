@@ -15,7 +15,6 @@ import { useNotification } from '../../components/ui/Notification'
 import { dietApi, type DashboardDto } from '../../api/cookBook'
 import styles from './DietDashboardPage.module.css'
 
-function todayStr() { return today() }
 function daysAgo(n: number) {
   const d = new Date()
   d.setDate(d.getDate() - n)
@@ -52,7 +51,7 @@ export function DietDashboardPage() {
   const targets = active ? [active.target,...(active.direction==='Maintain weight'?[active.upper]:[])] : []
   const { showNotification } = useNotification()
   const [from, setFrom] = useState(daysAgo(30))
-  const [to, setTo] = useState(todayStr())
+  const [to, setTo] = useState(today())
   const [groupBy, setGroupBy] = useState<GroupBy>('DAY')
   const [data, setData] = useState<DashboardDto | null>(null)
   const [loading, setLoading] = useState(true)

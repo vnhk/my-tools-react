@@ -1,8 +1,9 @@
+import {localDate} from '../../utils/localDate'
 import {apiError} from '../../api/errors'
 import {useNotification} from "../../components/ui/Notification.tsx";
 import {useEffect, useMemo, useState} from "react";
 import {budgetEntriesApi, BudgetEntry} from "../../api/investments.ts";
-import {validateFields} from "../../api/entityConfig.ts";
+import {getEditFormFields, validateFields} from "../../api/entityConfig.ts";
 import styles from "./BudgetEntriesPage.module.css";
 import {DynamicFormDialog} from '../../components/ui/DynamicFormDialog.tsx'
 import {DynamicForm} from '../../components/ui/DynamicForm'
@@ -10,7 +11,13 @@ import {getCategoryIcon} from './components/categoryIcon'
 import {fmt, toPln} from './budgetAnalytics'
 import {toggleSet} from '../../utils/toggleSet'
 import {ScanReceipt} from "./ScanReceipt";
-import {BudgetEntryAttachments} from "./components/BudgetEntryAttachments";
+import {BudgetEntryDialog} from './components/BudgetEntryDialog'
+import {newBudgetEntry} from './budgetDraft'
+import {useEntityConfig} from '../../hooks/useEntityConfig'
+import {Button} from '../../components/ui/Button'
+import {Checkbox} from '../../components/fields/Checkbox'
+import {TextField} from '../../components/fields/TextField'
+import {SelectField} from '../../components/fields/SelectField'
 import type React from "react";
 import {LuBanknote, LuCreditCard, LuLandmark} from "react-icons/lu";
 
@@ -18,23 +25,14 @@ function monthToDefaultDate(k: string): string {
     const {month, year} = parseMonthKey(k)
     const now = new Date()
     if (now.getFullYear() === year && now.getMonth() + 1 === month)
-        return now.toISOString().slice(0, 10)
-    const last = new Date(year, month, 0).getDate()
-    return `${year}-${String(month).padStart(2, '0')}-${last}`
+        return localDate(now)
+    return localDate(new Date(year, month, 0))
 }
 
 const PAYMENT_ICONS: Record<string, React.ReactNode> = {
     Cash: <LuBanknote title="Cash" />,
     Card: <LuCreditCard title="Card" />,
     Transfer: <LuLandmark title="Transfer" />
-}
-
-const EMPTY_ENTRY: Partial<BudgetEntry> = {
-    name: '', category: null, currency: 'PLN', value: 0,
-    entryDate: new Date().toISOString().slice(0, 10),
-    paymentMethod: 'Card', entryType: 'Expense', isRecurring: false,
-    tags: '',
-    notes: ''
 }
 
 function parseMonthKey(k: string) {
@@ -96,7 +94,7 @@ function buildTree(entries: BudgetEntry[]): MonthGroup[] {
         return pb.year !== pa.year ? pb.year - pa.year : pb.month - pa.month
     })
     return sortedKeys.map(key => {
-        const byCat: Record<string, BudgetEntry[]> = {}
+        const byCat: Record<string, BudgetEntry[]> = Object.create(null)
         for (const e of byMonth[key]) {
             const cat = e.category || 'Uncategorized'
             ;(byCat[cat] ??= []).push(e)
@@ -116,21 +114,64 @@ function buildTree(entries: BudgetEntry[]): MonthGroup[] {
 }
 
 
+function BudgetAmount({value, currency, income}: {value: number, currency?: string, income: boolean}) {
+    return <span className={`${styles.colAmount} ${income ? styles.income : styles.expense}`}>
+        {income ? '' : '−'}{fmt(value, currency)}
+    </span>
+}
+
+function BudgetRow({item, selected, onToggle}: {item: BudgetEntry, selected: boolean, onToggle: () => void}) {
+    return <div className={`${styles.treeRow} ${styles.itemRow} ${selected ? styles.itemSelected : ''}`} onClick={onToggle}>
+        <span className={styles.colName}><span className={styles.itemIndent}/>{item.name}</span>
+        <BudgetAmount income={item.entryType === 'Income'} value={Number(item.value)} currency={item.currency ?? 'PLN'}/>
+        <span className={styles.colPayment}>{PAYMENT_ICONS[item.paymentMethod ?? ''] ?? item.paymentMethod}</span>
+        <span className={styles.colDate}>{item.entryDate?.slice(5).replace('-', '.')}</span>
+        <span className={styles.colNotes}>{item.notes}</span>
+        <span className={styles.colNotes} title={item.tags ?? undefined}>{item.tags}</span>
+        <span className={styles.colCheck} onClick={event => event.stopPropagation()}>
+            <Checkbox aria-label={`Select ${item.name}`} checked={selected} onChange={onToggle}/>
+        </span>
+    </div>
+}
+
+function BudgetGroup({label, balance, category, expanded, onToggle, onAdd}: {
+    label: string
+    balance: number
+    category?: boolean
+    expanded: boolean
+    onToggle: () => void
+    onAdd: () => void
+}) {
+    return <div className={`${styles.treeRow} ${category ? styles.catRow : styles.monthRow}`} onClick={onToggle}>
+        <Button size="sm" variant="ghost" className={styles.groupLabel} aria-expanded={expanded}>
+            {category && <span className={styles.catIndent}/>}
+            <span className={styles.chevron} aria-hidden="true">{expanded ? '▼' : '▶'}</span>
+            {category && getCategoryIcon(label)}
+            {label}
+        </Button>
+        <BudgetAmount value={balance} income={balance >= 0}/>
+        <span className={styles.colCheck}>
+            <Button size="sm" aria-label={`Add entry to ${label}`} onClick={event => {
+                event.stopPropagation()
+                onAdd()
+            }}>+</Button>
+        </span>
+    </div>
+}
+
 export function BudgetTreeTab({entries, categories, onReload, complete, loadStatus}: TreeTabProps) {
     const {showSuccess, showError} = useNotification()
+    useEntityConfig('BudgetEntry')
 
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
     const [expandedMonths, setExpandedMonths] = useState<Set<string>>(new Set())
     const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set())
 
-    const [editOpen, setEditOpen] = useState(false)
+    const [draft, setDraft] = useState<Partial<BudgetEntry> | null>(null)
     const [bulkEditOpen, setBulkEditOpen] = useState(false)
-    const [bulkEditField, setBulkEditField] = useState<keyof BudgetEntry>("id")
+    const [bulkEditField, setBulkEditField] = useState('')
     const [bulkEditValue, setBulkEditValue] = useState<unknown>(null)
-    const [editItem, setEditItem] = useState<Partial<BudgetEntry>>(EMPTY_ENTRY)
-    const [pendingAttachments, setPendingAttachments] = useState<File[]>([])
     const [bulkEditItems, setBulkEditItems] = useState<Array<BudgetEntry>>([])
-    const [formErrors, setFormErrors] = useState<Record<string, string>>({})
 
     const [copyOpen, setCopyOpen] = useState(false)
     const [copyDate, setCopyDate] = useState('')
@@ -162,82 +203,35 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
         setExpandedCats(new Set())
     }
 
-    const bulkUpdateFields =
-        [
-            {name: "Name", field: "name"},
-            {name: "Category", field: "category"},
-            {name: "Value", field: "value"},
-            {name: "Date", field: "entryDate"},
-            {name: "Payment Method", field: "paymentMethod"},
-            {name: "Entry Type", field: "entryType"},
-            {name: "Notes", field: "notes"},
-            {name: "Tags", field: "tags"},
-            {name: "Is Recurring", field: "isRecurring"},
-            {name: "Currency", field: "currency"}
-        ]
-
-    const openAdd = (date?: string, category?: string) => {
-        setEditItem({
-            ...EMPTY_ENTRY,
-            entryDate: date ?? new Date().toISOString().slice(0, 10),
-            category: category || null
-        })
-        setFormErrors({})
-        setPendingAttachments([])
-        setEditOpen(true)
-    }
+    const bulkUpdateFields = getEditFormFields('BudgetEntry').filter(({field}) => field !== 'id')
+    const openAdd = (date = localDate(), category?: string) =>
+        setDraft(newBudgetEntry({entryDate: date, category: category || null, tags: '', notes: ''}))
 
     const openEdit = () => {
-        const e = entries.find(x => x.id === [...selectedIds][0])
-        if (!e) return
-        setEditItem({...e})
-        setFormErrors({})
-        setPendingAttachments([])
-        setEditOpen(true)
+        const selected = entries.find(entry => selectedIds.has(entry.id))
+        if (selected) setDraft(selected)
     }
 
     const openBulkUpdate = () => {
-        const selected = new Array<BudgetEntry>();
-
-        for (const e of entries) {
-            if (selectedIds.has(e.id)) {
-                selected.push(e);
-            }
-        }
-
-        console.log('selected', selected)
-        if (!selected) return
-        // setFormErrors({})
+        const selected = entries.filter(entry => selectedIds.has(entry.id))
+        if (!selected.length) return
         setBulkEditItems(selected)
+        setBulkEditField('')
+        setBulkEditValue(null)
         setBulkEditOpen(true)
     }
 
     const handleBulkSave = async () => {
-        const updatedItems = bulkEditItems.map(item => ({
-            ...item,
-            [bulkEditField]: bulkEditValue
-        }))
-
-        for (const bulkEditItem of updatedItems) {
-            const errors = validateFields(
-                'BudgetEntry',
-                bulkEditItem as Record<string, unknown>,
-                'edit'
-            )
-
-            if (Object.keys(errors).length > 0) {
-                setFormErrors(errors)
-                return
-            }
+        if (!bulkUpdateFields.some(({field}) => field === bulkEditField)) return showError('Select a field')
+        const updatedItems = bulkEditItems.map(item => ({...item, [bulkEditField]: bulkEditValue}))
+        for (const item of updatedItems) {
+            const errors = validateFields('BudgetEntry', item, 'edit')
+            const message = Object.values(errors)[0]
+            if (message) return showError(message)
         }
 
         try {
-            for (const bulkEditItem of updatedItems) {
-                await budgetEntriesApi.update(
-                    bulkEditItem.id,
-                    bulkEditItem
-                )
-            }
+            for (const item of updatedItems) await budgetEntriesApi.update(item.id, item)
 
             showSuccess(`Updated ${updatedItems.length} item(s)`)
             setBulkEditOpen(false)
@@ -250,37 +244,8 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
         }
     }
 
-    const handleSave = async () => {
-        const errors = validateFields('BudgetEntry', editItem as Record<string, unknown>, editItem.id ? 'edit' : 'save')
-        if (!editItem.category?.trim()) errors.category = 'Category is required'
-        if (Object.keys(errors).length > 0) {
-            setFormErrors(errors);
-            return
-        }
-        try {
-            if (editItem.id) {
-                if (pendingAttachments.length) {
-                    await budgetEntriesApi.updateWithAttachments(editItem.id, editItem, pendingAttachments)
-                } else {
-                    await budgetEntriesApi.update(editItem.id, editItem)
-                }
-            } else if (pendingAttachments.length) {
-                await budgetEntriesApi.createWithAttachments(editItem, pendingAttachments)
-            } else {
-                await budgetEntriesApi.create(editItem)
-            }
-            showSuccess('Saved')
-            setEditOpen(false)
-            setPendingAttachments([])
-            setSelectedIds(new Set())
-            onReload()
-        } catch (error) {
-            showError(apiError(error, 'Failed to save'))
-        }
-    }
-
     const handleDelete = async () => {
-        if (!selectedIds.size) return
+        if (!selectedIds.size || !window.confirm(`Delete ${selectedIds.size} selected budget ${selectedIds.size === 1 ? 'entry' : 'entries'}?`)) return
         try {
             for (const id of selectedIds) await budgetEntriesApi.delete(id)
             showSuccess(`Deleted ${selectedIds.size} item(s)`)
@@ -292,7 +257,7 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
     }
 
     const handleCopy = async () => {
-        if (!copyDate) return
+        if (!copyDate) return showError('Select a new date')
         try {
             for (const id of selectedIds) {
                 const e = entries.find(x => x.id === id)
@@ -308,6 +273,7 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
     }
 
     const handleMove = async () => {
+        if (!moveDate && !moveCategory.trim()) return showError('Enter a new date or category')
         try {
             for (const id of selectedIds) {
                 const e = entries.find(x => x.id === id)
@@ -335,28 +301,19 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
         <div className={styles.treeTabWrap}>
             {/* Toolbar */}
             <div className={styles.toolbar}>
-                <button className={styles.toolBtn} onClick={expandAll}>Expand All</button>
-                <button className={styles.toolBtn} onClick={collapseAll}>Collapse All</button>
-                <button className={`${styles.toolBtn} ${styles.danger}`} disabled={!has} onClick={handleDelete}>Delete
-                </button>
-                <button className={`${styles.toolBtn} ${styles.primary}`} disabled={!has} onClick={openBulkUpdate}>Bulk
-                    Update
-                </button>
-                <button className={`${styles.toolBtn} ${styles.primary}`} disabled={!has}
-                        onClick={() => setCopyOpen(true)}>Copy
-                </button>
-                <button className={`${styles.toolBtn} ${styles.primary}`} disabled={!single} onClick={openEdit}>Edit
-                </button>
-                <button className={`${styles.toolBtn} ${styles.warning}`} disabled={!has}
-                        onClick={() => setMoveOpen(true)}>Move
-                </button>
-                <span>
-                    <ScanReceipt
-                        categories={categories}
-                        onReload={onReload}
-                    />
-                </span>
-                <button className={`${styles.toolBtn} ${styles.success}`} onClick={() => openAdd()}>+ New Entry</button>
+                <Button size="sm" onClick={expandAll}>Expand All</Button>
+                <Button size="sm" onClick={collapseAll}>Collapse All</Button>
+                <Button size="sm" variant="danger" disabled={!has} onClick={handleDelete}>Delete</Button>
+                <Button size="sm" disabled={!has} onClick={openBulkUpdate}>Bulk Update</Button>
+                <Button size="sm" disabled={!has} onClick={() => { setCopyDate(''); setCopyOpen(true) }}>Copy</Button>
+                <Button size="sm" disabled={!single} onClick={openEdit}>Edit</Button>
+                <Button size="sm" disabled={!has} onClick={() => {
+                    setMoveDate('')
+                    setMoveCategory('')
+                    setMoveOpen(true)
+                }}>Move</Button>
+                <span><ScanReceipt categories={categories} onReload={onReload}/></span>
+                <Button size="sm" variant="primary" onClick={() => openAdd()}>+ New Entry</Button>
             </div>
 
             {/* Tree */}
@@ -378,83 +335,20 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
                     const mExp = expandedMonths.has(month.key)
                     return (
                         <div key={month.key}>
-                            <div className={`${styles.treeRow} ${styles.monthRow}`}
-                                 onClick={() => setExpandedMonths(toggleSet(expandedMonths, month.key))}>
-                <span className={styles.colName}>
-                  <span className={styles.chevron}>{mExp ? '▼' : '▶'}</span>
-                    {month.label}
-                </span>
-                                <span
-                                    className={`${styles.colAmount} ${month.balance >= 0 ? styles.income : styles.expense}`}>
-                  {month.balance >= 0 ? '' : '−'}{fmt(month.balance)}
-                </span>
-                                <span className={styles.colPayment}/><span className={styles.colDate}/><span
-                                className={styles.colNotes}/>
-                                <span className={styles.colNotes}/>
-                                <span className={styles.colCheck}>
-                  <button className={styles.plusBtn}
-                          onClick={e => {
-                              e.stopPropagation();
-                              openAdd(monthToDefaultDate(month.key), '')
-                          }}>+</button>
-                </span>
-                            </div>
-
+                            <BudgetGroup label={month.label} balance={month.balance} expanded={mExp}
+                                onToggle={() => setExpandedMonths(toggleSet(expandedMonths, month.key))}
+                                onAdd={() => openAdd(monthToDefaultDate(month.key))}/>
                             {mExp && month.categories.map(cat => {
                                 const ck = `${month.key}::${cat.name}`
                                 const cExp = expandedCats.has(ck)
                                 return (
                                     <div key={ck}>
-                                        <div className={`${styles.treeRow} ${styles.catRow}`}
-                                             onClick={() => setExpandedCats(toggleSet(expandedCats, ck))}>
-                      <span className={styles.colName}>
-                        <span className={styles.catIndent}/>
-                        <span className={styles.chevron}>{cExp ? '▼' : '▶'}</span>
-                        {getCategoryIcon(cat.name)}
-                        {cat.name}
-                      </span>
-                                            <span
-                                                className={`${styles.colAmount} ${cat.balance >= 0 ? styles.income : styles.expense}`}>
-                        {cat.balance >= 0 ? '' : '−'}{fmt(cat.balance)}
-                      </span>
-                                            <span className={styles.colPayment}/><span className={styles.colDate}/><span
-                                            className={styles.colNotes}/>
-                                            <span className={styles.colNotes}/>
-                                            <span className={styles.colCheck}>
-                        <button className={styles.plusBtn}
-                                onClick={e => {
-                                    e.stopPropagation();
-                                    openAdd(monthToDefaultDate(month.key), cat.name)
-                                }}>+</button>
-                      </span>
-                                        </div>
-
+                                        <BudgetGroup category label={cat.name} balance={cat.balance} expanded={cExp}
+                                            onToggle={() => setExpandedCats(toggleSet(expandedCats, ck))}
+                                            onAdd={() => openAdd(monthToDefaultDate(month.key), cat.name)}/>
                                         {cExp && cat.items.map(item => (
-                                            <div key={item.id}
-                                                 className={`${styles.treeRow} ${styles.itemRow} ${selectedIds.has(item.id) ? styles.itemSelected : ''}`}
-                                                 onClick={() => setSelectedIds(toggleSet(selectedIds, item.id))}>
-                        <span className={styles.colName}>
-                          <span className={styles.itemIndent}/>
-                            {item.name}
-                        </span>
-                                                <span
-                                                    className={`${styles.colAmount} ${item.entryType === 'Income' ? styles.income : styles.expense}`}>
-                          {item.entryType === 'Income' ? '' : '−'}{fmt(Number(item.value), item.currency ?? 'PLN')}
-                        </span>
-                                                <span
-                                                    className={styles.colPayment}>{PAYMENT_ICONS[item.paymentMethod ?? ''] ?? item.paymentMethod ?? ''}</span>
-                                                <span
-                                                    className={styles.colDate}>{item.entryDate ? item.entryDate.slice(5).replace('-', '.') : ''}</span>
-                                                <span className={styles.colNotes}>{item.notes ?? ''}</span>
-                                                <span className={styles.colNotes} title={item.tags ?? undefined}>
-                                                    {item.tags}
-                                                </span>
-                                                <span className={styles.colCheck}>
-                          <input type="checkbox" checked={selectedIds.has(item.id)}
-                                 onChange={() => setSelectedIds(toggleSet(selectedIds, item.id))}
-                                 onClick={e => e.stopPropagation()}/>
-                        </span>
-                                            </div>
+                                            <BudgetRow key={item.id} item={item} selected={selectedIds.has(item.id)}
+                                                onToggle={() => setSelectedIds(ids => toggleSet(ids, item.id))}/>
                                         ))}
                                     </div>
                                 )
@@ -466,97 +360,37 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
             </div>
 
             {/* Dialogs */}
-            <DynamicFormDialog open={editOpen} title={editItem.id ? 'Edit Entry' : 'New Entry'}
-                    onClose={() => {
-                        setEditOpen(false)
-                        setFormErrors({})
-                        setEditItem(EMPTY_ENTRY)
-                        setPendingAttachments([])
-                    }} onConfirm={handleSave}>
-                <div className={styles.dialogField}>
-                    <label className={styles.dialogLabel} htmlFor="entry-category">Category</label>
-                    <input
-                        id="entry-category"
-                        type="text"
-                        list="entry-category-list"
-                        className={styles.dialogInput}
-                        value={editItem.category ?? ''}
-                        onChange={e => setEditItem(s => ({...s, category: e.target.value || null}))}
-                    />
-                    <datalist id="entry-category-list">
-                        {categories.map(c => <option key={c} value={c}/>)}
-                    </datalist>
-                    {formErrors.category && <span
-                        style={{color: 'var(--color-danger, red)', fontSize: '0.8em'}}>{formErrors.category}</span>}
-                </div>
-                <DynamicForm entityName="BudgetEntry" mode={editItem.id ? 'edit' : 'save'}
-                             values={editItem as Record<string, unknown>}
-                             onChange={(field, value) => setEditItem(s => ({...s, [field]: value}))}
-                             errors={formErrors} dynamicOptions={{category: categories}}/>
-                <BudgetEntryAttachments
-                    entryId={editItem.id}
-                    pendingFiles={pendingAttachments}
-                    onPendingFilesChange={setPendingAttachments}
-                />
-            </DynamicFormDialog>
+            {draft && <BudgetEntryDialog initial={draft} categories={categories} onClose={() => setDraft(null)}
+                onSaved={() => { setSelectedIds(new Set()); onReload() }} />}
 
-            <DynamicFormDialog open={bulkEditOpen} title={'Bulk Update'}
-                    onClose={() => {
-                        setBulkEditOpen(false)
-                        setBulkEditItems([])
-                        setBulkEditField('id')
-                        setBulkEditValue(null)
-                    }} onConfirm={handleBulkSave}>
-                <div className={styles.dialogField}>
-                    <label className={styles.dialogLabel} htmlFor="entry-category">Field</label>
-                    <select id="entry-bulk-update-field-list" value={bulkEditField}
-                            onChange={e => setBulkEditField(e.target.value as keyof BudgetEntry)}>
-                        <option value="id">Select a field</option>
-                        {bulkUpdateFields.map(c => <option key={c.field} value={c.field}>{c.name}</option>)}
-                    </select>
-                    {bulkEditField !== 'id' &&
-                        <div className={styles.dialogField} style={{marginTop: 12}}>
-                            <span>Set values:</span>
-                            <br/>
-                            <div>{bulkEditItems.map(e => (<div key={e.id}>{e[bulkEditField]}</div>))}</div>
-                            <DynamicForm
-                                entityName="BudgetEntry"
-                                mode="edit"
-                                values={{
-                                    [bulkEditField]: bulkEditValue
-                                }}
-                                skip={bulkUpdateFields
-                                    .filter(f => f.field !== bulkEditField)
-                                    .map(f => f.field)}
-                                onChange={(_, value) => {
-                                    setBulkEditValue(value)
-                                }}
-                            />
-                        </div>
-                    }
-                </div>
+            <DynamicFormDialog open={bulkEditOpen} title="Bulk Update"
+                onClose={() => setBulkEditOpen(false)} onConfirm={handleBulkSave}>
+                <SelectField id="entry-bulk-update-field-list" label="Field" value={bulkEditField}
+                    placeholder="Select a field"
+                    options={bulkUpdateFields.map(f => ({value: f.field, label: f.displayName}))}
+                    onChange={({target}) => {
+                        setBulkEditField(target.value)
+                        setBulkEditValue(target.value === 'isRecurring' ? false : null)
+                    }} />
+                {bulkEditField && <>
+                    <div>Current values</div>
+                    {bulkEditItems.map(item => (
+                        <div key={item.id}>{String(item[bulkEditField as keyof BudgetEntry] ?? '—')}</div>
+                    ))}
+                    <DynamicForm entityName="BudgetEntry" mode="edit" values={{[bulkEditField]: bulkEditValue}}
+                        dynamicOptions={{category: categories}} onChange={(_, value) => setBulkEditValue(value)}
+                        skip={['id', ...bulkUpdateFields.filter(f => f.field !== bulkEditField).map(f => f.field)]} />
+                </>}
             </DynamicFormDialog>
-
             <DynamicFormDialog open={copyOpen} title="Copy to date" onClose={() => setCopyOpen(false)} onConfirm={handleCopy}>
-                <div className={styles.dialogField}>
-                    <label className={styles.dialogLabel}>New date</label>
-                    <input type="date" className={styles.dialogInput} value={copyDate}
-                           onChange={e => setCopyDate(e.target.value)}/>
-                </div>
+                <TextField type="date" label="New date" value={copyDate} onChange={e => setCopyDate(e.target.value)}/>
             </DynamicFormDialog>
-
             <DynamicFormDialog open={moveOpen} title="Move entries" onClose={() => setMoveOpen(false)} onConfirm={handleMove}>
-                <div className={styles.dialogField}>
-                    <label className={styles.dialogLabel}>New date (leave empty to keep)</label>
-                    <input type="date" className={styles.dialogInput} value={moveDate}
-                           onChange={e => setMoveDate(e.target.value)}/>
-                </div>
-                <div className={styles.dialogField} style={{marginTop: 12}}>
-                    <label className={styles.dialogLabel}>New category (leave empty to keep)</label>
-                    <input type="text" className={styles.dialogInput} list="move-cats" value={moveCategory}
-                           onChange={e => setMoveCategory(e.target.value)}/>
-                    <datalist id="move-cats">{categories.map(c => <option key={c} value={c}/>)}</datalist>
-                </div>
+                <TextField type="date" label="New date (leave empty to keep)" value={moveDate}
+                    onChange={e => setMoveDate(e.target.value)}/>
+                <TextField label="New category (leave empty to keep)" list="move-cats" value={moveCategory}
+                    onChange={e => setMoveCategory(e.target.value)}/>
+                <datalist id="move-cats">{categories.map(c => <option key={c} value={c}/>)}</datalist>
             </DynamicFormDialog>
         </div>
     )

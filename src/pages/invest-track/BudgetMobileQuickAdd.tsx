@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {FaBus, FaTrain, FaTaxi, FaShoppingCart, FaUtensils, FaGasPump, FaBriefcase, FaBook} from 'react-icons/fa'
-import {QuickAddBudgetEntry} from './QuickAddBudgetEntry'
+import {BudgetEntryDialog} from './components/BudgetEntryDialog'
+import {newBudgetEntry} from './budgetDraft'
 import {Button} from '../../components/ui/Button'
 import styles from './BudgetMobileQuickAdd.module.css'
 
@@ -14,7 +15,7 @@ const presets = [
   {label: 'Bus Ticket - Card', category: 'Public Transportation', name: 'Bus Ticket', payment: 'Card', icon: FaBus},
   {label: 'Gas - Cash', category: 'Car', name: 'Gas', payment: 'Cash', icon: FaGasPump},
   {label: 'Gas - Card', category: 'Car', name: 'Gas', payment: 'Card', icon: FaGasPump},
-  {label: 'Tutoring', category: 'Work', name: 'Korki', payment: 'Cash', type: 'Income', icon: FaBook},
+  {label: 'Tutoring', category: 'Work', name: 'Tutoring', payment: 'Cash', type: 'Income', icon: FaBook},
   {label: 'My Salary', category: 'Work', name: 'Salary', payment: 'Transfer', type: 'Income', icon: FaBriefcase},
   {label: 'Spanish Lesson', category: 'Learning', name: 'Spanish', payment: 'Transfer', value: 10, currency: 'EUR', icon: FaBook},
 ]
@@ -30,9 +31,10 @@ export function BudgetMobileQuickAdd() {
         {preset.label}
       </Button>)}
     </div>
-    {selected && <QuickAddBudgetEntry key={selected.label}
-      categoryV={selected.category} nameV={selected.name} typeV={selected.type ?? 'Expense'}
-      paymentMethodV={selected.payment} valueV={selected.value ?? 0} currencyV={selected.currency ?? 'PLN'}
-      onClose={() => setSelected(null)} onFinish={() => setSelected(null)}/>}
+    {selected && <BudgetEntryDialog quick key={selected.label} onClose={() => setSelected(null)}
+      initial={newBudgetEntry({
+        category: selected.category, name: selected.name, entryType: selected.type ?? 'Expense',
+        paymentMethod: selected.payment, value: selected.value ?? 0, currency: selected.currency ?? 'PLN',
+      })} />}
   </section>
 }

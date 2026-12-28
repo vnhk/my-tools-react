@@ -1,3 +1,4 @@
+import {localDate} from '../../utils/localDate'
 import {useRef, useState} from 'react'
 import {useNotification} from '../../components/ui/Notification'
 import {dataIEApi} from '../../api/investments'
@@ -28,7 +29,7 @@ export function DataIEPage() {
                 const url = URL.createObjectURL(blob)
                 const a = document.createElement('a')
                 a.href = url
-                a.download = `wallet-snapshots-${new Date().toISOString().slice(0, 10)}.json`
+                a.download = `wallet-snapshots-${localDate()}.json`
                 a.click()
                 URL.revokeObjectURL(url)
                 showSuccess('Export ready')

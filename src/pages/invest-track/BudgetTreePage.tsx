@@ -1,7 +1,9 @@
+import {localDate} from '../../utils/localDate'
 import {toggleSet} from '../../utils/toggleSet'
 import {useCallback, useEffect, useState} from 'react'
+import {TextField} from '../../components/fields/TextField'
 import {Button} from '../../components/ui/Button'
-import {budgetDate, type BudgetPeriod} from './hooks/budgetPeriods'
+import {type BudgetPeriod} from './hooks/budgetPeriods'
 import {useBudgetPeriods} from './hooks/useBudgetPeriods'
 import {BudgetLoadStatus} from './BudgetLoadStatus'
 import {type BudgetCategoryDto, type BudgetMonthDto, budgetTreeApi} from '../../api/investments'
@@ -14,7 +16,7 @@ async function fetchMonths({from, to}: BudgetPeriod, signal: AbortSignal) {
 }
 
 export function BudgetTreePage() {
-    const today = budgetDate(new Date())
+    const today = localDate()
     const firstOfYear = today.slice(0, 4) + '-01-01'
     const [startDate, setStartDate] = useState(firstOfYear)
     const [endDate, setEndDate] = useState(today)
@@ -84,16 +86,8 @@ export function BudgetTreePage() {
     return (
         <div className={styles.page}>
             <div className={styles.toolbar}>
-                <label className={styles.dateLabel}>
-                    From
-                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)}
-                           className={styles.dateInput}/>
-                </label>
-                <label className={styles.dateLabel}>
-                    To
-                    <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)}
-                           className={styles.dateInput}/>
-                </label>
+                <TextField type="date" label="From" value={startDate} onChange={event => setStartDate(event.target.value)}/>
+                <TextField type="date" label="To" value={endDate} onChange={event => setEndDate(event.target.value)}/>
                 <Button variant="primary" size="sm" onClick={load}>Load</Button>
                 <Button variant="ghost" size="sm" onClick={expandAll}>Expand All</Button>
                 <Button variant="ghost" size="sm" onClick={collapseAll}>Collapse All</Button>

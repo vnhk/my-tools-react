@@ -1,8 +1,8 @@
+import {localDate} from '../../utils/localDate'
 import {Button} from '../../components/ui/Button'
 import {Checkbox} from '../../components/fields/Checkbox'
 import {TextField} from '../../components/fields/TextField'
 import {toggleSet} from '../../utils/toggleSet'
-import {budgetDate} from './hooks/budgetPeriods'
 import {ChartTooltip} from './components/ChartTooltip'
 import {Fragment, useEffect, useMemo, useState} from 'react'
 import {
@@ -69,7 +69,7 @@ function filterSeries(series: TimeSeriesPoint[], filter: Filter): TimeSeriesPoin
                 return new Date(0)
         }
     })()
-    const start = budgetDate(cutoff)
+    const start = localDate(cutoff)
     return series.filter(p => p.date >= start)
 }
 

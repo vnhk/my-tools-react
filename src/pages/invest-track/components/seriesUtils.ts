@@ -1,4 +1,4 @@
-import {budgetDate} from '../hooks/budgetPeriods'
+import {localDate} from '../../../utils/localDate'
 import type {TimeSeriesPoint, WalletTimeSeriesEntry} from '../../../api/investments'
 
 export type PeriodAgg = 'Monthly' | 'Two-Monthly' | 'Quarterly' | 'Half-Yearly' | 'Yearly'
@@ -7,7 +7,7 @@ function addMonthsToDate(dateStr: string, months: number): string {
     const [year, month, day = 1] = dateStr.split('-').map(Number)
     if (!year || !month || !day) return dateStr
     const end = new Date(year, month + months, 0)
-    return budgetDate(new Date(year, month + months - 1, Math.min(day, end.getDate())))
+    return localDate(new Date(year, month + months - 1, Math.min(day, end.getDate())))
 }
 
 export function applyPeriodAgg(series: TimeSeriesPoint[], period: PeriodAgg): TimeSeriesPoint[] {

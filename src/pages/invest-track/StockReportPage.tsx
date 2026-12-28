@@ -1,3 +1,4 @@
+import {localDate} from '../../utils/localDate'
 import { useEffect, useRef, useState } from 'react'
 import { useNotification } from '../../components/ui/Notification'
 import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
@@ -140,7 +141,7 @@ export function StockReportPage() {
   const { showSuccess, showError } = useNotification()
   const [strategies, setStrategies] = useState<string[]>([])
   const [strategy, setStrategy] = useState('')
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10))
+  const [date, setDate] = useState(localDate())
   const [report, setReport] = useState<StockReportDto | null>(null)
   const [loading, setLoading] = useState(false)
   const [triggering, setTriggering] = useState<'morning' | 'evening' | null>(null)

@@ -1,3 +1,4 @@
+import {localDate} from '../../utils/localDate'
 import { validateFields } from '../../api/entityConfig'
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -46,11 +47,11 @@ const SNAPSHOT_COLUMNS: Column<AssetSnapshot>[] = [
   { key: "notes", header: "Notes" },
 ];
 
-const EMPTY_SNAPSHOT: Partial<AssetSnapshot> = {
-  snapshotDate: new Date().toISOString().slice(0, 10),
+const emptySnapshot = (): Partial<AssetSnapshot> => ({
+  snapshotDate: localDate(),
   assetValue: 0,
   notes: "",
-};
+});
 
 export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
   const { id } = useParams<{ id: string }>();
@@ -69,7 +70,7 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
 
   const [snapshotsDialogOpen, setSnapshotDialogOpen] = useState(false);
   const [assetDialogOpen, setAssetDialogOpen] = useState(false);
-  const [editSnapshotItem, setEditSnapshotItem] = useState<Partial<AssetSnapshot>>(EMPTY_SNAPSHOT);
+  const [editSnapshotItem, setEditSnapshotItem] = useState<Partial<AssetSnapshot>>(emptySnapshot);
   const [editAssetItem, setEditAssetItem] = useState<Record<string, unknown>>({});
 
   const api =
@@ -331,7 +332,7 @@ export function AssetDetailPage({ assetType }: AssetDetailPageProps) {
         totalElements={snapshots.length}
         actions={actions}
         onRowClick={openSnapshotEdit}
-        onAdd={() => openSnapshotEdit({ ...EMPTY_SNAPSHOT })}
+        onAdd={() => openSnapshotEdit(emptySnapshot())}
         addLabel="Add Snapshot"
       />
 

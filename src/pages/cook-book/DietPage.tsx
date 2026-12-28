@@ -34,9 +34,6 @@ const ACTIVITY_MULTIPLIERS: Record<string, number> = {
     SEDENTARY: 1.2, LIGHT: 1.375, MODERATE: 1.55, ACTIVE: 1.725, VERY_ACTIVE: 1.9,
 }
 
-function todayStr() {
-    return today()
-}
 
 // ── Macro tile ────────────────────────────────────────────────────────────────
 function MacroTile({label, consumed, target, unit = 'g'}: {
@@ -664,8 +661,8 @@ function MealSection({meal, date, onUpdated}: {
 export function DietPage() {
     const {showError, showNotification} = useNotification()
     const [params, setParams] = useSearchParams()
-    const date = params.get('date') || todayStr()
-    const setDate = (next: string) => setParams({date: next || todayStr()}, {replace: true})
+    const date = params.get('date') || today()
+    const setDate = (next: string) => setParams({date: next || today()}, {replace: true})
     const [day, setDay] = useState<DietDayDto | null>(null)
     const [loading, setLoading] = useState(false)
     const [more, setMore] = useState(false)
@@ -738,7 +735,7 @@ export function DietPage() {
                     <Button aria-label="Previous day" onClick={() => nav(-1)}><FaChevronLeft/></Button>
                     <TextField aria-label="Diet date" type="date" value={date} onChange={e => setDate(e.target.value)}/>
                     <Button aria-label="Next day" onClick={() => nav(1)}><FaChevronRight/></Button>
-                    <Button variant="ghost" onClick={() => setDate(todayStr())}>Today</Button>
+                    <Button variant="ghost" onClick={() => setDate(today())}>Today</Button>
                 </div>
                 <div className={styles.dayActions}>
                     <Button disabled={!day} onClick={() => setShowSetData(true)}>Daily targets</Button>

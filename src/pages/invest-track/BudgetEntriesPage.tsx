@@ -1,10 +1,12 @@
+import {localDate} from '../../utils/localDate'
 import {useCallback, useEffect, useState} from 'react'
 
 import {budgetEntriesApi, type MoneyFlow} from '../../api/investments'
-import {budgetDate, type BudgetPeriod} from './hooks/budgetPeriods'
+import {type BudgetPeriod} from './hooks/budgetPeriods'
 import {useBudgetPeriods} from './hooks/useBudgetPeriods'
 import {BudgetLoadStatus} from './BudgetLoadStatus'
 import styles from './BudgetEntriesPage.module.css'
+import {Button} from '../../components/ui/Button'
 import {BudgetTreeTab} from "./BudgetTreeTab.tsx";
 import {EntityFilters} from "../../components/ui/EntityFilters.tsx";
 import {useEntityFilters} from "../../hooks/useEntityFilters.ts";
@@ -22,8 +24,8 @@ export function BudgetEntriesPage() {
     const [defaults] = useState(() => {
         const now = new Date()
         return {
-            entryDate_from: budgetDate(new Date(now.getFullYear(), now.getMonth() - 11, 1)),
-            entryDate_to: budgetDate(now),
+            entryDate_from: localDate(new Date(now.getFullYear(), now.getMonth() - 11, 1)),
+            entryDate_to: localDate(now),
         }
     })
     const {filters, setFilter, clearFilters} = useEntityFilters(defaults, {})
@@ -49,8 +51,8 @@ export function BudgetEntriesPage() {
         let active = true
 
         Promise.all([
-            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: budgetDate(currentStart), entryDate_to: budgetDate(currentEnd) }),
-            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: budgetDate(previousStart), entryDate_to: budgetDate(previousEnd) }),
+            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: localDate(currentStart), entryDate_to: localDate(currentEnd) }),
+            budgetEntriesApi.getMoneyFlow({ ...filters, entryDate_from: localDate(previousStart), entryDate_to: localDate(previousEnd) }),
         ]).then(([current, previous]) => {
             if (active) setMonthlyMoneyFlows({ current: current.data, previous: previous.data })
         }).catch(() => {
@@ -78,9 +80,8 @@ export function BudgetEntriesPage() {
             {/* Inner tabs */}
             <div className={styles.innerTabRow}>
                 {TABS.map(t => (
-                    <button key={t}
-                            className={`${styles.innerTabBtn} ${t === activeTab ? styles.innerTabActive : ''}`}
-                            onClick={() => setActiveTab(t)}>{t}</button>
+                    <Button key={t} size="sm" variant={t === activeTab ? 'primary' : 'ghost'}
+                            aria-pressed={t === activeTab} onClick={() => setActiveTab(t)}>{t}</Button>
                 ))}
             </div>
 

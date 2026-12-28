@@ -1,3 +1,4 @@
+import {localDate} from '../../utils/localDate'
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { ColumnVisibilityChooser } from '../../components/table/ColumnVisibilityChooser'
@@ -11,10 +12,6 @@ const TABLE_COLUMNS: ColumnVisibilityOption[] = [
   { key: 'savedProducts', label: 'Saved Products' }, { key: 'actions', label: 'Actions', required: true },
 ]
 
-function toDateStr(d: Date) {
-  return d.toISOString().slice(0, 10)
-}
-
 export function ScrapAuditPage() {
   const visibility = useColumnVisibility('shopping-scrap-audit', TABLE_COLUMNS)
   const visibleCount = TABLE_COLUMNS.filter(visibility.isVisible).length
@@ -22,23 +19,20 @@ export function ScrapAuditPage() {
   const [rows, setRows] = useState<ScrapAuditDto[]>([])
   const [dateFilter, setDateFilter] = useState<string>('')
 
-  const load = (date?: string) => {
-    shoppingApi.getScrapAudits(date || undefined)
-      .then((r) => setRows(r.data))
-      .catch(() => showError('Failed to load audits'))
-  }
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    let active = true
+    shoppingApi.getScrapAudits(dateFilter || undefined)
+      .then(({data}) => { if (active) setRows(data) })
+      .catch(() => { if (active) showError('Failed to load audits') })
+    return () => { active = false }
+  }, [dateFilter, version, showError])
 
-  useEffect(() => load(dateFilter || undefined), [dateFilter])
-
-  const setToday = () => {
-    const d = toDateStr(new Date())
-    setDateFilter(d)
-  }
-
+  const setToday = () => setDateFilter(localDate())
   const setYesterday = () => {
     const d = new Date()
     d.setDate(d.getDate() - 1)
-    setDateFilter(toDateStr(d))
+    setDateFilter(localDate(d))
   }
 
   const handleDelete = async (id: number) => {
@@ -46,7 +40,7 @@ export function ScrapAuditPage() {
     try {
       await shoppingApi.deleteScrapAudit(id)
       showSuccess('Deleted')
-      load(dateFilter || undefined)
+      setVersion(v => v + 1)
     } catch {
       showError('Failed to delete')
     }

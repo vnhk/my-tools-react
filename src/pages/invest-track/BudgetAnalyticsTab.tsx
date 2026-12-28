@@ -1,3 +1,4 @@
+import {localDate} from '../../utils/localDate'
 import { toggleSet } from '../../utils/toggleSet'
 import type {BudgetEntry, MoneyFlow} from "../../api/investments.ts";
 import {useMemo, useState} from "react";
@@ -17,7 +18,6 @@ import {
 } from "recharts";
 import {getCategoryIcon} from './components/categoryIcon'
 import {buildAvgPie, fmt, summarizeBudget} from './budgetAnalytics'
-import {budgetDate} from './hooks/budgetPeriods'
 import {ChartTooltip} from './components/ChartTooltip'
 import {Button} from '../../components/ui/Button'
 import {Checkbox} from '../../components/fields/Checkbox'
@@ -64,8 +64,8 @@ export function BudgetAnalyticsTab({entries, monthlyMoneyFlows}: {
     monthlyMoneyFlows?: { current?: MoneyFlow; previous?: MoneyFlow };
 }) {
     const now = new Date()
-    const defaultFrom = budgetDate(new Date(now.getFullYear(), now.getMonth() - 11, 1))
-    const defaultTo = budgetDate(now)
+    const defaultFrom = localDate(new Date(now.getFullYear(), now.getMonth() - 11, 1))
+    const defaultTo = localDate(now)
 
     const [fromDate, setFromDate] = useState(defaultFrom)
     const [toDate, setToDate] = useState(defaultTo)

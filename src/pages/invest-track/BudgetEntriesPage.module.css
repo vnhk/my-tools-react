@@ -4,23 +4,10 @@
 
 /* ── Inner tabs ── */
 .innerTabRow {
-  display: flex; gap: 4px; padding: 10px 16px 0;
+  display: flex; gap: 4px; padding: 10px 16px;
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
 }
-.innerTabBtn {
-  composes: secondaryText from "../../styles/layout.module.css";
-  padding: 6px 16px;
-  border-radius: 6px 6px 0 0; border: 1px solid transparent; border-bottom: none; background: transparent;
-  font-weight: 600; cursor: pointer; transition: all 0.15s;
-  margin-bottom: -1px;
-}
-.innerTabBtn:hover { color: var(--color-text-primary) }
-.innerTabActive {
-  background: var(--glass-bg, rgba(255,255,255,0.06)); border-color: var(--glass-border, rgba(255,255,255,0.12));
-  color: var(--color-text-primary) !important;
-}
-
 /* ── Shared ── */
 .stateMsg {
   composes: center from "../../styles/layout.module.css";
@@ -37,25 +24,6 @@
   border-bottom: 1px solid var(--glass-border, rgba(255,255,255,0.08));
   flex-shrink: 0;
 }
-.toolBtn {
-  composes: secondaryText from "../../styles/layout.module.css";
-  padding: 5px 14px;
-  border-radius: 6px; border: 1px solid var(--glass-border, rgba(255,255,255,0.12)); background: transparent;
-  font-weight: 600; cursor: pointer; transition: all 0.15s;
-}
-.toolBtn:hover:not(:disabled) { background: var(--glass-bg, rgba(255,255,255,0.08)) }
-.toolBtn:disabled { opacity: 0.35; cursor: not-allowed }
-.toolBtn.primary { background: var(--color-primary, #6366f1); border-color: var(--color-primary, #6366f1); color: #fff }
-.toolBtn.danger { background: var(--color-danger, #ef4444); border-color: var(--color-danger, #ef4444); color: #fff }
-.toolBtn.warning { background: var(--color-warning, #f59e0b); border-color: var(--color-warning, #f59e0b); color: #fff }
-.toolBtn.success { background: var(--color-success, #22c55e); border-color: var(--color-success, #22c55e); color: #fff }
-.toolBtn.primary:hover:not(:disabled),
-.toolBtn.danger:hover:not(:disabled),
-.toolBtn.warning:hover:not(:disabled),
-.toolBtn.success:hover:not(:disabled) {
-  opacity: 0.85;
-}
-
 /* ── Tree tab wrapper ── */
 .treeTabWrap { composes: fillColumn from "../../styles/layout.module.css"; overflow: hidden }
 
@@ -110,23 +78,14 @@
 .colDate { composes: label from "../../styles/layout.module.css"; white-space: nowrap }
 .colNotes { composes: label ellipsis from "../../styles/layout.module.css" }
 .colCheck { composes: center from "../../styles/layout.module.css" }
-.plusBtn {
-  padding: 1px 7px;
-  border-radius: 4px; border: 1px solid var(--glass-border, rgba(255,255,255,0.12)); background: transparent;
-  color: var(--color-primary, #6366f1); font-size: 14px; font-weight: 700; cursor: pointer;
-  line-height: 1.2;
+.treeRow .colCheck { grid-column: -2 }
+.treeRow .groupLabel {
+  justify-content: flex-start; padding: 0; gap: 2px; min-height: 28px;
+  color: inherit; font: inherit; white-space: normal; text-align: left; overflow-wrap: anywhere;
 }
-.plusBtn:hover { background: rgba(99,102,241,0.15) }
 
 /* ── Dialog fields ── */
 .dialogField { composes: stack from "../../styles/layout.module.css"; gap: 6px }
-.dialogLabel { composes: secondaryText from "../../styles/layout.module.css" }
-.dialogInput {
-  padding: 6px 10px;
-  background: var(--glass-bg, rgba(255,255,255,0.06)); border: 1px solid var(--glass-border, rgba(255,255,255,0.14));
-  border-radius: 6px; color: var(--color-text-primary); font-size: 14px; color-scheme: dark;
-}
-
 /* ── Analytics tab ── */
 .analyticsWrap {
   composes: fillColumn from "../../styles/layout.module.css";
@@ -181,6 +140,19 @@
 .legendDot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0 }
 .legendName { flex: 1; font-size: 13px }
 .legendAmt { font-weight: 600; font-size: 13px; min-width: 140px; text-align: right }
+@media (max-width: 760px) {
+  .treeRow { grid-template-columns: minmax(0, 1fr) max-content 40px; gap: 4px; padding: 6px 8px }
+  .treeHeader { display: none }
+  .treeRow .colCheck { grid-row: 1 }
+  .colName { overflow-wrap: anywhere }
+  .itemIndent, .catIndent { display: none }
+  .colDate { grid-column: 2; grid-row: 2; text-align: right }
+  .colPayment { grid-column: 3; grid-row: 2; justify-content: center }
+  .colNotes { grid-column: 1 }
+  .colNotes:empty { display: none }
+  .toolbar { padding: 6px 8px }
+  .toolbar button, .colCheck button { min-height: 38px }
+}
 @media (max-width: 700px) {
   .rankRow2Col { grid-template-columns: 1fr }
   .pieRow { flex-direction: column }

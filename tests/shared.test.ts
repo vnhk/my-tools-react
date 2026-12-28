@@ -290,3 +290,48 @@ test('Interview completion waits for a pending autosave even when the autosave f
   assert.equal((await last).data.status, 'COMPLETED')
   assert.deepEqual(calls, ['/interview/sessions/id Draft', '/interview/sessions/id Latest'])
 })
+
+import { localDate } from '../src/utils/localDate'
+import { newBudgetEntry, saveBudgetEntry } from '../src/pages/invest-track/budgetDraft'
+
+test('Local calendar dates do not cross midnight when converted to input values', () => {
+  assert.equal(localDate(new Date(2026, 0, 1, 0, 3)), '2026-01-01')
+  assert.equal(localDate(new Date(2026, 2, 29, 23, 58)), '2026-03-29')
+  assert.equal(localDate(new Date(2024, 1, 29)), '2024-02-29')
+})
+
+test('A fresh budget draft preserves zero and drops overrides from earlier presets', () => {
+  const entry = newBudgetEntry({ value: 10, currency: 'EUR', entryDate: '2024-02-29', category: 'Learning' })
+  const fresh = newBudgetEntry()
+  assert.equal(entry.entryDate, '2024-02-29')
+  assert.equal(entry.currency, 'EUR')
+  assert.equal(fresh.entryDate, localDate())
+  assert.equal(fresh.value, 0)
+  assert.equal(fresh.currency, 'PLN')
+  assert.equal(fresh.category, null)
+  assert.equal(fresh.isRecurring, false)
+})
+
+test('Budget creates and edits keep their URL and only use multipart data with attachments', async t => {
+  const post = t.mock.method(client, 'post', async () => ({ data: {} }))
+  const put = t.mock.method(client, 'put', async () => ({ data: {} }))
+  const draft = newBudgetEntry({ category: 'Food', name: 'Groceries' })
+  const saved = { ...draft, id: 'existing' }
+  const file = new File(['receipt'], 'receipt.txt')
+  for (const entry of [draft, saved]) {
+    await saveBudgetEntry(entry, [])
+    await saveBudgetEntry(entry, [file])
+  }
+  for (const [mock, path, entry] of [
+    [post.mock, '/invest-track/budget-entries', draft],
+    [put.mock, '/invest-track/budget-entries/existing', saved],
+  ] as const) {
+    assert.equal(mock.calls.length, 2)
+    assert.deepEqual(mock.calls[0].arguments, [path, entry])
+    const [url, form] = mock.calls[1].arguments
+    assert.equal(url, path)
+    assert.ok(form instanceof FormData)
+    assert.equal(await (form.get('entry') as Blob).text(), JSON.stringify(entry))
+    assert.deepEqual(form.getAll('files').map(f => (f as File).name), ['receipt.txt'])
+  }
+})

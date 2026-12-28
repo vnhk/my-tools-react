@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { LuDownload, LuExternalLink, LuTrash2 } from 'react-icons/lu'
 import { budgetEntriesApi, type BudgetAttachmentLimits, type BudgetAttachmentSummary, type BudgetEntryAttachment } from '../../../api/investments'
 import { Button } from '../../../components/ui/Button'
@@ -33,7 +33,7 @@ export function BudgetEntryAttachments({ entryId, pendingFiles, onPendingFilesCh
   const [fileInputKey, setFileInputKey] = useState(0)
   const [busyAttachmentId, setBusyAttachmentId] = useState<string | null>(null)
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     if (!entryId) {
       setSummary(null)
       return
@@ -44,14 +44,14 @@ export function BudgetEntryAttachments({ entryId, pendingFiles, onPendingFilesCh
     } catch {
       showError('Could not load attachments')
     }
-  }
+  }, [entryId, showError])
 
   useEffect(() => {
     budgetEntriesApi.getAttachmentLimits().then(response => setLimits(response.data)).catch(() => {
       showError('Could not load attachment limits')
     })
     void refresh()
-  }, [entryId])
+  }, [refresh, showError])
 
   const addSelectedFile = () => {
     if (!selectedFile) return
@@ -66,7 +66,7 @@ export function BudgetEntryAttachments({ entryId, pendingFiles, onPendingFilesCh
       .filter(file => !isImageFile(file))
       .reduce((total, file) => total + file.size, 0)
     if (!isImageFile(selectedFile) && (summary?.totalSizeBytes ?? 0) + knownPendingBytes + selectedFile.size > maximumBytes) {
-      showError('Saved attachments and selected non-image files exceed the 5 MB limit per entry.')
+      showError('Saved attachments and selected non-image files exceed the ' + formatBytes(maximumBytes) + ' limit per entry.')
       return
     }
     onPendingFilesChange([...pendingFiles, selectedFile])

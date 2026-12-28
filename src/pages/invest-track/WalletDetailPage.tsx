@@ -1,3 +1,4 @@
+import {localDate} from '../../utils/localDate'
 import { validateFields } from '../../api/entityConfig'
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -66,14 +67,14 @@ const SNAPSHOT_COLUMNS: Column<WalletSnapshot>[] = [
   },
 ];
 
-const EMPTY_SNAPSHOT: Partial<WalletSnapshot> = {
-  snapshotDate: new Date().toISOString().slice(0, 10),
+const emptySnapshot = (): Partial<WalletSnapshot> => ({
+  snapshotDate: localDate(),
   portfolioValue: 0,
   monthlyDeposit: 0,
   monthlyWithdrawal: 0,
   monthlyEarnings: 0,
   notes: "",
-};
+});
 
 const EMPTY_WALLET: Partial<Wallet> = {};
 
@@ -98,7 +99,7 @@ export function WalletDetailPage() {
   const [walletDialogOpen, setWalletDialogOpen] = useState(false);
   const [editSnapshotItem, setEditSnapshotItem] = useState<
     Partial<WalletSnapshot>
-  >(EMPTY_SNAPSHOT);
+  >(emptySnapshot);
   const [editWalletItem, setEditWalletItem] = useState<Partial<Wallet>>(
     EMPTY_WALLET
   );
@@ -398,7 +399,7 @@ export function WalletDetailPage() {
         totalElements={snapshots.length}
         actions={actions}
         onRowClick={openSnapshotEdit}
-        onAdd={() => openSnapshotEdit({ ...EMPTY_SNAPSHOT })}
+        onAdd={() => openSnapshotEdit(emptySnapshot())}
         addLabel="Add Snapshot"
       />
 
