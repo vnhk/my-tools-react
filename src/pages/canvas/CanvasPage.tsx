@@ -1,3 +1,6 @@
+import { NameDialog } from '../../components/ui/NameDialog'
+import { TextField } from '../../components/fields/TextField'
+import { Button } from '../../components/ui/Button'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FaPlus, FaChevronRight, FaTrash, FaBook } from 'react-icons/fa'
 import { canvasApi, type CanvasDetail, type CanvasItem } from '../../api/canvas'
@@ -23,10 +26,6 @@ export function CanvasPage() {
   const [search, setSearch] = useState('')
 
   const [newDialogOpen, setNewDialogOpen] = useState(false)
-  const [newName, setNewName] = useState('')
-  const [newCategory, setNewCategory] = useState('')
-  const [newNameError, setNewNameError] = useState('')
-
   const [categoryEditOpen, setCategoryEditOpen] = useState(false)
   const [editCategory, setEditCategory] = useState('')
 
@@ -90,13 +89,10 @@ export function CanvasPage() {
     })
   }
 
-  const handleNewPage = async () => {
-    if (!newName.trim()) { setNewNameError('Name is required'); return }
+  const handleNewPage = async (name: string, category?: string) => {
     try {
-      const res = await canvasApi.create(newName.trim(), newCategory.trim() || undefined)
+      const res = await canvasApi.create(name, category)
       setNewDialogOpen(false)
-      setNewName('')
-      setNewCategory('')
       loadList()
       loadDetail(res.data.id)
     } catch {
@@ -159,14 +155,10 @@ export function CanvasPage() {
       {/* Sidebar */}
       <aside className={styles.sidebar}>
         <div className={styles.sidebarHeader}>
-          <button
-            className={styles.newPageBtn}
-            onClick={() => { setNewName(''); setNewCategory(''); setNewNameError(''); setNewDialogOpen(true) }}
-          >
-            <FaPlus size={12} /> New Page
-          </button>
-          <input
-            className={styles.sidebarSearch}
+          <Button variant="primary" icon={<FaPlus size={12} />} onClick={() => setNewDialogOpen(true)}>
+            New Page
+          </Button>
+          <TextField aria-label="Search pages"
             placeholder="Search pages…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -215,26 +207,24 @@ export function CanvasPage() {
         {activeDetail ? (
           <>
             <div className={styles.editorHeader}>
-              <input
-                className={styles.titleInput}
+              <TextField aria-label="Page title" className={styles.titleInput}
                 value={activeDetail.name}
                 placeholder="Untitled"
                 onChange={(e) => setActiveDetail((prev) => prev ? { ...prev, name: e.target.value } : prev)}
                 onBlur={handleTitleBlur}
               />
-              <button
-                className={styles.categoryPill}
+              <Button variant="secondary" size="sm"
                 onClick={() => { setEditCategory(activeDetail.category || ''); setCategoryEditOpen(true) }}
                 title="Change section"
               >
                 {activeDetail.category || 'No Section'}
-              </button>
+              </Button>
               <span className={`${styles.saveIndicator} ${saveIndicatorClass}`}>
                 {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved' : ''}
               </span>
-              <button className={styles.deletePageBtn} onClick={handleDelete} title="Delete page">
+              <Button variant="ghost" size="sm" aria-label="Delete page" onClick={handleDelete} title="Delete page">
                 <FaTrash />
-              </button>
+              </Button>
             </div>
 
             <div className={styles.editorBody}>
@@ -255,38 +245,9 @@ export function CanvasPage() {
         )}
       </main>
 
-      {/* New page dialog */}
-      <DynamicFormDialog
-        open={newDialogOpen}
-        title="New Page"
-        onClose={() => setNewDialogOpen(false)}
-        onConfirm={handleNewPage}
-        confirmLabel="Create"
-      >
-        <div className={styles.formGroup}>
-          <div>
-            <label className={styles.fieldLabel}>Page name</label>
-            <input
-              className={styles.fieldInput}
-              value={newName}
-              onChange={(e) => { setNewName(e.target.value); setNewNameError('') }}
-              placeholder="My Notes"
-              autoFocus
-              onKeyDown={(e) => e.key === 'Enter' && handleNewPage()}
-            />
-            {newNameError && <p className={styles.fieldError}>{newNameError}</p>}
-          </div>
-          <div>
-            <label className={styles.fieldLabel}>Section (optional)</label>
-            <input
-              className={styles.fieldInput}
-              value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value)}
-              placeholder="e.g. Work, Personal…"
-            />
-          </div>
-        </div>
-      </DynamicFormDialog>
+      {newDialogOpen && <NameDialog title="New Page" label="Page name" placeholder="My Notes"
+        extraLabel="Section (optional)" extraPlaceholder="e.g. Work, Personal…"
+        onClose={() => setNewDialogOpen(false)} onSubmit={handleNewPage} />}
 
       {/* Category edit dialog */}
       <DynamicFormDialog
@@ -296,17 +257,9 @@ export function CanvasPage() {
         onConfirm={handleCategoryConfirm}
         confirmLabel="Save"
       >
-        <div>
-          <label className={styles.fieldLabel}>Section name</label>
-          <input
-            className={styles.fieldInput}
-            value={editCategory}
-            onChange={(e) => setEditCategory(e.target.value)}
-            placeholder="Leave empty to remove"
-            autoFocus
-            onKeyDown={(e) => e.key === 'Enter' && handleCategoryConfirm()}
-          />
-        </div>
+        <TextField label="Section name" value={editCategory} autoFocus placeholder="Leave empty to remove"
+          onChange={event => setEditCategory(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Enter') handleCategoryConfirm() }} />
       </DynamicFormDialog>
     </div>
   )
