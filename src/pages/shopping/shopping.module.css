@@ -1,13 +1,11 @@
 .page {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: var(--space-lg);
   padding: var(--space-md);
 }
 
 .searchBar {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: var(--space-sm);
   align-items: flex-end;
   background: var(--glass-bg, var(--color-surface));
@@ -51,12 +49,11 @@
 }
 
 .productCard {
+  composes: stack from "../../styles/layout.module.css";
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: var(--space-md);
-  display: flex;
-  flex-direction: column;
   gap: var(--space-sm);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
@@ -74,16 +71,11 @@
   line-height: 1.3;
 }
 
-.productShop {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
+.productShop { composes: caption from "../../styles/layout.module.css"; }
 
 .productPrices {
-  display: flex;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: var(--space-sm);
-  align-items: center;
-  flex-wrap: wrap;
 }
 
 .currentPrice {
@@ -101,32 +93,23 @@
   padding: 2px 8px;
 }
 
-.avgPrice {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-}
+.avgPrice { composes: caption from "../../styles/layout.module.css"; }
 
 .categories {
-  display: flex;
-  flex-wrap: wrap;
+  composes: wrap from "../../styles/layout.module.css";
   gap: 4px;
 }
 
 .categoryTag {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  composes: caption from "../../styles/layout.module.css";
   background: var(--color-surface-hover);
   border-radius: var(--radius-pill);
   padding: 2px 8px;
 }
 
 .pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  composes: center muted from "../../styles/layout.module.css";
   gap: var(--space-sm);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
 }
 
 .table {
@@ -164,15 +147,12 @@
 }
 
 .toolbar {
-  display: flex;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: var(--space-sm);
-  align-items: center;
-  flex-wrap: wrap;
 }
 
 .priceHistory {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: var(--space-sm);
 }
 
@@ -191,14 +171,12 @@
 }
 
 .detailField {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 4px;
 }
 
 .detailLabel {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  composes: caption from "../../styles/layout.module.css";
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 500;
@@ -223,20 +201,17 @@
 }
 
 .formGroup {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: var(--space-sm);
 }
 
 .formRow {
-  display: flex;
+  composes: wrap from "../../styles/layout.module.css";
   gap: var(--space-md);
-  flex-wrap: wrap;
 }
 
 .formField {
-  display: flex;
-  flex-direction: column;
+  composes: stack from "../../styles/layout.module.css";
   gap: 4px;
   flex: 1;
   min-width: 140px;
@@ -267,10 +242,8 @@
 }
 
 .tagsInput {
-  display: flex;
-  flex-wrap: wrap;
+  composes: toolbar from "../../styles/layout.module.css";
   gap: 4px;
-  align-items: center;
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -291,8 +264,7 @@
 }
 
 .tag {
-  display: flex;
-  align-items: center;
+  composes: row from "../../styles/layout.module.css";
   gap: 4px;
   background: var(--color-primary-subtle);
   color: var(--color-primary);
