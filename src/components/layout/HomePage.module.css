@@ -1,32 +1,35 @@
 .page {
   composes: stack from "../../styles/layout.module.css";
-  gap: var(--spacing-lg, 24px); padding: var(--spacing-lg, 24px); width: 100%;
+  gap: var(--space-lg); padding: var(--space-lg); width: 100%;
 }
 .header { composes: stack from "../../styles/layout.module.css"; gap: 8px }
 .welcome { font-size: 2rem; font-weight: 700; color: var(--color-text-primary, #fff); margin: 0 }
 .motivation { color: var(--color-text-secondary, #ccc); font-size: var(--font-size-md, 14px); margin: 0 }
-.grid { composes: wrap from "../../styles/layout.module.css"; gap: var(--spacing-md, 16px) }
-.card {
-  composes: row from "../../styles/layout.module.css";
-  flex-direction: column; gap: 8px; width: 180px; height: 180px;
-  padding: 16px;
-  background: var(--color-bg-elevated, #0c0e1a); border: 1px solid var(--color-border, #333); border-radius: 12px;
-  cursor: pointer; transition: background 0.15s, transform 0.15s, border-color 0.15s; text-align: center;
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(172px, 100%), 1fr)); gap: var(--space-md) }
+.grid .card {
+  flex-direction: column; gap: var(--space-sm); min-height: 166px; padding: var(--space-md);
+  background: var(--color-bg-elevated); border-radius: var(--radius-md);
+  white-space: normal; overflow-wrap: anywhere;
 }
-.card:hover {
-  background: var(--color-surface-hover, #2a2a3e); border-color: var(--color-primary, #7c3aed);
-  transform: translateY(-2px);
-}
-.cardIcon { font-size: 2rem; color: var(--color-primary, #7c3aed) }
+.grid .card:hover { border-color: var(--color-primary); transform: translateY(-2px) }
+.cardIcon { font-size: 2rem; color: var(--color-primary); line-height: 1 }
 :global(html[data-theme="retro-light"]) .pocketIcon { color: #171819 }
-.cardTitle { font-size: var(--font-size-sm, 13px); font-weight: 600; color: var(--color-text-primary, #fff); margin: 0 }
-.cardDesc {
-  font-size: var(--font-size-xs, 11px); color: var(--color-text-secondary, #ccc);
-  margin: 0;
-  line-height: 1.4;
+.cardTitle { composes: strong from "../../styles/layout.module.css" }
+.cardDesc { composes: caption from "../../styles/layout.module.css"; font-weight: 400; line-height: 1.4 }
+@media (max-width: 600px) {
+  .page { padding: 0; gap: var(--space-md) }
+  .welcome { font-size: 1.5rem }
+  .grid { grid-template-columns: 1fr; gap: var(--space-sm) }
+  .grid .card {
+    display: grid; grid-template-columns: 32px 1fr; gap: 4px var(--space-md); min-height: 0;
+    text-align: left; padding: 14px;
+  }
+  .cardIcon { grid-row: span 2; font-size: 1.75rem; justify-self: center }
+  .cardTitle { font-size: var(--font-size-md) }
+  .cardDesc { font-size: var(--font-size-sm) }
 }
 .footer {
   background: var(--color-bg-elevated, #0c0e1a); border: 1px solid var(--color-border, #333); border-radius: 8px;
-  padding: var(--spacing-md, 16px);
+  padding: var(--space-md);
 }
 .footerTitle { font-size: 1rem; font-weight: 600; color: var(--color-text-primary, #fff); margin: 0 0 12px 0 }

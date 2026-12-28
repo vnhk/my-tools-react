@@ -45,3 +45,49 @@ for (const tv of [false, true]) {
     await expect(page.getByText('07', { exact: true })).toBeVisible()
   })
 }
+
+test('QR login number has an accessible label and validates the range before submission', async ({ page }) => {
+  await setupAuth(page)
+  const numbers: string[] = []
+  await page.route('**/api/auth/qr/confirm**', route => {
+    numbers.push(new URL(route.request().url()).searchParams.get('number') ?? '')
+    return route.fulfill({ json: { message: 'Confirmed' } })
+  })
+  await page.goto('/accept-login/123')
+  const number = page.getByLabel('Number (01–99)')
+  await number.fill('100')
+  await page.getByRole('button', { name: 'Confirm Login' }).click()
+  await expect(number).toBeFocused()
+  await number.fill('07')
+  await number.press('Enter')
+  await expect(page.getByText('Login confirmed!', { exact: true })).toBeVisible()
+  expect(numbers).toEqual(['7'])
+})
+
+test('Enter in a shared creation dialog validates and locks the pending action', async ({ page }) => {
+  await setupAuth(page)
+  let calls = 0
+  let release!: () => void
+  const wait = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/api/spreadsheet**', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: [] })
+    calls++
+    await wait
+    await route.fulfill({ status: 400, json: {} })
+  })
+  await page.goto('/spreadsheet')
+  await page.getByRole('button', { name: 'New Spreadsheet' }).click()
+  const dialog = page.getByRole('dialog', { name: 'New Spreadsheet' })
+  const name = dialog.getByLabel('Name', { exact: true })
+  await name.press('Enter')
+  await expect(dialog.getByRole('alert')).toHaveText('Name is required')
+  await name.fill('Budget')
+  await name.press('Enter')
+  try {
+    await expect(dialog.getByRole('button', { name: 'Create' })).toBeDisabled()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeVisible()
+  } finally { release() }
+  await expect(name).toBeEnabled()
+  expect(calls).toBe(1)
+})

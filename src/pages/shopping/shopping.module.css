@@ -6,8 +6,16 @@
   padding: var(--space-md);
 }
 .searchBar > div { flex: 1 1 150px; min-width: 0 }
+.searchBar button[aria-haspopup] { width: 100% }
+@media (max-width: 640px) {
+  .page { padding: 0; gap: var(--space-md) }
+  .page .searchBar { padding: 12px }
+  .searchBar > div { flex-basis: calc(50% - var(--space-sm)) }
+  .searchBar > button { min-height: 40px }
+  .categories > button { min-height: 34px; white-space: normal; overflow-wrap: anywhere }
+}
 .formRow > div { flex: 1 1 145px; min-width: 0 }
-.productsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-md) }
+.productsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: var(--space-md) }
 .productCard {
   composes: panel stack from "../../styles/layout.module.css";
   background: var(--color-surface);

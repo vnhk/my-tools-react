@@ -12,6 +12,7 @@ import styles from './AlbumsPage.module.css'
 export function AlbumsPage() {
   const [albums, setAlbums] = useState<PhotoAlbum[]>([])
   const [showCreateModal, setShowCreateModal] = useState(false)
+  const [error, setError] = useState('')
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [tagsInput, setTagsInput] = useState('')
@@ -30,7 +31,7 @@ export function AlbumsPage() {
   }, [])
 
   const handleCreate = async () => {
-    if (!name.trim()) return
+    if (!name.trim()) return setError('Album name is required')
 
     const tags = tagsInput
       .split(',')
@@ -123,17 +124,16 @@ export function AlbumsPage() {
       </div>
 
       <DynamicFormDialog open={showCreateModal} title="Create Album" onClose={() => setShowCreateModal(false)}
-        confirmLabel="Create Album" onConfirm={handleCreate}>
-        <form className={styles.form} onSubmit={event => { event.preventDefault(); void handleCreate() }}>
+        submitOnEnter confirmLabel="Create Album" onConfirm={handleCreate}>
+        <div className={styles.form}>
           <TextField label="Album Name *" required autoFocus placeholder="e.g. Summer vacation"
-            value={name} onChange={event => setName(event.target.value)} />
+            value={name} error={error} onChange={event => { setName(event.target.value); setError('') }} />
           <TextField label="Description" placeholder="Optional album description"
             value={description} onChange={event => setDescription(event.target.value)} />
           <TextField label="Auto-Matching Tags (comma-separated)" placeholder="e.g. summer, beach, travel"
             value={tagsInput} onChange={event => setTagsInput(event.target.value)} />
           <small>Photos with any of these tags will automatically appear in this album.</small>
-          <Button type="submit" style={{ display: 'none' }}>Save album</Button>
-        </form>
+        </div>
       </DynamicFormDialog>
     </div>
   )

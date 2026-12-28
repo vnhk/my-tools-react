@@ -35,15 +35,22 @@ import { TextArea } from '../src/components/fields/TextArea'
 
 test('Shared fields keep labels, errors and input-specific attributes', () => {
   const name = renderToStaticMarkup(createElement(TextField, { label: 'First name', error: 'Missing name' }))
-  assert.match(name, /for="field-first-name"/)
-  assert.match(name, /id="field-first-name"/)
+  assert.match(name, /for="([^"]+)".*<input id="\1"/)
   assert.match(name, /Missing name/)
   const amount = renderToStaticMarkup(createElement(NumberField, { id: 'amount', label: 'Amount', value: 0, required: true }))
   assert.match(amount, /for="amount"/)
   assert.match(amount, /value="0"/)
   assert.match(amount, /required=""/)
   const details = renderToStaticMarkup(createElement(TextArea, { label: 'Notes', rows: 4 }))
-  assert.match(details, /<textarea id="field-notes".*rows="4"/)
+  assert.match(details, /for="([^"]+)".*<textarea id="\1".*rows="4"/)
+})
+
+test('Labels with identical text point to different fields in the same form', () => {
+  const field = () => createElement(TextField, { label: 'Name' })
+  const html = renderToStaticMarkup(createElement('form', null, field(), field()))
+  const ids = Array.from(html.matchAll(/id="([^"]+)"/g), match => match[1])
+  assert.equal(new Set(ids).size, 2)
+  assert.deepEqual(Array.from(html.matchAll(/for="([^"]+)"/g), match => match[1]), ids)
 })
 
 import { formatSize, formatDate } from '../src/utils/fileDisplay'

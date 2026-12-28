@@ -1,4 +1,4 @@
-import { ButtonHTMLAttributes, ReactNode, useState } from 'react'
+import { ButtonHTMLAttributes, ReactNode, type Ref, useState } from 'react'
 import styles from './Button.module.css'
 import { useDialogOperation } from './DialogOperationContext'
 
@@ -6,6 +6,7 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'success' | 'ghost'
 type Size = 'sm' | 'md' | 'lg'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  buttonRef?: Ref<HTMLButtonElement>
   variant?: Variant
   size?: Size
   icon?: ReactNode
@@ -13,6 +14,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export function Button({
+  buttonRef,
   variant = 'secondary',
   size = 'md',
   icon,
@@ -41,6 +43,7 @@ export function Button({
 
   return (
     <button
+      ref={buttonRef}
       className={`${styles.btn} ${styles[variant]} ${styles[size]} ${className}`}
       disabled={disabled || busy}
       aria-busy={busy || undefined}

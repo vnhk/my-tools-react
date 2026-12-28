@@ -8,6 +8,7 @@ interface DialogProps {
   open: boolean;
   title: string;
   onClose: () => void;
+  submitOnEnter?: boolean;
   onConfirm?: () => void;
   confirmLabel?: string;
   confirmVariant?: "primary" | "danger";
@@ -24,6 +25,7 @@ export function DynamicFormDialog({
   title,
   onClose,
   onConfirm,
+  submitOnEnter = false,
   confirmLabel = "Save",
   confirmVariant = "primary",
   footer,
@@ -33,6 +35,7 @@ export function DynamicFormDialog({
   height,
   mobileForm = true,
 }: DialogProps) {
+  const confirmRef = useRef<HTMLButtonElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const [operationBusy, setOperationBusy] = useState(false);
@@ -53,10 +56,6 @@ export function DynamicFormDialog({
       return;
     }
 
-    const viewportMeta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
-    const previousViewportContent = viewportMeta?.getAttribute("content") ?? null;
-    viewportMeta?.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
-
     const previousBodyOverflow = document.body.style.overflow;
     const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
@@ -74,10 +73,6 @@ export function DynamicFormDialog({
     visualViewport?.addEventListener("scroll", updateViewportBounds);
     window.addEventListener("resize", updateViewportBounds);
 
-    const preventGestureZoom = (event: Event) => event.preventDefault();
-    const preventMultiTouchZoom = (event: TouchEvent) => {
-      if (event.touches.length > 1) event.preventDefault();
-    };
     const keepFocusedFieldVisible = (event: FocusEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement) || !dialogRef.current?.contains(target)) return;
@@ -85,25 +80,16 @@ export function DynamicFormDialog({
       window.setTimeout(() => target.scrollIntoView({block: "nearest", behavior: "smooth"}), 250);
     };
 
-    document.addEventListener("gesturestart", preventGestureZoom, {passive: false});
-    document.addEventListener("gesturechange", preventGestureZoom, {passive: false});
-    document.addEventListener("touchstart", preventMultiTouchZoom, {passive: false});
-    document.addEventListener("touchmove", preventMultiTouchZoom, {passive: false});
-    dialogRef.current?.addEventListener("focusin", keepFocusedFieldVisible);
+    const dialog = dialogRef.current;
+    dialog?.addEventListener("focusin", keepFocusedFieldVisible);
 
     return () => {
-      if (previousViewportContent == null) viewportMeta?.removeAttribute("content");
-      else viewportMeta?.setAttribute("content", previousViewportContent);
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousRootOverflow;
       visualViewport?.removeEventListener("resize", updateViewportBounds);
       visualViewport?.removeEventListener("scroll", updateViewportBounds);
       window.removeEventListener("resize", updateViewportBounds);
-      document.removeEventListener("gesturestart", preventGestureZoom);
-      document.removeEventListener("gesturechange", preventGestureZoom);
-      document.removeEventListener("touchstart", preventMultiTouchZoom);
-      document.removeEventListener("touchmove", preventMultiTouchZoom);
-      dialogRef.current?.removeEventListener("focusin", keepFocusedFieldVisible);
+      dialog?.removeEventListener("focusin", keepFocusedFieldVisible);
     };
   }, [open, isMobile, mobileForm]);
 
@@ -140,12 +126,18 @@ export function DynamicFormDialog({
         >
           <div className={styles.header}>
             <span className={styles.title}>{title}</span>
-            <button className={styles.closeBtn} onClick={onClose} disabled={operationBusy}>
+            <Button type="button" aria-label="Close" size="sm" onClick={onClose}>
               ✕
-            </button>
+            </Button>
           </div>
           <div className={styles.body}>
-            <fieldset className={styles.formContents} disabled={operationBusy}>
+            <fieldset className={styles.formContents} disabled={operationBusy} onKeyDown={event => {
+              if (!submitOnEnter || event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing) return
+              if (event.target instanceof HTMLInputElement && event.target.type === 'text') {
+                event.preventDefault()
+                confirmRef.current?.click()
+              }
+            }}>
               {children}
             </fieldset>
           </div>
@@ -159,7 +151,7 @@ export function DynamicFormDialog({
                     <Button variant="ghost" onClick={onClose}>
                       Cancel
                     </Button>
-                    <Button variant={confirmVariant} onClick={onConfirm}>
+                    <Button buttonRef={confirmRef} type="button" variant={confirmVariant} onClick={onConfirm}>
                       {confirmLabel}
                     </Button>
                   </>

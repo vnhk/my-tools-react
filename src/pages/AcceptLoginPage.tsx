@@ -1,6 +1,8 @@
 import {FormEvent, useState} from 'react'
 import {useNavigate, useParams} from 'react-router-dom'
 import {qrConfirm} from '../api/auth'
+import {isAxiosError} from 'axios'
+import {TextField} from '../components/fields/TextField'
 import {Button} from '../components/ui/Button'
 import {useNotification} from '../components/ui/Notification'
 import {REMOTE_LAST_ROOM_ID_KEY} from '../common/hooks/useRemoteControl'
@@ -19,7 +21,7 @@ export function AcceptLoginPage() {
 
     const submit = async (e: FormEvent) => {
         e.preventDefault()
-        if (!uuid) return
+        if (!uuid || loading) return
         setError('')
         setLoading(true)
         try {
@@ -38,8 +40,8 @@ export function AcceptLoginPage() {
                 showNotification('Login confirmed! You can close this page.', 'success')
                 setTimeout(() => navigate('/'), 2000)
             }
-        } catch (err: any) {
-            const status = err?.response?.status
+        } catch (err) {
+            const status = isAxiosError(err) ? err.response?.status : undefined
             if (status === 410) {
                 setError('This QR code has expired or was already used.')
             } else if (status === 403) {
@@ -71,20 +73,10 @@ export function AcceptLoginPage() {
                         <h1 className={styles.title}>Confirm Login</h1>
                         <p className={styles.subtitle}>Enter the number shown on the QR code screen</p>
                         <form onSubmit={submit} className={styles.form}>
-                            <div className={styles.field}>
-                                <label className={styles.label}>Number (01–99)</label>
-                                <input
-                                    className={styles.input}
-                                    type="number"
-                                    min={1}
-                                    max={99}
-                                    placeholder="e.g. 42"
-                                    value={number}
-                                    onChange={e => setNumber(e.target.value)}
-                                    required
-                                />
-                            </div>
-                            {error && <div className={styles.error}>{error}</div>}
+                            <TextField label="Number (01–99)" type="number" min={1} max={99} required
+                                inputMode="numeric" placeholder="e.g. 42" value={number}
+                                onChange={event => setNumber(event.target.value)} />
+                            {error && <div className={styles.error} role="alert">{error}</div>}
                             <Button
                                 type="submit"
                                 variant="primary"

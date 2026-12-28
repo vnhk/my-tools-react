@@ -117,8 +117,6 @@
 }
 .logoutBtn:hover { color: var(--color-danger); background: var(--color-danger-subtle) }
 
-/* ══ Main ══════════════════════════════════════════════════════════════════════ */
-.main { composes: stack from "../../styles/layout.module.css"; flex: 1; overflow: auto; padding: var(--space-lg) }
 @media (max-width: 768px) {
   .shell:has([data-body-health]) { height: 100dvh }
   .shell:has([data-body-health]) .sidebar { display: none }

@@ -27,11 +27,10 @@ export function NameDialog({
     if (!name.trim()) return setError(requiredMessage)
     return onSubmit(name.trim(), extra.trim() || undefined)
   }
-  return <DynamicFormDialog open title={title} onClose={onClose} onConfirm={submit} confirmLabel={confirmLabel}>
+  return <DynamicFormDialog open submitOnEnter title={title} onClose={onClose} onConfirm={submit} confirmLabel={confirmLabel}>
     <div style={{ display: 'grid', gap: 'var(--space-md)' }}>
       <TextField autoFocus label={label} placeholder={placeholder} value={name} error={error}
-        onChange={event => { setName(event.target.value); setError('') }}
-        onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) void submit() }} />
+        onChange={event => { setName(event.target.value); setError('') }} />
       {extraLabel && <TextField label={extraLabel} value={extra} placeholder={extraPlaceholder}
         onChange={event => setExtra(event.target.value)} />}
       {children}

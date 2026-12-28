@@ -6,7 +6,6 @@
 }
 .required { color: var(--color-danger); margin-left: 3px }
 .input,
-.select,
 .textarea {
   width: 100%;
   background: var(--control-surface, rgba(255, 255, 255, 0.05));
@@ -28,32 +27,21 @@
   color: var(--color-text-tertiary);
 }
 .input:hover:not(:disabled),
-.select:hover:not(:disabled),
 .textarea:hover:not(:disabled) {
   background: var(--control-hover, rgba(255, 255, 255, 0.07)); border-color: var(--color-border-strong);
 }
 .input:focus,
-.select:focus,
 .textarea:focus {
   background: var(--input-bg); border-color: var(--color-primary-dark);
   box-shadow: 0 0 0 3px var(--color-primary-subtle), inset 0 1px 2px rgba(0,0,0,0.15);
 }
 .input:disabled,
-.select:disabled,
 .textarea:disabled {
   opacity: 0.4; cursor: not-allowed;
 }
 .textarea { resize: vertical; min-height: 88px; line-height: 1.55 }
-.select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.38)' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 12px center;
-  padding-right: 34px;
-  cursor: pointer;
-}
-.select option { background: #0e1120; color: var(--color-text-primary) }
 .error { font-size: var(--font-size-xs); color: var(--color-danger); font-weight: 500 }
-.checkboxGroup { composes: clickable row from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.checkboxGroup { composes: row from "../../styles/layout.module.css"; gap: var(--space-sm); cursor: pointer; user-select: none }
 .checkboxGroup input[type="checkbox"] {
   width: 16px; height: 16px; accent-color: var(--color-primary-dark);
   cursor: pointer;

@@ -1,5 +1,6 @@
 import { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Button } from '../ui/Button'
 import styles from './HomePage.module.css'
 
 export interface HomePageCard {
@@ -35,16 +36,16 @@ export function HomePage({
 
       <div className={styles.grid}>
         {cards.map((card) => (
-          <button
+          <Button
             key={card.route}
             className={styles.card}
             onClick={() => navigate(card.route)}
             type="button"
           >
             <span className={`${styles.cardIcon} ${card.route === '/pocket' ? styles.pocketIcon : ''}`}>{card.icon}</span>
-            <h4 className={styles.cardTitle}>{card.title}</h4>
-            <p className={styles.cardDesc}>{card.description}</p>
-          </button>
+            <span className={styles.cardTitle}>{card.title}</span>
+            <span className={styles.cardDesc}>{card.description}</span>
+          </Button>
         ))}
       </div>
 
