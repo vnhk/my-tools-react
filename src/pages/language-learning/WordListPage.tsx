@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {useState} from 'react'
 import {useLocation} from 'react-router-dom'
 import {DataTable} from '../../components/table/DataTable'
 import {DynamicFormDialog} from '../../components/ui/DynamicFormDialog'
@@ -11,7 +11,7 @@ import {useTableState} from '../../hooks/useTableState'
 import {useTableActions} from '../../hooks/useTableActions'
 import {useEntityFilters} from '../../hooks/useEntityFilters'
 import {useNotification} from '../../components/ui/Notification'
-import {toPage} from '../../api/crud'
+import {usePagedRows} from '../../hooks/usePagedRows'
 import {languageLearningApi, TranslationRecord} from '../../api/languageLearning'
 import styles from './WordListPage.module.css'
 
@@ -21,52 +21,26 @@ export function WordListPage() {
     const language = pathname.startsWith('/english') ? 'EN' : 'ES'
     const table = useTableState({sortBy: 'sourceText', sortDir: 'asc'}, `lang-words-${language}`)
     const {filters, setFilter, clearFilters} = useEntityFilters()
-    const [rows, setRows] = useState<TranslationRecord[]>([])
-    const [total, setTotal] = useState(0)
-    const [loading, setLoading] = useState(false)
+    const {rows, total, loading, failed, reload: load} = usePagedRows(languageLearningApi.list, {
+        page: table.page, size: table.pageSize, sort: table.sortBy, direction: table.sortDir, ...filters, language,
+    })
     const [dialogOpen, setDialogOpen] = useState(false)
     const [editItem, setEditItem] = useState<Partial<TranslationRecord>>({language, markedForLearning: true})
-    const [refreshKey, setRefreshKey] = useState(0)
     const [formErrors, setFormErrors] = useState<Record<string, string>>({})
 
-    const load = () => setRefreshKey((k) => k + 1)
     const columns = buildColumnsFromConfig<TranslationRecord>('TranslationRecord')
 
-    useEffect(() => {
-        let cancelled = false
-        setLoading(true)
-        languageLearningApi
-            .list({
-                page: table.page,
-                size: table.pageSize,
-                sort: table.sortBy,
-                direction: table.sortDir,
-                language,
-                ...filters,
-            })
-            .then((res) => {
-                if (cancelled) return
-                const p = toPage(res.data)
-                setRows(p.content)
-                setTotal(p.totalElements)
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false)
-            })
-        return () => {
-            cancelled = true
-        }
-    }, [table.page, table.pageSize, table.sortBy, table.sortDir, refreshKey, language, JSON.stringify(filters)])
+    function edit(item: Partial<TranslationRecord>) {
+        setEditItem({...item})
+        setFormErrors({})
+        setDialogOpen(true)
+    }
 
     const actions = useTableActions<TranslationRecord>({
         onDelete: async (selected) => {
             for (const r of selected) await languageLearningApi.delete(r.id)
         },
-        onEdit: (item) => {
-            setEditItem({...item})
-            setFormErrors({})
-            setDialogOpen(true)
-        },
+        onEdit: edit,
         onRefresh: load,
     })
 
@@ -115,6 +89,7 @@ export function WordListPage() {
                     onClear={clearFilters}
                 />
             </Toolbar>
+            {failed && <p role="alert">Failed to load words</p>}
             <DataTable
                 tableId={`lang-words-${language}`}
                 columns={columns}
@@ -124,16 +99,8 @@ export function WordListPage() {
                 {...table.tableProps}
                 totalElements={total}
                 actions={actions}
-                onRowClick={(item) => {
-                    setEditItem({...item});
-                    setFormErrors({});
-                    setDialogOpen(true)
-                }}
-                onAdd={() => {
-                    setEditItem({language, markedForLearning: true});
-                    setFormErrors({});
-                    setDialogOpen(true)
-                }}
+                onRowClick={edit}
+                onAdd={() => edit({language, markedForLearning: true})}
                 addLabel="Add Word"
             />
 

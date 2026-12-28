@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, Outlet, useMatch, useResolvedPath } from 'react-router-dom'
 import { IconType } from 'react-icons'
 import styles from './TabNav.module.css'
 
@@ -33,5 +33,18 @@ export function TabNav({tabs, label, className}: TabNavProps) {
                 )
             })}
         </nav>
+    )
+}
+
+export function TabbedLayout({tabs, label, heading}: TabNavProps & {heading?: string}) {
+    const root = useResolvedPath('.')
+    const atIndex = useMatch(root.pathname)
+    const items = atIndex ? tabs.map((tab, index) => ({...tab, active: index === 0})) : tabs
+    return (
+        <div className={styles.layout}>
+            {heading && <div className={styles.heading}>{heading}</div>}
+            <TabNav tabs={items} label={label}/>
+            <Outlet/>
+        </div>
     )
 }

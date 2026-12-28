@@ -2,13 +2,12 @@
 
 /* ══ Main ══════════════════════════════════════════════════════════════════════ */
 .main { composes: stack from "../../styles/layout.module.css"; flex: 1; overflow: auto; padding: var(--space-lg) }
-.tv-client { cursor: none }
+:global(body.tv-client) .shell { cursor: none }
 
 /* ══ Mobile Styles ═════════════════════════════════════════════════════════════ */
 @media (max-width: 768px) {
   .sidebar { width: var(--sidebar-collapsed-width) }
   .shell:not(.collapsed) .sidebar { width: var(--sidebar-collapsed-width) }
-  .collapseBtn { display: none }
   .main { padding: var(--space-md) }
 }
 
@@ -40,15 +39,10 @@
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-.collapseBtn {
-  composes: noBorder center from "../../styles/layout.module.css";
-  color: var(--color-text-tertiary); font-size: 16px; cursor: pointer;
-  padding: 6px;
-  border-radius: var(--radius-sm);
-  flex-shrink: 0;
-  transition: color var(--transition), background var(--transition);
+.sidebar .collapseBtn, .sidebar .logoutBtn {
+  color: var(--color-text-secondary); font-size: 16px;
+  padding: 6px; min-width: 32px; min-height: 32px; flex-shrink: 0;
 }
-.collapseBtn:hover { color: var(--color-text-primary); background: var(--color-surface-hover) }
 
 /* ── Nav ── */
 .nav {
@@ -108,15 +102,6 @@
     background-attachment: fixed;
 }
 .username { composes: finePrint ellipsis from "../../styles/layout.module.css"; font-family: var(--font-mono) }
-.logoutBtn {
-  composes: noBorder row from "../../styles/layout.module.css";
-  color: var(--color-text-tertiary); font-size: 16px; cursor: pointer;
-  padding: 5px;
-  border-radius: var(--radius-sm); transition: color var(--transition), background var(--transition);
-  flex-shrink: 0;
-}
-.logoutBtn:hover { color: var(--color-danger); background: var(--color-danger-subtle) }
-
 @media (max-width: 768px) {
   .shell:has([data-body-health]) { height: 100dvh }
   .shell:has([data-body-health]) .sidebar { display: none }

@@ -91,3 +91,15 @@ test('Enter in a shared creation dialog validates and locks the pending action',
   await expect(name).toBeEnabled()
   expect(calls).toBe(1)
 })
+
+test('collapsed sidebar keeps named links and module index highlights its first tab', async ({ page }) => {
+  await setupAuth(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/ebook**', route => route.fulfill({ json: [] }))
+  await page.goto('/home')
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Ebook' }).click()
+  const tabs = page.getByRole('navigation', { name: 'Ebook' })
+  await expect(tabs.getByRole('link', { name: 'Not Learned Words' })).toHaveAttribute('aria-current', 'true')
+  await tabs.getByRole('link', { name: 'Ebooks' }).click()
+  await expect(tabs.getByRole('link', { name: 'Ebooks' })).toHaveAttribute('aria-current', 'page')
+})

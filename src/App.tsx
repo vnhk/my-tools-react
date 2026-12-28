@@ -243,20 +243,15 @@ export default function App() {
                   <Route path="favorites" element={<PhotoTimelinePage favoriteOnly />} />
                   <Route path="videos" element={<PhotoTimelinePage videoOnly />} />
                 </Route>
-                <Route path="/english" element={<LanguageLearningLayout />}>
-                  <Route index element={<Navigate to="words" replace />} />
-                  <Route path="words" element={<WordListPage />} />
-                  <Route path="flashcards" element={<FlashcardsPage />} />
-                  <Route path="quiz" element={<QuizPage />} />
-                  <Route path="crossword" element={<CrosswordPage />} />
-                </Route>
-                <Route path="/spanish" element={<LanguageLearningLayout />}>
-                  <Route index element={<Navigate to="words" replace />} />
-                  <Route path="words" element={<WordListPage />} />
-                  <Route path="flashcards" element={<FlashcardsPage />} />
-                  <Route path="quiz" element={<QuizPage />} />
-                  <Route path="crossword" element={<CrosswordPage />} />
-                </Route>
+                {["english", "spanish"].map(language => (
+                  <Route key={language} path={language} element={<LanguageLearningLayout key={language} />}>
+                    <Route index element={<Navigate to="words" replace />} />
+                    <Route path="words" element={<WordListPage />} />
+                    <Route path="flashcards" element={<FlashcardsPage />} />
+                    <Route path="quiz" element={<QuizPage />} />
+                    <Route path="crossword" element={<CrosswordPage />} />
+                  </Route>
+                ))}
                 <Route path="/ebook" element={<EbookLayout />}>
                   <Route index element={<NotLearnedWordsPage />} />
                   <Route path="words" element={<NotLearnedWordsPage />} />

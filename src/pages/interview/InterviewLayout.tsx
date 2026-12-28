@@ -1,6 +1,4 @@
-import {Outlet} from 'react-router-dom'
-import {TabNav} from '../../components/layout/TabNav'
-
+import {TabbedLayout} from '../../components/layout/TabNav'
 import {FaClipboardList, FaCode, FaCog, FaPen, FaPlay, FaQuestionCircle} from 'react-icons/fa'
 
 const TABS = [
@@ -13,10 +11,5 @@ const TABS = [
 ]
 
 export function InterviewLayout() {
-    return (
-        <div style={{display: 'flex', flexDirection: 'column', height: '100%'}}>
-            <TabNav tabs={TABS}/>
-            <Outlet/>
-        </div>
-    )
+    return <TabbedLayout tabs={TABS} label="Interview"/>
 }

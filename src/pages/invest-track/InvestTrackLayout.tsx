@@ -1,6 +1,4 @@
-import { Outlet } from 'react-router-dom'
-import { TabNav } from '../../components/layout/TabNav'
-
+import {TabbedLayout} from '../../components/layout/TabNav'
 import {
     FaChartLine,
     FaCubes,
@@ -24,10 +22,5 @@ const TABS = [
 ]
 
 export function InvestTrackLayout() {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <TabNav tabs={TABS} />
-      <Outlet />
-    </div>
-  )
+    return <TabbedLayout tabs={TABS} label="Investments"/>
 }

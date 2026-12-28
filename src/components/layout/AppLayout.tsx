@@ -5,6 +5,7 @@ import {useAuth} from '../../auth/AuthContext'
 import {PocketSidePanel} from './PocketSidePanel'
 import {useIsTv} from '../../common/hooks/useIsTv'
 import RemoteControlProvider, {NavigationListener, RoomBadge} from './RemoteControlProvider'
+import {Button} from '../ui/Button'
 import styles from './AppLayout.module.css'
 
 export interface NavItem {
@@ -20,29 +21,19 @@ interface AppLayoutProps {
 export function AppLayout({navItems}: AppLayoutProps) {
     const {user, logout} = useAuth()
     const navigate = useNavigate()
-    const [collapsed, setCollapsed] = useState(false)
+    const [compact, setCompact] = useState(false)
     const isMobile = useIsMobile()
     const isTv = useIsTv()
-    useEffect(() => { if (isMobile) setCollapsed(true) }, [isMobile])
-
+    const collapsed = compact || isMobile || isTv
     useEffect(() => {
-        if (isTv) {
-            setCollapsed(true)
-            document.body.classList.add('tv-client')
-        } else {
-            document.body.classList.remove('tv-client')
-        }
+        if (!isTv) return
+        document.body.classList.add('tv-client')
+        return () => document.body.classList.remove('tv-client')
     }, [isTv])
 
     const handleLogout = async () => {
         await logout()
-        isTv ? navigate('/login-tv') : navigate('/login')
-    }
-
-    const handleToggleCollapse = () => {
-        if (!isMobile) {
-            setCollapsed(!collapsed)
-        }
+        navigate(isTv ? '/login-tv' : '/login')
     }
 
     return (
@@ -51,17 +42,19 @@ export function AppLayout({navItems}: AppLayoutProps) {
                 <div className={styles.sidebarHeader}>
                     <span className={styles.logo}>{collapsed ? '🛠' : '🛠 My Tools'}</span>
                     {!isMobile && !isTv && (
-                        <button className={styles.collapseBtn} onClick={handleToggleCollapse}>
+                        <Button variant="ghost" className={styles.collapseBtn} onClick={() => setCompact(!compact)}
+                            aria-expanded={!collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
                             {collapsed ? '›' : '‹'}
-                        </button>
+                        </Button>
                     )}
                 </div>
 
-                <nav className={styles.nav}>
+                <nav className={styles.nav} aria-label="Main">
                     {navItems.map((item) => (
                         <NavLink
                             key={item.path}
                             to={item.path}
+                            aria-label={item.label} title={collapsed ? item.label : undefined}
                             className={({isActive}) =>
                                 `${styles.navItem} ${isActive ? styles.active : ''}`
                             }
@@ -74,7 +67,7 @@ export function AppLayout({navItems}: AppLayoutProps) {
 
                 <div className={styles.sidebarFooter}>
                     {!collapsed && <span className={styles.username}>{user?.username}</span>}
-                    <button className={styles.logoutBtn} onClick={handleLogout} title="Logout">⏻</button>
+                    <Button variant="ghost" className={styles.logoutBtn} aria-label="Logout" onClick={handleLogout} title="Logout">⏻</Button>
                 </div>
             </aside>
 
