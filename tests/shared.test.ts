@@ -82,3 +82,13 @@ test('Shared pagination keeps per-view sort defaults and only exposes search whe
   }
   renderToStaticMarkup(createElement(TableProbe))
 })
+
+import { snapshotDates } from '../src/pages/invest-track/snapshotDates'
+
+test('Charts stay chronological when tables show latest first and preserve ties', () => {
+  const data = ['2025-02-01', '2025-01-01', '2025-02-01'].map((snapshotDate, id) => ({ id, snapshotDate }))
+  const { chronological, sortedSnapshots } = snapshotDates(data, 'desc')
+  assert.deepEqual(chronological.map(r => r.id), [1, 0, 2])
+  assert.deepEqual(sortedSnapshots.map(r => r.id), [0, 2, 1])
+  assert.deepEqual(data.map(r => r.id), [0, 1, 2])
+})

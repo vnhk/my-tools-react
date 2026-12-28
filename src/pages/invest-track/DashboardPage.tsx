@@ -277,6 +277,20 @@ function DashboardTab({
                           showBankFixed3_5
                       }: DashboardTabProps) {
     const {kpi, allocation, heatmap, budget} = data
+    const series = [
+        { id: 'portfolio', title: 'Investment Portfolio: Balance vs Deposits', rows: investSeries, color: '#6366f1' },
+        { id: 'net', title: 'Net Worth (All Wallets)', rows: netWorthSeries, color: '#22c55e' },
+        { id: 'ppk', title: 'PPK: Balance vs Deposits', rows: ppkSeries, color: '#06b6d4' },
+        { id: 'fund', title: 'Investment Funds: Balance vs Deposits', rows: investFundSeries, color: '#a855f7' },
+    ]
+    const benchmarks = [
+        [showSp500, 'sp500', 'S&P 500', '#ec4899'],
+        [showBankFixed3_5, 'fixedDeposit3_5', 'Fixed Deposit 3.5%', '#d7f63b'],
+        [showWig20, 'wig20', 'WIG20', '#3b82f6'],
+        [showNasdaq, 'nasdaq', 'NASDAQ-100', '#06b6d4'],
+        [showDji, 'dji', 'Dow Jones', '#a855f7'],
+    ] as const
+    const areaProps = { type: 'monotone', strokeWidth: 2, dot: false, isAnimationActive: false, connectNulls: true } as const
     return (
         <>
             <section className={styles.kpiSection}>
@@ -315,169 +329,38 @@ function DashboardTab({
             </section>
 
             <div className={styles.chartGrid}>
-                <div className={styles.chartCard}>
-                    <h3 className={styles.chartTitle}>Investment Portfolio: Balance vs Deposits</h3>
-                    {investSeries.length > 1 ? (
-                        <ResponsiveContainer width="100%" height={260} minWidth={0}>
-                            <AreaChart data={investSeries} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
-                                <defs>
-                                    <linearGradient id="balGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
-                                    </linearGradient>
-                                    <linearGradient id="depGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/>
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)"/>
-                                <XAxis dataKey="date" tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-                                       tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                <Tooltip content={<CurrencyTooltip/>}/>
-                                <Legend wrapperStyle={{fontSize: 12}}/>
-                                <Area type="monotone" dataKey="balance" name="Balance" stroke="#6366f1"
-                                      fill="url(#balGrad)" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls/>
-                                <Area type="monotone" dataKey="cumDeposit" name="Deposits" stroke="#f59e0b"
-                                      fill="url(#depGrad)" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls/>
-                                {showSp500 && <Line type="monotone" dataKey="sp500" name="S&P 500" stroke="#ec4899"
-                                                    strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showBankFixed3_5 &&
-                                    <Line type="monotone" dataKey="fixedDeposit3_5" name="Fixed Deposit 3.5%"
-                                          stroke="#d7f63b"
-                                          strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showWig20 && <Line type="monotone" dataKey="wig20" name="WIG20" stroke="#3b82f6"
-                                                    strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showNasdaq && <Line type="monotone" dataKey="nasdaq" name="NASDAQ-100" stroke="#06b6d4"
-                                                     strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showDji && <Line type="monotone" dataKey="dji" name="Dow Jones" stroke="#a855f7"
-                                                  strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                            </AreaChart>
-                        </ResponsiveContainer>
-                    ) : <div className={styles.empty}>Not enough data</div>}
-                </div>
-
-                <div className={styles.chartCard}>
-                    <h3 className={styles.chartTitle}>Net Worth (All Wallets)</h3>
-                    {netWorthSeries.length > 1 ? (
-                        <ResponsiveContainer width="100%" height={260} minWidth={0}>
-                            <AreaChart data={netWorthSeries} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
-                                <defs>
-                                    <linearGradient id="nwGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0}/>
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)"/>
-                                <XAxis dataKey="date" tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-                                       tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                <Tooltip content={<CurrencyTooltip/>}/>
-                                <Legend wrapperStyle={{fontSize: 12}}/>
-                                <Area type="monotone" dataKey="balance" name="Net Worth" stroke="#22c55e"
-                                      fill="url(#nwGrad)" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls/>
-                                <Area type="monotone" dataKey="cumDeposit" name="Deposits" stroke="#f59e0b"
-                                      strokeWidth={2} dot={false} fill="none" isAnimationActive={false} connectNulls/>
-                                {showSp500 && <Line type="monotone" dataKey="sp500" name="S&P 500" stroke="#ec4899"
-                                                    strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showWig20 && <Line type="monotone" dataKey="wig20" name="WIG20" stroke="#3b82f6"
-                                                    strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showBankFixed3_5 &&
-                                    <Line type="monotone" dataKey="fixedDeposit3_5" name="Fixed Bank Deposit 3.5%"
-                                          stroke="#d7f63b"
-                                          strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showNasdaq && <Line type="monotone" dataKey="nasdaq" name="NASDAQ-100" stroke="#06b6d4"
-                                                     strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showDji && <Line type="monotone" dataKey="dji" name="Dow Jones" stroke="#a855f7"
-                                                  strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                            </AreaChart>
-                        </ResponsiveContainer>
-                    ) : <div className={styles.empty}>Not enough data</div>}
-                </div>
-
-                <div className={styles.chartCard}>
-                    <h3 className={styles.chartTitle}>PPK: Balance vs Deposits</h3>
-                    {ppkSeries.length > 1 ? (
-                        <ResponsiveContainer width="100%" height={260} minWidth={0}>
-                            <AreaChart data={ppkSeries} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
-                                <defs>
-                                    <linearGradient id="ppkBalGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/>
-                                    </linearGradient>
-                                    <linearGradient id="ppkDepGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/>
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)"/>
-                                <XAxis dataKey="date" tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-                                       tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                <Tooltip content={<CurrencyTooltip/>}/>
-                                <Legend wrapperStyle={{fontSize: 12}}/>
-                                <Area type="monotone" dataKey="balance" name="Balance" stroke="#06b6d4"
-                                      fill="url(#ppkBalGrad)" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls/>
-                                <Area type="monotone" dataKey="cumDeposit" name="Deposits" stroke="#f59e0b"
-                                      fill="url(#ppkDepGrad)" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls/>
-                                {showSp500 && <Line type="monotone" dataKey="sp500" name="S&P 500" stroke="#ec4899"
-                                                    strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showBankFixed3_5 &&
-                                    <Line type="monotone" dataKey="fixedDeposit3_5" name="Fixed Deposit 3.5%"
-                                          stroke="#d7f63b"
-                                          strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showWig20 && <Line type="monotone" dataKey="wig20" name="WIG20" stroke="#3b82f6"
-                                                    strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showNasdaq && <Line type="monotone" dataKey="nasdaq" name="NASDAQ-100" stroke="#06b6d4"
-                                                     strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showDji && <Line type="monotone" dataKey="dji" name="Dow Jones" stroke="#a855f7"
-                                                  strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                            </AreaChart>
-                        </ResponsiveContainer>
-                    ) : <div className={styles.empty}>Not enough data</div>}
-                </div>
-
-                <div className={styles.chartCard}>
-                    <h3 className={styles.chartTitle}>Investment Funds: Balance vs Deposits</h3>
-                    {investFundSeries.length > 1 ? (
-                        <ResponsiveContainer width="100%" height={260} minWidth={0}>
-                            <AreaChart data={investFundSeries} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
-                                <defs>
-                                    <linearGradient id="fundBalGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#a855f7" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
-                                    </linearGradient>
-                                    <linearGradient id="fundDepGrad" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/>
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)"/>
-                                <XAxis dataKey="date" tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`}
-                                       tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
-                                <Tooltip content={<CurrencyTooltip/>}/>
-                                <Legend wrapperStyle={{fontSize: 12}}/>
-                                <Area type="monotone" dataKey="balance" name="Balance" stroke="#a855f7"
-                                      fill="url(#fundBalGrad)" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls/>
-                                <Area type="monotone" dataKey="cumDeposit" name="Deposits" stroke="#f59e0b"
-                                      fill="url(#fundDepGrad)" strokeWidth={2} dot={false} isAnimationActive={false} connectNulls/>
-                                {showSp500 && <Line type="monotone" dataKey="sp500" name="S&P 500" stroke="#ec4899"
-                                                    strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showBankFixed3_5 &&
-                                    <Line type="monotone" dataKey="fixedDeposit3_5" name="Fixed Deposit 3.5%"
-                                          stroke="#d7f63b"
-                                          strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showWig20 && <Line type="monotone" dataKey="wig20" name="WIG20" stroke="#3b82f6"
-                                                    strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showNasdaq && <Line type="monotone" dataKey="nasdaq" name="NASDAQ-100" stroke="#06b6d4"
-                                                     strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                                {showDji && <Line type="monotone" dataKey="dji" name="Dow Jones" stroke="#a855f7"
-                                                  strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls/>}
-                            </AreaChart>
-                        </ResponsiveContainer>
-                    ) : <div className={styles.empty}>Not enough data</div>}
-                </div>
+                {series.map(({ title, rows, color, id }) => (
+                    <div className={styles.chartCard} key={id}>
+                        <h3 className={styles.chartTitle}>{title}</h3>
+                        {rows.length > 1 ? (
+                            <ResponsiveContainer width="100%" height={260} minWidth={0}>
+                                <AreaChart data={rows} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
+                                    <defs>
+                                        {[color, '#f59e0b'].map((stroke, index) => (
+                                            <linearGradient key={index} id={id + index} x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor={stroke} stopOpacity={0.3}/>
+                                                <stop offset="95%" stopColor={stroke} stopOpacity={0}/>
+                                            </linearGradient>
+                                        ))}
+                                    </defs>
+                                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)"/>
+                                    <XAxis dataKey="date" tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
+                                    <YAxis tickFormatter={v => (v / 1000).toFixed(0) + 'k'}
+                                        tick={{fontSize: 11, fill: '#888'}} tickLine={false}/>
+                                    <Tooltip content={<CurrencyTooltip/>}/>
+                                    <Legend wrapperStyle={{fontSize: 12}}/>
+                                    <Area {...areaProps} dataKey="balance" name={id === 'net' ? 'Net Worth' : 'Balance'}
+                                        stroke={color} fill={'url(#' + id + '0)'} />
+                                    <Area {...areaProps} dataKey="cumDeposit" name="Deposits" stroke="#f59e0b"
+                                        fill={id === 'net' ? 'none' : 'url(#' + id + '1)'} />
+                                    {benchmarks.map(([enabled, key, label, stroke]) => enabled &&
+                                        <Line {...areaProps} key={key} dataKey={key} stroke={stroke} strokeWidth={1.5}
+                                            name={id === 'net' && key === 'fixedDeposit3_5' ? 'Fixed Bank Deposit 3.5%' : label} />)}
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        ) : <div className={styles.empty}>Not enough data</div>}
+                    </div>
+                ))}
 
                 <div className={styles.chartCard}>
                     <h3 className={styles.chartTitle}>Monthly Income vs Expense (12m)</h3>
