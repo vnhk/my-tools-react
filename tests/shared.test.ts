@@ -188,7 +188,7 @@ test('Partial receipt saves retain the attachment and resume at the first unconf
   const file = { name: 'receipt.png' } as File
   const entries = [{category: 'Food'}, {category: 'Travel'}, {category: 'Other'}]
   const calls: string[] = []
-  t.mock.method(budgetEntriesApi, 'createWithAttachments', async (entry, files) => {
+  t.mock.method(budgetEntriesApi, 'createWithAttachments', async (entry: typeof entries[number], files: File[]) => {
     assert.equal(files[0], file)
     calls.push(entry.category)
     if (calls.length === 2) throw new Error('Rejected')
@@ -243,10 +243,11 @@ import { releaseAudio, resetDeck } from '../src/pages/music-streaming/hooks/deck
 import type { DeckNode } from '../src/pages/music-streaming/hooks/audioPlayerTypes'
 
 test('Playlist filtering preserves alternate artists, partial genre matches and exclusions outside the view', () => {
-  const tracks = [
-    {id: 'file', metadataId: 'metadata', artists: ['Guest'], genre: 'Soft Rock'},
-    {id: 'other', title: 'Guest', genres: ['Folk']},
-  ] as AudioTrack[]
+  const common = {artist: '', album: '', relativePath: '/', fileSize: 1, format: 'mp3', hasTagMismatch: false}
+  const tracks: AudioTrack[] = [
+    {...common, id: 'file', filename: 'file.mp3', title: 'Track', metadataId: 'metadata', artists: ['Guest'], genre: 'Soft Rock'},
+    {...common, id: 'other', filename: 'other.mp3', title: 'Guest', artists: [], genres: ['Folk']},
+  ]
   const found = playlistCandidates(tracks, ' GUEST ', ['pop', 'rock'])
   assert.deepEqual(found.map(trackKey), ['metadata'])
   assert.deepEqual(playlistCandidates(tracks, '', []).map(trackKey), ['metadata', 'other'])
@@ -454,7 +455,8 @@ import { photoFormats } from '../src/pages/photo-library/api'
 
 test('Photo batches keep per-file failures, album tags and verified uploads', async () => {
   const files = ['first.HEIF', 'unknown.dat', 'missing.NEF', 'last.TiF'].map(name => ({ name } as File))
-  const results = await uploadBatch(files, { id: 'a', name: 'Trip', photoCount: 0 }, () => {}, async (file, folder, tags) => {
+  const album = { id: 'a', name: 'Trip', photoCount: 0, createdAt: '2026-01-01T00:00:00' }
+  const results = await uploadBatch(files, album, () => {}, async (file, folder, tags) => {
     assert.equal(folder, 'Trip')
     assert.deepEqual(tags, ['Trip'])
     if (file.name === 'unknown.dat') throw { isAxiosError: true, response: { data: { message: 'Unsupported format' } } }
