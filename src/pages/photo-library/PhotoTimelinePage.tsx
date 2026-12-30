@@ -1,5 +1,5 @@
 import { toggleSet } from '../../utils/toggleSet'
-import {useSearchParams} from 'react-router-dom'
+import {useSearchParams, useOutletContext} from 'react-router-dom'
 import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react'
 import {
   FaSearch,
@@ -13,7 +13,8 @@ import {
   FaDownload,
   FaCloudUploadAlt,
 } from 'react-icons/fa'
-import type { PhotoItem } from './types'
+import type { LibraryUploads } from './uploads'
+import type { PhotoAlbum, PhotoItem } from './types'
 import { PhotoTagSearch } from './PhotoTagSearch'
 import type { PhotoQueryParams, TagMatch } from './api'
 import {
@@ -25,7 +26,6 @@ import {
   batchUpdateTags,
   downloadPhotosZip,
   getPhotoDownloadUrl,
-  uploadPhoto,
 } from './api'
 import { PhotoLightboxModal } from './PhotoLightboxModal'
 import { PhotoCardImage } from './PhotoCardImage'
@@ -40,9 +40,11 @@ interface Props {
   favoriteOnly?: boolean
   videoOnly?: boolean
   albumId?: string
+  album?: PhotoAlbum
 }
 
-export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
+export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId, album }: Props) {
+  const { upload } = useOutletContext<LibraryUploads>()
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedPhoto = searchParams.get("photo")
   const [photos, setPhotos] = useState<PhotoItem[]>([])
@@ -128,14 +130,11 @@ export function PhotoTimelinePage({ favoriteOnly, videoOnly, albumId }: Props) {
     const files = e.dataTransfer.files
     if (!files || files.length === 0) return
 
-    for (let i = 0; i < files.length; i++) {
-      try {
-        await uploadPhoto(files[i])
-      } catch (err) {
-        console.error('Failed to upload dropped file:', files[i].name, err)
-      }
+    if (albumId && album?.id !== albumId) {
+      showNotification('Wait for the album to load before dropping files.', 'error')
+      return
     }
-    loadData()
+    await upload(Array.from(files), album)
   }
 
   const loadData = useCallback(async () => {

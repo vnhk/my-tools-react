@@ -426,3 +426,26 @@ test('Meal selectors expose two choices and one active mode', () => {
   assert.equal(html.match(/aria-pressed="true"/g)?.length, 1)
   assert.match(html, /aria-pressed="true">Quick Entry/)
 })
+
+import { uploadBatch } from '../src/pages/photo-library/uploads'
+import { photoFormats } from '../src/pages/photo-library/api'
+
+test('Photo batches keep per-file failures, album tags and verified uploads', async () => {
+  const files = ['first.HEIF', 'unknown.dat', 'missing.NEF', 'last.TiF'].map(name => ({ name } as File))
+  const results = await uploadBatch(files, { id: 'a', name: 'Trip', photoCount: 0 }, () => {}, async (file, folder, tags) => {
+    assert.equal(folder, 'Trip')
+    assert.deepEqual(tags, ['Trip'])
+    if (file.name === 'unknown.dat') throw { isAxiosError: true, response: { data: { message: 'Unsupported format' } } }
+    return { data: file.name === 'missing.NEF' ? null : { id: file.name } }
+  })
+  assert.equal(results.length, 4)
+  assert.equal(results[1].error, 'Unsupported format')
+  assert.match(results[2].error!, /Indexing was not confirmed/)
+  assert.deepEqual(results.filter(r => !r.error).map(r => r.name), ['first.HEIF', 'last.TiF'])
+})
+
+test('Photo selectors derive the exact extensions from the backend', async t => {
+  const get = t.mock.method(client, 'get', () => Promise.resolve({ data: ['heif', 'tif', 'dng', 'm2ts'] }))
+  assert.equal(await photoFormats(), '.heif,.tif,.dng,.m2ts')
+  assert.equal(get.mock.calls[0].arguments[0], '/photos/formats')
+})

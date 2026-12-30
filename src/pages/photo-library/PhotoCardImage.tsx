@@ -93,6 +93,8 @@ export function PhotoCardImage({ photo, className }: Props) {
         } else {
           setFailed(true)
         }
+      } else if (src !== fileUrl && !/\.(dng|raw|cr2|nef)$/i.test(photo.filename)) {
+        setSrc(fileUrl)
       } else {
         setFailed(true)
       }
@@ -109,6 +111,7 @@ export function PhotoCardImage({ photo, className }: Props) {
     <div
       ref={containerRef}
       className={className}
+      title={failed ? 'Thumbnail unavailable. Open the file to preview or download it.' : undefined}
       style={{
         position: 'relative',
         width: '100%',
@@ -138,7 +141,7 @@ export function PhotoCardImage({ photo, className }: Props) {
             display: 'block',
           }}
           loading="lazy"
-          onError={handleFallback}
+          onError={() => src.startsWith('blob:') ? handleFallback() : setFailed(true)}
         />
       )}
     </div>

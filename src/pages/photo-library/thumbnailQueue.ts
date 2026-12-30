@@ -121,7 +121,7 @@ class ThumbnailQueue {
   }
 
   private handleBatchResult(entry: ThumbnailEntry, result?: PhotoThumbnailBatchItem) {
-    if (!result || result.status === 'PENDING' || result.status === 'REJECTED') {
+    if (!result || result.status === 'PENDING' || (result.status === 'REJECTED' && result.retryAfterSeconds != null)) {
       const retryMs = result?.retryAfterSeconds ? result.retryAfterSeconds * 1000 : DEFAULT_RETRY_MS
       this.scheduleRetry(entry, retryMs)
       return

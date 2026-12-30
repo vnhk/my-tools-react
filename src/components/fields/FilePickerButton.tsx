@@ -5,17 +5,22 @@ import { useNotification } from '../ui/Notification'
 interface FilePickerProps {
   children: ReactNode
   folder?: boolean
+  accept?: string
+  multiple?: boolean
+  disabled?: boolean
+  title?: string
   onPick: (files: File[]) => void | Promise<void>
 }
 
-export function FilePickerButton({children, folder = false, onPick}: FilePickerProps) {
+export function FilePickerButton({children, folder = false, onPick, accept, multiple, disabled, title}: FilePickerProps) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const {showError} = useNotification()
-  const attributes = folder ? {multiple: true, webkitdirectory: ''} : {accept: 'image/*', capture: 'environment' as const}
+  const attributes = folder ? {multiple: true, webkitdirectory: ''}
+    : accept !== undefined ? {accept, multiple} : {accept: 'image/*', capture: 'environment' as const}
 
   return <>
-    <Button type="button" disabled={busy} onClick={() => input.current?.click()}>
+    <Button type="button" title={title} disabled={disabled || busy} onClick={() => input.current?.click()}>
       {busy ? 'Processing…' : children}
     </Button>
     <input type="file" hidden ref={input} {...attributes} onChange={async event => {

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import {
   FaImages,
@@ -8,46 +8,43 @@ import {
   FaCloudUploadAlt,
   FaSyncAlt,
 } from 'react-icons/fa'
-import { uploadPhoto, reloadLibrary } from './api'
+import { photoFormats, reloadLibrary } from './api'
+import { uploadBatch, type LibraryUploads, type UploadResult } from './uploads'
+import { Button } from '../../components/ui/Button'
+import { FilePickerButton } from '../../components/fields/FilePickerButton'
+import { useNotification } from '../../components/ui/Notification'
 import styles from './PhotoLibraryLayout.module.css'
 
 export default function PhotoLibraryLayout() {
   const location = useLocation()
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [isUploading, setIsUploading] = useState(false)
-  const [uploadProgress, setUploadProgress] = useState<string>('')
+  const { showError } = useNotification()
+  const [accept, setAccept] = useState('')
+  const [progress, setProgress] = useState('')
+  const [results, setResults] = useState<UploadResult[]>([])
   const [isReloading, setIsReloading] = useState(false)
+  const uploading = useRef(false)
+  const failures = results.filter(r => r.error).length
+  const busy = !!progress || isReloading
 
-  const handleUploadClick = () => {
-    fileInputRef.current?.click()
-  }
+  useEffect(() => {
+    photoFormats().then(setAccept).catch(() => setAccept(''))
+  }, [])
 
-  const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files
-    if (!files || files.length === 0) return
-
-    setIsUploading(true)
-    const total = files.length
-    let succeeded = 0
-
-    for (let i = 0; i < total; i++) {
-      setUploadProgress(`Uploading ${i + 1} of ${total}: ${files[i].name}...`)
-      try {
-        await uploadPhoto(files[i])
-        succeeded++
-      } catch (err) {
-        console.error('Failed to upload file:', files[i].name, err)
-      }
+  const upload: LibraryUploads['upload'] = async (files, album) => {
+    if (uploading.current || isReloading) {
+      showError('Wait for the current operation to finish before adding more files.')
+      return
     }
-
-    setUploadProgress(`Uploaded ${succeeded} of ${total} files!`)
-    setTimeout(() => {
-      setIsUploading(false)
-      setUploadProgress('')
-      window.dispatchEvent(new CustomEvent('photos-updated'))
-    }, 1500)
-
-    e.target.value = ''
+    uploading.current = true
+    setResults([])
+    try {
+      const batch = await uploadBatch(files, album, setProgress)
+      setResults(batch)
+      if (batch.some(r => !r.error)) window.dispatchEvent(new CustomEvent('photos-updated'))
+    } finally {
+      uploading.current = false
+      setProgress('')
+    }
   }
 
   const handleReload = async () => {
@@ -55,8 +52,8 @@ export default function PhotoLibraryLayout() {
     try {
       await reloadLibrary()
       window.dispatchEvent(new CustomEvent('photos-updated'))
-    } catch (e) {
-      console.error('Failed to reload library:', e)
+    } catch {
+      showError('Could not reload the library.')
     } finally {
       setIsReloading(false)
     }
@@ -111,42 +108,35 @@ export default function PhotoLibraryLayout() {
         </nav>
 
         <div className={styles.actions}>
-          <button
-            className={styles.uploadBtn}
-            onClick={handleUploadClick}
-            disabled={isUploading}
-            title="Upload photos or videos"
-          >
-            <FaCloudUploadAlt size={16} />
-            <span>Upload</span>
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept="image/*,video/*"
-            style={{ display: 'none' }}
-            onChange={handleFilesSelected}
-          />
-          <button
-            className={styles.iconBtn}
-            onClick={handleReload}
-            disabled={isReloading}
-            title="Rescan and refresh photo storage"
-          >
+          <FilePickerButton multiple accept={accept} disabled={busy} onPick={files => upload(files)}
+            title="Upload photos or videos">
+            <FaCloudUploadAlt aria-hidden /> Upload
+          </FilePickerButton>
+          <Button onClick={handleReload} disabled={busy} aria-label="Reload library" title="Rescan and refresh photo storage">
             <FaSyncAlt className={isReloading ? 'spin' : ''} />
-          </button>
+          </Button>
         </div>
       </header>
 
-      {isUploading && (
+      {progress && <div role="status" className={styles.uploadingBar}>{progress}</div>}
+      {!!results.length && (
         <div className={styles.uploadingBar}>
-          <span>{uploadProgress}</span>
+          <details open={failures > 0}>
+            <summary role="status">
+              {results.length - failures} of {results.length} indexed{failures ? ' · ' + failures + ' failed' : ''}
+            </summary>
+            <ul>{results.map((r, i) => (
+              <li key={i} className={r.error ? styles.failed : undefined}>
+                <strong>{r.name}</strong> · {r.error ?? 'Indexed'}
+              </li>
+            ))}</ul>
+          </details>
+          <Button variant="ghost" onClick={() => setResults([])}>Dismiss</Button>
         </div>
       )}
 
       <main className={styles.mainContent}>
-        <Outlet />
+        <Outlet context={{ accept, busy, upload } satisfies LibraryUploads} />
       </main>
     </div>
   )

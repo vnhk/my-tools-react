@@ -1,15 +1,16 @@
-import { useEffect, useState, useRef } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { FilePickerButton } from '../../components/fields/FilePickerButton'
+import type { LibraryUploads } from './uploads'
+import { useEffect, useState } from 'react'
+import { useParams, Link, useOutletContext } from 'react-router-dom'
 import { FaArrowLeft, FaFolder, FaTag, FaDownload, FaCloudUploadAlt } from 'react-icons/fa'
 import type { PhotoAlbum } from './types'
-import { fetchAlbum, getAlbumZipDownloadUrl, uploadPhoto } from './api'
+import { fetchAlbum, getAlbumZipDownloadUrl } from './api'
 import { PhotoTimelinePage } from './PhotoTimelinePage'
 
 export function AlbumDetailPage() {
   const { albumId } = useParams<{ albumId: string }>()
   const [album, setAlbum] = useState<PhotoAlbum | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const [isUploading, setIsUploading] = useState(false)
+  const { accept, busy, upload } = useOutletContext<LibraryUploads>()
 
   useEffect(() => {
     if (albumId) {
@@ -18,24 +19,6 @@ export function AlbumDetailPage() {
         .catch((e) => console.error('Failed to fetch album:', e))
     }
   }, [albumId])
-
-  const handleUploadFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files
-    if (!files || files.length === 0 || !album) return
-
-    setIsUploading(true)
-    const initialTags = album.tags && album.tags.length > 0 ? album.tags : [album.name]
-    for (let i = 0; i < files.length; i++) {
-      try {
-        await uploadPhoto(files[i], album.name, initialTags)
-      } catch (err) {
-        console.error('Failed to upload file to album:', err)
-      }
-    }
-    setIsUploading(false)
-    window.dispatchEvent(new CustomEvent('photos-updated'))
-    e.target.value = ''
-  }
 
   if (!albumId) return null
 
@@ -95,36 +78,10 @@ export function AlbumDetailPage() {
             </div>
 
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  background: 'var(--color-surface)',
-                  border: '1px solid var(--color-border)',
-                  color: 'var(--color-text-primary)',
-                  padding: '8px 14px',
-                  borderRadius: 'var(--radius-md)',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: 'var(--font-size-sm)',
-                }}
-                title="Upload photos directly to this album"
-              >
-                <FaCloudUploadAlt />
-                <span>{isUploading ? 'Uploading...' : 'Upload to Album'}</span>
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept="image/*,video/*"
-                style={{ display: 'none' }}
-                onChange={handleUploadFiles}
-              />
-
+              <FilePickerButton multiple accept={accept} disabled={busy}
+                onPick={files => upload(files, album)} title="Upload photos directly to this album">
+                <FaCloudUploadAlt aria-hidden /> Upload to Album
+              </FilePickerButton>
               <a
                 href={getAlbumZipDownloadUrl(albumId)}
                 download={`${album.name}.zip`}
@@ -150,7 +107,7 @@ export function AlbumDetailPage() {
         )}
       </div>
 
-      <PhotoTimelinePage albumId={albumId} />
+      <PhotoTimelinePage albumId={albumId} album={album ?? undefined} />
     </div>
   )
 }

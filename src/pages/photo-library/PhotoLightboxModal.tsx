@@ -18,7 +18,7 @@ import {
 import {useOptionalRemoteControlContext} from '../../components/layout/RemoteControlProvider'
 import type { PhotoItem } from './types'
 import { getPhotoFileUrl, getPhotoDownloadUrl, toggleFavorite, deletePhoto, updatePhotoTags } from './api'
-import { isHeicFormat, isSafariOrApple, convertHeicToJpegUrl } from '../../utils/mediaUtils'
+import { PhotoPreviewImage } from './PhotoPreviewImage'
 import styles from './PhotoLightboxModal.module.css'
 
 interface Props {
@@ -68,52 +68,10 @@ export function PhotoLightboxModal({
   const [showInfo, setShowInfo] = useState(false)
   const [isSlideshow, setIsSlideshow] = useState(false)
   const [newTagInput, setNewTagInput] = useState('')
-  const [displayUrl, setDisplayUrl] = useState<string>(() => getPhotoFileUrl(items[initialIndex]?.id ?? ''))
-  const [converting, setConverting] = useState(false)
+  const [failedVideo, setFailedVideo] = useState('')
   const slideshowTimerRef = useRef<number | null>(null)
 
   const currentItem = items[currentIndex]
-
-  useEffect(() => {
-    if (!currentItem) return
-    const rawUrl = getPhotoFileUrl(currentItem.id)
-    setDisplayUrl(rawUrl)
-    setConverting(false)
-
-    if (currentItem.mediaType === 'PHOTO' && isHeicFormat(currentItem.filename)) {
-      if (isSafariOrApple()) {
-        // Safari renders HEIC natively with zero conversion needed
-        setDisplayUrl(rawUrl)
-        setConverting(false)
-        return
-      }
-
-      setConverting(true)
-      const token = localStorage.getItem('token')
-      fetch(rawUrl, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error('Failed to load HEIC')
-          return res.blob()
-        })
-        .then((blob) => convertHeicToJpegUrl(blob, currentItem.id))
-        .then((jpegUrl) => {
-          if (jpegUrl) {
-            setDisplayUrl(jpegUrl)
-          } else {
-            // Fallback to raw URL
-            setDisplayUrl(rawUrl)
-          }
-          setConverting(false)
-        })
-        .catch((err) => {
-          console.warn('HEIC conversion failed in lightbox, falling back to raw:', err)
-          setDisplayUrl(rawUrl)
-          setConverting(false)
-        })
-    }
-  }, [currentItem?.id, currentItem?.filename, currentItem?.mediaType])
 
   const handleNext = useCallback(() => {
     setZoom(1)
@@ -343,25 +301,19 @@ export function PhotoLightboxModal({
             transform: `scale(${zoom}) rotate(${rotation}deg)`,
           }}
         >
-          {currentItem.mediaType === 'VIDEO' ? (
+          {currentItem.mediaType === 'VIDEO' && failedVideo !== currentItem.id ? (
             <video
+              key={currentItem.id}
               ref={videoRef}
               className={styles.video}
               src={fileUrl}
+              onError={() => setFailedVideo(currentItem.id)}
               controls
               autoPlay
               playsInline
             />
-          ) : converting ? (
-            <div style={{ color: 'white', textAlign: 'center', padding: '2rem' }}>
-              Converting HEIC image…
-            </div>
           ) : (
-            <img
-              className={styles.image}
-              src={displayUrl}
-              alt={currentItem.filename}
-            />
+            <PhotoPreviewImage key={currentItem.id} photo={currentItem} />
           )}
         </div>
 

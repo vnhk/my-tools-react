@@ -18,7 +18,7 @@ export function isSafariOrApple(): boolean {
 export function isHeicFormat(filenameOrUrl?: string | null): boolean {
   if (!filenameOrUrl) return false
   const clean = filenameOrUrl.split('?')[0].toLowerCase()
-  return clean.endsWith('.heic') || clean.endsWith('.heif')
+  return clean.endsWith('.heic') || clean.endsWith('.heif') || clean.endsWith('.hif')
 }
 
 export function isVideoFormat(filenameOrUrl?: string | null): boolean {

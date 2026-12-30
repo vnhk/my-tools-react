@@ -19,10 +19,18 @@ export interface PhotoThumbnailBatchItem {
   retryAfterSeconds: number | null
 }
 
-export function getPhotoFileUrl(id: string): string {
+export async function photoFormats() {
+  const { data } = await client.get<string[]>('/photos/formats')
+  return data.map(ext => '.' + ext).join(',')
+}
+
+export function getPhotoFileUrl(id: string, preview = false): string {
   const token = localStorage.getItem('token')
   const base = `/api/photos/${encodeURIComponent(id)}/file`
-  return token ? `${base}?token=${encodeURIComponent(token)}` : base
+  const params = new URLSearchParams()
+  if (preview) params.set('preview', 'true')
+  if (token) params.set('token', token)
+  return params.size ? base + '?' + params : base
 }
 
 export function getPhotoDownloadUrl(id: string): string {
