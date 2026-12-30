@@ -13,7 +13,7 @@ import {
   changeTarget,
   workingSets,
   efforts,
-  move,
+  toggleSkip,
   previous,
   record,
   Result,
@@ -125,6 +125,15 @@ export function Workouts() {
                 onClick={() => { edit(undefined); return set(changeTarget(w, 1)) }}>+</Button>
             </div>
           </div>
+          <div className={s.entry}>
+            <Button disabled={!!a.sets.length} onClick={() => pick('replace')}>Replace</Button>
+            <Button onClick={() => {
+              edit(undefined)
+              return set(toggleSkip(w))
+            }}>
+              {a.skipped ? 'Restore' : 'Skip'}
+            </Button>
+          </div>
           <progress
             aria-label="Working sets completed"
             value={Math.min(working.length, a.count)}
@@ -150,10 +159,10 @@ export function Workouts() {
             </div>
           </div>
           <Rest w={w} set={set} />
-          {(a.x.instructions || a.x.notes || a.notes || prev.length > 1) && (
+          {(a.x.instructions || a.x.notes || prev.length > 1) && (
             <details>
               <summary>Exercise details</summary>
-              <p>{[a.x.instructions, a.x.notes, a.notes].filter(Boolean).join(' ')}</p>
+              <p>{[a.x.instructions, a.x.notes].filter(Boolean).join(' ')}</p>
               {!!prev.length && <p>Previous sets · {prev.map((r) => resultText(a.x, r)).join(', ')}</p>}
             </details>
           )}
@@ -233,49 +242,6 @@ export function Workouts() {
               </div>
             ))}
           </div>
-          <details className={s.settings}>
-            <summary>More workout options</summary>
-            <div className={s.stack}>
-              <Field label="Superset group" value={a.group || ''} on={(group) => change({ ...a, group })} />
-              <Field label="Exercise notes" value={a.notes} on={(notes) => change({ ...a, notes })} />
-              <div className={s.row}>
-                <Button disabled={!!a.sets.length} onClick={() => pick('replace')}>
-                  Replace
-                </Button>
-                <Button
-                  onClick={() => {
-                    edit(undefined)
-                    set({
-                      items: upsert(w.items, { ...a, skipped: !a.skipped }),
-                      index: (w.index + 1) % w.items.length,
-                    })
-                  }}
-                >
-                  {a.skipped ? 'Restore' : 'Skip'}
-                </Button>
-                {[-1, 1].map((n) => (
-                  <Button
-                    key={n}
-                    disabled={!w.items[w.index + n]}
-                    onClick={() => set({ items: move(w.items, w.index, n), index: w.index + n })}
-                  >
-                    {n < 0 ? 'Earlier' : 'Later'}
-                  </Button>
-                ))}
-              </div>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  if (confirm('Discard workout?')) {
-                    edit(undefined)
-                    save({ draft: null })
-                  }
-                }}
-              >
-                Discard workout
-              </Button>
-            </div>
-          </details>
         </section>
       </div>
     </div>

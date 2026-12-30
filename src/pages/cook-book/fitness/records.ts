@@ -7,7 +7,7 @@ import {
   type Goal,
   type Plan,
   type Session,
-  type Target,
+  type SessionTarget,
 } from './model'
 
 const modeCodes = ['WEIGHT_REPS', 'REPS', 'ADDED_KG', 'ASSISTED_KG', 'DURATION', 'CARDIO']
@@ -41,7 +41,7 @@ export function readExercise({ restSeconds, ...x }: ReturnType<typeof exerciseRe
     mode: modes[modeCodes.indexOf(x.mode)],
   }
 }
-function targetRecord(t: Target) {
+function targetRecord(t: SessionTarget) {
   return {
     id: t.id,
     exerciseId: t.x.id,
@@ -51,13 +51,11 @@ function targetRecord(t: Target) {
     targetKg: t.kg,
     targetSeconds: t.seconds,
     restSeconds: t.rest,
-    notes: t.notes,
-    supersetGroup: t.group,
     loadStep: t.increment,
     effortLimit: effortCode(t.limit),
   }
 }
-function readTarget(t: ReturnType<typeof targetRecord>, x: Exercise): Target {
+function readTarget(t: ReturnType<typeof targetRecord>, x: Exercise): SessionTarget {
   return {
     id: t.id,
     x,
@@ -67,8 +65,6 @@ function readTarget(t: ReturnType<typeof targetRecord>, x: Exercise): Target {
     kg: t.targetKg,
     seconds: t.targetSeconds,
     rest: t.restSeconds,
-    notes: t.notes,
-    group: t.supersetGroup,
     increment: t.loadStep,
     limit: effortLabel(t.effortLimit),
   }
@@ -82,7 +78,7 @@ export function planRecord(plan: Plan, active: boolean) {
     active,
     nextDate: plan.date,
     nextDay: plan.index,
-    days: plan.days.map((d) => ({ id: d.id, name: d.name, items: d.items.map(targetRecord) })),
+    days: plan.days.map((d) => ({ id: d.id, name: d.name, items: d.items.map(t => ({ ...targetRecord(t), notes: t.notes, supersetGroup: t.group })) })),
   }
 }
 export function readPlan(p: ReturnType<typeof planRecord>, exercises: Map<string, Exercise>): Plan {
@@ -98,7 +94,7 @@ export function readPlan(p: ReturnType<typeof planRecord>, exercises: Map<string
       items: d.items.map((t) => {
         const exercise = exercises.get(t.exerciseId)
         if (!exercise) throw Error('Exercise missing from library')
-        return readTarget(t, exercise)
+        return { ...readTarget(t, exercise), notes: t.notes, group: t.supersetGroup }
       }),
     })),
   }

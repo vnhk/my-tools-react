@@ -120,11 +120,13 @@ export type Result = {
   seconds: number
   effort: string
 }
-export function activity(t: Target) {
-  return { ...t, decision: '', id: crypto.randomUUID() as string, sets: [] as Result[], skipped: false }
+export type SessionTarget = Omit<Target, 'notes' | 'group'>
+export function activity(t: SessionTarget) {
+  const { x, increment, limit, count, min, max, kg, seconds, rest } = t
+  return { x, increment, limit, count, min, max, kg, seconds, rest, decision: '', id: crypto.randomUUID() as string, sets: [] as Result[], skipped: false }
 }
 export type Activity = ReturnType<typeof activity>
-export function start(d: Pick<Day, 'items' | 'name'>, planName = '', planId = '', date = today()) {
+export function start(d: { name: string; items: SessionTarget[] }, planName = '', planId = '', date = today()) {
   return {
     id: crypto.randomUUID() as string,
     name: d.name,
@@ -151,12 +153,11 @@ export function record(w: Session, r: Result) {
   w = { ...w, lastSetId: r.id }
   if (r.kind === 'Warm-up')
     return { ...w, items, deadline: w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0 }
-  const { index, behind } = nextExercise(items, w.index)
   return {
     ...w,
     items,
-    index,
-    deadline: !behind && w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0,
+    index: nextExercise(items, w.index),
+    deadline: w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0,
   }
 }
 export const workingSets = (v: Activity) => v.sets.filter(set => set.kind !== 'Warm-up').length
@@ -164,13 +165,9 @@ export const workingSets = (v: Activity) => v.sets.filter(set => set.kind !== 'W
 function nextExercise(items: Activity[], index: number) {
   const a = items[index]
   const unfinished = (v: Activity) => !v.skipped && workingSets(v) < v.count
-  const group = a.group ? items.filter((v) => v.group === a.group && unfinished(v)) : []
-  const behind = group.find((v) => workingSets(v) < workingSets(a))
-  const next =
-    behind ??
-    group[0] ??
-    (unfinished(a) ? a : (items.slice(index + 1).find(unfinished) ?? items.find(unfinished)))
-  return { index: next ? items.indexOf(next) : index, behind }
+  if (unfinished(a)) return index
+  const next = items.slice(index + 1).find(unfinished) ?? items.find(unfinished)
+  return next ? items.indexOf(next) : index
 }
 
 export function changeTarget(w: Session, step: 1 | -1): Session {
@@ -178,7 +175,7 @@ export function changeTarget(w: Session, step: 1 | -1): Session {
   const count = a.count + step
   if (count < Math.max(1, workingSets(a))) return w
   const items = upsert(w.items, { ...a, count })
-  const index = count === workingSets(a) ? nextExercise(items, w.index).index : w.index
+  const index = count === workingSets(a) ? nextExercise(items, w.index) : w.index
   return { ...w, items, index }
 }
 
@@ -305,7 +302,7 @@ export function validCheck(c: Check) {
     c.measurements.every((m) => m.name.trim() && +m.cm > 0)
   )
 }
-export function progression(t: Target, results: Result[]) {
+export function progression(t: SessionTarget, results: Result[]) {
   if (
     !t.increment ||
     t.increment < 0 ||
@@ -437,4 +434,10 @@ export function removeEntry(w: Session, itemId: string, setId?: string): Session
   const index = current >= 0 ? current : Math.max(0, Math.min(w.index, items.length - 1))
   const removedLast = item.sets.some(r => r.id === w.lastSetId && (!setId || setId === r.id))
   return { ...w, items, index, ...(removedLast ? { lastSetId: '', deadline: 0 } : {}) }
+}
+
+export function toggleSkip(w: Session): Session {
+  const current = w.items[w.index]
+  const items = upsert(w.items, { ...current, skipped: !current.skipped })
+  return { ...w, items, index: current.skipped ? w.index : nextExercise(items, w.index) }
 }

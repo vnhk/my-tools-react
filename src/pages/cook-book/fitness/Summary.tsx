@@ -11,7 +11,6 @@ export function Summary({ w }: { w: Session }) {
         <div key={a.id} className={s.summaryItem}>
           <div>
             <strong>{a.x.name}</strong>
-            {a.notes && <p>{a.notes}</p>}
           </div>
           <div>
             {a.sets.length

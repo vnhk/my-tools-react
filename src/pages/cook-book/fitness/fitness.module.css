@@ -107,7 +107,6 @@
 .queue button { justify-content: space-between; gap: var(--space-md); text-align: left }
 .queue button>span:last-child { white-space: nowrap; flex-shrink: 0 }
 .queue [aria-pressed=true] { font-weight: 700; color: var(--color-primary) }
-.settings { border-top: 1px solid var(--color-border) }
 .calendar { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: var(--space-xs) }
 .page .calendar button { flex-direction: column; padding: var(--space-xs); font-size: .82rem }
 .page .calendar br { display: none }

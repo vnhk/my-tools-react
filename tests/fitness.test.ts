@@ -73,11 +73,12 @@ test('Check-in preserves zero and optional fields', () => {
   assert.ok(m.validCheck({ ...c, soreness: '0' }))
   assert.ok(!m.validCheck({ ...c, sleep: '25' }))
 })
-test('Alternate supersets and rest after each round', () => {
+test('Keep template groups on the plan and use ordinary rest in the workout', () => {
   let w = m.start({ name: 'A', items: starters.slice(0, 2).map((x) => ({ ...m.target(x), group: 'A' })) })
   for (let i = 0; i < 6; i++) {
     w = m.record(w, { id: String(i), effort: 'RIR 2', kg: 40, reps: 9, seconds: 0 })
-    assert.equal(w.deadline > 0, i % 2 === 1)
+    assert.ok(w.deadline > 0)
+    assert.equal(w.index, i < 2 ? 0 : 1)
   }
   assert.deepEqual(
     w.items.map((v) => v.sets.length),
@@ -486,4 +487,21 @@ test('Exercise defaults, plan targets and in-session adjustments are independent
   assert.equal(m.changeTarget(w, 1).items[0].count, 3)
   assert.equal(target.count, 2)
   assert.equal(x.defaultSets, 5)
+})
+
+test('Skip targets only this workout and the wire format retains session notes and cues', () => {
+  const item = { ...m.target(starters[0]), notes: 'Plan note', group: 'A' }
+  const plan = { ...m.plan(), days: [{ ...m.day(), items: [item, m.target(starters[1])] }] }
+  const workout = m.sessionForPlan(plan)!
+  const skipped = m.toggleSkip({ ...workout, notes: 'Late start' })
+  assert.equal(skipped.index, 1)
+  assert.equal(skipped.items[0].skipped, true)
+  assert.equal(workout.items[0].skipped, false)
+  const wire = dto.workoutRecord(skipped)
+  assert.equal(wire.notes, 'Late start')
+  assert.equal(wire.items[0].skipped, true)
+  assert.ok(!('notes' in wire.items[0]) && !('supersetGroup' in wire.items[0]))
+  const saved = dto.planRecord(plan, true).days[0].items[0]
+  assert.equal(saved.notes, 'Plan note')
+  assert.equal(saved.supersetGroup, 'A')
 })
