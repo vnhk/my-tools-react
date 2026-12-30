@@ -1,9 +1,9 @@
 .page { composes: stack from "../../styles/layout.module.css"; min-height:0; overflow:auto; font-variant-numeric:tabular-nums }
 .page > * { flex-shrink: 0 }
-.toolbar,.dates,.tools,.dayActions,.mealHeader,.mealActions,.profileChips,.itemRow,.tabBar,.sdRadioGroup {
+.toolbar,.dates,.tools,.dayActions,.mealHeader,.mealActions,.profileChips,.itemRow,.sdRadioGroup {
   display: flex; align-items: center; gap: var(--space-sm);
 }
-.toolbar,.tools,.mealHeader,.itemRow,.profileChips,.tabBar { flex-wrap: wrap }
+.toolbar,.tools,.mealHeader,.itemRow,.profileChips { flex-wrap: wrap }
 .toolbar { padding: var(--space-md); justify-content: space-between }
 .tools { flex-basis: 100% }
 .dates > div, .field, .sdField { min-width: 0 }
@@ -62,9 +62,6 @@
   .mealHeader,.itemRow { padding: 6px 12px }
   .mealMacros { order: 3; flex-basis: 100% }
   .itemMacros { order: 3; flex-basis: 100% }
-  .dialog .macroGrid5 { grid-template-columns: repeat(2,minmax(0,1fr)) }
-  .dialog .tabBar { padding-inline: 12px }
-  .tabBar button { flex: 1; padding-inline: 8px }
 }
 
 /* ── Dialog shared ── */
@@ -86,7 +83,6 @@
   border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
 }
 .dialogTitle { composes: heading from "../../styles/layout.module.css"; font-size: 14px }
-.tabBar { display: flex; border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08)) }
 .dialogBody {
   composes: stack from "../../styles/layout.module.css";
   padding: 16px 18px; gap: 10px; overflow-y: auto; min-height: 40vh;
@@ -96,7 +92,7 @@
   border-top: 1px solid var(--glass-border, rgba(255, 255, 255, 0.08));
   justify-content: flex-end;
 }
-.field { composes: stack from "../../styles/layout.module.css"; gap: 4px }
+.field { composes: stack from "../../styles/layout.module.css"; min-width: 0; gap: 4px }
 .label { composes: label from "../../styles/layout.module.css"; font-weight: 600; text-transform: uppercase }
 .input {
   padding: 7px 10px;
@@ -120,7 +116,7 @@
 }
 .muted { composes: label from "../../styles/layout.module.css" }
 .preview { font-size: 13px; color: var(--color-success, #22c55e); padding: 4px 0 }
-.macroGrid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px }
+.macroGrid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr)); gap: var(--space-sm) }
 
 /* ── SetDataDialog layout ─────────────────────────────────────────────────── */
 .sdSection {
@@ -158,3 +154,8 @@
 .sdPctBad { color: var(--color-danger) }
 
 /* Gender radio buttons styled as pill toggle */
+
+@media (max-width: 640px) {
+  .macroGrid5 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .suggestions { position: static; margin-top: var(--space-xs) }
+}

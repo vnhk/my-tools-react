@@ -1,3 +1,4 @@
+import {ChoiceButtons} from '../../components/ui/ChoiceButtons'
 import {TextArea} from '../../components/fields/TextArea'
 import {FaChevronLeft, FaChevronRight, FaEllipsisH} from 'react-icons/fa'
 import {useSearchParams} from 'react-router-dom'
@@ -124,7 +125,7 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
                 showError('Enter amount in grams');
                 return
             }
-            dietApi.addItem(date, mealType, {ingredientId: selectedIng.id, amountGrams: g})
+            return dietApi.addItem(date, mealType, {ingredientId: selectedIng.id, amountGrams: g})
                 .then(r => {
                     onAdded(r.data);
                     onClose()
@@ -151,7 +152,7 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
                 if (carbs) body.carbs = parseFloat(carbs) * scale
                 if (fiber) body.fiber = parseFloat(fiber) * scale
             }
-            dietApi.addItem(date, mealType, body)
+            return dietApi.addItem(date, mealType, body)
                 .then(r => {
                     onAdded(r.data);
                     onClose()
@@ -161,118 +162,94 @@ function AddItemDialog({date, mealType, mealName, onAdded, onClose}: {
     }
 
     return (
-        <div className={styles.overlay} onClick={onClose}>
-            <div className={styles.dialog} onClick={e => e.stopPropagation()}>
-                <div className={styles.dialogHeader}>
-                    <span className={styles.dialogTitle}>Add to {mealName}</span>
-                    <Button variant="ghost" aria-label="Close" onClick={onClose}>×</Button>
-                </div>
-                <div className={styles.tabBar}>
-                    <Button aria-pressed={tab === 'ingredient'} variant={tab === 'ingredient' ? "primary" : "secondary"}
-                            onClick={() => setTab('ingredient')}>From Ingredient
-                    </Button>
-                    <Button aria-pressed={tab === 'quick'} variant={tab === 'quick' ? "primary" : "secondary"}
-                            onClick={() => setTab('quick')}>Quick Entry
-                    </Button>
-                </div>
-                <div className={styles.dialogBody}>
-                    {tab === 'ingredient' ? (
-                        <>
-                            <div className={styles.field}>
+        <DynamicFormDialog open title={'Add to ' + mealName} width="min(94vw, 600px)"
+                           onClose={onClose} onConfirm={handleAdd} confirmLabel="Add">
+            <ChoiceButtons label="Meal entry" selected={tab} onChange={setTab}
+                           options={[['ingredient', 'From Ingredient'], ['quick', 'Quick Entry']]}/>
+            {tab === 'ingredient' ? (
+                <>
+                    <div className={styles.field}>
 
-                                <div className={styles.suggestWrap}>
-                                    <TextField label="Ingredient"
-                                           value={selectedIng ? selectedIng.name : ingSearch}
-                                           placeholder="Search…"
-                                           onChange={e => {
-                                               setIngSearch(e.target.value);
-                                               setSelectedIng(null)
-                                           }}
-                                           onFocus={() => {
-                                               if (selectedIng) setIngSearch('')
-                                           }}
-                                    />
-                                    {suggestions.length > 0 && !selectedIng && (
-                                        <div className={styles.suggestions}>
-                                            {suggestions.map(s => (
-                                                <Button key={s.id} variant="ghost"
-                                                     onClick={() => {
-                                                         setSelectedIng(s);
-                                                         setIngSearch('');
-                                                         setSuggestions([])
-                                                     }}>
-                                                    {s.icon} {s.name}
-                                                    {s.kcalPer100g != null && <span
-                                                        className={styles.kcalHint}>{s.kcalPer100g} kcal/100g</span>}
-                                                </Button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                            {selectedIng && (
-                                <div className={styles.ingPreview}>
-                                    <span>{selectedIng.icon} {selectedIng.name}</span>
-                                    {selectedIng.kcalPer100g != null && <span
-                                        className={styles.muted}>{selectedIng.kcalPer100g} kcal / {selectedIng.proteinPer100g}P / {selectedIng.fatPer100g}F / {selectedIng.carbsPer100g}C per 100g</span>}
+                        <div className={styles.suggestWrap}>
+                            <TextField label="Ingredient"
+                                   value={selectedIng ? selectedIng.name : ingSearch}
+                                   placeholder="Search…"
+                                   onChange={e => {
+                                       setIngSearch(e.target.value);
+                                       setSelectedIng(null)
+                                   }}
+                                   onFocus={() => {
+                                       if (selectedIng) setIngSearch('')
+                                   }}
+                            />
+                            {suggestions.length > 0 && !selectedIng && (
+                                <div className={styles.suggestions}>
+                                    {suggestions.map(s => (
+                                        <Button key={s.id} variant="ghost"
+                                             onClick={() => {
+                                                 setSelectedIng(s);
+                                                 setIngSearch('');
+                                                 setSuggestions([])
+                                             }}>
+                                            {s.icon} {s.name}
+                                            {s.kcalPer100g != null && <span
+                                                className={styles.kcalHint}>{s.kcalPer100g} kcal/100g</span>}
+                                        </Button>
+                                    ))}
                                 </div>
                             )}
-                            <div className={styles.field}>
-                                <TextField label="Amount (grams)" type="number" min="1"
-                                       value={amountGrams} onChange={e => setAmountGrams(e.target.value)}/>
-                            </div>
-                            {selectedIng && amountGrams && (
-                                <div className={styles.preview}>
-                                    ≈ {effectiveKcal()} kcal
-                                    {selectedIng.proteinPer100g != null && ` · ${(selectedIng.proteinPer100g * parseFloat(amountGrams) / 100).toFixed(1)}P`}
-                                    {selectedIng.fatPer100g != null && ` · ${(selectedIng.fatPer100g * parseFloat(amountGrams) / 100).toFixed(1)}F`}
-                                    {selectedIng.carbsPer100g != null && ` · ${(selectedIng.carbsPer100g * parseFloat(amountGrams) / 100).toFixed(1)}C`}
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <>
-                            <div className={styles.tabBar} style={{marginBottom: 0}}>
-                                <Button aria-pressed={quickMode === 'direct'} variant={quickMode === 'direct' ? "primary" : "secondary"}
-                                        onClick={() => setQuickMode('direct')}>Direct
-                                </Button>
-                                <Button
-                                    aria-pressed={quickMode === 'per100g'} variant={quickMode === 'per100g' ? "primary" : "secondary"}
-                                    onClick={() => setQuickMode('per100g')}>Per 100g
-                                </Button>
-                            </div>
-                            <div className={styles.field}>
-                                <TextField label="Description" value={desc}
-                                       onChange={e => setDesc(e.target.value)} placeholder="e.g. Chicken breast"
-                                       autoFocus/>
-                            </div>
-                            {quickMode === 'per100g' && (
-                                <div className={styles.field}>
-                                    <TextField label="Amount (grams)" type="number" min="1"
-                                           value={amountGrams} onChange={e => setAmountGrams(e.target.value)}/>
-                                </div>
-                            )}
-                            <div className={styles.macroGrid5}>
-                                {[['kcal', kcal, setKcal], ['Protein', protein, setProtein],
-                                    ['Fat', fat, setFat], ['Carbs', carbs, setCarbs], ['Fiber', fiber, setFiber]].map(
-                                    ([lbl, val, setter]) => (
-                                        <div key={lbl as string} className={styles.field}>
-                                            <TextField label={String(lbl) + (quickMode === 'per100g' ? '/100g' : '')} type="number" min="0" step="0.1"
-                                                   value={val as string}
-                                                   onChange={e => (setter as (v: string) => void)(e.target.value)}/>
-                                        </div>
-                                    )
-                                )}
-                            </div>
-                        </>
+                        </div>
+                    </div>
+                    {selectedIng && (
+                        <div className={styles.ingPreview}>
+                            <span>{selectedIng.icon} {selectedIng.name}</span>
+                            {selectedIng.kcalPer100g != null && <span
+                                className={styles.muted}>{selectedIng.kcalPer100g} kcal / {selectedIng.proteinPer100g}P / {selectedIng.fatPer100g}F / {selectedIng.carbsPer100g}C per 100g</span>}
+                        </div>
                     )}
-                </div>
-                <div className={styles.dialogFooter}>
-                    <Button variant="primary" onClick={handleAdd}>Add</Button>
-                    <Button onClick={onClose}>Cancel</Button>
-                </div>
-            </div>
-        </div>
+                    <div className={styles.field}>
+                        <TextField label="Amount (grams)" type="number" min="1"
+                               value={amountGrams} onChange={e => setAmountGrams(e.target.value)}/>
+                    </div>
+                    {selectedIng && amountGrams && (
+                        <div className={styles.preview}>
+                            ≈ {effectiveKcal()} kcal
+                            {selectedIng.proteinPer100g != null && ` · ${(selectedIng.proteinPer100g * parseFloat(amountGrams) / 100).toFixed(1)}P`}
+                            {selectedIng.fatPer100g != null && ` · ${(selectedIng.fatPer100g * parseFloat(amountGrams) / 100).toFixed(1)}F`}
+                            {selectedIng.carbsPer100g != null && ` · ${(selectedIng.carbsPer100g * parseFloat(amountGrams) / 100).toFixed(1)}C`}
+                        </div>
+                    )}
+                </>
+            ) : (
+                <>
+                    <ChoiceButtons label="Nutrition values" selected={quickMode} onChange={setQuickMode}
+                                   options={[['direct', 'Direct'], ['per100g', 'Per 100g']]}/>
+                    <div className={styles.field}>
+                        <TextField label="Description" value={desc}
+                               onChange={e => setDesc(e.target.value)} placeholder="e.g. Chicken breast"
+                               autoFocus/>
+                    </div>
+                    {quickMode === 'per100g' && (
+                        <div className={styles.field}>
+                            <TextField label="Amount (grams)" type="number" min="1"
+                                   value={amountGrams} onChange={e => setAmountGrams(e.target.value)}/>
+                        </div>
+                    )}
+                    <div className={styles.macroGrid5}>
+                        {[['kcal', kcal, setKcal], ['Protein', protein, setProtein],
+                            ['Fat', fat, setFat], ['Carbs', carbs, setCarbs], ['Fiber', fiber, setFiber]].map(
+                            ([lbl, val, setter]) => (
+                                <div key={lbl as string} className={styles.field}>
+                                    <TextField label={String(lbl) + (quickMode === 'per100g' ? '/100g' : '')} type="number" min="0" step="0.1"
+                                           value={val as string}
+                                           onChange={e => (setter as (v: string) => void)(e.target.value)}/>
+                                </div>
+                            )
+                        )}
+                    </div>
+                </>
+            )}
+        </DynamicFormDialog>
     )
 }
 

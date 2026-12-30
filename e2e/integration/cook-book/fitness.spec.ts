@@ -459,3 +459,24 @@ test('Replace and skip are directly available in a workout', async ({ authedPage
   await page.getByText('Finish', { exact: true }).click()
   await page.getByText('Confirm finish').click()
 })
+
+for (const width of [360, 1280]) {
+  test('Meal entry controls align with fields at ' + width, async ({ authedPage: page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/cook-book/diet')
+    await page.getByRole('button', { name: '+ Add', exact: true }).first().click()
+    const dialog = page.getByRole('dialog', { name: /^Add to/ })
+    const modes = dialog.getByRole('group', { name: 'Meal entry' })
+    const bounds = (await dialog.boundingBox())!
+    const controls = (await modes.boundingBox())!
+    const ingredient = (await dialog.getByPlaceholder('Search…').boundingBox())!
+    expect(controls.x - bounds.x).toBeGreaterThan(8)
+    expect(Math.abs(controls.x - ingredient.x)).toBeLessThan(3)
+    await modes.getByText('Quick Entry').click()
+    await dialog.getByText('Per 100g').click()
+    await expect(dialog.getByText('Per 100g')).toHaveAttribute('aria-pressed', 'true')
+    await expect(dialog.getByLabel('Amount (grams)')).toBeVisible()
+    await dialog.getByText('Cancel').click()
+    await expect(dialog).toHaveCount(0)
+  })
+}

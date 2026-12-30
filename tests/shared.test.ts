@@ -414,3 +414,15 @@ test('Navigation actions use shared button styles and preserve history anchors',
   assert.match(html, /<a class="[^"]*btn[^"]*secondary[^"]*md/)
   assert.ok(html.includes(`href="${to}"`))
 })
+
+import { ChoiceButtons } from '../src/components/ui/ChoiceButtons'
+
+test('Meal selectors expose two choices and one active mode', () => {
+  const html = renderToStaticMarkup(createElement(ChoiceButtons, {
+    label: 'Meal entry', selected: 'quick', onChange: () => {},
+    options: [['ingredient', 'From Ingredient'], ['quick', 'Quick Entry']],
+  }))
+  assert.match(html, /role="group" aria-label="Meal entry"/)
+  assert.equal(html.match(/aria-pressed="true"/g)?.length, 1)
+  assert.match(html, /aria-pressed="true">Quick Entry/)
+})

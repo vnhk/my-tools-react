@@ -50,7 +50,7 @@
   border-top: 1px solid var(--color-border); background: var(--glass-surface);
 }
 .leftAdditionalButton { max-width: 100px }
-.primaryButtons { display: flex; gap: var(--space-sm); justify-content: flex-end; flex-shrink: 0 }
+.primaryButtons { margin-inline-start: auto; display: flex; gap: var(--space-sm); justify-content: flex-end; flex-shrink: 0 }
 @media (max-width: 640px) {
   .backdrop[data-mobile-form="true"] {
     top: var(--mobile-visual-viewport-top, 0px); right: 0; bottom: auto; left: 0;
