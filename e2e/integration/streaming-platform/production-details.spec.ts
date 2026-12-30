@@ -1,6 +1,57 @@
 import { randomUUID } from 'node:crypto'
 import { test, expect } from '../fixtures'
 
+for (const hasPoster of [false, true]) {
+  test(`manual URL import ${hasPoster ? 'replaces' : 'adds'} a poster without OpenAI`, async ({ authedPage: page }) => {
+    const name = `Poster-${randomUUID()}`
+    const imageUrl = 'https://images.example.org/cover?id=42'
+    const admin = `**/api/streaming/admin/productions/${name}/poster`
+    const details = `**/api/streaming/productions/${name}`
+    let searches = 0
+    const saves: unknown[] = []
+    await page.setViewportSize(hasPoster ? { width: 1440, height: 900 } : { width: 390, height: 844 })
+    await page.route(details, route => route.fulfill({
+      json: { summary: { title: name, type: 'MOVIE', hasPoster: hasPoster || saves.length > 1 }, episodes: [] },
+    }))
+    await page.route(`${admin}/search`, route => {
+      searches++
+      return route.abort()
+    })
+    await page.route(`${admin}/by-url`, route => {
+      saves.push(route.request().postDataJSON())
+      return saves.length === 1
+        ? route.fulfill({ status: 400, json: { message: 'Use a direct image link.' } })
+        : route.fulfill({ status: 200, body: '' })
+    })
+    await page.goto(`/streaming/production/${name}`)
+    await page.getByRole('button', { name: /Admin/ }).click()
+    const add = page.getByRole('button', { name: 'Add poster by URL' })
+    await add.click()
+    const dialog = page.getByRole('dialog', { name: 'Add poster by URL' })
+    const input = dialog.getByLabel('Poster URL')
+    const submit = dialog.getByRole('button', { name: hasPoster ? 'Replace poster' : 'Save poster' })
+    await input.fill(imageUrl)
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    expect(saves).toHaveLength(0)
+    await add.click()
+    await expect(input).toHaveValue('')
+    await submit.click()
+    await expect(dialog.getByRole('alert')).toContainText('HTTPS')
+    expect(saves).toHaveLength(0)
+    await input.fill('https://images.example.org/page')
+    await submit.click()
+    await expect(dialog.getByRole('alert')).toHaveText('Use a direct image link.')
+    await input.fill(imageUrl)
+    const reload = page.waitForResponse(details)
+    await submit.click()
+    await reload
+    await expect(dialog).toHaveCount(0)
+    expect(saves).toHaveLength(2)
+    expect(saves[1]).toEqual({ imageUrl, replaceExisting: hasPoster, manual: true })
+    expect(searches).toBe(0)
+  })
+}
+
 test('poster search previews and saves only the resolved image from the available source', async ({ authedPage: page }) => {
   const name = `Poster-${randomUUID()}`
   const imageUrl = 'https://1.fwcdn.pl/film/test-poster.jpg'

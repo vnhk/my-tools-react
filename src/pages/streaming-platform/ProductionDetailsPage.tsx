@@ -18,6 +18,7 @@ import {
 import type { ProductionDetails } from './types'
 import { useStreamingRequest } from './hooks/useStreamingRequest'
 import { StreamingLoadError } from './components/StreamingLoadError'
+import { PosterUrlDialog } from './components/PosterUrlDialog'
 import { useAuth } from '../../auth/AuthContext'
 import { useNotification } from '../../components/ui/Notification'
 import { Button } from '../../components/ui/Button'
@@ -45,6 +46,7 @@ function AdminSection({
   const [hlsSeasonNum, setHlsSeasonNum] = useState(nextSeason)
   const [busy, setBusy] = useState(false)
   const [posters, setPosters] = useState<PosterCandidate[]>([])
+  const [addingPoster, setAddingPoster] = useState(false)
 
   const mp4EpRef = useRef<HTMLInputElement>(null)
   const hlsRef = useRef<HTMLInputElement>(null)
@@ -168,7 +170,14 @@ function AdminSection({
               setBusy(false)
             }
           }}>Find with OpenAI</Button>
+          <Button disabled={busy} onClick={() => setAddingPoster(true)}>Add poster by URL</Button>
         </div>
+        {addingPoster && <PosterUrlDialog productionName={productionName} hasPoster={details.summary.hasPoster}
+          onClose={() => setAddingPoster(false)} onSaved={() => {
+            setAddingPoster(false)
+            setPosters([])
+            onReload?.()
+          }} />}
         {posters.length > 0 && (
           <div className={styles.posterResults}>
             {posters.map(({ source, imageUrl }) => (

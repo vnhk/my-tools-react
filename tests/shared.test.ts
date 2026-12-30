@@ -445,6 +445,19 @@ import { MemoryRouter } from 'react-router-dom'
 import { ButtonLink } from '../src/components/ui/Button'
 import { AssetCard } from '../src/pages/invest-track/AssetCard'
 import { StreamingLoadError } from '../src/pages/streaming-platform/components/StreamingLoadError'
+import { savePosterByUrl } from '../src/pages/streaming-platform/api'
+
+test('Manual poster import sends one trimmed URL directly to the save endpoint and keeps search selections separate', async t => {
+  const post = t.mock.method(client, 'post', async () => ({ data: {} }))
+  const imageUrl = 'https://cdn.example.org/poster?id=42&size=full'
+  const endpoint = '/streaming/admin/productions/Show%20%26%20Tell/poster/by-url'
+  await savePosterByUrl('Show & Tell', `  ${imageUrl}  `, true, 'manual')
+  assert.deepEqual(post.mock.calls.map(call => call.arguments), [
+    [endpoint, { imageUrl, replaceExisting: true, manual: true }],
+  ])
+  await savePosterByUrl('Show & Tell', imageUrl, false)
+  assert.deepEqual(post.mock.calls[1].arguments, [endpoint, { imageUrl, replaceExisting: false }])
+})
 
 test('Streaming failures offer retry and an explicit route back to the library or series', () => {
   for (const [production, path] of [[undefined, '/streaming'], ['Show 2026', '/streaming/production/Show%202026']]) {
