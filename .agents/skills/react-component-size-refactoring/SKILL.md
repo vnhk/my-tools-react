@@ -1,137 +1,37 @@
 ---
 name: react-component-size-refactoring
 description: >-
-  Enforces refactoring when a React frontend component or file exceeds 1000 lines.
-  Guides extracting subcomponents, child views, modals, forms, tabs, and custom hooks into
-  separate TSX/TS files and importing them back cleanly.
+  Plan, implement or review a React or TypeScript change in my-tools-react. Find reusable
+  UI, list, form, API and state patterns before adding a feature or duplicating a flow.
+  Split complex views early and enforce the file limit at 1000 lines.
 ---
 
-# React Component Size & Modularization Refactoring Skill
+# Reuse and boundaries in my-tools-react
 
-This skill enforces modularity, maintainability, and clean component architecture across all React / TypeScript frontend code in `my-tools-react`.
+## Before writing a second implementation
 
----
+Search `src` for the user action, API path, entity name or state transition. Read the shared implementation and a real caller in another view. Check [existing reuse decisions](../../../docs/frontend-reuse.md#reuse-decisions) for examples. Pick the smallest component or hook that already owns the behavior.
 
-## 1. The 1000-Line Component Rule
+| Need | Look here first |
+|---|---|
+| Action, navigation beside actions, mutually exclusive choices | `Button`, `ButtonLink` in `src/components/ui/Button.tsx`, `ChoiceButtons`. Keep actual links navigable. |
+| Inputs, files, simple rename, edit dialog | `src/components/fields/` including `FilePickerButton`, then `NameDialog`, `DynamicFormDialog` and `InlineEditableField` in `src/components/ui/` |
+| Configured entity list and editor | `src/components/table/EntityList.tsx`, `buildColumnsFromConfig` in `configColumns.tsx`, `DynamicForm`, `src/api/entityConfig.ts` |
+| Special list or filters | `DataTable`, `EntityFilters`, `ImportExportBar`, `usePagedRows`, `useTableState`, `useTableActions`, `useEntityFilters` and `useColumnVisibility` |
+| API call or failure message | Module API, `createCrudApi` and `toPage` in `src/api/crud.ts`, shared `client` and `apiError` |
+| Navigation, layout, dates or media | `TabbedLayout` in `src/components/layout/TabNav.tsx`, `src/styles/layout.module.css`, `src/common/hooks/useIsMobile.ts`, `src/utils/` |
 
-> [!IMPORTANT]
-> **Trigger Condition**: When any React component or frontend file (`.tsx` or `.ts`) reaches or exceeds **1000 lines**, it **must** be refactored by extracting subcomponents, modals, views, tabs, or custom hooks into separate files and importing them back.
+- Verify shape and semantics. For example, `EntityList` expects named records and its own save flow. A custom file upload can share the dialog and fields while keeping multipart submission local. Preserve the existing query mode, ordering, selection, filter keys and server totals.
+- Use the existing extension point first. Extract identical behavior once, migrate matching callers in scope and remove superseded markup, CSS, effects and helpers. Keep module-specific rules alongside the feature. A shared module must not depend on a page. Avoid adding switches for unrelated flows or a wrapper that only renames props.
+- Share spacing and states as well as JSX. Put dialog controls inside the padded form area and actions in the shared footer. Return the save promise to `Button` so its busy handling works. Preserve focus, keyboard controls, readable labels, tap targets and the narrow layout. Use design tokens for state colors and spacing.
+- Keep one owner for draft data and side effects. Preserve keys when moving a subtree, reset only on the intended identity change and clean up timers and listeners. Check stale responses, double submission, failed saves and retry where relevant. Keep empty, zero and manual overrides distinct.
 
-### Why 1000 Lines?
-A single React file with > 1000 lines is a classic monolithic component code smell. It typically indicates:
-- Multiple tabs or views crammed into a single file with complex conditional rendering (`activeTab === ...`).
-- Multiple modal dialogs defined inline inside the parent component.
-- Giant JSX trees that mix player bars, tables, headers, forms, and dialogs.
-- Massive state declarations with dozens of `useState` / `useEffect` hooks that could be encapsulated in custom hooks.
+## Split by responsibility
 
----
+Extract an independently changing editor, tab, complex row or toolbar into a nearby `components/` folder. Move a cohesive state lifecycle to `hooks/` and isolate pure calculations for unit tests. Leave orchestration in the page. A file can need this below the limit. A `.ts` or `.tsx` file reaching **1000 lines** must be split. Count new files too. Moving an unchanged duplicate into a second file does not remove it.
 
-## 2. Extraction Targets: What to Separate
+## Review the change
 
-When a React file approaches or exceeds 1000 lines, decompose it into the following focused pieces:
-
-### A. Modals & Dialogs (Immediate First Target)
-Extract every modal into its own file under `components/`:
-- **Examples**: `EditTrackModal.tsx`, `CreateAlbumModal.tsx`, `ImportZipModal.tsx`, `ConfirmDeleteModal.tsx`.
-- **Props interface**: Define clean props:
-  ```tsx
-  interface EditTrackModalProps {
-    isOpen: boolean;
-    track: AudioTrack | null;
-    onClose: () => void;
-    onSave: (updated: UpdateTrackRequest) => Promise<void>;
-  }
-  ```
-- **Benefit**: Instantly removes 150–300 lines of modal markup and local form state from the parent file.
-
-### B. Tab Views & Major Sub-Sections
-If a page contains multiple tabs (e.g. Albums, Artists, Tracks, Tags, Upload):
-- Extract each tab view into its own component:
-  - `components/AlbumsTabView.tsx`
-  - `components/TracksTabView.tsx`
-  - `components/ArtistsTabView.tsx`
-  - `components/TagsSyncTabView.tsx`
-- The parent container component simply manages `activeTab` and passes data/handlers down.
-
-### C. Reusable Item Rows & Cards
-Extract complex repeated items from `.map(...)` blocks:
-- **Examples**: `TrackRowItem.tsx`, `AlbumCardItem.tsx`, `ArtistGroupCard.tsx`.
-- Keeps the parent list rendering clean and readable (`{tracks.map(t => <TrackRowItem key={t.id} track={t} ... />)}`).
-
-### D. Persistent Footers, Toolbars & Player Bars
-If the page has a complex persistent toolbar or player (e.g. audio player bar with seek slider, volume, playlist drawer):
-- Extract into `components/AudioPlayerBar.tsx` or `components/MusicSearchBar.tsx`.
-
-### E. Custom Hooks for Complex State & Side Effects
-If the parent component has 10+ `useState` calls and multiple `useEffect` fetches:
-- Extract state management into custom hooks in a `hooks/` subfolder:
-  - `hooks/useAudioPlayer.ts`: handles `<audio>` element ref, play/pause, time update, volume, next/prev.
-  - `hooks/useMusicLibrary.ts`: handles fetching albums, summary, search filters, reload trigger.
-
----
-
-## 3. Recommended Directory Structure
-
-For any page or feature module undergoing decomposition, organize files as follows:
-
-```text
-src/pages/streaming-platform/music/
-├── MusicPage.tsx                # Main container / coordinator (< 1000 lines)
-├── MusicPage.module.css         # Page-level styles
-├── types.ts                     # Domain interfaces & request/response types
-├── components/                  # Extracted child components
-│   ├── AlbumsTabView.tsx
-│   ├── TracksTabView.tsx
-│   ├── ArtistsTabView.tsx
-│   ├── EditTrackModal.tsx
-│   ├── CreateAlbumModal.tsx
-│   ├── ImportZipModal.tsx
-│   ├── AudioPlayerBar.tsx
-│   └── TrackRowItem.tsx
-└── hooks/                       # Extracted custom hooks
-    ├── useAudioPlayer.ts
-    └── useMusicLibrary.ts
-```
-
----
-
-## 4. Step-by-Step Refactoring Process
-
-```mermaid
-flowchart TD
-    A["Detect Component >= 1000 Lines"] --> B["Identify Modals & Dialogs"]
-    B --> C["Extract Modals into components/"]
-    C --> D["Identify Major Tabs / View Sections"]
-    D --> E["Extract Tabs into components/"]
-    E --> F["Extract Complex State Logic into hooks/"]
-    F --> G["Import All Extracted Units into Main File"]
-    G --> H["Verify: npm run build / tsc --noEmit"]
-```
-
-1. **Step 1: Extract Modals**:
-   - Cut modal JSX and local form state out of the parent.
-   - Create `components/[ModalName].tsx`.
-   - Define TypeScript props interface (`isOpen`, `onClose`, `onSubmit`, data props).
-   - Import and render `<ModalName ... />` in the parent.
-
-2. **Step 2: Extract Tab Views**:
-   - Move tab-specific render branches into `components/[TabName]View.tsx`.
-   - Pass filtered data and action callbacks via props.
-
-3. **Step 3: Extract Persistent Bars / Toolbars**:
-   - Move fixed player or filter bars into dedicated subcomponents.
-
-4. **Step 4: Verify TypeScript & Build**:
-   - Run `npx tsc --noEmit` or `npm run build` from `my-tools-react/` to ensure zero type errors or broken prop bindings.
-
----
-
-## 5. Refactoring Checklist
-
-Before completing frontend changes:
-- [ ] No single `.tsx` file exceeds 1000 lines.
-- [ ] Extracted components reside in a co-located `components/` directory.
-- [ ] Each extracted component has an explicit, typed TypeScript `interface Props`.
-- [ ] Modals and tabs are clean, isolated components with their own localized state where appropriate.
-- [ ] Styles use CSS modules (`.module.css`) or shared design variables (`src/styles/variables.css`).
-- [ ] Application builds without compilation errors (`npm run build` or `npx tsc --noEmit`).
+- Inspect the staged patch and run `bash .agents/skills/react-component-size-refactoring/scripts/review-staged.sh` from the frontend root. It checks staged TypeScript sizes and highlights possible local replacements for shared controls, styles or API calls. Read every finding in context. The script cannot detect semantic duplication.
+- Exercise the shared behavior and a caller with different options. Use the test and E2E policy in [AGENTS.md](../../../AGENTS.md). Cover phone and desktop behavior for changed UI. Report any verification still pending.
+- For a requested size comparison, run `node scripts/frontend-size.cjs HEAD` after staging new files. It reads tracked working files, including unstaged edits. For an isolated comparison pass two commit IDs. Count all shared production code, report formatting separately and preserve readable code even if a percentage target is missed.

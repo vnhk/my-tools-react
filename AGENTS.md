@@ -1,51 +1,31 @@
+# Working in my-tools-react
 
-# AGENTS — quick guide for AI coding agents
+These rules apply across all React modules, including new features, bug fixes and code review. Write UI text, code, identifiers, comments, documentation and Git commits in English.
 
-Purpose: provide concise, actionable guidance so an AI coding agent can be immediately productive in this repository.
+## Before changing a view
 
-1) Architecture — big picture
-- Frontend: React + TypeScript + Vite. App entry: `src/main.tsx` → `src/App.tsx`.
-- Backend API: all requests are sent to the `/api` prefix (see Axios client: `src/api/client.ts`).
-- Dynamic forms and metadata: entity field configuration is served by the backend at `GET /api/config` and cached in `src/api/entityConfig.ts`.
+1. Use the [React reuse and modularization skill](.agents/skills/react-component-size-refactoring/SKILL.md) when adding or extending a view, form, client or hook. Search for the same action and data flow across modules. Read the shared implementation and a caller before building a variant.
+2. Reuse an existing component, hook, API or utility when its behavior fits. Extend a shared component for a real common need. Keep feature-specific rules local. If similar code has different behavior, preserve the difference and explain the constraint in the review.
+3. Keep the page responsible for composition. Extract independent views, dialogs, complex rows and toolbars into nearby `components/` and state lifecycles into `hooks/`. Split any `.ts` or `.tsx` file reaching **1000 lines**. Address repeated code and mixed responsibilities earlier.
+4. Preserve behavior, saved data and API contracts unless the task explicitly changes them. Remove obsolete duplicates and unused styles in scope. Count shared files when measuring a reduction. Avoid forced percentage targets, compressed formatting and speculative abstractions.
 
-2) Key files / places to edit
-- `src/api/` — Axios clients per module (e.g. `canvas.ts`, `investments.ts`). Pay attention to `client.ts` (auth interceptor + paramsSerializer).
-- `src/components/ui/DynamicForm.tsx` — form generator driven by entity config (fields: `strValues`, `intValues`, `dynamicStrValues`, `wysiwyg`, `dataType`, `min`/`max`).
-- `src/auth/AuthContext.tsx` — auth flow: token stored in `localStorage['token']`, `me()` is fetched on startup, logout clears token.
-- `src/styles/variables.css` — canonical CSS variables (colors, spacing, radii) — use these instead of hardcoded colors.
+## Shared frontend conventions
 
-3) Project-specific conventions and patterns
-- Never use raw HTML inputs/buttons directly; use shared UI components in `src/components/ui/` (`Button`, `TextField`, `SelectField`, `Dialog`, `DynamicForm`, etc.).
-- Entity-config is fetched once and cached at module level (`src/api/entityConfig.ts`). Components depend on that cache; `getEntityConfigs()` is prefetched in `src/main.tsx`.
-- Axios `paramsSerializer` removes empty/undefined values and serializes arrays as repeated query params — construct requests accordingly.
-- Auth: token in `localStorage`; `src/api/client.ts` attaches `Authorization: Bearer <token>` and on 401 removes token and redirects to `/login`.
-- **Language Rule (MANDATORY)**: ALL visible UI text (buttons, labels, headers, dialogs, form placeholders, error/toast messages, empty states), code identifiers, comments, and commit messages MUST be written strictly in **English**. Never put Polish text anywhere in the frontend.
-- **Component Size & Modularization Rule**: If any React component or frontend file (`.tsx` or `.ts`) reaches or exceeds **1000 lines**, it MUST be refactored by decomposing and extracting child views, modals, tabs, complex item rows, toolbars, and custom hooks into separate files under a co-located `components/` or `hooks/` directory and importing them back. No monolithic files over 1000 lines. See skill `.agents/skills/react-component-size-refactoring/SKILL.md`.
+- React, TypeScript and Vite start at `src/main.tsx` and `src/App.tsx`. Use module clients in `src/api/` and the shared Axios client with the `/api` prefix. Its serializer drops empty or undefined values and repeats array parameters. Preserve meaningful zeros and distinguish an omitted value from a requested clear.
+- `src/auth/AuthContext.tsx` fetches the current user at startup. The client attaches the bearer token from local storage and handles 401 by clearing it and redirecting to login. Reuse that behavior.
+- Prefer `createCrudApi` and `EntityList` for standard lists. Configured entity tables use `buildColumnsFromConfig`, create and edit forms use `DynamicForm`. `src/api/entityConfig.ts` caches `GET /api/config`, prefetched in `main.tsx`. Check backend autoconfig and overrides before duplicating fields or validation.
+- Use shared controls in `src/components/ui/` and `src/components/fields/`. Native controls belong inside shared primitives. Use `Button` for actions, `ButtonLink` for adjacent navigation, `ChoiceButtons` for choices and `DynamicFormDialog` for form dialogs. Reuse busy, disabled, error and keyboard behavior.
+- Compose existing styles from `src/styles/layout.module.css` and tokens from `src/styles/variables.css` (including `--color-*` and `--space-*`). Keep module styles focused on layout differences. Check small phones and desktop for overflow, accessible labels, visible selection, focus and usable touch targets.
 
-4) Build / run / test — concrete commands
-- Dev: `npm install && npm run dev` (Vite dev server, default proxy `/api` → `https://127.0.0.1:8091`, see `vite.config.ts`).
-- Production build: `npm run build` (runs `tsc -b` before `vite build`).
-- Preview: `npm run preview`.
-- Playwright e2e: `npm run test:e2e` (uses `playwright.config.ts`, which starts `npm run dev` via `webServer`). For interactive mode: `npm run test:e2e:ui`.
-- Integration tests (frontend + backend): `npm run test:integration` — wrapper `scripts/run-integration-tests.sh`:
-  - Requires: Docker, Maven, and a built backend (`../my-tools` built via `mvn install -DskipTests`).
-  - Script starts Vite with `vite.integration.config.ts` (proxy → `http://localhost:9091`) and then runs Maven tests which start the backend with TestContainers.
+## Before committing
 
-5) Proxy / environments — differences between dev and integration
-- `vite.config.ts` (dev) proxies `/api` → `https://127.0.0.1:8091` (HTTPS local backend).
-- `vite.integration.config.ts` (integration) proxies `/api` → `http://localhost:9091` (HTTP test backend). Used by `npm run dev:integration` and `scripts/run-integration-tests.sh`.
+- Review the entire diff including new files. When staging production changes, run `bash .agents/skills/react-component-size-refactoring/scripts/review-staged.sh` from this repository. It reads the Git index. Investigate reuse hints and split oversized files. For requested source comparisons see [frontend reuse](docs/frontend-reuse.md).
+- Add regression tests for changed logic. Run applicable suites (`npm run test:shared`, `npm run test:fitness`), `npm run lint` and `npm run build` for code changes. Verify representative callers after shared changes. For guidance-only changes validate the affected skills, commands and references.
+- Write or update E2E coverage for changed user flows. New integration scenarios belong in `e2e/integration/<module>/` with the shared fixtures and real backend. **Do not run E2E locally** unless the user explicitly changes this instruction. This includes Playwright, `npm run test:integration` and Java E2E runners. Type-check changed specs separately because the production build excludes them. Distinguish type checks from browser or device verification.
+- For tracked work follow the [MCP workflow](../my-tools/AGENTS.md#mcp-usage-and-availability). Set the task to `In Progress`, verify the change, commit only its files in each affected repository, add an English MCP comment with hashes, checks and limitations, then move it to `Testing` before the next task. Report any blocked step. Leave acceptance to the user or agreed CI checks.
 
-6) Debug / troubleshooting hints (where to look)
-- Strange query params? Inspect `src/api/client.ts` — `paramsSerializer` strips empty values and expands arrays to multiple params.
-- Forms missing fields? Ensure `GET /api/config` returned data and cache in `src/api/entityConfig.ts` is populated; `src/main.tsx` prefetched it.
-- 401 behavior: interceptor clears `token` and redirects to `/login` (see `src/api/client.ts`).
+## Local environment
 
-7) Notes about inconsistencies
-- The `README.md` mentions variables with prefix `--bervan-*`, but `src/styles/variables.css` actually uses `--color-*`, `--space-*`, etc. Trust `src/styles/variables.css` as the source of truth.
-
-8) Quick copy-paste examples
-- Read table columns: `import { getTableColumns } from 'src/api/entityConfig'; getTableColumns('Project')`.
-- Call API with auth attached: `import client from 'src/api/client'; await client.get('/projects')`.
-
-If desired, I can expand this file with: a local backend startup checklist, an ASCII flow diagram (frontend → backend → tests), or Playwright debugging notes.
-
+- `npm install` installs dependencies. `npm run dev` uses `vite.config.ts` and proxies to `https://127.0.0.1:8091`. `npm run build` runs TypeScript project checks and Vite. `npm run preview` serves the build.
+- The integration environment uses `vite.integration.config.ts` and `http://localhost:9091`. Its wrapper starts TestContainers and Playwright. Keep that execution in the designated test environment.
+- Read [backend guidance](../my-tools/AGENTS.md) before changing Java code. The backend root and individual Maven modules have independent Git histories.
