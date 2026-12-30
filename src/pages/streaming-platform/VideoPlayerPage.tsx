@@ -1,22 +1,23 @@
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef} from 'react'
 import {Link, useNavigate, useParams} from 'react-router-dom'
 import {fetchVideoInfo} from './api'
 import VideoPlayer, {type VideoPlayerHandle} from './VideoPlayer'
 import {type RemoteCommand} from '../../common/hooks/useRemoteControl'
 import {useRemoteControlContext} from '../../components/layout/RemoteControlProvider'
 import {useWatchProgress} from './hooks/useWatchProgress'
-import type {VideoInfo} from './types'
+import {useStreamingRequest} from './hooks/useStreamingRequest'
+import {StreamingLoadError} from './components/StreamingLoadError'
 import styles from './VideoPlayerPage.module.css'
 
 export default function VideoPlayerPage() {
-    const {productionName, videoFolderId} = useParams<{
+    const {productionName = '', videoFolderId = ''} = useParams<{
         productionName: string
         videoFolderId: string
     }>()
     const navigate = useNavigate()
     const playerRef = useRef<VideoPlayerHandle>(null)
-    const [videoInfo, setVideoInfo] = useState<VideoInfo | null>(null)
-    const [loading, setLoading] = useState(true)
+    const load = useCallback(() => fetchVideoInfo(productionName, videoFolderId), [productionName, videoFolderId])
+    const {data: videoInfo, loading, reload} = useStreamingRequest(load)
 
     const {reportTime, resetProgress} = useWatchProgress(videoFolderId ?? null)
 
@@ -118,18 +119,8 @@ export default function VideoPlayerPage() {
         return () => clearInterval(interval)
     }, [sendStatus])
 
-    useEffect(() => {
-        if (!productionName || !videoFolderId) return
-        setLoading(true)
-        setVideoInfo(null)
-        fetchVideoInfo(productionName, videoFolderId)
-            .then((res) => setVideoInfo(res.data))
-            .catch(() => navigate('/streaming'))
-            .finally(() => setLoading(false))
-    }, [productionName, videoFolderId, navigate])
-
     if (loading) return <div className={styles.loading}>Loading…</div>
-    if (!videoInfo) return null
+    if (!videoInfo) return <StreamingLoadError production={productionName} onRetry={reload}/>
 
     const subtitles = Object.entries(videoInfo.subtitleUrls ?? {}).map(([lang, url]) => ({
         lang, label: lang.toUpperCase(), url,

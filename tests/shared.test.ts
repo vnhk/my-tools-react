@@ -444,6 +444,17 @@ test('Valuation metrics keep currency, percent signs and missing values distinct
 import { MemoryRouter } from 'react-router-dom'
 import { ButtonLink } from '../src/components/ui/Button'
 import { AssetCard } from '../src/pages/invest-track/AssetCard'
+import { StreamingLoadError } from '../src/pages/streaming-platform/components/StreamingLoadError'
+
+test('Streaming failures offer retry and an explicit route back to the library or series', () => {
+  for (const [production, path] of [[undefined, '/streaming'], ['Show 2026', '/streaming/production/Show%202026']]) {
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null,
+      createElement(StreamingLoadError, { production, onRetry: () => {} })))
+    assert.match(html, /role="alert"/)
+    assert.match(html, /Retry/)
+    assert.ok(html.includes(`href="${path}"`))
+  }
+})
 
 test('Each asset card has a separate new-tab link to its own detail route', () => {
   for (const route of ['wallets', 'real-estate', 'vehicle', 'valuable']) {

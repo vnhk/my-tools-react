@@ -1,7 +1,7 @@
 import { toggleSet } from '../../utils/toggleSet'
 import { isAxiosError } from 'axios'
-import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useCallback, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import {
   fetchProductionDetails,
   createSeason,
@@ -16,6 +16,8 @@ import {
   reloadConfig,
 } from './api'
 import type { ProductionDetails } from './types'
+import { useStreamingRequest } from './hooks/useStreamingRequest'
+import { StreamingLoadError } from './components/StreamingLoadError'
 import { useAuth } from '../../auth/AuthContext'
 import { useNotification } from '../../components/ui/Notification'
 import { Button } from '../../components/ui/Button'
@@ -215,57 +217,31 @@ function AdminSection({
 
 // ---- Main page ----
 export default function ProductionDetailsPage() {
-  const { name } = useParams<{ name: string }>()
-  const navigate = useNavigate()
+  const { name = '' } = useParams<{ name: string }>()
   const { user } = useAuth()
   const isAdmin = user?.role === 'ROLE_USER'
 
-  const [details, setDetails] = useState<ProductionDetails | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [openSeasons, setOpenSeasons] = useState<Set<string>>(new Set())
+  const load = useCallback(() => fetchProductionDetails(name), [name])
+  const { data: details, loading, reload, revision } = useStreamingRequest(load)
+  const [expanded, setExpanded] = useState<{ production: string, seasons: Set<string> }>()
   const [showAdmin, setShowAdmin] = useState(false)
-  const [posterKey, setPosterKey] = useState(Date.now())
   const posterSrc = useAuthenticatedImage(
-    details?.summary.posterUrl ? `${details.summary.posterUrl}?t=${posterKey}` : null
+    details?.summary.posterUrl ? `${details.summary.posterUrl}?t=${revision}` : null
   )
-
-  const loadDetails = () => {
-    if (!name) return
-    fetchProductionDetails(name)
-      .then((res) => {
-        const d = res.data
-        setDetails(d)
-        setPosterKey(Date.now())
-        const firstSeasonName = [...(d?.seasons ?? [])]
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }))[0]?.name
-        if (firstSeasonName) {
-          setOpenSeasons((prev) => (prev.size === 0 ? new Set([firstSeasonName]) : prev))
-        }
-      })
-      .catch(() => navigate('/streaming'))
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(() => {
-    loadDetails()
-  }, [name, navigate])
 
   if (loading) return <div className={styles.loading}>Loading…</div>
-  if (!details) return null
+  if (!details) return <StreamingLoadError onRetry={reload} />
 
   const { summary } = details
-  // Episode names often contain SxxExx tokens. Numeric collation keeps those
-  // in viewing order even when the API returns files in arbitrary order.
-  const sortedSeasons = [...(details.seasons ?? [])].sort((a, b) =>
+  const byName = (a: { name: string }, b: { name: string }) =>
     a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
-  )
-  const sortEpisodes = (episodes: typeof details.episodes) =>
-    [...(episodes ?? [])].sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
-    )
-
+  const sortedSeasons = [...(details.seasons ?? [])].sort(byName)
+  const initialSeason = sortedSeasons.find(season => season.episodes?.length) ?? sortedSeasons[0]
+  const openSeasons = expanded?.production === name
+    ? expanded.seasons
+    : new Set(initialSeason ? [initialSeason.name] : [])
   const toggleSeason = (seasonName: string) => {
-    setOpenSeasons(prev => toggleSet(prev, seasonName))
+    setExpanded({ production: name, seasons: toggleSet(openSeasons, seasonName) })
   }
 
   const yearLabel = (() => {
@@ -284,7 +260,7 @@ export default function ProductionDetailsPage() {
         <div className={styles.heroContent}>
           <div className={styles.heroPoster}>
             <img
-              key={posterKey}
+              key={posterSrc}
               src={posterSrc}
               alt={summary.title ?? name}
               onError={(e) => { e.currentTarget.style.display = 'none' }}
@@ -316,11 +292,16 @@ export default function ProductionDetailsPage() {
       <div className={styles.divider} />
 
       <div className={styles.episodesSection}>
+        {summary.type === 'TV_SERIES' && !sortedSeasons.length && (
+          <p className={styles.empty}>No episodes found for this series.</p>
+        )}
         {details.seasons && (
           <>
             {sortedSeasons.map((season) => (
               <div key={season.name} className={styles.seasonAccordion}>
-                <button
+                <Button
+                  variant="ghost"
+                  aria-expanded={openSeasons.has(season.name)}
                   className={styles.seasonHeader}
                   onClick={() => toggleSeason(season.name)}
                 >
@@ -328,13 +309,14 @@ export default function ProductionDetailsPage() {
                   <span className={styles.chevron}>
                     {openSeasons.has(season.name) ? '▲' : '▼'}
                   </span>
-                </button>
+                </Button>
                 {openSeasons.has(season.name) && (
                   <div className={styles.episodesList}>
-                    {sortEpisodes(season.episodes).map((ep) => (
+                    {!season.episodes?.length && <p className={styles.empty}>No episodes found in this season.</p>}
+                    {[...(season.episodes ?? [])].sort(byName).map((ep) => (
                       <Link
                         key={ep.id}
-                        to={`/streaming/player/${encodeURIComponent(name!)}/${ep.id}`}
+                        to={`/streaming/player/${encodeURIComponent(name)}/${ep.id}`}
                         className={styles.episodeItem}
                       >
                         <span className={styles.epName}>{ep.name}</span>
@@ -350,10 +332,10 @@ export default function ProductionDetailsPage() {
 
         {details.episodes && (
           <div className={styles.episodesFlat}>
-            {sortEpisodes(details.episodes).map((ep) => (
+            {[...details.episodes].sort(byName).map((ep) => (
               <Link
                 key={ep.id}
-                to={`/streaming/player/${encodeURIComponent(name!)}/${ep.id}`}
+                to={`/streaming/player/${encodeURIComponent(name)}/${ep.id}`}
                 className={styles.episodeItem}
               >
                 <span className={styles.epName}>{ep.name}</span>
@@ -366,11 +348,11 @@ export default function ProductionDetailsPage() {
 
       {isAdmin && (
         <div className={styles.adminWrapper}>
-          <button className={styles.adminToggleBtn} onClick={() => setShowAdmin((p) => !p)}>
+          <Button variant="ghost" aria-expanded={showAdmin} className={styles.adminToggleBtn} onClick={() => setShowAdmin((p) => !p)}>
             ⚙ Admin {showAdmin ? '▲' : '▼'}
-          </button>
+          </Button>
           {showAdmin && (
-            <AdminSection details={details} productionName={name!} onReload={loadDetails} />
+            <AdminSection details={details} productionName={name} onReload={reload} />
           )}
         </div>
       )}
