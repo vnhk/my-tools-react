@@ -1,7 +1,7 @@
 import { getEntityConfig } from '../../../api/entityConfig'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { useState } from 'react'
-import { exercise, Exercise, matches, modes, upsert } from './model'
+import { defaultSets, exercise, Exercise, matches, modes, upsert } from './model'
 import { useFitness } from './useFitness'
 import { Field, Pick, Button } from './ui'
 import s from './fitness.module.css'
@@ -61,12 +61,15 @@ export function Exercises({ choose }: { choose?: (x: Exercise) => void }) {
               />
             </>
           )}
+          <Field label="Default sets" type="number" step="1" value={defaultSets(draft) || ''}
+            on={v => edit({ ...draft, defaultSets: Number(v) })} />
           <Pick label="Tracking" options={modes} value={draft.mode} on={(mode) => edit({ ...draft, mode })} />
         </div>
         <div className={s.row}>
           <Button
             variant="primary"
-            disabled={!draft.name.trim() || draft.rest < 0}
+            disabled={!draft.name.trim() || draft.rest < 0 || !Number.isInteger(defaultSets(draft)) ||
+              defaultSets(draft) < 1 || defaultSets(draft) > 2147483647}
             onClick={async () => {
               if (await update(draft)) {
                 edit(undefined)

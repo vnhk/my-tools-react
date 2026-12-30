@@ -37,6 +37,7 @@ export function readExercise({ restSeconds, ...x }: ReturnType<typeof exerciseRe
     favorite: x.favorite,
     archived: x.archived,
     rest: restSeconds,
+    defaultSets: x.defaultSets ?? undefined,
     mode: modes[modeCodes.indexOf(x.mode)],
   }
 }

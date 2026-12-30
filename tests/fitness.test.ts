@@ -470,3 +470,20 @@ test('New sets are working sets and only the four quick ratings are offered', ()
   assert.equal(saved.effort, null)
   assert.deepEqual(m.efforts, ['Easy', 'Just right', 'Hard', 'Failure'])
 })
+
+test('Exercise defaults, plan targets and in-session adjustments are independent', () => {
+  const x = { ...starters[0], defaultSets: 5 }
+  assert.equal(m.target(dto.readExercise(dto.exerciseRecord(x))).count, 5)
+  assert.equal(m.defaultSets(starters[5]), 1)
+  const target = { ...m.target(x), count: 2 }
+  const w = m.start({ name: 'Upper', items: [target, m.target(starters[1])] })
+  const logged = m.record(w, { id: 'one', kg: 5, reps: 6, seconds: 0, effort: '' })
+  const next = m.changeTarget(logged, -1)
+  assert.equal(next.index, 1)
+  assert.equal(next.items[0].sets.length, 1)
+  assert.equal(next.items[0].count, 1)
+  assert.equal(m.changeTarget({ ...next, index: 0 }, -1).items[0].count, 1)
+  assert.equal(m.changeTarget(w, 1).items[0].count, 3)
+  assert.equal(target.count, 2)
+  assert.equal(x.defaultSets, 5)
+})

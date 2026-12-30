@@ -10,6 +10,8 @@ import { Rest } from './Rest'
 import { useRef, useState, useLayoutEffect } from 'react'
 import {
   activity,
+  changeTarget,
+  workingSets,
   efforts,
   move,
   previous,
@@ -115,9 +117,13 @@ export function Workouts() {
         <section ref={log} className={s.log}>
           <div className={s.heading}>
             <h1>{a.x.name}</h1>
-            <span className={s.count}>
-              {working.length} / {a.count} sets
-            </span>
+            <div className={s.setTarget} role="group" aria-label="Set target">
+              <Button aria-label="Decrease target sets" disabled={a.count <= Math.max(1, working.length)}
+                onClick={() => { edit(undefined); return set(changeTarget(w, -1)) }}>−</Button>
+              <span className={s.count} aria-live="polite">{working.length} / {a.count} sets</span>
+              <Button aria-label="Increase target sets" disabled={a.count >= 2147483647}
+                onClick={() => { edit(undefined); return set(changeTarget(w, 1)) }}>+</Button>
+            </div>
           </div>
           <progress
             aria-label="Working sets completed"
@@ -220,7 +226,7 @@ export function Workouts() {
                   <span>
                     {v.skipped
                       ? 'Skipped'
-                      : v.sets.filter((r) => r.kind !== 'Warm-up').length + ' / ' + v.count}
+                      : workingSets(v) + ' / ' + v.count}
                   </span>
                 </Button>
                 <RemoveEntry workout={w} item={v} apply={remove} />

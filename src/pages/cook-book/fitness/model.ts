@@ -23,7 +23,8 @@ export function exercise(
     archived: false,
   }
 }
-export type Exercise = ReturnType<typeof exercise>
+export type Exercise = ReturnType<typeof exercise> & { defaultSets?: number }
+export const defaultSets = (x: Exercise) => x.defaultSets ?? (x.mode === 'Cardio' ? 1 : 3)
 export function matches(x: Exercise, q = '', equipment = '', muscle = '', favorites = false) {
   return (
     !x.archived &&
@@ -58,7 +59,7 @@ export function target(x: Exercise) {
     increment: 0,
     limit: 'Hard',
     group: '',
-    count: x.mode === 'Cardio' ? 1 : 3,
+    count: defaultSets(x),
     min: 8,
     max: 10,
     kg: 0,
@@ -150,21 +151,37 @@ export function record(w: Session, r: Result) {
   w = { ...w, lastSetId: r.id }
   if (r.kind === 'Warm-up')
     return { ...w, items, deadline: w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0 }
-  const count = (v: Activity) => v.sets.filter((set) => set.kind !== 'Warm-up').length
-  const unfinished = (v: Activity) => !v.skipped && count(v) < v.count
-  const group = a.group ? items.filter((v) => v.group === a.group && unfinished(v)) : []
-  const behind = group.find((v) => count(v) < count(a))
-  const next =
-    behind ??
-    group[0] ??
-    (unfinished(a) ? a : (items.slice(w.index + 1).find(unfinished) ?? items.find(unfinished)))
+  const { index, behind } = nextExercise(items, w.index)
   return {
     ...w,
     items,
-    index: next ? items.indexOf(next) : w.index,
+    index,
     deadline: !behind && w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0,
   }
 }
+export const workingSets = (v: Activity) => v.sets.filter(set => set.kind !== 'Warm-up').length
+
+function nextExercise(items: Activity[], index: number) {
+  const a = items[index]
+  const unfinished = (v: Activity) => !v.skipped && workingSets(v) < v.count
+  const group = a.group ? items.filter((v) => v.group === a.group && unfinished(v)) : []
+  const behind = group.find((v) => workingSets(v) < workingSets(a))
+  const next =
+    behind ??
+    group[0] ??
+    (unfinished(a) ? a : (items.slice(index + 1).find(unfinished) ?? items.find(unfinished)))
+  return { index: next ? items.indexOf(next) : index, behind }
+}
+
+export function changeTarget(w: Session, step: 1 | -1): Session {
+  const a = w.items[w.index]
+  const count = a.count + step
+  if (count < Math.max(1, workingSets(a))) return w
+  const items = upsert(w.items, { ...a, count })
+  const index = count === workingSets(a) ? nextExercise(items, w.index).index : w.index
+  return { ...w, items, index }
+}
+
 export function previous(sessions: Session[], x: Exercise, date = today()) {
   return (
     sessions
