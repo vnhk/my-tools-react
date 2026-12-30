@@ -407,6 +407,28 @@ test('Valuation metrics keep currency, percent signs and missing values distinct
 
 import { MemoryRouter } from 'react-router-dom'
 import { ButtonLink } from '../src/components/ui/Button'
+import { AssetCard } from '../src/pages/invest-track/AssetCard'
+
+test('Each asset card has a separate new-tab link to its own detail route', () => {
+  for (const route of ['wallets', 'real-estate', 'vehicle', 'valuable']) {
+    const to = '/invest-track/' + route + '/item-42'
+    const html = renderToStaticMarkup(createElement(MemoryRouter, null,
+      createElement(AssetCard, { to, icon: null, title: 'Family fund', value: '100 PLN', trend: 0 })))
+    assert.match(html, /<button\b.*Family fund.*<\/button><a /)
+    assert.equal(html.match(/<a /g)?.length, 1)
+    assert.ok(html.includes(`href="${to}"`))
+    assert.match(html, /target="_blank"/)
+    assert.match(html, /rel="noopener noreferrer"/)
+    assert.match(html, /aria-label="Open Family fund in a new tab"/)
+  }
+})
+
+test('Asset creation tiles have only the add action', () => {
+  const html = renderToStaticMarkup(createElement(MemoryRouter, null,
+    createElement(AssetCard, { onAdd: () => {}, icon: null, title: 'New Wallet' })))
+  assert.match(html, /<button\b.*New Wallet/)
+  assert.doesNotMatch(html, /<a |target="_blank"/)
+})
 
 test('Navigation actions use shared button styles and preserve history anchors', () => {
   const to = '/cook-book/history?date=2026-01-03#session'

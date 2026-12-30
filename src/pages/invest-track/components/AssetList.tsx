@@ -1,7 +1,6 @@
 import { validateFields } from '../../../api/entityConfig'
 import { toggleSet } from '../../../utils/toggleSet'
 import { useState, type ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { FaPlus } from 'react-icons/fa'
 import type { createCrudApi } from '../../../api/crud'
 import { usePagedRows } from '../../../hooks/usePagedRows'
@@ -53,7 +52,6 @@ export function AssetList<T extends Asset>({
   api, entity, route, sort, initial, label = entity, addTitle = 'New ' + label,
   addSubtitle, typeOf, icon, title, subtitle,
 }: AssetListProps<T>) {
-  const navigate = useNavigate()
   const { showSuccess, showError } = useNotification()
   const { rows, reload, failed } = usePagedRows(api.getAll, { page: 0, size: 100, sort, direction: 'ASC' })
   const [draft, setDraft] = useState<Partial<T> | null>(null)
@@ -86,9 +84,9 @@ export function AssetList<T extends Asset>({
     <div className={styles.cardContainer}>
       {visible.map(row => <AssetCard key={row.id} icon={icon(row)} title={title(row)} subtitle={subtitle(row)}
         value={calculateValue(row.currentValue, row.currency ?? 'PLN')} trend={row.returnRate ?? 0}
-        onClick={() => navigate('/invest-track/' + route + '/' + row.id)} />)}
-      <AssetCard icon={<FaPlus />} title={addTitle} subtitle={addSubtitle} value="0zł" variant="add"
-        onClick={() => { setErrors({}); setDraft(initial) }} />
+        to={'/invest-track/' + route + '/' + row.id} />)}
+      <AssetCard icon={<FaPlus />} title={addTitle} subtitle={addSubtitle} value="0zł"
+        onAdd={() => { setErrors({}); setDraft(initial) }} />
     </div>
     <FilteredAssetTotal items={visible.map(row => ({ value: row.currentValue, currency: row.currency ?? 'PLN' }))} />
     <DynamicFormDialog open={!!draft} title={(draft?.id ? 'Edit ' : 'New ') + label}

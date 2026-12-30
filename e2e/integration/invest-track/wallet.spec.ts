@@ -1,4 +1,5 @@
-import { test, expect, loginViaApi } from '../fixtures'
+import { randomUUID } from 'node:crypto'
+import { apiRequest, test, expect, loginViaApi } from '../fixtures'
 import type { Page } from '@playwright/test'
 
 const openWallets = async (page: Page) => page.goto('/invest-track/assets')
@@ -18,6 +19,51 @@ const deleteCurrentWallet = async (page: Page) => {
   await page.getByRole('button', { name: 'Delete', exact: true }).click()
   await expect(page).toHaveURL('/invest-track/assets')
 }
+
+test('opening a wallet in a new tab preserves the filtered Assets view', async ({ authedPage: page, token }) => {
+  const url = '/api/invest-track/wallets'
+  const name = `E2EWallet-${randomUUID()}`
+  const ids: string[] = []
+  try {
+    for (const walletType of ['SAVINGS', 'CASH']) {
+      const created = await apiRequest(page.request, 'POST', url, token, {
+        name: `${name}-${walletType}`, currency: 'PLN', riskLevel: 'Low Risk', walletType,
+        compareWithSP500: false, enableAutoSnapshot: false,
+      })
+      expect(created.ok()).toBeTruthy()
+      const { id } = await created.json()
+      expect(id).toBeTruthy()
+      ids.push(id)
+    }
+    await openWallets(page)
+    const filter = page.getByRole('group', { name: 'Wallet types filters' }).getByRole('button', { name: 'Cash' })
+    await filter.click()
+    const link = page.getByRole('link', { name: `Open ${name}-SAVINGS in a new tab`, exact: true })
+    const detail = `/invest-track/wallets/${ids[0]}`
+    await expect(link).toHaveAttribute('href', detail)
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      const [tab] = await Promise.all([
+        page.context().waitForEvent('page'),
+        width === 360 ? link.click() : link.press('Enter'),
+      ])
+      try {
+        await expect(tab).toHaveURL(detail)
+        await expect(tab.getByRole('link', { name: `${name}-SAVINGS`, exact: true })).toBeVisible()
+      } finally {
+        await tab.close()
+      }
+      await expect(page).toHaveURL('/invest-track/assets')
+      await expect(filter).toHaveAttribute('aria-pressed', 'false')
+      await expect(page.getByText(`${name}-CASH`, { exact: true })).toHaveCount(0)
+    }
+    await page.getByRole('button', { name: new RegExp(`${name}-SAVINGS`) }).click()
+    await expect(page).toHaveURL(detail)
+  } finally {
+    const cleanup = await Promise.all(ids.map(id => apiRequest(page.request, 'DELETE', `${url}/${id}`, token)))
+    for (const response of cleanup) expect(response.ok()).toBeTruthy()
+  }
+})
 
 test.describe('Invest Track — Wallets integration', () => {
   test.beforeEach(async ({ page }) => {

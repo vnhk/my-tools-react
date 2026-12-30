@@ -1,25 +1,38 @@
-.card {
-  composes: row from "../../styles/layout.module.css";
-  gap: var(--space-md);
+.tile {
+  position: relative;
+  flex: 0 1 335px;
+  min-width: 0;
+  max-width: 100%;
+}
+.tile .card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: var(--space-sm) var(--space-md);
   padding: var(--space-md);
+  width: 100%;
+  min-height: 150px;
+  height: 100%;
+  text-align: left;
+  font-weight: inherit;
   background: var(--card-bg);
   border: 3px solid var(--card-border);
   border-radius: var(--card-radius);
   box-shadow: var(--card-shadow);
   transition: transform var(--transition), border-color var(--transition),
     background var(--transition);
-  flex: 0 0 335px;
-  width: 335px;
-  max-width: 335px;
-  height: 150px;
-  box-sizing: border-box;
-  overflow: hidden;
 }
-.addCard { opacity: 0.60; border: 5px dotted var(--card-border) }
-.card[role="button"] { cursor: pointer }
-.card[role="button"]:hover {
+.tile .addCard { opacity: 0.60; border: 5px dotted var(--card-border) }
+.tile .card:hover {
   transform: translateY(-2px); border-color: var(--color-border-strong); background: var(--color-surface-hover);
 }
+.tile .newTab {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  width: 44px;
+  padding: 0;
+}
+.card:not(.addCard) .body { padding-inline-end: calc(44px + var(--space-sm)) }
 .icon {
   composes: center from "../../styles/layout.module.css";
   flex-shrink: 0; width: 44px; height: 44px;
@@ -27,9 +40,15 @@
   font-size: var(--font-size-lg);
 }
 .body { composes: grow from "../../styles/layout.module.css" }
-.title { composes: strong ellipsis from "../../styles/layout.module.css"; margin: 0; font-size: var(--font-size-md) }
-.subtitle { composes: ellipsis muted from "../../styles/layout.module.css"; margin: 2px 0 0 }
-.meta { composes: stack from "../../styles/layout.module.css"; flex-shrink: 0; align-items: flex-end; gap: 2px }
+.title { composes: strong ellipsis from "../../styles/layout.module.css"; display: block; font-size: var(--font-size-md) }
+.subtitle { composes: ellipsis muted from "../../styles/layout.module.css"; display: block; margin-top: 2px }
+.meta {
+  composes: wrap from "../../styles/layout.module.css";
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-sm);
+}
 .value {
   composes: strong from "../../styles/layout.module.css";
   font-size: var(--font-size-md); font-family: var(--font-mono);
