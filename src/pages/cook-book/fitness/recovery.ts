@@ -1,3 +1,4 @@
+import { readings } from './measurements'
 import { check, type Check, type Session } from './model'
 import type { DietChartDataDto } from '../../../api/cookBook'
 
@@ -24,7 +25,7 @@ export function recoverySeries(
         ...c,
         training: workouts.get(date) ?? 0,
         calories: calories.get(date) ?? null,
-        ...Object.fromEntries(c.measurements.map((m) => [m.name + ' (cm)', +m.cm])),
+        ...Object.fromEntries(Array.from(readings(c), ([name, cm]) => [name + ' (cm)', +cm])),
       }
     })
 }

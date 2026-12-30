@@ -1,8 +1,9 @@
+import { circumferences, measurementName, readings, setReading } from './measurements'
 import { ButtonLink } from '../../../components/ui/Button'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { recoverySeries } from './recovery'
 import { useEffect, useState, useRef } from 'react'
-import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
+import { Legend, LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
 import { dietApi, DietChartDataDto } from '../../../api/cookBook'
 import { check, today, upsert, validCheck } from './model'
 import { useFitness } from './useFitness'
@@ -24,6 +25,19 @@ export function Health() {
 function Daily({ date }: { date: string }) {
   const { data, save } = useFitness()
   const [c, set] = useState(data.checks.find((v) => v.date === date) ?? check(date))
+  const [custom, addCustom] = useState<string[]>([])
+  const fields = c.measurements.filter(m => !custom.includes(m.id))
+  const extra = c.measurements.filter(m => custom.includes(m.id) || !circumferences.includes(measurementName(m.name)))
+  const filled = { ...c, measurements: c.measurements.filter(m => m.cm !== '') }
+  const duplicate = extra.some(m => m.cm && circumferences.includes(measurementName(m.name)))
+  const input = (name: string) => {
+    const field = fields.find(m => measurementName(m.name) === name)
+    return (
+      <Field key={name} type="number" label={name + ' (cm)'}
+        value={field?.cm ?? (name === 'Waist' ? c.waist : '')}
+        on={cm => set(setReading(c, name, cm))} />
+    )
+  }
   const dirty = useRef(false)
   const [kg, weight] = useState(''),
     [msg, message] = useState('')
@@ -57,17 +71,24 @@ function Daily({ date }: { date: string }) {
         className={s.grid}
         entityName="HealthCheckIn"
         mode={data.checks.some((x) => x.id === c.id) ? 'edit' : 'save'}
-        skip={['date']}
-        values={{ ...c, sleepHours: c.sleep, waistCm: c.waist }}
+        skip={['date', 'waistCm']}
+        values={{ ...c, sleepHours: c.sleep }}
         onChange={(field, value) =>
           set({
             ...c,
-            [field === 'sleepHours' ? 'sleep' : field === 'waistCm' ? 'waist' : field]: String(value ?? ''),
+            [field === 'sleepHours' ? 'sleep' : field]: String(value ?? ''),
           })
         }
       />
       <h3>Body measurements</h3>
-      {c.measurements.map((m, i) => (
+      <p>Optional · Enter only what you measured today, in centimeters.</p>
+      <div className={s.grid}>{circumferences.slice(0, 6).map(input)}</div>
+      <details>
+        <summary>More measurements ({circumferences.length - 6})</summary>
+        <div className={s.grid}>{circumferences.slice(6).map(input)}</div>
+      </details>
+      {duplicate && <p role="alert">Use the existing field for this measurement.</p>}
+      {extra.map(m => (
         <div key={m.id} className={s.grid}>
           {(['name', 'cm'] as const).map((k) => (
             <Field
@@ -76,30 +97,32 @@ function Daily({ date }: { date: string }) {
               type={k === 'cm' ? 'number' : 'text'}
               value={m[k]}
               on={(v) =>
-                set({ ...c, measurements: c.measurements.map((x, j) => (j === i ? { ...x, [k]: v } : x)) })
+                set({ ...c, measurements: c.measurements.map(x => (x.id === m.id ? { ...x, [k]: v } : x)) })
               }
             />
           ))}
-          <Button onClick={() => set({ ...c, measurements: c.measurements.filter((_, j) => i !== j) })}>
+          <Button onClick={() => set({ ...c, measurements: c.measurements.filter(x => x.id !== m.id) })}>
             Remove
           </Button>
         </div>
       ))}
       <div className={s.row}>
         <Button
-          onClick={() =>
-            set({ ...c, measurements: [...c.measurements, { id: crypto.randomUUID(), name: '', cm: '' }] })
-          }
+          onClick={() => {
+            const id = crypto.randomUUID()
+            addCustom([...custom, id])
+            set({ ...c, measurements: [...c.measurements, { id, name: '', cm: '' }] })
+          }}
         >
           Add measurement
         </Button>
         <Button
           variant="primary"
-          disabled={!validCheck(c) || (!!kg && +kg <= 0)}
+          disabled={duplicate || !validCheck(filled) || (!!kg && +kg <= 0)}
           onClick={async () => {
             try {
               if (kg && dirty.current) await dietApi.weigh(date, +kg)
-              if (await save({ checks: upsert(data.checks, c) })) message('Check-in saved')
+              if (await save({ checks: upsert(data.checks, filled) })) message('Check-in saved')
             } catch {
               message('Could not save weight. Retry when connected.')
             }
@@ -127,10 +150,9 @@ export function Recovery({ chart, from, to }: { chart?: DietChartDataDto; from: 
             'sleep',
             'energy',
             'soreness',
-            'waist',
             'training',
             ...(chart ? ['calories'] : []),
-            ...data.checks.flatMap((c) => c.measurements.map((m) => m.name + ' (cm)')),
+            ...data.checks.flatMap(c => Array.from(readings(c).keys(), name => name + ' (cm)')),
           ]),
         ].map((k) => (
           <Button
@@ -149,6 +171,7 @@ export function Recovery({ chart, from, to }: { chart?: DietChartDataDto; from: 
           <YAxis />
           <YAxis hide yAxisId="kcal" />
           <Tooltip />
+          <Legend />
           {shown.map((key, i) => (
             <Line
               key={key}
@@ -158,7 +181,7 @@ export function Recovery({ chart, from, to }: { chart?: DietChartDataDto; from: 
               }
               name={key}
               stroke={'var(--color-' + ['primary', 'success', 'info', 'warning'][i % 4] + ')'}
-              strokeDasharray={i % 2 ? '4 3' : undefined}
+              strokeDasharray={[undefined, '5 3', '2 3', '8 3 2 3'][Math.floor(i / 4) % 4]}
             />
           ))}
         </LineChart>

@@ -413,3 +413,22 @@ test('A delayed workout response cannot erase newer set edits', () => {
   const saved = acknowledge(pending, pending.queue[0].operation, { ...updated, planName: 'Saved name' })
   assert.equal(saved.data.draft?.planName, 'Saved name')
 })
+
+import { circumferences, readings, setReading } from '../src/pages/cook-book/fitness/measurements'
+
+test('Optional circumferences keep legacy waist values and never graph blanks as zero', () => {
+  const old = { ...m.check('2026-03-01'), waist: '86' }
+  const empty = m.check('2026-03-02')
+  const arm = setReading(empty, 'Biceps', '32.5')
+  assert.equal(new Set(circumferences).size, circumferences.length)
+  assert.equal(setReading(old, 'Waist', '84').waist, '84')
+  assert.equal(setReading(arm, 'Biceps', '33').measurements[0].id, arm.measurements[0].id)
+  assert.deepEqual(setReading(arm, 'Biceps', '').measurements, [])
+  const duplicate = { ...old, measurements: [{ id: 'existing', name: ' waist ', cm: '87' }] }
+  assert.deepEqual([...readings(duplicate)], [['Waist','87']])
+  const points = recoverySeries([old, arm], [], old.date, empty.date)
+  assert.equal(points[0]['Waist (cm)'], 86)
+  assert.equal(points[1]['Waist (cm)'], undefined)
+  assert.equal(points[1]['Biceps (cm)'], 32.5)
+  assert.equal(points[0]['Biceps (cm)'], undefined)
+})
