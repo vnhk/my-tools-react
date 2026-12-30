@@ -25,7 +25,7 @@ import {
 } from './model'
 import { useFitness } from './useFitness'
 import { Exercises } from './Exercises'
-import { Button, Field, Pick } from './ui'
+import { Button, Field } from './ui'
 import s from './fitness.module.css'
 export function Workouts() {
   const { data, save } = useFitness()
@@ -346,26 +346,6 @@ function SetEntry({
       <Button className={s.saveSet} disabled={invalid} variant="primary" onClick={() => submit(r)}>
         {i >= 0 ? 'Save correction' : 'Save set'}
       </Button>
-      <details>
-        <summary>Set type and advanced effort</summary>
-        <Pick
-          label="Set type"
-          value={r.kind || 'Working'}
-          options={['Working', 'Warm-up', 'Drop']}
-          on={(kind) => set({ ...r, kind })}
-        />
-        <Pick
-          label="Effort rating"
-          options={[
-            'Unrated',
-            ...efforts,
-            ...Array.from({ length: 11 }, (_, n) => 'RIR ' + n),
-            ...Array.from({ length: 10 }, (_, n) => 'RPE ' + (n + 1)),
-          ]}
-          value={r.effort || 'Unrated'}
-          on={(effort) => set({ ...r, effort: effort === 'Unrated' ? '' : effort })}
-        />
-      </details>
     </div>
   )
 }

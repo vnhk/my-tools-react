@@ -461,3 +461,12 @@ test('Removing a selected entry keeps other exercise IDs, rest and plan targets 
   assert.equal(empty.lastSetId, '')
   assert.equal(empty.items.length, 0)
 })
+
+test('New sets are working sets and only the four quick ratings are offered', () => {
+  const w = m.start({ name: 'Press', items: [m.target(starters[0])] })
+  const r = { id: 'plain', kg: 22, reps: 6, seconds: 0, effort: '' }
+  const saved = dto.workoutRecord(m.record(w, r)).items[0].sets[0]
+  assert.equal(saved.kind, 'WORKING')
+  assert.equal(saved.effort, null)
+  assert.deepEqual(m.efforts, ['Easy', 'Just right', 'Hard', 'Failure'])
+})

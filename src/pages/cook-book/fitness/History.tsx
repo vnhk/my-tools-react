@@ -90,9 +90,9 @@ export function History() {
                   )}
                   <Pick
                     label="Effort"
-                    value={r.effort || 'Unrated'}
-                    options={[...new Set(['Unrated', ...efforts, r.effort].filter(Boolean))]}
-                    on={(v) => patch({ effort: v === 'Unrated' ? '' : v })}
+                    value={r.effort && !efforts.includes(r.effort) ? 'Keep recorded rating' : r.effort || 'Unrated'}
+                    options={['Unrated', ...efforts, ...(r.effort && !efforts.includes(r.effort) ? ['Keep recorded rating'] : [])]}
+                    on={(v) => { if (v !== 'Keep recorded rating') patch({ effort: v === 'Unrated' ? '' : v }) }}
                   />
                   <RemoveEntry workout={w} item={a} index={j} apply={edit} />
                 </div>
