@@ -377,3 +377,27 @@ test('Check-in shows a single optional waist and independent arm measurement', a
   await expect(page.getByLabel('Biceps (cm)', { exact: true })).toHaveValue('32.5')
   await expect(page.getByLabel('Calf (cm)', { exact: true })).toHaveValue('')
 })
+
+for (const width of [360, 1280]) {
+  test('Duration counts down separately from performed seconds at ' + width, async ({ authedPage: page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/cook-book/workouts')
+    await page.getByText('Start empty workout').click()
+    await page.getByRole('button', { name: 'Add Plank', exact: true }).click()
+    const timer = page.getByRole('timer', { name: 'Time remaining' })
+    await expect(timer).toHaveText('1:00')
+    await expect(page.getByLabel('Distance (km)')).toHaveCount(0)
+    await expect(page.getByLabel('Route name')).toHaveCount(0)
+    await page.getByText('Start timer', { exact: true }).click()
+    await expect(timer).toHaveText('0:59')
+    await page.getByText('Pause timer').click()
+    await expect(page.getByText('Resume timer')).toBeVisible()
+    await page.getByText('Reset timer').click()
+    await expect(timer).toHaveText('1:00')
+    await expect(page.getByText('Save set', { exact: true })).toBeDisabled()
+    await page.getByLabel('Seconds', { exact: true }).fill('60')
+    await page.getByText('Save set', { exact: true }).click()
+    await page.getByText('Finish', { exact: true }).click()
+    await page.getByText('Confirm finish').click()
+  })
+}

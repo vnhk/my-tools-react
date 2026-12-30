@@ -63,7 +63,7 @@ export function History() {
                       on={(v) => patch({ kg: +v })}
                     />
                   )}
-                  {timed(a.x) && (
+                  {a.x.mode === 'Cardio' && (
                     <>
                       <Field
                         label="Distance (km)"

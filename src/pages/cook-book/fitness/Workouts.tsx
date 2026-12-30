@@ -1,3 +1,4 @@
+import { HoldTimer } from './HoldTimer'
 import { Cardio } from './Cardio'
 import { Suggestion } from './Suggestion'
 import { CreditPreview } from './DietTraining'
@@ -154,8 +155,8 @@ export function Workouts() {
                 id: crypto.randomUUID(),
                 reps: suggestion?.reps ?? a.max,
                 kg: a.decision === 'accepted' ? a.kg : (suggestion?.kg ?? a.kg),
-                seconds: a.x.mode === 'Cardio' ? 0 : (suggestion?.seconds ?? a.seconds),
-                route: suggestion?.route,
+                seconds: timed(a.x) ? 0 : (suggestion?.seconds ?? a.seconds),
+                route: a.x.mode === 'Cardio' ? suggestion?.route : undefined,
                 effort: '',
               }
             }
@@ -316,7 +317,10 @@ function SetEntry({
             ),
         )}
       </div>
-      {timed(a.x) && <Cardio r={r} set={set} exercise={a.x} />}
+      {a.x.mode === 'Duration' && (
+        <HoldTimer target={a.seconds} buzz={w.buzz} onTime={seconds => set({ ...r, seconds })} />
+      )}
+      {a.x.mode === 'Cardio' && <Cardio r={r} set={set} exercise={a.x} />}
       <p>{i >= 0 ? 'Tap an effort to update this set' : 'Tap an effort to save this set'}</p>
       <div className={s.effort}>
         {efforts.map((e) => (

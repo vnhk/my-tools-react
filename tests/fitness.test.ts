@@ -432,3 +432,12 @@ test('Optional circumferences keep legacy waist values and never graph blanks as
   assert.equal(points[1]['Biceps (cm)'], 32.5)
   assert.equal(points[0]['Biceps (cm)'], undefined)
 })
+
+test('Duration timer records elapsed seconds and clamps delayed ticks to the target', () => {
+  assert.equal(m.holdTime(60, 1000, 1000), 0)
+  const paused = m.holdTime(60, 1000, 12400)
+  assert.equal(paused, 11)
+  const resume = 80000 - paused * 1000
+  assert.equal(m.holdTime(60, resume, 80000), paused)
+  assert.equal(m.holdTime(60, resume, 145000), 60)
+})

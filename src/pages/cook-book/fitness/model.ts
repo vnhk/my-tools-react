@@ -405,3 +405,7 @@ export function undoSet(w: Session): Session {
   const sets = owner < 0 ? a.sets.slice(0, -1) : a.sets.filter((r) => r.id !== w.lastSetId)
   return { ...w, index, deadline: 0, lastSetId: '', items: upsert(w.items, { ...a, sets }) }
 }
+
+export function holdTime(target: number, since: number, now = Date.now()) {
+  return Math.min(target, Math.max(0, Math.floor((now - since) / 1000)))
+}

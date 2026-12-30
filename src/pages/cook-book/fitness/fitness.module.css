@@ -172,3 +172,4 @@
   .activity summary { min-height: 44px; padding-block: 11px }
   .activity .heading button,.page .line button { padding-inline: 10px }
 }
+.clock { font-size: 2rem; line-height: 1.2; margin-right: auto; font-variant-numeric: tabular-nums }
