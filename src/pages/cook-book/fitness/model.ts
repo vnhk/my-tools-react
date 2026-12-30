@@ -420,8 +420,11 @@ export function undoSet(w: Session): Session {
   return { ...w, index, deadline: 0, lastSetId: '', items: upsert(w.items, { ...a, sets }) }
 }
 
-export function holdTime(target: number, since: number, now = Date.now()) {
-  return Math.min(target, Math.max(0, Math.floor((now - since) / 1000)))
+export function holdProgress(target: number, since: number, now = Date.now()) {
+  const duration = target * 1000
+  const ms = Math.min(duration, Math.max(0, now - since))
+  const seconds = ms === duration ? target : Math.floor(ms / 1000)
+  return { ms, seconds, left: Math.ceil((duration - ms) / 1000) }
 }
 
 export function removeEntry(w: Session, itemId: string, setId?: string): Session {

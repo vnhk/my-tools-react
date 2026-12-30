@@ -435,12 +435,24 @@ test('Optional circumferences keep legacy waist values and never graph blanks as
 })
 
 test('Duration timer records elapsed seconds and clamps delayed ticks to the target', () => {
-  assert.equal(m.holdTime(60, 1000, 1000), 0)
-  const paused = m.holdTime(60, 1000, 12400)
-  assert.equal(paused, 11)
-  const resume = 80000 - paused * 1000
-  assert.equal(m.holdTime(60, resume, 80000), paused)
-  assert.equal(m.holdTime(60, resume, 145000), 60)
+  assert.equal(m.holdProgress(60, 1000, 1000).seconds, 0)
+  const paused = m.holdProgress(60, 1000, 12400)
+  assert.equal(paused.seconds, 11)
+  const resume = 80000 - paused.ms
+  assert.deepEqual(m.holdProgress(60, resume, 80000), paused)
+  assert.deepEqual(m.holdProgress(60, resume, 145000), { ms: 60000, seconds: 60, left: 0 })
+})
+
+test('Pausing a hold twice before the first full second preserves both fractions', () => {
+  const first = m.holdProgress(60, 1000, 1450)
+  const second = m.holdProgress(60, 9000 - first.ms, 9450)
+  assert.deepEqual(second, { ms: 900, seconds: 0, left: 60 })
+  assert.equal(m.holdProgress(60, 11000 - second.ms, 11100).seconds, 1)
+})
+
+test('A fractional plan target finishes at its exact duration', () => {
+  assert.equal(m.holdProgress(1.5, 0, 1499).left, 1)
+  assert.deepEqual(m.holdProgress(1.5, 0, 1500), { ms: 1500, seconds: 1.5, left: 0 })
 })
 
 test('Removing a selected entry keeps other exercise IDs, rest and plan targets intact', () => {

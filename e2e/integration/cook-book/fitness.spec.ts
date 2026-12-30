@@ -377,6 +377,7 @@ test('Check-in shows a single optional waist and independent arm measurement', a
 
 for (const width of [360, 1280]) {
   test('Duration counts down separately from performed seconds at ' + width, async ({ authedPage: page }) => {
+    await page.clock.install()
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/cook-book/workouts')
     await page.getByText('Start empty workout').click()
@@ -392,7 +393,14 @@ for (const width of [360, 1280]) {
     await page.getByText('Reset timer').click()
     await expect(timer).toHaveText('1:00')
     await expect(page.getByText('Save set', { exact: true })).toBeDisabled()
-    await page.getByLabel('Seconds', { exact: true }).fill('60')
+    await page.getByText('Start timer', { exact: true }).click()
+    await page.getByText('Pause timer').click()
+    await page.clock.fastForward(65_000)
+    await expect(page.getByText('Resume timer')).toBeVisible()
+    await page.getByText('Resume timer').click()
+    await page.clock.fastForward(61_000)
+    await expect(timer).toHaveText('0:00')
+    await expect(page.getByLabel('Seconds', { exact: true })).toHaveValue('60')
     await page.getByText('Save set', { exact: true }).click()
     await page.getByText('Finish', { exact: true }).click()
     await page.getByText('Confirm finish').click()
