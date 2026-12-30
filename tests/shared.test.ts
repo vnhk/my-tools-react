@@ -202,6 +202,41 @@ test('Partial receipt saves retain the attachment and resume at the first unconf
 
 import { summarizeBudget } from '../src/pages/invest-track/budgetAnalytics'
 import { aggregateAllWallets, walletTotals, earningsPoint, applyPeriodAgg } from '../src/pages/invest-track/components/seriesUtils'
+import { ChartTooltip } from '../src/pages/invest-track/components/ChartTooltip'
+import { PLN } from '../src/pages/invest-track/components/dashboardFormatters'
+
+test('Dashboard tooltip shows the exact point date even when a tick is missing or abbreviated', () => {
+  for (const label of [undefined, 'Feb', 3]) {
+    const html = renderToStaticMarkup(createElement(ChartTooltip, {
+      active: true, label,
+      payload: [
+        { name: 'Balance', value: 0 },
+        { name: 'Deposits', value: 150, payload: { date: '2024-02-29' } },
+        { name: 'Unavailable', value: null },
+      ],
+    }))
+    assert.match(html, /<strong[^>]*>2024-02-29<\/strong>.*Balance.*Deposits/)
+    assert.ok(html.includes(PLN(0)) && html.includes(PLN(150)))
+    assert.doesNotMatch(html, /Unavailable/)
+  }
+})
+
+test('Chart tooltips keep monthly, projection and fallback labels at their original precision', () => {
+  for (const [point, expected] of [
+    [{ month: '2026-03' }, '2026-03'],
+    [{ label: '+1y (2027)' }, '+1y (2027)'],
+    [undefined, 'Today'],
+  ] as const) {
+    const props = {
+      label: 'Today', payload: [{ name: 'Best', value: 0.125, payload: point }],
+      format: (value: number) => (value * 100).toFixed(1) + '%',
+    }
+    const html = renderToStaticMarkup(createElement(ChartTooltip, { ...props, active: true }))
+    assert.ok(html.includes(`>${expected}</strong>`))
+    assert.match(html, /12\.5%/)
+    assert.equal(renderToStaticMarkup(createElement(ChartTooltip, { ...props, active: false })), '')
+  }
+})
 
 test('Category and tag rankings reflect the same inclusive dates and category selection', () => {
   const item = { entryDate: '2026-03-01', entryType: 'Expense', currency: 'PLN', value: 16, category: 'Food', tags: 'local, local' }

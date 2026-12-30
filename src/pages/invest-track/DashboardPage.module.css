@@ -79,11 +79,29 @@
 
 /* ── Tooltip ── */
 .tooltip {
-  background: rgba(20,20,30,0.95); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 12px;
+  composes: stack panel from "../../styles/layout.module.css";
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-md);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  max-width: calc(100vw - 2 * var(--space-md));
 }
-.tooltipLabel { composes: strong from "../../styles/layout.module.css"; margin: 0 0 4px }
+.tooltipLabel {
+  border-bottom: 1px solid var(--color-border-strong);
+  padding-bottom: var(--space-xs);
+  white-space: nowrap;
+}
+.tooltipRow { composes: row from "../../styles/layout.module.css"; gap: var(--space-sm) }
+.tooltipMarker {
+  flex: none;
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: 50%;
+}
+.tooltipValue { margin-left: auto; font-weight: 600; white-space: nowrap }
 
 /* ── Heatmap ── */
 .heatmap { overflow-x: auto }

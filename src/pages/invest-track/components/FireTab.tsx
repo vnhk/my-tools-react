@@ -2,6 +2,7 @@ import {useMemo, useState} from 'react'
 import {CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts'
 import type {DashboardKpi, TimeSeriesPoint} from '../../../api/investments'
 import {PLN} from './dashboardFormatters'
+import {ChartTooltip} from './ChartTooltip'
 import {computeFireChartData, computeMonthlyReturn, estimateMonthsToTarget, FIRE_STAGE_NAMES, FIRE_STAGE_PCTS, formatMonths, futureValue} from './fireCalculations'
 import styles from '../DashboardPage.module.css'
 
@@ -124,7 +125,7 @@ export function FireTab({kpi, fireGoal, onGoalChange, historicalSeries}: {
                         <XAxis dataKey="label" tick={{fontSize: 10, fill: '#888'}} tickLine={false}/>
                         <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} tick={{fontSize: 11, fill: '#888'}}
                                tickLine={false}/>
-                        <Tooltip formatter={v => v != null ? PLN(Number(v)) : ''} labelFormatter={(l) => `${l}`}/>
+                        <Tooltip content={<ChartTooltip/>}/>
                         <Legend wrapperStyle={{fontSize: 12}}/>
                         <ReferenceLine y={fireGoal} stroke="#f59e0b" strokeDasharray="6 3"
                                        label={{value: 'FIRE Goal', fill: '#f59e0b', fontSize: 11}}/>
