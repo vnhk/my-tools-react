@@ -441,3 +441,23 @@ test('Duration timer records elapsed seconds and clamps delayed ticks to the tar
   assert.equal(m.holdTime(60, resume, 80000), paused)
   assert.equal(m.holdTime(60, resume, 145000), 60)
 })
+
+test('Removing a selected entry keeps other exercise IDs, rest and plan targets intact', () => {
+  const plan = { name: 'Two lifts', items: starters.slice(0, 2).map(x => m.target(x)) }
+  const set = { id: 'one', kg: 5, reps: 4, seconds: 0, effort: '' }
+  const first = m.record(m.start(plan), set)
+  const both = m.record({ ...first, index: 1 }, { ...set, id: 'two' })
+  const corrected = m.removeEntry(both, both.items[0].id, 'one')
+  assert.equal(corrected.items[0].sets.length, 0)
+  assert.equal(corrected.lastSetId, 'two')
+  assert.equal(corrected.deadline, both.deadline)
+  const only = m.removeEntry({ ...both, ended: 123 }, both.items[0].id)
+  assert.equal(only.ended, 123)
+  assert.equal(only.items[only.index], both.items[1])
+  assert.equal(plan.items.length, 2)
+  const empty = m.removeEntry(only, only.items[0].id)
+  assert.equal(empty.index, 0)
+  assert.equal(empty.deadline, 0)
+  assert.equal(empty.lastSetId, '')
+  assert.equal(empty.items.length, 0)
+})

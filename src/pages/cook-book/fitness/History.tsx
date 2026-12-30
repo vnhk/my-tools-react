@@ -1,3 +1,4 @@
+import { RemoveEntry } from './RemoveEntry'
 import { ButtonLink } from '../../../components/ui/Button'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { useState, useEffect } from 'react'
@@ -49,7 +50,10 @@ export function History() {
         <CreditPreview w={w} />
         {w.items.map((a) => (
           <section key={a.id} className={s.stack}>
-            <h3>{a.x.name}</h3>
+            <div className={s.heading}>
+              <h3>{a.x.name}</h3>
+              <RemoveEntry workout={w} item={a} apply={edit} />
+            </div>
             {a.sets.map((r, j) => {
               const patch = (v: Partial<typeof r>) =>
                 edit({ ...w, items: upsert(w.items, { ...a, sets: upsert(a.sets, { ...r, ...v }) }) })
@@ -90,6 +94,7 @@ export function History() {
                     options={[...new Set(['Unrated', ...efforts, r.effort].filter(Boolean))]}
                     on={(v) => patch({ effort: v === 'Unrated' ? '' : v })}
                   />
+                  <RemoveEntry workout={w} item={a} index={j} apply={edit} />
                 </div>
               )
             })}

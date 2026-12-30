@@ -1,3 +1,4 @@
+import { RemoveEntry } from './RemoveEntry'
 import { HoldTimer } from './HoldTimer'
 import { Cardio } from './Cardio'
 import { Suggestion } from './Suggestion'
@@ -94,6 +95,10 @@ export function Workouts() {
   const working = a.sets.filter((r) => r.kind !== 'Warm-up')
   const previousSet = prev.filter((r) => r.kind !== 'Warm-up')[working.length]
   const suggestion = previousSet ?? working[working.length - 1]
+  const remove = (next: Session) => {
+    edit(undefined)
+    return set(next)
+  }
   const jump = (index: number) => {
     edit(undefined)
     set({ index })
@@ -184,9 +189,10 @@ export function Workouts() {
           </div>
           {!a.sets.length && <p>No sets yet for {a.x.name}.</p>}
           {a.sets.map((r, i) => (
-            <Button key={r.id} onClick={() => edit(r)}>
-              Edit {i + 1} · {resultText(a.x, r)}
-            </Button>
+            <div key={r.id} className={s.removable}>
+              <Button onClick={() => edit(r)}>Edit {i + 1} · {resultText(a.x, r)}</Button>
+              <RemoveEntry workout={w} item={a} index={i} apply={remove} />
+            </div>
           ))}
           <div className={s.heading}>
             <h3>Exercises</h3>
@@ -202,21 +208,23 @@ export function Workouts() {
           </div>
           <div className={s.queue}>
             {w.items.map((v, i) => (
-              <Button
-                key={v.id}
-                aria-pressed={i === w.index}
-                variant={i === w.index ? 'secondary' : 'ghost'}
-                onClick={() => jump(i)}
-              >
-                <span>
-                  {i + 1}. {v.x.name}
-                </span>
-                <span>
-                  {v.skipped
-                    ? 'Skipped'
-                    : v.sets.filter((r) => r.kind !== 'Warm-up').length + ' / ' + v.count}
-                </span>
-              </Button>
+              <div key={v.id} className={s.removable}>
+                <Button
+                  aria-pressed={i === w.index}
+                  variant={i === w.index ? 'secondary' : 'ghost'}
+                  onClick={() => jump(i)}
+                >
+                  <span>
+                    {i + 1}. {v.x.name}
+                  </span>
+                  <span>
+                    {v.skipped
+                      ? 'Skipped'
+                      : v.sets.filter((r) => r.kind !== 'Warm-up').length + ' / ' + v.count}
+                  </span>
+                </Button>
+                <RemoveEntry workout={w} item={v} apply={remove} />
+              </div>
             ))}
           </div>
           <details className={s.settings}>

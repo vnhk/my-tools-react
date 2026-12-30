@@ -173,3 +173,5 @@
   .activity .heading button,.page .line button { padding-inline: 10px }
 }
 .clock { font-size: 2rem; line-height: 1.2; margin-right: auto; font-variant-numeric: tabular-nums }
+.removable { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: var(--space-sm) }
+.page .removable > button:last-child { padding: 0; justify-content: center }

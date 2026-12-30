@@ -409,3 +409,15 @@ export function undoSet(w: Session): Session {
 export function holdTime(target: number, since: number, now = Date.now()) {
   return Math.min(target, Math.max(0, Math.floor((now - since) / 1000)))
 }
+
+export function removeEntry(w: Session, itemId: string, setId?: string): Session {
+  const item = w.items.find(a => a.id === itemId)
+  if (!item || (setId && !item.sets.some(r => r.id === setId))) return w
+  const items = setId
+    ? upsert(w.items, { ...item, sets: item.sets.filter(r => r.id !== setId) })
+    : w.items.filter(a => a.id !== itemId)
+  const current = items.findIndex(a => a.id === w.items[w.index]?.id)
+  const index = current >= 0 ? current : Math.max(0, Math.min(w.index, items.length - 1))
+  const removedLast = item.sets.some(r => r.id === w.lastSetId && (!setId || setId === r.id))
+  return { ...w, items, index, ...(removedLast ? { lastSetId: '', deadline: 0 } : {}) }
+}
