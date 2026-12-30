@@ -1,6 +1,7 @@
+import { ButtonLink } from '../../../components/ui/Button'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { efforts, history, plus, scheduled, Session, start, timed, today, upsert, weighted } from './model'
 import { useFitness } from './useFitness'
 import { Summary } from './Summary'
@@ -117,7 +118,7 @@ export function History() {
     <div className={s.stack}>
       <div className={s.heading}>
         <h1>Training history</h1>
-        <Link to="/cook-book/workouts">Workouts</Link>
+        <ButtonLink to="/cook-book/workouts">Workouts</ButtonLink>
       </div>
       <details>
         <summary>Filters and calendar</summary>
@@ -193,7 +194,7 @@ export function History() {
         .filter((v) => !date || v.date === date)
         .map((v) => (
           <article tabIndex={-1} id={v.id} key={v.id} className={s.panel}>
-            <Link to={'/cook-book/diet?date=' + v.date}>Diet · {v.date}</Link>
+            <ButtonLink to={'/cook-book/diet?date=' + v.date}>Diet · {v.date}</ButtonLink>
             <Summary w={v} />
             <p>
               {v.notes && v.notes + ' · '}

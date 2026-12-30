@@ -353,3 +353,16 @@ test('Review a manual walk after offline sync, correction and deletion', async (
   await expect(page.getByText('Manual daily total at 100%')).toBeVisible()
   await expect(page.getByText('Activity credit · +0 kcal')).toBeVisible()
 })
+
+test('Weight goal navigation stays touch friendly and shows the selected direction', async ({ authedPage: page }) => {
+  await page.setViewportSize({ width: 360, height: 760 })
+  await page.goto('/cook-book/health')
+  const link = page.getByRole('link', { name: 'Weight goals', exact: true })
+  await expect(link).toHaveAttribute('href', '/cook-book/goals')
+  await expect(link).toHaveCSS('min-height', '44px')
+  await link.click()
+  await page.getByRole('button', { name: 'New goal' }).click()
+  const group = page.getByRole('group', { name: 'Weight goal direction' })
+  await group.getByText('Gain weight').click()
+  await expect(group.locator('[aria-pressed=true]')).toHaveText('Gain weight')
+})

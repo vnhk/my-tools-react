@@ -1,3 +1,4 @@
+import { ButtonLink } from '../../../components/ui/Button'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FaPlay, FaPlus, FaRedoAlt } from 'react-icons/fa'
 import { advance, day, plus, scheduled, sessionForPlan, start, today, upsert, timed } from './model'
@@ -20,7 +21,7 @@ export function WorkoutStart() {
     <div className={s.stack}>
       <div className={s.heading}>
         <h1>Workouts</h1>
-        <Link to={'/cook-book/diet?date=' + date}>Diet · {date}</Link>
+        <ButtonLink to={'/cook-book/diet?date=' + date}>Diet · {date}</ButtonLink>
       </div>
       <div className={s.split}>
         <section className={s.stack}>
@@ -78,7 +79,7 @@ export function WorkoutStart() {
             >
               Start empty workout
             </Button>
-            <Link to="/cook-book/plans">{plan ? 'Manage training plans' : 'Create a training plan'}</Link>
+            <ButtonLink to="/cook-book/plans">{plan ? 'Manage training plans' : 'Create a training plan'}</ButtonLink>
           </div>
         </section>
         <aside className={s.stack}>
@@ -108,7 +109,7 @@ export function WorkoutStart() {
             <section className={s.panel}>
               <div className={s.heading}>
                 <h3>Last workout</h3>
-                <Link to={'/cook-book/history?date=' + latest.date + '#' + latest.id}>{latest.date}</Link>
+                <ButtonLink to={'/cook-book/history?date=' + latest.date + '#' + latest.id}>{latest.date}</ButtonLink>
               </div>
               <Summary w={latest} />
               <div className={s.row}>
@@ -118,9 +119,9 @@ export function WorkoutStart() {
                 >
                   Repeat workout
                 </Button>
-                <Link to={'/cook-book/health?date=' + latest.date}>Check in</Link>
+                <ButtonLink to={'/cook-book/health?date=' + latest.date}>Check in</ButtonLink>
                 {latest.date !== date && (
-                  <Link to={'/cook-book/diet?date=' + latest.date}>Diet · {latest.date}</Link>
+                  <ButtonLink to={'/cook-book/diet?date=' + latest.date}>Diet · {latest.date}</ButtonLink>
                 )}
               </div>
             </section>

@@ -1,3 +1,4 @@
+import { ButtonLink } from '../../components/ui/Button'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { FaChartLine, FaDumbbell, FaHeartbeat, FaHome, FaLeaf, FaThLarge } from 'react-icons/fa'
 import { TabNav } from '../../components/layout/TabNav'
@@ -26,9 +27,9 @@ export function HealthNav() {
           </small>
         )}
         {data.draft && !live && (
-          <Link className={s.resume} to="/cook-book/workouts">
+          <ButtonLink className={s.resume} to="/cook-book/workouts">
             Resume workout
-          </Link>
+          </ButtonLink>
         )}
       </div>
       <TabNav

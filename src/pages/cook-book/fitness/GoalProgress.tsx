@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { ButtonLink } from '../../../components/ui/Button'
 import { useWeight } from './useWeight'
 import { useFitness } from './useFitness'
 import { goalProgress, today } from './model'
@@ -9,7 +9,7 @@ export function GoalProgress({ date = today(), refresh }: { date?: string; refre
   if (!g)
     return (
       <div className={s.dashboardLinks}>
-        <Link to="/cook-book/goals">Set a weight goal</Link>
+        <ButtonLink to="/cook-book/goals">Set a weight goal</ButtonLink>
       </div>
     )
   const latest = measurement && measurement.date >= g.start ? measurement : undefined
@@ -44,8 +44,8 @@ export function GoalProgress({ date = today(), refresh }: { date?: string; refre
         </>
       )}
       <div className={s.row}>
-        <Link to={'/cook-book/health?date=' + date}>Weigh in</Link>
-        <Link to="/cook-book/goals">{p.reached ? 'Review goal' : 'Edit goals'}</Link>
+        <ButtonLink to={'/cook-book/health?date=' + date}>Weigh in</ButtonLink>
+        <ButtonLink to="/cook-book/goals">{p.reached ? 'Review goal' : 'Edit goals'}</ButtonLink>
       </div>
     </section>
   )

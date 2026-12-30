@@ -1,6 +1,6 @@
+import { ButtonLink } from '../../../components/ui/Button'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useWeight } from './useWeight'
 import { directions, goal, Goal, today, updateGoals, validGoal } from './model'
 import { useFitness } from './useFitness'
@@ -34,7 +34,7 @@ export function Goals() {
     return (
       <div className={s.stack}>
         <h2>Weight goal</h2>
-        <div className={s.row}>
+        <div className={s.directions} role="group" aria-label="Weight goal direction">
           {directions.map((direction) => (
             <Button
               key={direction}
@@ -78,9 +78,9 @@ export function Goals() {
             Latest weigh-in by start date · {measurement.kg} kg on {measurement.date}
           </p>
         ) : (
-          <Link to={'/cook-book/health?date=' + g.start}>
+          <ButtonLink to={'/cook-book/health?date=' + g.start}>
             {error ? 'Unable to load weight' : 'Log a first weigh-in'}
-          </Link>
+          </ButtonLink>
         )}
         <p>
           Starting weight · {g.base || '—'} kg. Saving leaves your calorie and macro targets unchanged. Review
@@ -126,7 +126,7 @@ export function Goals() {
                 <Button onClick={() => apply({ ...v, status: 'Completed' })}>Complete</Button>
               </>
             )}
-            <Link to={'/cook-book/diet?date=' + today()}>Review daily targets</Link>
+            <ButtonLink to={'/cook-book/diet?date=' + today()}>Review daily targets</ButtonLink>
             {v.direction !== directions[2] && (
               <Button
                 onClick={() =>

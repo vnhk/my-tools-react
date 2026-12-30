@@ -404,3 +404,13 @@ test('Valuation metrics keep currency, percent signs and missing values distinct
   assert.match(metric(-1.75), /-1\.75%/)
   assert.match(metric(null), /—<\/span>/)
 })
+
+import { MemoryRouter } from 'react-router-dom'
+import { ButtonLink } from '../src/components/ui/Button'
+
+test('Navigation actions use shared button styles and preserve history anchors', () => {
+  const to = '/cook-book/history?date=2026-01-03#session'
+  const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(ButtonLink, { to }, 'History')))
+  assert.match(html, /<a class="[^"]*btn[^"]*secondary[^"]*md/)
+  assert.ok(html.includes(`href="${to}"`))
+})

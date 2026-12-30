@@ -1,3 +1,4 @@
+import { Link, type LinkProps } from 'react-router-dom'
 import { ButtonHTMLAttributes, ReactNode, type Ref, useState } from 'react'
 import styles from './Button.module.css'
 import { useDialogOperation } from './DialogOperationContext'
@@ -11,6 +12,14 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size
   icon?: ReactNode
   children?: ReactNode
+}
+
+function buttonClass(variant: Variant, size: Size, className: string) {
+  return `${styles.btn} ${styles[variant]} ${styles[size]} ${className}`
+}
+
+export function ButtonLink({ className = '', ...props }: LinkProps) {
+  return <Link {...props} className={buttonClass('secondary', 'md', `${styles.link} ${className}`)} />
 }
 
 export function Button({
@@ -44,7 +53,7 @@ export function Button({
   return (
     <button
       ref={buttonRef}
-      className={`${styles.btn} ${styles[variant]} ${styles[size]} ${className}`}
+      className={buttonClass(variant, size, className)}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
       onClick={handleClick}

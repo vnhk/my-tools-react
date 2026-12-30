@@ -1,7 +1,7 @@
+import { ButtonLink } from '../../../components/ui/Button'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { recoverySeries } from './recovery'
 import { useEffect, useState, useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
 import { dietApi, DietChartDataDto } from '../../../api/cookBook'
 import { check, today, upsert, validCheck } from './model'
@@ -14,7 +14,7 @@ export function Health() {
     <div className={s.stack}>
       <div className={s.heading}>
         <h1>Daily check-in</h1>
-        <Link to="/cook-book/goals">Weight goals</Link>
+        <ButtonLink to="/cook-book/goals">Weight goals</ButtonLink>
       </div>
       <Field label="Check-in date" value={date} type="date" on={set} />
       {date && <Daily key={date} date={date} />}
@@ -107,7 +107,7 @@ function Daily({ date }: { date: string }) {
         >
           Save check-in
         </Button>
-        <Link to={'/cook-book/diet?date=' + date}>View Diet</Link>
+        <ButtonLink to={'/cook-book/diet?date=' + date}>View Diet</ButtonLink>
       </div>
       <p role="status">{msg}</p>
     </section>

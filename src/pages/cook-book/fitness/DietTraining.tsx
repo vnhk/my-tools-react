@@ -1,5 +1,5 @@
+import { ButtonLink } from '../../../components/ui/Button'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { dietApi, DietDayDto } from '../../../api/cookBook'
 import { activityCredit, burned, plus, Session, today, scheduled } from './model'
 import { useFitness } from './useFitness'
@@ -51,15 +51,15 @@ export function DietTraining({ day }: { day: DietDayDto }) {
       {sessions
         .filter((w) => w.date === day.date)
         .map((w) => (
-          <Link key={w.id} to={'/cook-book/history?date=' + day.date + '#' + w.id}>
+          <ButtonLink key={w.id} to={'/cook-book/history?date=' + day.date + '#' + w.id}>
             {w.name} · {w.kcal ? w.kcal + ' kcal' : 'Add calories'}
-          </Link>
+          </ButtonLink>
         ))}
       <div className={s.heading}>
-        <Link to={'/cook-book/workouts?date=' + day.date}>
+        <ButtonLink to={'/cook-book/workouts?date=' + day.date}>
           {draft ? 'Resume ' + draft.name : planDay?.items.length ? 'Start ' + planDay.name : 'Start workout'}
-        </Link>
-        <Link to={'/cook-book/health?date=' + day.date}>Check in</Link>
+        </ButtonLink>
+        <ButtonLink to={'/cook-book/health?date=' + day.date}>Check in</ButtonLink>
       </div>
     </section>
   )
@@ -77,8 +77,8 @@ export function TrainingWeek() {
         {Math.round(week.reduce((n, w) => n + w.ended - w.started, 0) / 60000)} minutes total.
       </p>
       <div className={s.dashboardLinks}>
-        <Link to="/cook-book/workouts">Workouts</Link>
-        <Link to="/cook-book/history">History</Link>
+        <ButtonLink to="/cook-book/workouts">Workouts</ButtonLink>
+        <ButtonLink to="/cook-book/history">History</ButtonLink>
       </div>
     </section>
   )

@@ -102,3 +102,12 @@
   background: var(--color-success-subtle); border: 2px solid var(--color-success); color: var(--color-success);
 }
 :global(html[data-theme^="retro-"]) .ghost:hover:not(:disabled) { background: var(--color-surface-hover) }
+
+.btn.link {
+  min-height: 44px;
+  max-width: 100%;
+  text-align: center;
+  white-space: normal;
+  text-decoration: none;
+  touch-action: manipulation;
+}

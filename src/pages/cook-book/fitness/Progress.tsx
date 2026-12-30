@@ -1,5 +1,5 @@
+import { ButtonLink } from '../../../components/ui/Button'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
 import { comparableExercises, history, plus, stats, timed, today, weighted } from './model'
 import { useFitness } from './useFitness'
@@ -41,9 +41,9 @@ export function Progress() {
           <h3>{x.name} · Personal records</h3>
           {!records.length && <p>No matching working sets. Try another range or load.</p>}
           {records.map((v) => (
-            <Link key={v.anchor} to={'/cook-book/history?date=' + v.date + '#' + v.anchor}>
+            <ButtonLink key={v.anchor} to={'/cook-book/history?date=' + v.date + '#' + v.anchor}>
               {v.best} {unit} · {v.date} · Set {v.set}
-            </Link>
+            </ButtonLink>
           ))}
           {!!records.length && (
             <ResponsiveContainer width="100%" height={200}>

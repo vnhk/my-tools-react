@@ -43,13 +43,14 @@
 .page button { touch-action: manipulation; white-space: normal }
 .page input { scroll-margin-block: 72px 132px }
 .page label { text-transform: none; letter-spacing: normal; color: var(--color-text-primary); font-size: .875rem }
-.page :is(a,summary),.line a,.goal a,.activity a,.week a,.dashboardLinks a {
+.page summary,.week li a {
   display: inline-flex; align-items: center; gap: var(--space-sm);
   color: var(--color-primary);
   min-height: 44px;
   text-underline-offset: 4px; cursor: pointer; text-decoration: none; font-weight: 500;
 }
-.page a:hover,.line a:hover,.goal a:hover,.activity a:hover,.dashboardLinks a:hover { text-decoration: underline }
+.directions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 8rem),1fr)); gap: var(--space-sm) }
+.directions button { padding-inline: var(--space-sm) }
 .page summary { font-size: .89rem }
 .page summary::before { content: '+'; font-size: 1.15rem }
 .page details[open]>summary::before { content: '−' }
