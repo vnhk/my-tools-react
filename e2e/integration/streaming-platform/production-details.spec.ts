@@ -52,9 +52,9 @@ for (const hasPoster of [false, true]) {
   })
 }
 
-test('poster search previews and saves only the resolved image from the available source', async ({ authedPage: page }) => {
+test('poster search previews and saves a Filmweb root CDN image when IMDb is unavailable', async ({ authedPage: page }) => {
   const name = `Poster-${randomUUID()}`
-  const imageUrl = 'https://1.fwcdn.pl/film/test-poster.jpg'
+  const imageUrl = 'https://fwcdn.pl/fpo/32/77/10113277/test-poster.jpg'
   const admin = `**/api/streaming/admin/productions/${name}/poster`
   // Keep the paid API, third-party CDN and library writes outside the browser test.
   await page.route(`**/api/streaming/productions/${name}`, route => route.fulfill({
