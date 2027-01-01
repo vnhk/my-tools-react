@@ -587,3 +587,44 @@ test('Empty asset totals default to PLN and null values keep their own currency'
   assert.match(zero, /data-currency="USD"/)
   assert.ok(zero.includes(new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(0)))
 })
+
+import { deleteBudgetEntries } from '../src/pages/invest-track/deleteBudgetEntries'
+
+test('Budget deletion checks every entry and warns about permanent file loss before any write', async t => {
+  const events: string[] = []
+  t.mock.method(budgetEntriesApi, 'getAttachments', async (id: string) => {
+    events.push('read ' + id)
+    return {data: {attachments: id === 'empty' ? [] : [{id}]}}
+  })
+  t.mock.method(budgetEntriesApi, 'delete', async (id: string) => { events.push('delete ' + id) })
+  const ids = ['empty', 'receipt', 'invoice']
+  assert.equal(await deleteBudgetEntries(ids, message => {
+    assert.match(message, /3 selected budget entries/)
+    assert.match(message, /permanently delete 2 attachments/)
+    return false
+  }), 0)
+  assert.deepEqual(events, ['read empty', 'read receipt', 'read invoice'])
+  events.length = 0
+  assert.equal(await deleteBudgetEntries(['receipt'], message => {
+    assert.match(message, /permanently delete 1 attachment\./)
+    events.push('confirmed')
+    return true
+  }), 1)
+  assert.deepEqual(events, ['read receipt', 'confirmed', 'delete receipt'])
+  assert.equal(await deleteBudgetEntries(['empty'], message => {
+    assert.equal(message, 'Delete 1 selected budget entry?')
+    return true
+  }), 1)
+})
+
+test('Budget attachment lookup failure prevents deleting even the already checked entries', async t => {
+  t.mock.method(budgetEntriesApi, 'getAttachments', async (id: string) => {
+    if (id === 'missing') throw Error('Unavailable')
+    return {data: {attachments: []}}
+  })
+  const remove = t.mock.method(budgetEntriesApi, 'delete', async () => {})
+  const confirm = t.mock.fn(() => true)
+  await assert.rejects(deleteBudgetEntries(['first', 'missing'], confirm), /Unavailable/)
+  assert.equal(remove.mock.callCount(), 0)
+  assert.equal(confirm.mock.callCount(), 0)
+})

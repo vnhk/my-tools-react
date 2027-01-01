@@ -13,6 +13,7 @@ import {toggleSet} from '../../utils/toggleSet'
 import {ScanReceipt} from "./ScanReceipt";
 import {BudgetEntryDialog} from './components/BudgetEntryDialog'
 import {newBudgetEntry} from './budgetDraft'
+import {deleteBudgetEntries} from './deleteBudgetEntries'
 import {useEntityConfig} from '../../hooks/useEntityConfig'
 import {Button} from '../../components/ui/Button'
 import {Checkbox} from '../../components/fields/Checkbox'
@@ -245,14 +246,21 @@ export function BudgetTreeTab({entries, categories, onReload, complete, loadStat
     }
 
     const handleDelete = async () => {
-        if (!selectedIds.size || !window.confirm(`Delete ${selectedIds.size} selected budget ${selectedIds.size === 1 ? 'entry' : 'entries'}?`)) return
+        let confirmed = false
         try {
-            for (const id of selectedIds) await budgetEntriesApi.delete(id)
-            showSuccess(`Deleted ${selectedIds.size} item(s)`)
-            setSelectedIds(new Set())
-            onReload()
+            const count = await deleteBudgetEntries([...selectedIds], message => {
+                confirmed = window.confirm(message)
+                return confirmed
+            })
+            if (!count) return
+            showSuccess(`Deleted ${count} item(s)`)
         } catch {
-            showError('Failed to delete')
+            showError(confirmed ? 'Could not delete all selected entries.' : 'Could not check attachments. Nothing was deleted.')
+        } finally {
+            if (confirmed) {
+                setSelectedIds(new Set())
+                onReload()
+            }
         }
     }
 

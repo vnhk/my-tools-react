@@ -1,11 +1,7 @@
-import {expect, loginViaApi, test} from '../fixtures'
+import {apiRequest, BACKEND_URL, expect, test} from '../fixtures'
 
 test.describe('Invest Track — Budget Entries integration', () => {
-    test.beforeEach(async ({page}) => {
-        await loginViaApi(page)
-    })
-
-    test('create budget entry, verify it appears, then delete it', async ({page}) => {
+    test('create budget entry, verify it appears, then delete it', async ({authedPage: page}) => {
         await page.goto('/invest-track/budget')
 
         await page.getByRole('button', {name: /\+ New Entry/i}).click()
@@ -63,8 +59,45 @@ test.describe('Invest Track — Budget Entries integration', () => {
         await expect(bulk).toBeVisible()
         expect(writes).toEqual([])
         await bulk.getByRole('button', {name: 'Cancel'}).click()
-        page.once('dialog', (d) => d.accept())
+        const message = page.waitForEvent('dialog').then(async dialog => {
+            await dialog.accept()
+            return dialog.message()
+        })
         await page.getByRole('button', {name: 'Delete'}).first().click()
+        expect(await message).not.toContain('attachment')
         await expect(page.getByText('E2EBudgetEntry')).not.toBeVisible()
+    })
+
+    test('canceling the attachment warning preserves the entry and its file', async ({authedPage: page, token}) => {
+        const name = 'Receipt ' + Date.now()
+        const path = '/api/invest-track/budget-entries'
+        const created = await apiRequest(page.request, 'POST', path, token, {
+            name, category: 'E2ECategory', value: 42, currency: 'PLN', paymentMethod: 'Cash',
+            entryDate: new Date().toISOString().slice(0, 10), entryType: 'Expense', isRecurring: false,
+        })
+        expect(created.ok()).toBeTruthy()
+        const entry = path + '/' + (await created.json()).id
+        try {
+            const upload = await page.request.post(BACKEND_URL + entry + '/attachments', {
+                headers: {Authorization: 'Bearer ' + token},
+                multipart: {files: {name: 'receipt.txt', mimeType: 'text/plain', buffer: Buffer.from('receipt')}},
+            })
+            expect(upload.ok()).toBeTruthy()
+            await page.goto('/invest-track/budget')
+            await expect(page.getByRole('button', {name: 'Add entry to E2ECategory'}).first()).toBeVisible()
+            await page.getByRole('button', {name: 'Expand All'}).click()
+            await page.getByText(name, {exact: true}).click()
+            const warning = page.waitForEvent('dialog').then(async dialog => {
+                await dialog.dismiss()
+                return dialog.message()
+            })
+            await page.getByRole('button', {name: 'Delete', exact: true}).click()
+            expect(await warning).toContain('permanently delete 1 attachment')
+            await expect(page.getByText(name, {exact: true})).toBeVisible()
+            const summary = await apiRequest(page.request, 'GET', entry + '/attachments', token)
+            expect((await summary.json()).attachments).toHaveLength(1)
+        } finally {
+            await apiRequest(page.request, 'DELETE', entry, token)
+        }
     })
 })
