@@ -1,4 +1,5 @@
 import { durationText } from './duration'
+import { mediaTime } from '../../../utils/mediaTime'
 import { WorkoutTime } from './components/WorkoutTime'
 import { workoutClock, resolveWorkoutTime, type WorkoutClock } from './workoutTime'
 import { RemoveEntry } from './RemoveEntry'
@@ -19,6 +20,7 @@ import {
   toggleSkip,
   previous,
   record,
+  restSeconds,
   Result,
   resultText,
   Session,
@@ -267,6 +269,7 @@ function SetEntry({
   const [r, set] = useState(initial)
   const a = w.items[w.index]
   const i = a.sets.findIndex((v) => v.id === r.id)
+  const previewRest = i < 0 && w.autoRest && a.rest > 0
   const invalid = timed(a.x)
     ? r.seconds <= 0 || (r.km ?? 0) < 0
     : r.kg < 0 || r.reps < 1 || !Number.isInteger(r.reps)
@@ -318,7 +321,8 @@ function SetEntry({
             aria-pressed={r.effort === e}
             onClick={() => submit({ ...r, effort: e })}
           >
-            {e}
+            <span>{e}</span>
+            {previewRest && <small>{mediaTime(restSeconds(a.rest, e, r.kind))} rest</small>}
           </Button>
         ))}
       </div>

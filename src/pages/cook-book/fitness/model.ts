@@ -151,18 +151,37 @@ export function start(d: { name: string; items: SessionTarget[] }, planName = ''
   }
 }
 export type Session = ReturnType<typeof start>
+
+export function restSeconds(base: number, effort: string, kind?: string) {
+  if (!base || kind === 'Warm-up') return base
+  const step = Math.min(15, Math.floor(base / 2))
+  switch (effort) {
+    case 'Easy': return base - step
+    case 'Hard': return base + step
+    case 'Failure': return base + 2 * step
+    default: return base
+  }
+}
+
+export function restartSeconds(w: Session) {
+  for (const item of w.items) {
+    const last = item.sets.find(set => set.id === w.lastSetId)
+    if (last) return restSeconds(item.rest, last.effort, last.kind)
+  }
+  return w.items[w.index]?.rest ?? 0
+}
+
 export function record(w: Session, r: Result) {
   const items = w.items.map((a, i) => (i === w.index ? { ...a, sets: upsert(a.sets, r) } : a))
   const a = items[w.index]
   if (w.items[w.index].sets.some((v) => v.id === r.id)) return { ...w, items }
-  w = { ...w, lastSetId: r.id }
-  if (r.kind === 'Warm-up')
-    return { ...w, items, deadline: w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0 }
+  const rest = w.autoRest ? restSeconds(a.rest, r.effort, r.kind) : 0
   return {
     ...w,
     items,
-    index: nextExercise(items, w.index),
-    deadline: w.autoRest && a.rest ? Date.now() + a.rest * 1000 : 0,
+    lastSetId: r.id,
+    index: r.kind === 'Warm-up' ? w.index : nextExercise(items, w.index),
+    deadline: rest ? Date.now() + rest * 1000 : 0,
   }
 }
 export const workingSets = (v: Activity) => v.sets.filter(set => set.kind !== 'Warm-up').length

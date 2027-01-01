@@ -194,6 +194,51 @@ test('Undo after automatic advance restores the right exercise and clears the de
   assert.equal(undo.deadline, 0)
   assert.equal(undo.items[0].sets.length, 0)
 })
+test('Effort adjusts only the current rest, even after advancing to the next exercise', t => {
+  const now = 1700000000000
+  t.mock.method(Date, 'now', () => now)
+  const w = m.start({ name: 'Push', items: [
+    { ...m.target(starters[0]), count: 1, rest: 90 },
+    { ...m.target(starters[1]), rest: 180 },
+  ] })
+  const set = { id: 'one', kg: 40, reps: 8, seconds: 0, effort: '' }
+  assert.equal(m.restartSeconds(w), 90)
+  for (const [effort, seconds] of [
+    ['Easy', 75], ['Just right', 90], ['Hard', 105], ['Failure', 120], ['', 90], ['RPE 8', 90],
+  ] as const) {
+    const logged = m.record(w, { ...set, effort })
+    assert.equal(logged.index, 1)
+    assert.equal(logged.deadline, now + seconds * 1000)
+    assert.equal(m.restartSeconds(logged), seconds)
+    assert.equal(logged.items[0].rest, 90)
+    assert.equal(m.record(logged, { ...set, id: 'two' }).deadline, now + 180000)
+  }
+  const warmup = m.record(w, { ...set, effort: 'Failure', kind: 'Warm-up' })
+  assert.equal(warmup.index, 0)
+  assert.equal(warmup.deadline, now + 90000)
+  assert.equal(m.restartSeconds(warmup), 90)
+})
+
+test('Rest honors zero, short intervals, manual start and corrections without restarting the countdown', () => {
+  const w = m.start({ name: 'Push', items: [m.target(starters[0])] })
+  const set = { id: 'one', kg: 40, reps: 8, seconds: 0, effort: 'Hard' }
+  const manual = m.record({ ...w, autoRest: false }, set)
+  assert.equal(manual.deadline, 0)
+  assert.equal(m.restartSeconds(manual), 105)
+  const adjusted = { ...m.record(w, set), deadline: Date.now() + 12000 }
+  const corrected = m.record(adjusted, { ...set, effort: 'Failure' })
+  assert.equal(corrected.deadline, adjusted.deadline)
+  assert.equal(m.restartSeconds(corrected), 120)
+  assert.equal(m.restSeconds(10, 'Easy'), 5)
+  assert.equal(m.restSeconds(1, 'Easy'), 1)
+  w.items[0].rest = 0
+  for (const effort of m.efforts) {
+    const logged = m.record(w, { ...set, effort })
+    assert.equal(logged.deadline, 0)
+    assert.equal(m.restartSeconds(logged), 0)
+  }
+})
+
 test('A skipped movement does not hold up the round or disable rest', () => {
   const w = m.start({
     name: 'A',

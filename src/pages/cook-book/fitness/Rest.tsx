@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Session, remaining } from './model'
+import { mediaTime } from '../../../utils/mediaTime'
+import { Session, remaining, restartSeconds } from './model'
 import { Button } from './ui'
 import s from './fitness.module.css'
 export function Rest({ w, set }: { w: Session; set: (patch: Partial<Session>) => Promise<boolean> }) {
   const [now, tick] = useState(Date.now)
-  const interval =
-    w.items.find((a) => a.sets.some((r) => r.id === w.lastSetId))?.rest ?? w.items[w.index].rest
+  const interval = restartSeconds(w)
   const n = remaining(w.deadline, Math.max(now, Date.now()))
   useEffect(() => {
     if (!w.deadline) return
@@ -23,7 +23,7 @@ export function Rest({ w, set }: { w: Session; set: (patch: Partial<Session>) =>
       {w.deadline > 0 && (
         <>
           <strong role="timer">
-            {n ? 'Rest ' + Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : 'Rest complete'}
+            {n ? 'Rest ' + mediaTime(n) : 'Rest complete'}
           </strong>
           <Button onClick={() => set({ deadline: w.deadline - 15000 })}>−15 s</Button>
           <Button onClick={() => set({ deadline: Math.max(w.deadline, Date.now()) + 15000 })}>+15 s</Button>
@@ -40,7 +40,9 @@ export function Rest({ w, set }: { w: Session; set: (patch: Partial<Session>) =>
           >
             Auto-start
           </Button>
-          <Button onClick={() => set({ deadline: Date.now() + interval * 1000 })}>Restart</Button>
+          <Button disabled={!interval} onClick={() => set({ deadline: Date.now() + interval * 1000 })}>
+            Restart · {mediaTime(interval)}
+          </Button>
           {'vibrate' in navigator && (
             <Button
               variant={w.buzz ? 'success' : 'secondary'}

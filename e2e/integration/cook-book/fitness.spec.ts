@@ -72,15 +72,27 @@ test('Log and correct a mobile set', async ({ authedPage: page }) => {
   await expect(page.getByLabel('Min reps')).toHaveValue('10')
   await expect(page.getByLabel('Max reps')).toHaveValue('10')
 })
-test('Rest timer uses a wall clock deadline', async ({ authedPage: page }) => {
+test('Rest previews follow effort and restart uses the last recorded set', async ({ authedPage: page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/cook-book/workouts')
   await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Bench press', exact: true }).click()
+  for (const [rating, rest] of [['Easy', '1:15'], ['Just right', '1:30'], ['Hard', '1:45'], ['Failure', '2:00']]) {
+    await expect(page.getByRole('button', { name: rating + ' ' + rest + ' rest' })).toBeVisible()
+  }
   await page.getByText('Easy', { exact: true }).click()
+  await page.getByText('Rest controls').click()
+  await expect(page.getByRole('button', { name: 'Restart · 1:15' })).toBeVisible()
   await page.getByText('+15 s').click()
   await expect(page.getByRole('timer')).toContainText('Rest')
   await page.getByText('Skip rest').click()
   await expect(page.getByRole('timer')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Auto-start' }).click()
+  await page.getByRole('button', { name: 'Failure', exact: true }).click()
+  await expect(page.getByRole('timer')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Restart · 2:00' }).click()
+  await expect(page.getByRole('timer')).toContainText('Rest')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.getByText('Finish', { exact: true }).click()
   await page.getByText('Confirm finish').click()
 })

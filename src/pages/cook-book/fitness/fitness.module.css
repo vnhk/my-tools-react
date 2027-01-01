@@ -118,7 +118,8 @@
 .page .step input { text-align: center; font-weight: 700; font-size: 1.35rem; appearance: textfield; padding-inline: 0 }
 .step input::-webkit-inner-spin-button { appearance: none }
 .step label {text-align:center;white-space:nowrap;position:relative;left:50%;transform:translateX(-50%);width:max-content}
-.page .effort button { min-height: 48px }
+.page .effort button { min-height: 48px; flex-direction: column; gap: var(--space-xs) }
+.effort small { font-weight: 400; font-variant-numeric: tabular-nums }
 .saveSet { position: sticky; bottom: env(safe-area-inset-bottom); z-index: 1 }
 .queue { display: grid; gap: var(--space-xs) }
 .queue button { justify-content: space-between; gap: var(--space-md); text-align: left }
