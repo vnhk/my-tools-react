@@ -6,7 +6,7 @@ import { ChoiceButtons } from '../../../../components/ui/ChoiceButtons'
 import { today, upsert } from '../model'
 import type { Period } from '../goalPeriods'
 import {
-  distanceMetric, durationMetric, exerciseMetrics, measurementOptions, metricLabels, usesLoad,
+  distanceMetric, secondsTarget, exerciseMetrics, measurementOptions, metricLabels, usesLoad, workoutMetric,
   validPerformance, type Metric, type PerformanceGoal,
 } from '../performance'
 import { useFitness } from '../useFitness'
@@ -24,6 +24,7 @@ function valueLabel(metric: Metric) {
   if (metric === 'INCREASE' || metric === 'DECREASE') return 'Target (cm)'
   if (usesLoad(metric)) return metricLabels[metric] + ' (kg)'
   if (metric === 'WORKOUTS') return 'Target workouts'
+  if (metric === 'SPEED') return 'Minimum speed (km/h)'
   return distanceMetric(metric) ? 'Target distance (km)' : 'Target repetitions'
 }
 
@@ -40,23 +41,24 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
   const [value, setValue] = useState(String(original?.targetValue ?? ''))
   const [reps, setReps] = useState(String(original?.repetitions ?? 1))
   const [dates, setDates] = useState({ startDate: original?.startDate ?? today(), targetDate: original?.targetDate ?? '' })
-  const seconds = original?.maxSeconds ?? (original && durationMetric(original.metric) ? original.targetValue : 0)
-  const [time, setTime] = useState(() => durationParts(seconds))
+  const seconds = original?.maxSeconds ?? (original && secondsTarget(original.metric) ? original.targetValue : 0)
+  const [time, setTime] = useState(() => durationParts(seconds, metric === 'PACE'))
   const duration = durationSeconds(time)
-  const timed = durationMetric(metric) || metric === 'DISTANCE'
+  const timed = secondsTarget(metric) || metric === 'DISTANCE'
   const options = exercise ? exerciseMetrics(exercise, recurring) : []
-  const countWorkouts = recurring && metric === 'WORKOUTS'
-  const ready = measures ? !!measurement : countWorkouts || (!!exercise && options.includes(metric))
+  const allWorkouts = recurring && workoutMetric(metric)
+  const track = allWorkouts ? metric : exerciseId
+  const ready = measures ? !!measurement : allWorkouts || (!!exercise && options.includes(metric))
   const draft: PerformanceGoal = {
     id: original?.id ?? '',
     archived: original?.archived ?? false,
     startDate: dates.startDate,
     targetDate: dates.targetDate || null,
     measurement: measures ? measurement : null,
-    exerciseId: measures || countWorkouts ? null : exerciseId,
+    exerciseId: measures || allWorkouts ? null : exerciseId,
     cadence: recurring ? cadence : null,
     metric,
-    targetValue: durationMetric(metric) ? duration : value ? Number(value) : NaN,
+    targetValue: secondsTarget(metric) ? duration : value ? Number(value) : NaN,
     repetitions: usesLoad(metric) ? Number(reps) : null,
     maxSeconds: metric === 'DISTANCE' && time.some(Boolean) ? duration : null,
   }
@@ -65,7 +67,7 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
     setMetric(next)
     setValue('')
     setReps('1')
-    setTime(['', '', ''])
+    setTime(durationParts(0, next === 'PACE'))
   }
   async function submit() {
     const goal = { ...draft, id: draft.id || crypto.randomUUID() }
@@ -89,27 +91,38 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
         </>
       ) : (
         <>
-          <Pick label={recurring ? 'Track' : 'Exercise'} value={countWorkouts ? 'all' : exerciseId}
+          <Pick label={recurring ? 'Track' : 'Exercise'} value={track}
             options={[
-              ...(recurring ? [{ value: 'all', label: 'Completed workouts' }] : []),
+              ...(recurring ? [
+                { value: 'WORKOUTS', label: 'Completed workouts' },
+                { value: 'WORKOUT_TIME', label: metricLabels.WORKOUT_TIME },
+              ] : []),
               ...exercises.map(x => ({ value: x.id, label: [x.name, x.equipment, x.mode].filter(Boolean).join(' · ') })),
             ]}
             on={id => {
-              if (id === exerciseId || (id === 'all' && countWorkouts)) return
-              select(id === 'all' ? '' : id)
-              if (id === 'all') return changeMetric('WORKOUTS')
+              if (id === track) return
+              if (id === 'WORKOUTS' || id === 'WORKOUT_TIME') {
+                select('')
+                return changeMetric(id)
+              }
+              select(id)
               const x = exercises.find(item => item.id === id)
               if (x) changeMetric(exerciseMetrics(x, recurring)[0])
             }} />
           {!recurring && !exercises.length && <p>Add an exercise to your library first.</p>}
-          {options.length > 1 && <ChoiceButtons label="Exercise result" selected={metric}
-            options={options.map(m => [m, metricLabels[m]] as const)} onChange={m => { if (m !== metric) changeMetric(m) }} />}
-          {recurring && <p>{countWorkouts ? 'Each finished workout with a working set counts once.'
+          {options.length > 1 && (
+            <div className={s.goalTypes}>
+              <ChoiceButtons label="Exercise result" selected={metric}
+                options={options.map(m => [m, metricLabels[m]] as const)} onChange={m => { if (m !== metric) changeMetric(m) }} />
+            </div>
+          )}
+          {recurring && <p>{metric === 'WORKOUT_TIME' ? 'Finished workouts include breaks and count on their start date.'
+            : metric === 'WORKOUTS' ? 'Each finished workout with a working set counts once.'
             : 'Working sets add up across all finished workouts in the period.'}</p>}
           {!recurring && exercise && <p>One working set must meet all conditions in a finished workout.</p>}
         </>
       )}
-      {(ready || measures) && !durationMetric(metric) && (
+      {(ready || measures) && !secondsTarget(metric) && (
         <div className={s.grid}>
           <Field label={valueLabel(metric)}
             type="number" value={value} on={setValue} />
@@ -118,11 +131,12 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
       )}
       {timed && (
         <>
-          <strong>{metric === 'DISTANCE' ? 'Maximum time (optional)' : recurring ? 'Total duration' : 'Minimum duration'}</strong>
+          <strong>{metric === 'PACE' ? 'Maximum pace per km' : metric === 'DISTANCE' ? 'Maximum time (optional)'
+            : recurring ? 'Total duration' : 'Minimum duration'}</strong>
           <DurationFields parts={time} change={setTime} />
         </>
       )}
-      {ready && value && dates.startDate && (!dates.targetDate || dates.targetDate >= dates.startDate) && !validPerformance(draft) && !durationMetric(metric) && !distanceMetric(metric) && (
+      {ready && value && dates.startDate && (!dates.targetDate || dates.targetDate >= dates.startDate) && !validPerformance(draft) && !timed && !distanceMetric(metric) && (
         <p role="alert">Use positive targets and whole counts. Assistance can be zero.</p>
       )}
       <DynamicForm className={s.grid} entityName="PerformanceGoal" mode={original ? 'edit' : 'save'}

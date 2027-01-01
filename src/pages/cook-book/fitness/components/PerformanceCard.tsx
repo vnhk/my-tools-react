@@ -1,6 +1,6 @@
-import { videoTime } from '../../../../utils/mediaTime'
+import { mediaTime, videoTime } from '../../../../utils/mediaTime'
 import { today, upsert } from '../model'
-import { exerciseMetrics, formatValue, targetText } from '../performance'
+import { durationMetric, exerciseMetrics, formatValue, targetText } from '../performance'
 import type { GoalRow } from '../goalList'
 import { useFitness } from '../useFitness'
 import { Button } from '../ui'
@@ -33,7 +33,8 @@ export function PerformanceCard({ row, edit }: {
       </div>
       {achieved ? <p>Reached on {achieved.date}</p> : g.targetDate && g.targetDate < today() && <p>Deadline passed</p>}
       {g.cadence && points.length > 1 && <p>Target met in {points.filter(p => p.reached).length} of {points.length} periods, including the latest.</p>}
-      <GoalChart points={points} target={g.targetValue} format={format} withTime={!!g.maxSeconds} />
+      <GoalChart points={points} target={g.targetValue} format={format} withTime={!!g.maxSeconds}
+        tickFormatter={g.metric === 'PACE' ? mediaTime : durationMetric(g.metric) ? videoTime : undefined} />
       {incompatible && <p role="alert">Exercise tracking changed. Edit this goal to select a compatible result.</p>}
       <div className={s.row}>
         <Button onClick={edit}>Edit goal</Button>

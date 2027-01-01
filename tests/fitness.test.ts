@@ -552,7 +552,7 @@ test('Day navigation crosses year and leap month boundaries in local time', () =
   assert.equal(m.plus('2028-02-29', 1), '2028-03-01')
 })
 
-import { evaluate, goalPoints, measurementOptions, validPerformance, type PerformanceGoal } from '../src/pages/cook-book/fitness/performance'
+import { evaluate, exerciseMetrics, goalPoints, measurementOptions, targetText, validPerformance, type PerformanceGoal } from '../src/pages/cook-book/fitness/performance'
 
 const pressGoal: PerformanceGoal = {
   id: 'target', cadence: null, metric: 'LOAD', exerciseId: 'bench', measurement: null,
@@ -754,4 +754,68 @@ test('Cardio progress combines distance and seconds only in the same finished wo
   assert.match(m.resultText(x, w.items[0].sets[0]), /03:00:00 100 km 33.3 km\/h 1:48 min\/km/)
   assert.equal(cardioRates({km: 0, seconds: 300}), undefined)
   assert.equal(cardioRates({km: 5, seconds: 0}), undefined)
+})
+
+test('Training time counts whole workouts once including breaks and follows the start date after corrections', () => {
+  const g: PerformanceGoal = { ...weeklyGoal, metric: 'WORKOUT_TIME', targetValue: 18000 }
+  const session = (date: string, hours: number) => {
+    const w = logged(starters[0], [{ seconds: 200 }, { seconds: 400 }], date)
+    w.started = Date.parse(date + 'T23:00:00')
+    w.ended = w.started + hours * 3600000
+    return w
+  }
+  const sessions = [session('2026-03-03', 4), session('2026-03-04', 2), session('2026-03-08', 3),
+    { ...session('2026-03-08', 1), ended: 0 }, session('2026-03-09', 1)]
+  const data = { ...m.initial, sessions, performanceGoals: [g] }
+  const points = goalPoints(g, data, '2026-03-09')
+  assert.deepEqual(points.map(p => p.value), [18000, 3600])
+  assert.equal(points[0].reached, '2026-03-08')
+  assert.equal(evaluate(g, points).percent, 20)
+  assert.equal(targetText(g), '05:00:00 per week')
+  assert.equal(goalRows(data, [], '2026-03-08')[0].name, 'Training time')
+  sessions[2].ended -= 60000
+  assert.equal(evaluate(g, goalPoints(g, data, '2026-03-08')).achieved, undefined)
+  for (const cadence of ['MONTH', 'YEAR'] as const) {
+    assert.equal(goalPoints({ ...g, cadence }, data, '2026-03-09')[0].value, 21540)
+  }
+  assert.ok(validPerformance(g))
+  assert.ok(!validPerformance({ ...g, cadence: null }))
+  assert.ok(!validPerformance({ ...g, exerciseId: starters[0].id }))
+})
+
+test('Cardio targets use unrounded rates from individual efforts, including exact threshold results', () => {
+  const x = m.exercise('Run', '', '', 'Cardio')
+  const speed: PerformanceGoal = { ...pressGoal, exerciseId: x.id, metric: 'SPEED', repetitions: null, targetValue: 12 }
+  const pace: PerformanceGoal = { ...speed, id: 'pace', metric: 'PACE', targetValue: 300 }
+  const skip = logged(x, [{ km: 5, seconds: 1000 }])
+  skip.items[0].skipped = true
+  const sessions = [logged(x, [{ km: 10, seconds: 3001 }, { km: 5 }, { seconds: 30 },
+    { km: 10, seconds: 2400, kind: 'Warm-up' }]), skip, { ...logged(x, [{ km: 1, seconds: 200 }]), ended: 0 },
+    logged(m.exercise('Bike', '', '', 'Cardio'), [{ km: 100, seconds: 10800 }])]
+  const data = { ...m.initial, exercises: [x], sessions, performanceGoals: [speed, pace] }
+  const points = (goal: PerformanceGoal) => goalPoints(goal, data, '2026-03-06')
+  for (const goal of [speed, pace]) {
+    assert.ok(validPerformance(goal))
+    assert.equal(points(goal).length, 1)
+    assert.equal(evaluate(goal, points(goal)).percent, 99)
+    assert.ok(!validPerformance({ ...goal, exerciseId: null }))
+    assert.ok(!validPerformance({ ...goal, cadence: 'YEAR' }))
+    assert.ok(!validPerformance({ ...goal, maxSeconds: 1000 }))
+    assert.ok(!exerciseMetrics(x, true).includes(goal.metric))
+    assert.ok(!exerciseMetrics(m.exercise('Plank', '', '', 'Duration')).includes(goal.metric))
+  }
+  sessions.push(logged(x, [{ km: 5, seconds: 1500 }, { km: 5, seconds: 1200 }], '2026-03-04'))
+  assert.equal(evaluate(speed, points(speed)).achieved?.value, 12)
+  assert.equal(evaluate(speed, points(speed)).current?.value, 15)
+  assert.equal(evaluate(pace, points(pace)).achieved?.value, 300)
+  assert.equal(evaluate(pace, points(pace)).current?.value, 240)
+  assert.equal(targetText(speed), 'At least 12 km/h')
+  assert.equal(targetText(pace), '5:00 min/km or faster')
+  assert.equal(paceText(points(pace)[0].value, true), '5:00.1 min/km')
+  const rows = goalRows(data, [], '2026-03-06')
+  assert.equal(groupGoals(rows, { ...allGoals, query: 'pace' })[0].items[0].name, 'Run · Pace')
+  assert.ok(!validPerformance({ ...pace, targetValue: 299.5 }))
+  assert.deepEqual(durationParts(300, true), ['5', ''])
+  assert.equal(durationSeconds(durationParts(3901, true)), 3901)
+  assert.ok(Number.isNaN(durationSeconds(['1', '60'])))
 })

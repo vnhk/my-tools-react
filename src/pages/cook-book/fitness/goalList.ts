@@ -1,5 +1,5 @@
 import { goalProgress, today, type FitnessData } from './model'
-import { evaluate, goalPoints, type PerformanceGoal } from './performance'
+import { evaluate, goalPoints, metricLabels, type PerformanceGoal } from './performance'
 
 export const goalKinds = ['Weight', 'Measurement', 'Exercise', 'Recurring'] as const
 export const goalStatuses = ['All', 'Active', 'Achieved', 'Archived'] as const
@@ -26,7 +26,7 @@ export function goalRows(data: FitnessData, weights: { date: string; kg: number 
     const points = goalPoints(goal, data, day)
     const progress = evaluate(goal, points)
     const exercise = goal.exerciseId ? exercises.get(goal.exerciseId) : undefined
-    const name = goal.metric === 'WORKOUTS' ? 'Workout frequency' : goal.measurement || exercise?.name || 'Exercise'
+    const name = goalName(goal, exercise?.name)
     const status = goal.archived ? 'Archived' : progress.achieved ? 'Achieved' : 'Active'
     return { kind: performanceKind(goal), name, goal, status, points, progress, exercise } as const
   })
@@ -34,6 +34,13 @@ export function goalRows(data: FitnessData, weights: { date: string; kg: number 
 }
 
 export type GoalRow = ReturnType<typeof goalRows>[number]
+
+function goalName({ metric, measurement }: PerformanceGoal, exercise = 'Exercise') {
+  if (metric === 'WORKOUTS') return 'Workout frequency'
+  if (metric === 'WORKOUT_TIME') return metricLabels[metric]
+  if (metric === 'SPEED' || metric === 'PACE') return exercise + ' · ' + metricLabels[metric]
+  return measurement || exercise
+}
 
 export function groupGoals(rows: GoalRow[], { status, category, query }: GoalFilters) {
   const search = query.trim().toLowerCase()
