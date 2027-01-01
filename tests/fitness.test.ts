@@ -415,7 +415,12 @@ test('A delayed workout response cannot erase newer set edits', () => {
   assert.equal(saved.data.draft?.planName, 'Saved name')
 })
 
-import { circumferences, readings, setReading } from '../src/pages/cook-book/fitness/measurements'
+import { circumferences, primaryMeasurements, readings, setReading } from '../src/pages/cook-book/fitness/measurements'
+
+test('The eight default measurements include forearm and shoulders without losing any options', () => {
+  assert.deepEqual(primaryMeasurements, ['Waist', 'Hips', 'Chest', 'Biceps', 'Thigh', 'Calf', 'Forearm', 'Shoulders'])
+  assert.equal(circumferences.length, 32)
+})
 
 test('Optional circumferences keep legacy waist values and never graph blanks as zero', () => {
   const old = { ...m.check('2026-03-01'), waist: '86' }

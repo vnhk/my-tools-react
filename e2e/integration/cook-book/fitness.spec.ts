@@ -366,13 +366,17 @@ test('Weight goal navigation stays touch friendly and shows the selected directi
 
 test('Check-in shows a single optional waist and independent arm measurement', async ({ authedPage: page }) => {
   await page.goto('/cook-book/health?date=2026-03-16')
-  await expect(page.getByLabel('Waist (cm)', { exact: true })).toHaveCount(1)
-  await page.getByLabel('Biceps (cm)', { exact: true }).fill('32.5')
+  await expect(page.getByRole('heading', { name: 'Body measurements (cm)', exact: true })).toBeVisible()
+  for (const name of ['Forearm', 'Shoulders']) {
+    await expect(page.getByLabel(name, { exact: true })).toBeVisible()
+  }
+  await expect(page.getByLabel('Waist', { exact: true })).toHaveCount(1)
+  await page.getByLabel('Biceps', { exact: true }).fill('32.5')
   await page.getByRole('button', { name: 'Save check-in' }).click()
   await expect(page.getByText('Check-in saved')).toBeVisible()
   await page.reload()
-  await expect(page.getByLabel('Biceps (cm)', { exact: true })).toHaveValue('32.5')
-  await expect(page.getByLabel('Calf (cm)', { exact: true })).toHaveValue('')
+  await expect(page.getByLabel('Biceps', { exact: true })).toHaveValue('32.5')
+  await expect(page.getByLabel('Calf', { exact: true })).toHaveValue('')
 })
 
 for (const width of [360, 1280]) {

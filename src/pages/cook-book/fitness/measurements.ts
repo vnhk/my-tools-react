@@ -1,11 +1,16 @@
 import type { Check } from './model'
 
-export const circumferences = [
-  'Waist', 'Hips', 'Chest', 'Biceps', 'Thigh', 'Calf', 'Abdomen', 'Shoulders', 'Neck',
-  'Underbust', 'High hips', 'Forearm', 'Wrist', 'Ankle', 'Knee', 'Upper arm relaxed',
+export const primaryMeasurements = [
+  'Waist', 'Hips', 'Chest', 'Biceps', 'Thigh', 'Calf', 'Forearm', 'Shoulders',
+]
+
+export const moreMeasurements = [
+  'Abdomen', 'Neck', 'Underbust', 'High hips', 'Wrist', 'Ankle', 'Knee', 'Upper arm relaxed',
   ...['Biceps', 'Upper arm relaxed', 'Forearm', 'Wrist', 'Thigh', 'Knee', 'Calf', 'Ankle']
     .flatMap(name => [name + ' left', name + ' right']),
 ]
+
+export const circumferences = [...primaryMeasurements, ...moreMeasurements]
 
 export function measurementName(name: string) {
   const clean = name.trim()

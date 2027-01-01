@@ -1,4 +1,4 @@
-import { circumferences, measurementName, readings, setReading } from './measurements'
+import { circumferences, measurementName, moreMeasurements, primaryMeasurements, readings, setReading } from './measurements'
 import { ButtonLink } from '../../../components/ui/Button'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { recoverySeries } from './recovery'
@@ -33,7 +33,7 @@ function Daily({ date }: { date: string }) {
   const input = (name: string) => {
     const field = fields.find(m => measurementName(m.name) === name)
     return (
-      <Field key={name} type="number" label={name + ' (cm)'}
+      <Field key={name} type="number" label={name}
         value={field?.cm ?? (name === 'Waist' ? c.waist : '')}
         on={cm => set(setReading(c, name, cm))} />
     )
@@ -90,12 +90,12 @@ function Daily({ date }: { date: string }) {
           })
         }
       />
-      <h3>Body measurements</h3>
-      <p>Optional · Enter only what you measured today, in centimeters.</p>
-      <div className={s.grid}>{circumferences.slice(0, 6).map(input)}</div>
+      <h3>Body measurements (cm)</h3>
+      <p>Optional · Enter only what you measured today.</p>
+      <div className={s.grid}>{primaryMeasurements.map(input)}</div>
       <details>
-        <summary>More measurements ({circumferences.length - 6})</summary>
-        <div className={s.grid}>{circumferences.slice(6).map(input)}</div>
+        <summary>More measurements ({moreMeasurements.length})</summary>
+        <div className={s.grid}>{moreMeasurements.map(input)}</div>
       </details>
       {duplicate && <p role="alert">Use the existing field for this measurement.</p>}
       {extra.map(m => (
@@ -103,7 +103,7 @@ function Daily({ date }: { date: string }) {
           {(['name', 'cm'] as const).map((k) => (
             <Field
               key={k}
-              label={k === 'cm' ? 'Centimeters' : 'Measurement'}
+              label={k === 'cm' ? 'Value' : 'Measurement'}
               type={k === 'cm' ? 'number' : 'text'}
               value={m[k]}
               on={(v) =>
