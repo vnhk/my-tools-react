@@ -730,3 +730,28 @@ test('Workout time stats ignore drafts and use elapsed time including breaks', (
   assert.equal(elapsedText(stats.total), '1 h 30 min')
   assert.equal(trainingTime([]).average, 0)
 })
+
+import { cardioRates, durationParts, durationSeconds, durationText, paceText } from '../src/pages/cook-book/fitness/duration'
+
+test('Long cardio efforts and time limits share whole hour, minute and second fields', () => {
+  for (const seconds of [0, 5, 65, 3599, 3600, 10800, 36000, 91201])
+    assert.equal(durationSeconds(durationParts(seconds)), seconds)
+  assert.equal(durationText(65), '00:01:05')
+  assert.equal(durationText(36000), '10:00:00')
+  for (const parts of [['', '60', '0'], ['1', '', '60'], ['0.5', '', ''], ['-1', '0', '0']])
+    assert.ok(Number.isNaN(durationSeconds(parts)))
+})
+
+test('Cardio progress combines distance and seconds only in the same finished working set', () => {
+  const x = starters[6]
+  const w = logged(x, [{km: 100, seconds: 10800}, {km: 100, seconds: 36000}, {km: 5}, {seconds: 1800},
+    {km: 5, seconds: 1800, kind: 'Warm-up'}])
+  const skip = logged(x, [{km: 5, seconds: 1200}])
+  skip.items[0].skipped = true
+  const {cardio} = m.stats([w, skip, {...w, ended: 0}], x, 0, 0)
+  assert.deepEqual(cardio.map(p => p.speed), [100 / 3, 10])
+  assert.deepEqual(cardio.map(p => paceText(p.pace)), ['1:48 min/km', '6:00 min/km'])
+  assert.match(m.resultText(x, w.items[0].sets[0]), /03:00:00 100 km 33.3 km\/h 1:48 min\/km/)
+  assert.equal(cardioRates({km: 0, seconds: 300}), undefined)
+  assert.equal(cardioRates({km: 5, seconds: 0}), undefined)
+})

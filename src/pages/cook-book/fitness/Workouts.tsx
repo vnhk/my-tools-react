@@ -1,3 +1,4 @@
+import { durationText } from './duration'
 import { WorkoutTime } from './components/WorkoutTime'
 import { workoutClock, resolveWorkoutTime, type WorkoutClock } from './workoutTime'
 import { RemoveEntry } from './RemoveEntry'
@@ -150,7 +151,7 @@ export function Workouts() {
               <span>Target per set</span>
               <strong>
                 {weighted(a.x) && a.kg > 0 ? a.kg + ' kg × ' : ''}
-                {timed(a.x) ? a.seconds + ' s' : (a.min === a.max ? a.min : a.min + '–' + a.max) + ' reps'}
+                {a.x.mode === 'Cardio' ? durationText(a.seconds) : timed(a.x) ? a.seconds + ' s' : (a.min === a.max ? a.min : a.min + '–' + a.max) + ' reps'}
               </strong>
             </div>
             <div>
@@ -271,7 +272,7 @@ function SetEntry({
   return (
     <div className={s.setForm}>
       <h3>{i >= 0 ? 'Edit set ' + (i + 1) : 'Set ' + (a.sets.length + 1)}</h3>
-      <div className={s.entry}>
+      {a.x.mode === 'Cardio' ? <Cardio live r={r} set={set} exercise={a.x} /> : <div className={s.entry}>
         {(['kg', 'reps', 'seconds'] as const).map(
           (k) =>
             (k === 'kg' ? weighted(a.x) : k === 'seconds' ? timed(a.x) : !timed(a.x)) && (
@@ -302,11 +303,10 @@ function SetEntry({
               </div>
             ),
         )}
-      </div>
+      </div>}
       {a.x.mode === 'Duration' && (
         <HoldTimer target={a.seconds} buzz={w.buzz} onTime={seconds => set({ ...r, seconds })} />
       )}
-      {a.x.mode === 'Cardio' && <Cardio r={r} set={set} exercise={a.x} />}
       <p>{i >= 0 ? 'Tap an effort to update this set' : 'Tap an effort to save this set'}</p>
       <div className={s.effort}>
         {efforts.map((e) => (

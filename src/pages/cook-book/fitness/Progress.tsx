@@ -1,3 +1,5 @@
+import { CardioProgress } from './components/CardioProgress'
+import { durationText } from './duration'
 import { TrainingTime } from './components/WorkoutTime'
 import { ButtonLink } from '../../../components/ui/Button'
 import { useState } from 'react'
@@ -19,7 +21,7 @@ export function Progress() {
   if (!variants.length) return <p>Add an exercise to start tracking progress.</p>
   const x = (variants.find((v) => v.value === id) ?? variants[0]).x
   const sessions = history(data.sessions, from, to, '', '')
-  const { points, records, weekly } = stats(sessions, x, +reps, +kg)
+  const { points, records, weekly, cardio } = stats(sessions, x, +reps, +kg)
   const unit = timed(x) ? 'seconds' : weighted(x) && x.mode !== 'Assisted kg' ? 'kg' : 'reps'
   return (
     <div className={s.stack}>
@@ -39,13 +41,14 @@ export function Progress() {
         )}
       </div>
       <TrainingTime sessions={sessions} />
+      {x.mode === 'Cardio' && <CardioProgress points={cardio} />}
       <div className={s.split}>
         <section className={s.panel}>
           <h3>{x.name} · Personal records</h3>
           {!records.length && <p>No matching working sets. Try another range or load.</p>}
           {records.map((v) => (
             <ButtonLink key={v.anchor} to={'/cook-book/history?date=' + v.date + '#' + v.anchor}>
-              {v.best} {unit} · {v.date} · Set {v.set}
+              {x.mode === 'Cardio' ? durationText(v.best) : v.best + ' ' + unit} · {v.date} · Set {v.set}
             </ButtonLink>
           ))}
           {!!records.length && (
@@ -53,12 +56,12 @@ export function Progress() {
               <LineChart accessibilityLayer data={points.filter((v) => v.best >= 0)}>
                 <XAxis dataKey="date" />
                 <YAxis width={42} />
-                <Tooltip />
+                <Tooltip formatter={x.mode === 'Cardio' ? value => [durationText(Number(value)), 'Longest effort'] : undefined} />
                 <Line dataKey="best" name={'Best ' + unit} stroke="var(--color-primary)" strokeWidth={3} />
               </LineChart>
             </ResponsiveContainer>
           )}
-          {points.map((v) => (
+          {!timed(x) && points.map((v) => (
             <div key={v.id} className={s.line}>
               {v.date} {unit === 'kg' && <span>{v.volume.toFixed(1)} kg volume</span>}
               {!timed(x) && (
@@ -68,7 +71,7 @@ export function Progress() {
               )}
             </div>
           ))}
-          <p>Volume sums external kg × reps. Warm-ups, assisted and bodyweight-only sets are excluded.</p>
+          {unit === 'kg' && <p>Volume sums external kg × reps. Warm-ups, assisted and bodyweight-only sets are excluded.</p>}
         </section>
         <section className={s.panel}>
           <h3>Weekly working sets</h3>

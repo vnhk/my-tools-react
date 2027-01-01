@@ -1,3 +1,4 @@
+import { Cardio } from './Cardio'
 import { TrainingTime, WorkoutTime } from './components/WorkoutTime'
 import { workoutClock, resolveWorkoutTime, type WorkoutClock } from './workoutTime'
 import { RemoveEntry } from './RemoveEntry'
@@ -63,7 +64,7 @@ export function History() {
               const patch = (v: Partial<typeof r>) =>
                 edit({ ...w, items: upsert(w.items, { ...a, sets: upsert(a.sets, { ...r, ...v }) }) })
               return (
-                <div key={r.id} className={s.grid}>
+                <div key={r.id} className={a.x.mode === 'Cardio' ? s.panel : s.grid}>
                   {weighted(a.x) && (
                     <Field
                       label={'Set ' + (j + 1) + ' kg'}
@@ -72,18 +73,9 @@ export function History() {
                       on={(v) => patch({ kg: +v })}
                     />
                   )}
-                  {a.x.mode === 'Cardio' && (
-                    <>
-                      <Field
-                        label="Distance (km)"
-                        value={r.km ?? ''}
-                        type="number"
-                        on={(v) => patch({ km: v ? Math.max(0, +v) : undefined })}
-                      />
-                      <Field label="Route name" value={r.route || ''} on={(route) => patch({ route })} />
-                    </>
-                  )}
-                  {timed(a.x) ? (
+                  {a.x.mode === 'Cardio' ? (
+                    <Cardio r={r} exercise={a.x} set={patch} />
+                  ) : timed(a.x) ? (
                     <Field
                       label="Seconds"
                       type="number"
@@ -111,7 +103,7 @@ export function History() {
             +w.kcal < 0 ||
             w.items.some((a) =>
               a.sets.some(
-                (r) => r.kg < 0 || (timed(a.x) ? r.seconds <= 0 : r.reps <= 0 || !Number.isInteger(r.reps)),
+                (r) => r.kg < 0 || (r.km ?? 0) < 0 || (timed(a.x) ? r.seconds <= 0 : r.reps <= 0 || !Number.isInteger(r.reps)),
               ),
             )
           }

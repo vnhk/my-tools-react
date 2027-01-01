@@ -1,3 +1,5 @@
+import { DurationFields } from './DurationFields'
+import { durationParts, durationSeconds } from '../duration'
 import { useState } from 'react'
 import { DynamicForm } from '../../../../components/ui/DynamicForm'
 import { ChoiceButtons } from '../../../../components/ui/ChoiceButtons'
@@ -39,8 +41,8 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
   const [reps, setReps] = useState(String(original?.repetitions ?? 1))
   const [dates, setDates] = useState({ startDate: original?.startDate ?? today(), targetDate: original?.targetDate ?? '' })
   const seconds = original?.maxSeconds ?? (original && durationMetric(original.metric) ? original.targetValue : 0)
-  const [time, setTime] = useState([Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(n => n ? String(n) : ''))
-  const duration = +time[0] * 3600 + +time[1] * 60 + +time[2]
+  const [time, setTime] = useState(() => durationParts(seconds))
+  const duration = durationSeconds(time)
   const timed = durationMetric(metric) || metric === 'DISTANCE'
   const options = exercise ? exerciseMetrics(exercise, recurring) : []
   const countWorkouts = recurring && metric === 'WORKOUTS'
@@ -58,7 +60,7 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
     repetitions: usesLoad(metric) ? Number(reps) : null,
     maxSeconds: metric === 'DISTANCE' && time.some(Boolean) ? duration : null,
   }
-  const validTime = !timed || time.every((n, i) => Number.isInteger(+n) && +n >= 0 && (!i || +n < 60))
+  const validTime = !timed || Number.isFinite(duration)
   function changeMetric(next: Metric) {
     setMetric(next)
     setValue('')
@@ -117,13 +119,7 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
       {timed && (
         <>
           <strong>{metric === 'DISTANCE' ? 'Maximum time (optional)' : recurring ? 'Total duration' : 'Minimum duration'}</strong>
-          <div className={s.timeParts}>
-            {['Hours', 'Minutes', 'Seconds'].map((label, index) => (
-              <Field key={label} label={label} type="number" step="1" value={time[index]}
-                on={v => setTime(time.map((old, i) => index === i ? v : old))} />
-            ))}
-          </div>
-          {!validTime && <p role="alert">Use whole hours and 0–59 for minutes and seconds.</p>}
+          <DurationFields parts={time} change={setTime} />
         </>
       )}
       {ready && value && dates.startDate && (!dates.targetDate || dates.targetDate >= dates.startDate) && !validPerformance(draft) && !durationMetric(metric) && !distanceMetric(metric) && (

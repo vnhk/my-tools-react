@@ -1,3 +1,4 @@
+import { cardioRates, durationText, paceText } from './duration'
 import {localDate as today} from '../../../utils/localDate'
 export {today}
 
@@ -193,12 +194,14 @@ export function previous(sessions: Session[], x: Exercise, date = today()) {
   )
 }
 export function resultText(x: Exercise, r: Result) {
+  const rates = x.mode === 'Cardio' && cardioRates(r)
   return [
     r.kind && r.kind !== 'Working' ? r.kind : '',
-    timed(x) ? r.seconds + ' s' : (weighted(x) ? r.kg + ' kg × ' : '') + r.reps,
+    x.mode === 'Cardio' ? durationText(r.seconds) : timed(x) ? r.seconds + ' s' : (weighted(x) ? r.kg + ' kg × ' : '') + r.reps,
     r.route,
     r.km ? r.km + ' km' : '',
-    speed(r),
+    rates && speed(r),
+    rates && paceText(rates.pace),
     r.effort,
   ]
     .filter(Boolean)
@@ -237,6 +240,7 @@ export function history(sessions: Session[], from: string, to: string, exercise:
 }
 export function stats(sessions: Session[], x: Exercise, reps: number, kg: number) {
   const points: { date: string; volume: number; best: number; atLoad: number; id: string }[] = []
+  const cardio: { date: string; speed: number; pace: number; km: number; seconds: number }[] = []
   const candidates: { id: string; date: string; set: number; best: number; anchor: string }[] = []
   const weekly = new Map<string, number>()
   for (const w of sessions) {
@@ -250,6 +254,10 @@ export function stats(sessions: Session[], x: Exercise, reps: number, kg: number
         const key = week + ' · ' + (a.x.muscle || 'Other')
         weekly.set(key, (weekly.get(key) || 0) + 1)
         if (a.x.id !== x.id || a.x.mode !== x.mode) return
+        if (x.mode === 'Cardio' && w.ended && !a.skipped && r.km) {
+          const rates = cardioRates(r)
+          if (rates) cardio.push({ date: w.date, ...rates, km: r.km, seconds: r.seconds })
+        }
         if (weighted(x) && x.mode !== 'Assisted kg') volume += r.kg * r.reps
         if (!weighted(x) || r.kg === kg) atLoad = Math.max(atLoad, r.reps)
         const result = timed(x)
@@ -280,6 +288,7 @@ export function stats(sessions: Session[], x: Exercise, reps: number, kg: number
   const record = Math.max(-1, ...points.map((x) => x.best))
   return {
     points: points.reverse(),
+    cardio: cardio.sort((a, b) => a.date.localeCompare(b.date)),
     records: candidates.filter((x) => x.best === record),
     weekly: Array.from(weekly),
   }
@@ -337,8 +346,10 @@ export function progression(t: SessionTarget, results: Result[]) {
     sets: sets.map((r) => r.reps + ' ' + r.effort).join(', '),
   }
 }
-export const speed = (r: Result) =>
-  r.km && r.km > 0 && r.seconds > 0 ? ((3600 * r.km) / r.seconds).toFixed(1) + ' km/h' : ''
+export function speed(r: Result) {
+  const rates = cardioRates(r)
+  return rates ? rates.speed.toFixed(1) + ' km/h' : ''
+}
 export const directions = ['Lose weight', 'Gain weight', 'Maintain weight']
 export function goal() {
   return {

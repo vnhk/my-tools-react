@@ -1,3 +1,4 @@
+import { durationText } from './duration'
 import { ButtonLink } from '../../../components/ui/Button'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FaPlay, FaPlus, FaRedoAlt } from 'react-icons/fa'
@@ -37,7 +38,7 @@ export function WorkoutStart() {
                         <strong>{t.x.name}</strong>
                         <span>
                           {t.count} ×{' '}
-                          {timed(t.x)
+                          {t.x.mode === 'Cardio' ? durationText(t.seconds) : timed(t.x)
                             ? t.seconds + ' s'
                             : (t.min === t.max ? t.min : t.min + '–' + t.max) + ' reps'}
                         </span>
