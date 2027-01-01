@@ -544,3 +544,10 @@ test('Weight alone needs no empty check-in and partial recovery keeps zeros dist
   assert.equal(record.soreness, null)
   assert.ok(m.hasCheckData({ ...blank, measurements: [{ id: 'arm', name: 'Biceps', cm: '32' }] }))
 })
+
+test('Day navigation crosses year and leap month boundaries in local time', () => {
+  assert.equal(m.plus('2027-01-01', -1), '2026-12-31')
+  assert.equal(m.plus('2026-12-31', 1), '2027-01-01')
+  assert.equal(m.plus('2028-03-01', -1), '2028-02-29')
+  assert.equal(m.plus('2028-02-29', 1), '2028-03-01')
+})

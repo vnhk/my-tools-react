@@ -519,3 +519,21 @@ for (const width of [360, 1280]) {
     await expect(sleep).toHaveValue('8')
   })
 }
+
+for (const width of [360, 1280]) {
+  test('Check-in arrows select the adjacent day and survive reload at ' + width, async ({ authedPage: page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/cook-book/health?date=2027-01-01')
+    const date = page.getByLabel('Check-in date')
+    await page.getByRole('button', { name: 'Previous day' }).click()
+    await expect(date).toHaveValue('2026-12-31')
+    await expect(page.getByRole('link', { name: 'View Diet' })).toHaveAttribute('href', '/cook-book/diet?date=2026-12-31')
+    await page.reload()
+    await expect(date).toHaveValue('2026-12-31')
+    await page.getByRole('button', { name: 'Next day' }).click()
+    await expect(date).toHaveValue('2027-01-01')
+    await date.fill('2028-02-28')
+    await page.getByRole('button', { name: 'Next day' }).click()
+    await expect(date).toHaveValue('2028-02-29')
+  })
+}

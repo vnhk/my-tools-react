@@ -1,10 +1,11 @@
 import {ChoiceButtons} from '../../components/ui/ChoiceButtons'
 import {TextArea} from '../../components/fields/TextArea'
-import {FaChevronLeft, FaChevronRight, FaEllipsisH} from 'react-icons/fa'
+import {FaEllipsisH} from 'react-icons/fa'
+import {DayNavigation} from './components/DayNavigation'
 import {useSearchParams} from 'react-router-dom'
 import {TextField} from '../../components/fields/TextField'
 import {GoalProgress} from './fitness/GoalProgress'
-import {activityCredit,burned,plus,today} from './fitness/model'
+import {activityCredit,burned,today} from './fitness/model'
 import {useFitness} from './fitness/useFitness'
 import {DietTraining} from './fitness/DietTraining'
 import {validManualKcal} from './fitness/activityReview'
@@ -659,7 +660,6 @@ export function DietPage() {
         return () => { current = false }
     }, [date, refresh, activityVersion, showNotification])
 
-    const nav = (delta: number) => setDate(plus(date, delta))
 
     const allMealTypes = MEAL_TYPES
     const mealsMap = new Map((day?.meals ?? []).map(m => [m.mealType, m]))
@@ -709,9 +709,7 @@ export function DietPage() {
         <div className={styles.page}>
             <div className={styles.toolbar}>
                 <div className={styles.dates}>
-                    <Button aria-label="Previous day" onClick={() => nav(-1)}><FaChevronLeft/></Button>
-                    <TextField aria-label="Diet date" type="date" value={date} onChange={e => setDate(e.target.value)}/>
-                    <Button aria-label="Next day" onClick={() => nav(1)}><FaChevronRight/></Button>
+                    <DayNavigation label="Diet date" date={date} onChange={setDate}/>
                     <Button variant="ghost" onClick={() => setDate(today())}>Today</Button>
                 </div>
                 <div className={styles.dayActions}>

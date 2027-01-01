@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router-dom'
+import { DayNavigation } from '../components/DayNavigation'
 import { circumferences, measurementName, moreMeasurements, primaryMeasurements, readings, setReading } from './measurements'
 import { ButtonLink } from '../../../components/ui/Button'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
@@ -10,15 +12,23 @@ import { useFitness } from './useFitness'
 import { Button, Field } from './ui'
 import s from './fitness.module.css'
 export function Health() {
-  const [date, set] = useState(new URLSearchParams(location.search).get('date') || today())
+  const [params, setParams] = useSearchParams()
+  const date = params.get('date') || today()
+  function setDate(next: string) {
+    const updated = new URLSearchParams(params)
+    updated.set('date', next || today())
+    setParams(updated, { replace: true })
+  }
   return (
     <div className={s.stack}>
       <div className={s.heading}>
         <h1>Daily check-in</h1>
         <ButtonLink to="/cook-book/goals">Weight goals</ButtonLink>
       </div>
-      <Field label="Check-in date" value={date} type="date" on={set} />
-      {date && <Daily key={date} date={date} />}
+      <div className={s.dayNavigation}>
+        <DayNavigation label="Check-in date" showLabel date={date} onChange={setDate} />
+      </div>
+      <Daily key={date} date={date} />
     </div>
   )
 }
