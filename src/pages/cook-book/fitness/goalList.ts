@@ -37,7 +37,7 @@ export type GoalRow = ReturnType<typeof goalRows>[number]
 
 function goalName({ metric, measurement }: PerformanceGoal, exercise = 'Exercise') {
   if (metric === 'WORKOUTS') return 'Workout frequency'
-  if (metric === 'WORKOUT_TIME') return metricLabels[metric]
+  if (metric === 'WORKOUT_TIME' || metric === 'TRAINING_DAYS') return metricLabels[metric]
   if (metric === 'SPEED' || metric === 'PACE') return exercise + ' · ' + metricLabels[metric]
   return measurement || exercise
 }

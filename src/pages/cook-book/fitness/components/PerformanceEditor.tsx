@@ -7,7 +7,7 @@ import { today, upsert } from '../model'
 import type { Period } from '../goalPeriods'
 import {
   distanceMetric, secondsTarget, exerciseMetrics, measurementOptions, metricLabels, usesLoad, workoutMetric,
-  validPerformance, type Metric, type PerformanceGoal,
+  maxTrainingDays, validPerformance, workoutMetrics, type Metric, type PerformanceGoal,
 } from '../performance'
 import { useFitness } from '../useFitness'
 import { Button, Field, Pick } from '../ui'
@@ -24,6 +24,7 @@ function valueLabel(metric: Metric) {
   if (metric === 'INCREASE' || metric === 'DECREASE') return 'Target (cm)'
   if (usesLoad(metric)) return metricLabels[metric] + ' (kg)'
   if (metric === 'WORKOUTS') return 'Target workouts'
+  if (metric === 'TRAINING_DAYS') return 'Target training days'
   if (metric === 'SPEED') return 'Minimum speed (km/h)'
   return distanceMetric(metric) ? 'Target distance (km)' : 'Target repetitions'
 }
@@ -93,15 +94,12 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
         <>
           <Pick label={recurring ? 'Track' : 'Exercise'} value={track}
             options={[
-              ...(recurring ? [
-                { value: 'WORKOUTS', label: 'Completed workouts' },
-                { value: 'WORKOUT_TIME', label: metricLabels.WORKOUT_TIME },
-              ] : []),
+              ...(recurring ? workoutMetrics.map(value => ({ value, label: metricLabels[value] })) : []),
               ...exercises.map(x => ({ value: x.id, label: [x.name, x.equipment, x.mode].filter(Boolean).join(' · ') })),
             ]}
             on={id => {
               if (id === track) return
-              if (id === 'WORKOUTS' || id === 'WORKOUT_TIME') {
+              if (workoutMetric(id)) {
                 select('')
                 return changeMetric(id)
               }
@@ -116,8 +114,7 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
                 options={options.map(m => [m, metricLabels[m]] as const)} onChange={m => { if (m !== metric) changeMetric(m) }} />
             </div>
           )}
-          {recurring && <p>{metric === 'WORKOUT_TIME' ? 'Finished workouts include breaks and count on their start date.'
-            : metric === 'WORKOUTS' ? 'Each finished workout with a working set counts once.'
+          {recurring && <p>{allWorkouts ? workoutHints[metric]
             : 'Working sets add up across all finished workouts in the period.'}</p>}
           {!recurring && exercise && <p>One working set must meet all conditions in a finished workout.</p>}
         </>
@@ -137,7 +134,8 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
         </>
       )}
       {ready && value && dates.startDate && (!dates.targetDate || dates.targetDate >= dates.startDate) && !validPerformance(draft) && !timed && !distanceMetric(metric) && (
-        <p role="alert">Use positive targets and whole counts. Assistance can be zero.</p>
+        <p role="alert">{metric === 'TRAINING_DAYS' ? 'Enter a whole number from 1 to ' + maxTrainingDays[cadence] + '.'
+          : 'Use positive targets and whole counts. Assistance can be zero.'}</p>
       )}
       <DynamicForm className={s.grid} entityName="PerformanceGoal" mode={original ? 'edit' : 'save'}
         values={dates} onChange={(key, v) => setDates({ ...dates, [key]: String(v ?? '') })} />
@@ -148,4 +146,10 @@ export function PerformanceEditor({ kind, original, close, saved }: Props) {
       </div>
     </section>
   )
+}
+
+const workoutHints = {
+  WORKOUTS: 'Each finished workout with a working set counts once, even on the same day.',
+  TRAINING_DAYS: 'Each start date with a finished workout and a working set counts once. Three workouts on Monday count as one day.',
+  WORKOUT_TIME: 'Finished workouts include breaks and count on their start date.',
 }

@@ -9,8 +9,8 @@ export const metricLabels = {
   INCREASE: 'Increase to', DECREASE: 'Decrease to',
   LOAD: 'Weight', ASSISTANCE: 'Maximum assistance', REPS: 'Repetitions',
   DURATION: 'Duration', DISTANCE: 'Distance', SPEED: 'Speed', PACE: 'Pace',
-  WORKOUT_TIME: 'Training time',
-  WORKOUTS: 'Workouts', TOTAL_DISTANCE: 'Distance', TOTAL_DURATION: 'Duration', TOTAL_REPS: 'Repetitions',
+  WORKOUTS: 'Completed workouts', TRAINING_DAYS: 'Training days', WORKOUT_TIME: 'Training time',
+  TOTAL_DISTANCE: 'Distance', TOTAL_DURATION: 'Duration', TOTAL_REPS: 'Repetitions',
 }
 export type Metric = keyof typeof metricLabels
 export type PerformanceGoal = {
@@ -47,7 +47,9 @@ export function exerciseMetrics(x: Exercise, recurring = false): Metric[] {
 
 export const usesLoad = (metric: Metric) => metric === 'LOAD' || metric === 'ASSISTANCE'
 
-export const workoutMetric = (m: Metric) => m === 'WORKOUTS' || m === 'WORKOUT_TIME'
+export const workoutMetrics = ['WORKOUTS', 'TRAINING_DAYS', 'WORKOUT_TIME'] as const
+export const workoutMetric = (m: string): m is typeof workoutMetrics[number] => workoutMetrics.some(v => v === m)
+export const maxTrainingDays = { WEEK: 7, MONTH: 31, YEAR: 366 }
 export const durationMetric = (m: Metric) => m === 'DURATION' || m === 'TOTAL_DURATION' || m === 'WORKOUT_TIME'
 export const secondsTarget = (m: Metric) => durationMetric(m) || m === 'PACE'
 export const distanceMetric = (m: Metric) => m === 'DISTANCE' || m === 'TOTAL_DISTANCE'
@@ -58,10 +60,11 @@ export function validPerformance(g: PerformanceGoal) {
   if (!Number.isFinite(value) || value < 0 || (!value && g.metric !== 'ASSISTANCE')) return false
   if (!!g.cadence !== (workoutMetric(g.metric) || g.metric.startsWith('TOTAL_'))) return false
   if (workoutMetric(g.metric) && (g.exerciseId || g.measurement)) return false
+  if (g.metric === 'TRAINING_DAYS' && (!g.cadence || value > maxTrainingDays[g.cadence])) return false
   if ((g.metric === 'PACE' || g.metric === 'SPEED') && (!g.exerciseId || g.measurement)) return false
   if (!usesLoad(g.metric) && g.repetitions != null) return false
   if (g.maxSeconds !== null && g.metric !== 'DISTANCE') return false
-  if (g.metric === 'WORKOUTS' || g.metric === 'REPS' || g.metric === 'TOTAL_REPS' || secondsTarget(g.metric))
+  if (workoutMetric(g.metric) || g.metric === 'REPS' || g.metric === 'TOTAL_REPS' || secondsTarget(g.metric))
     return Number.isSafeInteger(value)
   if (usesLoad(g.metric)) return !!g.repetitions && Number.isInteger(g.repetitions) && g.repetitions > 0 && g.repetitions <= 2147483647
   return g.maxSeconds === null || (Number.isInteger(g.maxSeconds) && g.maxSeconds > 0 && g.maxSeconds <= 2147483647)
@@ -73,6 +76,7 @@ export function formatValue(metric: Metric, value: number) {
   if (metric === 'WORKOUT_TIME') return durationText(value)
   if (durationMetric(metric)) return videoTime(value)
   if (metric === 'WORKOUTS') return value + (value === 1 ? ' workout' : ' workouts')
+  if (metric === 'TRAINING_DAYS') return value + (value === 1 ? ' training day' : ' training days')
   const unit = usesLoad(metric) ? 'kg' : distanceMetric(metric) ? 'km' : metric.endsWith('REPS') ? 'reps' : 'cm'
   return Number(value.toFixed(3)) + ' ' + unit
 }
@@ -108,15 +112,19 @@ export function goalPoints(g: PerformanceGoal, data: FitnessData, day = today())
       if (value) points.push({ date: check.date, value: Number(value) })
     }
   } else {
+    const countedDates = g.metric === 'TRAINING_DAYS' ? new Set<string>() : undefined
     for (const session of data.sessions) {
       if (!session.ended || !inRange(session.date)) continue
       if (g.metric === 'WORKOUT_TIME') {
         points.push({ date: session.date, value: elapsedSeconds(session) })
         continue
       }
-      if (g.metric === 'WORKOUTS') {
-        if (session.items.some(a => !a.skipped && a.sets.some(r => r.kind !== 'Warm-up')))
+      if (g.metric === 'WORKOUTS' || countedDates) {
+        if (countedDates?.has(session.date)) continue
+        if (session.items.some(a => !a.skipped && a.sets.some(r => r.kind !== 'Warm-up'))) {
+          countedDates?.add(session.date)
           points.push({ date: session.date, value: 1 })
+        }
         continue
       }
       for (const activity of session.items) {

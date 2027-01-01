@@ -853,3 +853,39 @@ test('Morning and evening sessions keep their own exercises after offline sync a
   assert.deepEqual(m.stats([secondRide, morning], starters[6], 0, 0).cardio.map(point => point.started),
     [morning.started, evening.started])
 })
+
+test('Training days count each qualifying start date once, separately from workout frequency', () => {
+  const goal: PerformanceGoal = { ...weeklyGoal, metric: 'TRAINING_DAYS' }
+  const workout = (date: string) => logged(starters[0], [{ reps: 10 }], date)
+  const sessions = Array.from({ length: 3 }, () => workout('2026-03-04'))
+  const skipped = workout('2026-03-05')
+  skipped.items[0].skipped = true
+  sessions.push(skipped, logged(starters[1], [{ kind: 'Warm-up' }], '2026-03-06'),
+    { ...workout('2026-03-07'), ended: 0 }, workout('2026-03-03'))
+  const data = { ...m.initial, sessions, performanceGoals: [goal] }
+  const results = () => goalPoints(goal, data, '2026-03-08')
+  assert.equal(evaluate(weeklyGoal, goalPoints(weeklyGoal, data, '2026-03-08')).percent, 100)
+  assert.equal(results()[0].value, 1)
+  assert.equal(evaluate(goal, results()).percent, 33)
+  assert.equal(targetText(goal), '3 training days per week')
+  assert.equal(targetText({ ...goal, targetValue: 1 }), '1 training day per week')
+  sessions.push(workout('2026-03-08'), workout('2026-03-05'))
+  assert.equal(results()[0].reached, '2026-03-08')
+  assert.deepEqual(goalPoints(goal, data, '2026-03-09').map(p => p.value), [3, 0])
+  sessions.shift()
+  assert.equal(results()[0].value, 3)
+  sessions.pop()
+  assert.equal(results()[0].value, 2)
+  assert.equal(results()[0].reached, undefined)
+  const groups = groupGoals(goalRows(data, [], '2026-03-08'), { ...allGoals, query: 'training days' })
+  assert.equal(groups[0].kind, 'Recurring')
+  for (const cadence of ['WEEK', 'MONTH', 'YEAR'] as const) {
+    const limit = { WEEK: 7, MONTH: 31, YEAR: 366 }[cadence]
+    assert.ok(validPerformance({ ...goal, cadence, targetValue: limit }))
+    for (const targetValue of [0, 1.5, limit + 1])
+      assert.ok(!validPerformance({ ...goal, cadence, targetValue }))
+  }
+  assert.ok(!validPerformance({ ...goal, cadence: null }))
+  assert.ok(!validPerformance({ ...goal, exerciseId: starters[0].id }))
+  assert.ok(validPerformance({ ...weeklyGoal, targetValue: 8 }))
+})
