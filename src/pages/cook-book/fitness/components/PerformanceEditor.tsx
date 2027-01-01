@@ -15,6 +15,7 @@ type Props = {
   kind: 'Measurement' | 'Exercise' | 'Recurring'
   original?: PerformanceGoal
   close: () => void
+  saved: () => void
 }
 
 function valueLabel(metric: Metric) {
@@ -24,7 +25,7 @@ function valueLabel(metric: Metric) {
   return distanceMetric(metric) ? 'Target distance (km)' : 'Target repetitions'
 }
 
-export function PerformanceEditor({ kind, original, close }: Props) {
+export function PerformanceEditor({ kind, original, close, saved }: Props) {
   const { data, save } = useFitness()
   const measures = kind === 'Measurement'
   const recurring = kind === 'Recurring'
@@ -66,7 +67,7 @@ export function PerformanceEditor({ kind, original, close }: Props) {
   }
   async function submit() {
     const goal = { ...draft, id: draft.id || crypto.randomUUID() }
-    if (await save({ performanceGoals: upsert(data.performanceGoals, goal) })) close()
+    if (await save({ performanceGoals: upsert(data.performanceGoals, goal) })) saved()
   }
   return (
     <section className={s.panel}>

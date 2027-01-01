@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ButtonLink } from '../../../../components/ui/Button'
 import { DynamicForm } from '../../../../components/ui/DynamicForm'
 import { useWeight } from '../useWeight'
-import { directions, goal, type Goal, goalProgress, today, validGoal } from '../model'
+import { directions, goal, type Goal, today, validGoal } from '../model'
+import type { GoalRow } from '../goalList'
 import { useFitness } from '../useFitness'
 import { Button, Field } from '../ui'
 import { GoalChart } from './GoalChart'
@@ -93,24 +94,18 @@ export function WeightEditor({ initial, existing, apply, close }: {
   )
 }
 
-export function WeightCard({ goal: v, filter, weights, error, open, apply }: {
-  goal: Goal
-  filter: string
-  weights: { date: string; kg: number }[]
+export function WeightCard({ row, error, open, apply }: {
+  row: Extract<GoalRow, { kind: 'Weight' }>
   error: boolean
   open: (v: Goal) => void
   apply: Apply
 }) {
   const { data: { goals }, save } = useFitness()
-  const points = weights.filter(w => w.date >= v.start && (!v.end || w.date <= v.end))
-    .map(w => ({ date: w.date, value: w.kg }))
-  const reached = points.find(p => goalProgress(v, p.value).reached)
-  const status = v.status === 'Paused' ? 'Archived' : reached || v.status === 'Completed' ? 'Achieved' : 'Active'
-  if (filter !== 'All' && filter !== status) return null
+  const { goal: v, name, status, points, reached } = row
   return (
-    <section className={s.goal}>
+    <section className={s.goal} aria-label={name}>
       <div className={s.heading}>
-        <h3>{v.direction}</h3>
+        <h3>{name}</h3>
         <strong>{status}</strong>
       </div>
       <h2>{v.base} kg → {v.target}{v.direction === directions[2] ? '–' + v.upper : ''} kg</h2>

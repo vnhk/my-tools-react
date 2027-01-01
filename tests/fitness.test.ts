@@ -666,3 +666,43 @@ test('Yearly counts, repetitions and duration use calendar years and recalculate
   sessions.pop()
   assert.deepEqual(values({}), [1, 1])
 })
+
+import { allGoals, goalKinds, goalRows, groupGoals } from '../src/pages/cook-book/fitness/goalList'
+
+test('Goal groups use creation categories and combine name, status and category filters', () => {
+  const toe: PerformanceGoal = {
+    ...pressGoal, id: 'toe', metric: 'INCREASE', exerciseId: null, measurement: 'Big toe', repetitions: null, targetValue: 6,
+  }
+  const recurring: PerformanceGoal = {
+    ...weeklyGoal, id: 'reps', metric: 'TOTAL_REPS', exerciseId: 'bench', archived: true,
+  }
+  const weight = { ...m.goal(), start: '2026-03-01', base: '85', target: '80' }
+  const data = {
+    ...m.initial, goals: [weight], exercises: starters,
+    performanceGoals: [recurring, toe, pressGoal],
+    checks: [setReading(m.check('2026-03-05'), 'Big toe', '6')],
+  }
+  const rows = goalRows(data, [{ date: '2026-03-05', kg: 80 }], '2026-03-06')
+  const groups = (filters: Partial<typeof allGoals>) => groupGoals(rows, { ...allGoals, ...filters })
+  const kinds = (filters: Partial<typeof allGoals>) => groups(filters).map(group => group.kind)
+  assert.deepEqual(kinds({}), goalKinds)
+  assert.deepEqual(kinds({ status: 'Active' }), ['Exercise'])
+  assert.deepEqual(kinds({ status: 'Achieved' }), ['Weight', 'Measurement'])
+  assert.deepEqual(kinds({ query: '  BeNcH ' }), ['Exercise', 'Recurring'])
+  assert.deepEqual(kinds({ query: 'bench', status: 'Archived' }), ['Recurring'])
+  assert.deepEqual(kinds({ query: 'press', category: 'Exercise' }), ['Exercise'])
+  assert.deepEqual(kinds({ query: 'Toe', category: 'Measurement', status: 'Achieved' }), ['Measurement'])
+  assert.deepEqual(kinds({ query: 'Toe', status: 'Active' }), [])
+  assert.deepEqual(kinds({ query: 'lose', category: 'Weight' }), ['Weight'])
+  assert.deepEqual(kinds({ query: '   ' }), goalKinds)
+  assert.deepEqual(groupGoals([], allGoals), [])
+})
+
+test('Workout frequency is searchable without an exercise and respects archived status', () => {
+  const rows = goalRows({ ...m.initial, performanceGoals: [weeklyGoal, { ...weeklyGoal, id: 'old', archived: true }] },
+    [], '2026-03-06')
+  const groups = groupGoals(rows, { ...allGoals, query: 'frequency' })
+  assert.equal(groups.length, 1)
+  assert.equal(groups[0].items.length, 2)
+  assert.equal(groupGoals(rows, { ...allGoals, status: 'Archived' })[0].items[0].goal.id, 'old')
+})

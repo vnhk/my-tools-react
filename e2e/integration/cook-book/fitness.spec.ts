@@ -616,3 +616,45 @@ test('Cycling can have a timed ride goal and a monthly distance goal together', 
   await expect(page.getByText('100 km in 6:00:00 or less').first()).toBeVisible()
   await expect(page.getByText('500 km per month').first()).toBeVisible()
 })
+
+for (const width of [360, 1280]) {
+  test('Goals groups and searches within status and category at ' + width, async ({ authedPage: page, token }) => {
+    await page.setViewportSize({ width, height: 800 })
+    const name = 'Ride ' + Date.now()
+    const exercise = await apiRequest(page.request, 'POST', '/api/cook-book/exercises', token, {
+      name, mode: 'CARDIO', muscle: 'Legs', equipment: 'Bike',
+    })
+    expect(exercise.ok()).toBeTruthy()
+    const exerciseId = (await exercise.json()).id
+    for (const fields of [
+      { metric: 'DISTANCE', targetValue: 100 },
+      { metric: 'TOTAL_DISTANCE', cadence: 'MONTH', targetValue: 500, archived: true },
+    ]) {
+      const result = await apiRequest(page.request, 'POST', '/api/cook-book/performance-goals', token,
+        { exerciseId, startDate: '2026-03-01', ...fields })
+      expect(result.ok()).toBeTruthy()
+    }
+    await page.goto('/cook-book/goals')
+    const search = page.getByRole('searchbox', { name: 'Search goals' })
+    const status = page.getByRole('group', { name: 'Goal status' })
+    const section = (kind: string) => page.getByRole('heading', { name: kind, exact: true })
+    await search.fill('  ' + name.toUpperCase() + ' ')
+    await expect(section('Exercise')).toBeVisible()
+    await expect(section('Recurring')).toBeVisible()
+    await expect(page.getByRole('region', { name, exact: true })).toHaveCount(2)
+    await page.getByLabel('Category', { exact: true }).click()
+    await page.getByRole('option', { name: 'Recurring' }).click()
+    await expect(section('Exercise')).toHaveCount(0)
+    await status.getByRole('button', { name: 'Archived' }).click()
+    await expect(page.getByText('500 km per month').first()).toBeVisible()
+    await page.getByRole('button', { name: 'Edit goal' }).click()
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(search).toHaveValue('  ' + name.toUpperCase() + ' ')
+    await status.getByRole('button', { name: 'Active' }).click()
+    await expect(page.getByText('No goals match your filters.')).toBeVisible()
+    await page.getByRole('button', { name: 'Clear filters' }).click()
+    await expect(search).toHaveValue('')
+    await expect(page.getByRole('region', { name, exact: true })).toHaveCount(2)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  })
+}

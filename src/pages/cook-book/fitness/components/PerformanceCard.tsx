@@ -1,24 +1,20 @@
 import { videoTime } from '../../../../utils/mediaTime'
 import { today, upsert } from '../model'
-import { exerciseMetrics, evaluate, formatValue, goalPoints, targetText, type PerformanceGoal } from '../performance'
+import { exerciseMetrics, formatValue, targetText } from '../performance'
+import type { GoalRow } from '../goalList'
 import { useFitness } from '../useFitness'
 import { Button } from '../ui'
 import { GoalChart } from './GoalChart'
 import s from '../fitness.module.css'
 
-export function PerformanceCard({ goal: g, edit, filter }: {
-  goal: PerformanceGoal
+export function PerformanceCard({ row, edit }: {
+  row: Exclude<GoalRow, { kind: 'Weight' }>
   edit: () => void
-  filter: string
 }) {
   const { data, save } = useFitness()
-  const points = goalPoints(g, data)
-  const { current, achieved, percent } = evaluate(g, points)
-  const exercise = data.exercises.find(x => x.id === g.exerciseId)
-  const name = g.metric === 'WORKOUTS' ? 'Workout frequency' : g.measurement || exercise?.name || 'Exercise'
+  const { goal: g, points, exercise, name, status, progress } = row
+  const { current, achieved, percent } = progress
   const incompatible = !!g.exerciseId && (!exercise || !exerciseMetrics(exercise, !!g.cadence).includes(g.metric))
-  const status = g.archived ? 'Archived' : achieved ? 'Achieved' : 'Active'
-  if (filter !== 'All' && filter !== status) return null
   const format = (v: number) => formatValue(g.metric, v)
   return (
     <section className={s.goal} aria-label={name}>
