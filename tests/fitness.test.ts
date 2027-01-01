@@ -422,6 +422,13 @@ test('The eight default measurements include forearm and shoulders without losin
   assert.equal(circumferences.length, 32)
 })
 
+test('Relaxed arm readings remain distinct for each side', () => {
+  const names = circumferences.filter(name => name.startsWith('Relaxed arm'))
+  assert.deepEqual(names, ['Relaxed arm', 'Relaxed arm (L)', 'Relaxed arm (R)'])
+  const day = names.reduce((c, name, i) => setReading(c, name, String(30 + i)), m.check('2026-03-16'))
+  assert.deepEqual([...readings(day).values()], ['30', '31', '32'])
+})
+
 test('Optional circumferences keep legacy waist values and never graph blanks as zero', () => {
   const old = { ...m.check('2026-03-01'), waist: '86' }
   const empty = m.check('2026-03-02')

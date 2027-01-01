@@ -371,6 +371,10 @@ test('Check-in shows a single optional waist and independent arm measurement', a
     await expect(page.getByLabel(name, { exact: true })).toBeVisible()
   }
   await expect(page.getByLabel('Waist', { exact: true })).toHaveCount(1)
+  await page.getByText('More measurements', { exact: false }).click()
+  for (const name of ['Relaxed arm', 'Relaxed arm (L)', 'Relaxed arm (R)']) {
+    await expect(page.getByLabel(name, { exact: true })).toBeVisible()
+  }
   await page.getByLabel('Biceps', { exact: true }).fill('32.5')
   await page.getByRole('button', { name: 'Save check-in' }).click()
   await expect(page.getByText('Check-in saved')).toBeVisible()

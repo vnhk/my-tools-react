@@ -5,8 +5,9 @@ export const primaryMeasurements = [
 ]
 
 export const moreMeasurements = [
-  'Abdomen', 'Neck', 'Underbust', 'High hips', 'Wrist', 'Ankle', 'Knee', 'Upper arm relaxed',
-  ...['Biceps', 'Upper arm relaxed', 'Forearm', 'Wrist', 'Thigh', 'Knee', 'Calf', 'Ankle']
+  'Abdomen', 'Neck', 'Underbust', 'High hips', 'Wrist', 'Ankle', 'Knee', 'Relaxed arm',
+  'Biceps left', 'Biceps right', 'Relaxed arm (L)', 'Relaxed arm (R)',
+  ...['Forearm', 'Wrist', 'Thigh', 'Knee', 'Calf', 'Ankle']
     .flatMap(name => [name + ' left', name + ' right']),
 ]
 
