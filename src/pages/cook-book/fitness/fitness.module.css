@@ -77,6 +77,14 @@
 .feature h2 { font-size: clamp(1.5rem,2.2vw,2rem) }
 .feature>a { justify-self: center }
 .feature>span+h2 { margin-top: -10px }
+.page .sessionLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+  text-align: left;
+  padding-inline: var(--space-md);
+}
+.sessionLink > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .routine,.week ol { list-style: none; padding: 0; margin: 0 }
 .routine li,.summaryItem {display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-sm);padding-block:12px;border-top:1px solid var(--color-border)}
 .routine span { white-space: nowrap; flex-shrink: 0 }

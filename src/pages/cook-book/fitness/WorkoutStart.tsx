@@ -2,7 +2,8 @@ import { durationText } from './duration'
 import { ButtonLink } from '../../../components/ui/Button'
 import { Link, useSearchParams } from 'react-router-dom'
 import { FaPlay, FaPlus, FaRedoAlt } from 'react-icons/fa'
-import { advance, day, plus, scheduled, sessionForPlan, start, today, upsert, timed } from './model'
+import { advance, day, plus, scheduled, sessionForPlan, start, today, upsert, timed, workoutsOn } from './model'
+import { DayWorkouts } from './components/DayWorkouts'
 import { useFitness } from './useFitness'
 import { Button } from './ui'
 import { Summary } from './Summary'
@@ -12,12 +13,19 @@ export function WorkoutStart() {
   const { data, save } = useFitness()
   const [params] = useSearchParams()
   const date = params.get('date') || today()
+  const completed = workoutsOn(data.sessions, date)
   const plan = data.plans.find((x) => x.id === data.activePlan)
   const next = plan && (params.has('date') ? scheduled(plan, date) : plan.days[plan.index])
   const latest = [...data.sessions].sort((a, b) => b.ended - a.ended)[0]
   const week = Array.from({ length: 7 }, (_, i) => plus(date, i - 6))
   const counts = week.map((d) => data.sessions.filter((session) => session.date === d).length)
   const total = counts.reduce((sum, n) => sum + n, 0)
+  const startFree = (
+    <Button icon={<FaPlus />} size="lg" variant={next && !completed.length ? 'secondary' : 'primary'}
+      onClick={() => save({ draft: start(day('Free workout'), '', '', date) })}>
+      {completed.length ? 'Start another workout' : 'Start empty workout'}
+    </Button>
+  )
   return (
     <div className={s.stack}>
       <div className={s.heading}>
@@ -27,6 +35,10 @@ export function WorkoutStart() {
       <div className={s.split}>
         <section className={s.stack}>
           <div className={s.feature}>
+            {completed.length > 0 && <>
+              <DayWorkouts sessions={completed} date={date} />
+              {startFree}
+            </>}
             {next && plan ? (
               <>
                 <span>{plan.name}</span>
@@ -50,7 +62,7 @@ export function WorkoutStart() {
                 )}
                 <Button
                   icon={next.items.length ? <FaPlay /> : undefined}
-                  variant="primary"
+                  variant={completed.length ? 'secondary' : 'primary'}
                   size="lg"
                   onClick={() =>
                     save({
@@ -66,20 +78,13 @@ export function WorkoutStart() {
                   {next.name}
                 </Button>
               </>
-            ) : (
+            ) : !completed.length && (
               <>
                 <h2>{plan ? 'No session scheduled' : 'Start your workout'}</h2>
                 <p>Choose your first exercise, then log each set as you go.</p>
               </>
             )}
-            <Button
-              icon={<FaPlus />}
-              size="lg"
-              variant={next ? 'secondary' : 'primary'}
-              onClick={() => save({ draft: start(day('Free workout'), '', '', date) })}
-            >
-              Start empty workout
-            </Button>
+            {!completed.length && startFree}
             <ButtonLink to="/cook-book/plans">{plan ? 'Manage training plans' : 'Create a training plan'}</ButtonLink>
           </div>
         </section>

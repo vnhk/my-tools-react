@@ -33,8 +33,13 @@ import { Exercises } from './Exercises'
 import { Button, Field } from './ui'
 import s from './fitness.module.css'
 export function Workouts() {
+  const { data: { draft } } = useFitness()
+  return draft ? <LiveWorkout key={draft.id} w={draft} /> : <WorkoutStart />
+}
+
+function LiveWorkout({ w }: { w: Session }) {
   const { data, save } = useFitness()
-  const { draft: w, sessions } = data
+  const { sessions } = data
   const [picker, pick] = useState(''),
     [review, show] = useState<WorkoutClock>()
   const [editing, edit] = useState<Result>()
@@ -43,7 +48,6 @@ export function Workouts() {
   useLayoutEffect(() => {
     log.current?.closest('.' + s.scroll)?.scrollTo({ top: 0 })
   }, [w?.index, editing?.id, picker, reviewing])
-  if (!w) return <WorkoutStart />
   const set = (patch: Partial<Session>) => save({ draft: { ...w, ...patch } })
   const a = w.items[w.index]
   const change = (v: typeof a) => set({ items: upsert(w.items, v) })
@@ -69,10 +73,7 @@ export function Workouts() {
         <Button
           variant="primary"
           disabled={!times || +w.kcal < 0}
-          onClick={async () => {
-            if (times && await save({ draft: null, sessions: upsert(sessions, { ...w, ...times }) }))
-              show(undefined)
-          }}
+          onClick={() => times && save({ draft: null, sessions: upsert(sessions, { ...w, ...times }) })}
         >
           Confirm finish
         </Button>

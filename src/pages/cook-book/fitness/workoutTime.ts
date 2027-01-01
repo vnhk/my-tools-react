@@ -1,7 +1,7 @@
 import { plus, today, type Session } from './model'
 
 type WorkoutWindow = Pick<Session, 'date' | 'started' | 'ended'>
-const clock = (at: number) => new Date(at).toTimeString().slice(0, 5)
+export const clock = (at: number) => new Date(at).toTimeString().slice(0, 5)
 
 export function workoutClock(w: WorkoutWindow, now = Date.now()) {
   const end = w.ended || now

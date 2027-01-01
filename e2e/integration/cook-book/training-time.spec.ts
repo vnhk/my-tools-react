@@ -4,7 +4,7 @@ test('set workout hours at finish and correct them across midnight in history', 
   const date = '2026-02-13'
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/cook-book/workouts?date=' + date)
-  await page.getByText('Start empty workout').click()
+  await page.getByRole('button', { name: /^Start (empty|another) workout$/ }).click()
   await page.getByRole('button', { name: 'Add Bench press', exact: true }).click()
   await page.getByText('Hard', { exact: true }).click()
   await page.getByText('Finish', { exact: true }).click()
@@ -12,7 +12,7 @@ test('set workout hours at finish and correct them across midnight in history', 
   await page.getByLabel('End time', { exact: true }).fill('19:00')
   await expect(page.getByText('1 h 30 min', { exact: true })).toBeVisible()
   await page.getByText('Confirm finish').click()
-  await expect(page.getByText('Start empty workout')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start another workout' })).toBeVisible()
   await expect(page.getByText('Synced', { exact: true })).toBeVisible()
   await page.goto('/cook-book/history?date=' + date)
   const session = page.getByRole('article').filter({ hasText: '17:30–19:00' }).first()

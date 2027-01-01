@@ -819,3 +819,37 @@ test('Cardio targets use unrounded rates from individual efforts, including exac
   assert.equal(durationSeconds(durationParts(3901, true)), 3901)
   assert.ok(Number.isNaN(durationSeconds(['1', '60'])))
 })
+
+test('Morning and evening sessions keep their own exercises after offline sync and count toward both goals', () => {
+  const date = '2026-03-05'
+  const session = (exercise: m.Exercise, hour: number, minutes: number, kcal: string) => {
+    const w = logged(exercise, [{ seconds: minutes * 60, km: 10 }], date)
+    w.started = Date.parse(date + 'T' + String(hour).padStart(2, '0') + ':00:00')
+    w.ended = w.started + minutes * 60000
+    w.kcal = kcal
+    return w
+  }
+  const morning = session(starters[6], 7, 30, '300')
+  const evening = session(starters[5], 18, 90, '100')
+  const base = hydrate({ revision: 1, data: { ...m.initial, draft: { ...morning, ended: 0 } } })
+  const finished = enqueue(base, { draft: null, sessions: [morning] })
+  const active = enqueue(finished, { draft: { ...evening, ended: 0 } })
+  const pending = enqueue(active, { draft: null, sessions: m.upsert(active.data.sessions, evening) })
+  const { data } = rebase(base, pending.queue)
+  assert.equal(data.draft, null)
+  const sessions = [...data.sessions].reverse()
+  const day = m.workoutsOn([...sessions, { ...evening, ended: 0 }, { ...morning, date: '2026-03-06' }], date)
+  assert.deepEqual(day.map(w => w.items[0].x.name), ['Cycling', 'Running'])
+  assert.deepEqual(day.map(workoutRange), ['07:00–07:30', '18:00–19:30'])
+  assert.equal(trainingTime(day).total, 7200)
+  assert.equal(m.burned(sessions, date), 400)
+  assert.equal(goalPoints(weeklyGoal, data, date)[0].value, 2)
+  assert.equal(goalPoints({ ...weeklyGoal, metric: 'WORKOUT_TIME' }, data, date)[0].value, 7200)
+  assert.deepEqual(m.history(sessions, date, date, '', '').map(w => w.id), [evening.id, morning.id])
+  const corrected = m.upsert(sessions, { ...morning, kcal: '200' })
+  assert.equal(m.burned(corrected, date), 300)
+  assert.equal(corrected[0], evening)
+  const secondRide = { ...evening, items: morning.items }
+  assert.deepEqual(m.stats([secondRide, morning], starters[6], 0, 0).cardio.map(point => point.started),
+    [morning.started, evening.started])
+})

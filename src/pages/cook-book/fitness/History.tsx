@@ -122,7 +122,9 @@ export function History() {
     <div className={s.stack}>
       <div className={s.heading}>
         <h1>Training history</h1>
-        <ButtonLink to="/cook-book/workouts">Workouts</ButtonLink>
+        <ButtonLink to={date && !data.draft ? '/cook-book/workouts?date=' + date : '/cook-book/workouts'}>
+          {data.draft ? 'Resume workout' : date ? 'Add workout' : 'Workouts'}
+        </ButtonLink>
       </div>
       <details>
         <summary>Filters and calendar</summary>

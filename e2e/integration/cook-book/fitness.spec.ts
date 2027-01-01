@@ -1,4 +1,8 @@
+import type { Page } from '@playwright/test'
 import { test, expect, apiRequest } from '../fixtures'
+
+const freeWorkout = (page: Page) => page.getByRole('button', { name: /^Start (empty|another) workout$/ })
+
 test.describe.configure({ mode: 'serial' })
 test.afterEach(async ({ page }) => {
   if (page.url().includes('/cook-book/'))
@@ -70,7 +74,7 @@ test('Log and correct a mobile set', async ({ authedPage: page }) => {
 })
 test('Rest timer uses a wall clock deadline', async ({ authedPage: page }) => {
   await page.goto('/cook-book/workouts')
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Bench press', exact: true }).click()
   await page.getByText('Easy', { exact: true }).click()
   await page.getByText('+15 s').click()
@@ -88,7 +92,7 @@ test('Diet applies workout credit only once', async ({ authedPage: page }) => {
 })
 test('Filter history and preserve templates', async ({ authedPage: page }) => {
   await page.goto('/cook-book/workouts')
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Bench press', exact: true }).click()
   await page.getByText('Hard', { exact: true }).click()
   await page.getByText('Finish', { exact: true }).click()
@@ -113,7 +117,7 @@ test('Check-in preserves zero and optional fields', async ({ authedPage: page })
 })
 test('Log standard sets with or without a quick rating', async ({ authedPage: page }) => {
   await page.goto('/cook-book/workouts')
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Bench press', exact: true }).click()
   await expect(page.getByText('Set type and advanced effort')).toHaveCount(0)
   await page.getByText('Save set', { exact: true }).click()
@@ -133,7 +137,7 @@ test('Progress only after complete comparable sets', async ({ authedPage: page }
 })
 test('Calculate speed only with distance and time', async ({ authedPage: page }) => {
   await page.goto('/cook-book/workouts')
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Running', exact: true }).click()
   await page.getByLabel('Minutes', { exact: true }).fill('30')
   await page.getByLabel('Distance (km)').fill('5')
@@ -146,7 +150,7 @@ test('Calculate speed only with distance and time', async ({ authedPage: page })
   await page.getByText('Save set', { exact: true }).click()
   await page.getByText('Finish', { exact: true }).click()
   await page.getByText('Confirm finish').click()
-  await expect(page.getByText('Start empty workout')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start another workout' })).toBeVisible()
   await expect(page.getByText('Synced', { exact: true })).toBeVisible()
   await page.goto('/cook-book/progress')
   await page.getByLabel('Exercise', { exact: true }).click()
@@ -182,7 +186,7 @@ test('Keep Body and Health routes accessible', async ({ authedPage: page }) => {
     await page.setViewportSize({ width, height: 850 })
     await expect(page.getByRole('navigation', { name: 'Body & Health' })).toBeVisible()
     await page.getByRole('link', { name: 'Fitness', exact: true }).click()
-    await expect(page.getByText('Start empty workout')).toBeVisible()
+    await expect(freeWorkout(page)).toBeVisible()
     await page.getByRole('link', { name: 'Plans', exact: true }).click()
     await expect(page.getByText('New plan')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -192,7 +196,7 @@ test('Keep Body and Health routes accessible', async ({ authedPage: page }) => {
 })
 test('A set syncs only its draft and preserves completed history', async ({ authedPage: page }) => {
   await page.goto('/cook-book/workouts')
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Bench press', exact: true }).click()
   await expect(page.getByText('Synced', { exact: true })).toBeVisible()
   const request = page.waitForRequest(
@@ -217,7 +221,7 @@ test('A set syncs only its draft and preserves completed history', async ({ auth
 test('Correct a set offline and finish once after reconnecting', async ({ authedPage: page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/cook-book/workouts')
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Bench press', exact: true }).click()
   await expect(page.getByText('Synced', { exact: true })).toBeVisible()
   const note = 'Offline workout ' + Date.now()
@@ -261,17 +265,38 @@ for (const width of [360, 1280]) {
       })
       expect(meal.ok()).toBeTruthy()
       await page.goto('/cook-book/workouts?date=' + date)
-      for (const kcal of ['300', '100']) {
-        await page.getByText('Start empty workout').click()
-        await page.getByRole('button', { name: 'Add Running', exact: true }).click()
-        await page.getByLabel('Minutes', { exact: true }).fill('15')
-        await page.getByLabel('Route name').fill('River loop')
+      for (const [kcal, exercise, start, end] of [
+        ['300', 'Cycling', '07:00', '07:30'],
+        ['100', 'Running', '18:00', '19:30'],
+      ]) {
+        const action = exercise === 'Cycling' ? 'Start empty workout' : 'Start another workout'
+        await page.getByRole('button', { name: action, exact: true }).click()
+        await page.getByRole('button', { name: 'Add ' + exercise, exact: true }).click()
+        await expect(page.getByRole('button', { name: 'Cancel edit' })).toHaveCount(0)
+        if (exercise === 'Running') await page.getByLabel('Hours', { exact: true }).fill('1')
+        await page.getByLabel('Minutes', { exact: true }).fill('30')
+        await page.getByLabel('Route name').fill(exercise === 'Running' ? 'River loop' : 'Morning ride')
         await page.getByText('Save set', { exact: true }).click()
+        if (exercise === 'Cycling') {
+          await page.getByRole('button', { name: /^Edit 1 ·/ }).click()
+          await expect(page.getByRole('button', { name: 'Cancel edit' })).toBeVisible()
+        }
         await page.getByText('Finish', { exact: true }).click()
+        await page.getByLabel('Start time', { exact: true }).fill(start)
+        await page.getByLabel('End time', { exact: true }).fill(end)
         await page.getByLabel('Active calories (optional)').fill(kcal)
         await page.getByText('Confirm finish').click()
+        await expect(page.getByRole('button', { name: 'Start another workout' })).toBeVisible()
         await expect(page.getByText('Synced', { exact: true })).toBeVisible()
       }
+      await page.reload()
+      const daily = page.getByRole('region', { name: 'Completed workouts' })
+      await expect(daily).toContainText('2 workouts · 2 h 0 min')
+      const links = daily.getByRole('link')
+      await expect(links).toHaveCount(2)
+      await expect(links.first()).toHaveAccessibleName(/07:00–07:30.*Cycling/)
+      await expect(links.last()).toHaveAccessibleName(/18:00–19:30.*Running/)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
       await page.getByRole('link', { name: 'Diet · ' + date }).click()
       await expect(page.getByText('800 kcal left', { exact: true })).toBeVisible()
       await page.getByRole('button', { name: '+ Add', exact: true }).first().click()
@@ -286,12 +311,15 @@ for (const width of [360, 1280]) {
         .fill('200')
       await page.getByRole('button', { name: 'Add', exact: true }).click()
       await expect(page.getByText('600 kcal left', { exact: true })).toBeVisible()
-      await page.getByRole('link', { name: 'Free workout · 100 kcal' }).click()
+      await expect(page.getByRole('link', { name: '07:00–07:30 · Free workout · 300 kcal' })).toBeVisible()
+      await page.getByRole('link', { name: '18:00–19:30 · Free workout · 100 kcal' }).click()
+      await expect(page.getByRole('link', { name: 'Add workout', exact: true })).toHaveAttribute('href', '/cook-book/workouts?date=' + date)
       const session = page.getByRole('article').filter({ hasText: '100 kcal' })
       await expect(session).toContainText('River loop')
       page.once('dialog', (dialog) => dialog.accept())
       await session.getByText('Delete', { exact: true }).click()
       await expect(session).toHaveCount(0)
+      await expect(page.getByRole('article')).toContainText('Morning ride')
       await page.getByRole('link', { name: 'Diet · ' + date }).click()
       await expect(page.getByText('525 kcal left', { exact: true })).toBeVisible()
     },
@@ -317,7 +345,7 @@ test('Review a manual walk after offline sync, correction and deletion', async (
   await page.getByRole('button', { name: 'Save manual total' }).click()
   await expect(page.getByText('2153 kcal left', { exact: true })).toBeVisible()
   await page.goto('/cook-book/workouts?date=' + date)
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Walking', exact: true }).click()
   await page.getByLabel('Minutes', { exact: true }).fill('25')
   await page.getByLabel('Distance (km)').fill('2')
@@ -328,7 +356,7 @@ test('Review a manual walk after offline sync, correction and deletion', async (
     await page.getByText('Finish', { exact: true }).click()
     await page.getByLabel('Active calories (optional)').fill('180')
     await page.getByText('Confirm finish').click()
-    await expect(page.getByText('Start empty workout')).toBeVisible()
+    await expect(freeWorkout(page)).toBeVisible()
   } finally {
     await page.context().setOffline(false)
   }
@@ -403,7 +431,7 @@ for (const width of [360, 1280]) {
     await page.clock.install()
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/cook-book/workouts')
-    await page.getByText('Start empty workout').click()
+    await freeWorkout(page).click()
     await page.getByRole('button', { name: 'Add Plank', exact: true }).click()
     const timer = page.getByRole('timer', { name: 'Time remaining' })
     await expect(timer).toHaveText('1:00')
@@ -432,7 +460,7 @@ for (const width of [360, 1280]) {
 
 test('Remove a mistaken exercise and correct one set in history', async ({ authedPage: page }) => {
   await page.goto('/cook-book/workouts')
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Bench press', exact: true }).click()
   await page.getByText('Easy', { exact: true }).click()
   await page.getByRole('button', { name: 'Add exercise', exact: true }).click()
@@ -462,7 +490,7 @@ test('A workout can override the saved exercise set count', async ({ authedPage:
   await page.getByText('Save exercise').click()
   await expect(page.getByText('Synced')).toBeVisible()
   await page.goto('/cook-book/workouts')
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add ' + name, exact: true }).click()
   await expect(page.getByText('0 / 5 sets')).toBeVisible()
   await page.getByLabel('Decrease target sets').click()
@@ -476,7 +504,7 @@ test('A workout can override the saved exercise set count', async ({ authedPage:
 
 test('Replace and skip are directly available in a workout', async ({ authedPage: page }) => {
   await page.goto('/cook-book/workouts')
-  await page.getByText('Start empty workout').click()
+  await freeWorkout(page).click()
   await page.getByRole('button', { name: 'Add Bench press', exact: true }).click()
   await expect(page.getByText('More workout options')).toHaveCount(0)
   await page.getByRole('button', { name: 'Replace', exact: true }).click()

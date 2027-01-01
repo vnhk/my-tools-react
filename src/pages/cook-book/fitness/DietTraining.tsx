@@ -1,7 +1,8 @@
 import { ButtonLink } from '../../../components/ui/Button'
 import { useEffect, useState } from 'react'
 import { dietApi, DietDayDto } from '../../../api/cookBook'
-import { activityCredit, burned, plus, Session, today, scheduled } from './model'
+import { activityCredit, burned, plus, Session, today, scheduled, workoutsOn } from './model'
+import { trainingTime, workoutRange } from './workoutTime'
 import { useFitness } from './useFitness'
 import { Button } from './ui'
 import s from './fitness.module.css'
@@ -12,6 +13,7 @@ export function DietTraining({ day }: { day: DietDayDto }) {
   } = useFitness()
   const p = plans.find((x) => x.id === activePlan)
   const planDay = p && scheduled(p, day.date)
+  const completed = workoutsOn(sessions, day.date)
   const kcal = burned(sessions, day.date)
   const source = day.activityKcal == null ? 'Workouts' : day.activitySource || 'Manual'
   return (
@@ -48,16 +50,15 @@ export function DietTraining({ day }: { day: DietDayDto }) {
           ))}
         </dl>
       </details>
-      {sessions
-        .filter((w) => w.date === day.date)
-        .map((w) => (
-          <ButtonLink key={w.id} to={'/cook-book/history?date=' + day.date + '#' + w.id}>
-            {w.name} · {w.kcal ? w.kcal + ' kcal' : 'Add calories'}
-          </ButtonLink>
-        ))}
+      {completed.map((w) => (
+        <ButtonLink key={w.id} to={'/cook-book/history?date=' + day.date + '#' + w.id}>
+          {workoutRange(w)} · {w.name} · {w.kcal ? w.kcal + ' kcal' : 'Add calories'}
+        </ButtonLink>
+      ))}
       <div className={s.heading}>
         <ButtonLink to={'/cook-book/workouts?date=' + day.date}>
-          {draft ? 'Resume ' + draft.name : planDay?.items.length ? 'Start ' + planDay.name : 'Start workout'}
+          {draft ? 'Resume ' + draft.name : completed.length ? 'Add workout'
+            : planDay?.items.length ? 'Start ' + planDay.name : 'Start workout'}
         </ButtonLink>
         <ButtonLink to={'/cook-book/health?date=' + day.date}>Check in</ButtonLink>
       </div>
@@ -74,7 +75,7 @@ export function TrainingWeek() {
       <h3>Training this week</h3>
       <p>
         {week.length} workouts in the last 7 days,{' '}
-        {Math.round(week.reduce((n, w) => n + w.ended - w.started, 0) / 60000)} minutes total.
+        {Math.round(trainingTime(week).total / 60)} minutes total.
       </p>
       <div className={s.dashboardLinks}>
         <ButtonLink to="/cook-book/workouts">Workouts</ButtonLink>

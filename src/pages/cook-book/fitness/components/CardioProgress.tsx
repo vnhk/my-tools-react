@@ -3,6 +3,7 @@ import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'rec
 import { ChoiceButtons } from '../../../../components/ui/ChoiceButtons'
 import { mediaTime } from '../../../../utils/mediaTime'
 import { durationText, paceText } from '../duration'
+import { clock } from '../workoutTime'
 import type { stats } from '../model'
 import s from '../fitness.module.css'
 
@@ -24,7 +25,8 @@ export function CardioProgress({ points }: { points: ReturnType<typeof stats>['c
             <XAxis dataKey="date" minTickGap={18} fontSize={11} />
             <YAxis width={48} fontSize={11} domain={['auto', 'auto']}
               tickFormatter={v => pace ? mediaTime(Math.round(v)) : Number(v.toFixed(2)).toString()} />
-            <Tooltip formatter={(value, _, entry) => [format(Number(value)),
+            <Tooltip labelFormatter={(date, entries) => entries.length ? date + ' · ' + clock(entries[0].payload.started) : date}
+              formatter={(value, _, entry) => [format(Number(value)),
               entry.payload.km + ' km · ' + durationText(entry.payload.seconds)]} />
             <Line dataKey={metric} stroke="var(--color-primary)" strokeWidth={3} isAnimationActive={false} />
           </LineChart>

@@ -219,6 +219,9 @@ export function activityCredit(
     manual == null || source === 'Workouts' ? workouts : source === 'Separate' ? manual + workouts : manual
   return (selected * (pct ?? 100)) / 100
 }
+export const workoutsOn = (sessions: Session[], date: string) =>
+  sessions.filter(w => w.date === date && w.ended).sort((a, b) => a.started - b.started)
+
 export const burned = (sessions: Session[], date: string) =>
   sessions.filter((w) => w.date === date && w.ended).reduce((sum, w) => sum + Number(w.kcal), 0)
 export function scheduled(p: Plan, date: string) {
@@ -240,7 +243,7 @@ export function history(sessions: Session[], from: string, to: string, exercise:
 }
 export function stats(sessions: Session[], x: Exercise, reps: number, kg: number) {
   const points: { date: string; volume: number; best: number; atLoad: number; id: string }[] = []
-  const cardio: { date: string; speed: number; pace: number; km: number; seconds: number }[] = []
+  const cardio: { date: string; started: number; speed: number; pace: number; km: number; seconds: number }[] = []
   const candidates: { id: string; date: string; set: number; best: number; anchor: string }[] = []
   const weekly = new Map<string, number>()
   for (const w of sessions) {
@@ -256,7 +259,7 @@ export function stats(sessions: Session[], x: Exercise, reps: number, kg: number
         if (a.x.id !== x.id || a.x.mode !== x.mode) return
         if (x.mode === 'Cardio' && w.ended && !a.skipped && r.km) {
           const rates = cardioRates(r)
-          if (rates) cardio.push({ date: w.date, ...rates, km: r.km, seconds: r.seconds })
+          if (rates) cardio.push({ date: w.date, started: w.started, ...rates, km: r.km, seconds: r.seconds })
         }
         if (weighted(x) && x.mode !== 'Assisted kg') volume += r.kg * r.reps
         if (!weighted(x) || r.kg === kg) atLoad = Math.max(atLoad, r.reps)
@@ -288,7 +291,7 @@ export function stats(sessions: Session[], x: Exercise, reps: number, kg: number
   const record = Math.max(-1, ...points.map((x) => x.best))
   return {
     points: points.reverse(),
-    cardio: cardio.sort((a, b) => a.date.localeCompare(b.date)),
+    cardio: cardio.sort((a, b) => a.date.localeCompare(b.date) || a.started - b.started),
     records: candidates.filter((x) => x.best === record),
     weekly: Array.from(weekly),
   }
