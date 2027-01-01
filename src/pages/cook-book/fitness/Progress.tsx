@@ -1,3 +1,4 @@
+import { TrainingTime } from './components/WorkoutTime'
 import { ButtonLink } from '../../../components/ui/Button'
 import { useState } from 'react'
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
@@ -17,7 +18,8 @@ export function Progress() {
     [kg, load] = useState('0')
   if (!variants.length) return <p>Add an exercise to start tracking progress.</p>
   const x = (variants.find((v) => v.value === id) ?? variants[0]).x
-  const { points, records, weekly } = stats(history(data.sessions, from, to, '', ''), x, +reps, +kg)
+  const sessions = history(data.sessions, from, to, '', '')
+  const { points, records, weekly } = stats(sessions, x, +reps, +kg)
   const unit = timed(x) ? 'seconds' : weighted(x) && x.mode !== 'Assisted kg' ? 'kg' : 'reps'
   return (
     <div className={s.stack}>
@@ -36,6 +38,7 @@ export function Progress() {
           />
         )}
       </div>
+      <TrainingTime sessions={sessions} />
       <div className={s.split}>
         <section className={s.panel}>
           <h3>{x.name} · Personal records</h3>

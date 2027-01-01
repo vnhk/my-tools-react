@@ -706,3 +706,27 @@ test('Workout frequency is searchable without an exercise and respects archived 
   assert.equal(groups[0].items.length, 2)
   assert.equal(groupGoals(rows, { ...allGoals, status: 'Archived' })[0].items[0].goal.id, 'old')
 })
+
+import { elapsedText, resolveWorkoutTime, trainingTime, workoutClock, workoutRange } from '../src/pages/cook-book/fitness/workoutTime'
+
+test('Workout clock keeps precise automatic times and supports backdated overnight edits', () => {
+  const started = Date.parse('2027-01-03T13:02:35.432')
+  const ended = started + 52123
+  const w = { started, ended: 0, date: '2027-01-03' }
+  const clock = workoutClock(w, ended)
+  assert.deepEqual(resolveWorkoutTime(w, clock), { started, ended })
+  const times = resolveWorkoutTime({ ...w, date: '2026-12-31' }, { ...clock, start: '23:30', end: '01:00' })!
+  assert.equal(times.started, Date.parse('2026-12-31T23:30'))
+  assert.equal(times.ended, Date.parse('2027-01-01T01:00'))
+  assert.equal(workoutRange(times), '23:30–01:00 (+1 day)')
+  assert.equal(resolveWorkoutTime(w, { ...clock, end: '' }), null)
+  assert.equal(resolveWorkoutTime(w, { ...clock, start: '15:00', end: '15:00' }), null)
+  assert.equal(resolveWorkoutTime(w, { ...clock, start: '25:01' }), null)
+})
+
+test('Workout time stats ignore drafts and use elapsed time including breaks', () => {
+  const stats = trainingTime([{started: 1000, ended: 3601000}, {started: 1000, ended: 1801000}, {started: 500, ended: 0}])
+  assert.deepEqual(stats, { total: 5400, average: 2700, longest: 3600 })
+  assert.equal(elapsedText(stats.total), '1 h 30 min')
+  assert.equal(trainingTime([]).average, 0)
+})

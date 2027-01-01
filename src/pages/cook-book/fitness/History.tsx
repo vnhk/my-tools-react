@@ -1,3 +1,5 @@
+import { TrainingTime, WorkoutTime } from './components/WorkoutTime'
+import { workoutClock, resolveWorkoutTime, type WorkoutClock } from './workoutTime'
 import { RemoveEntry } from './RemoveEntry'
 import { ButtonLink } from '../../../components/ui/Button'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
@@ -18,6 +20,7 @@ export function History() {
   const [exercise, choose] = useState('All'),
     [plan, filter] = useState('All')
   const [w, edit] = useState<Session>()
+  const [clock, changeClock] = useState<WorkoutClock>()
   const p = data.plans.find((x) => x.id === (plan === 'All' ? data.activePlan : plan))
   const plans = new Map(data.plans.map((x) => [String(x.id), x.name]))
   data.sessions.forEach((w) => {
@@ -35,7 +38,8 @@ export function History() {
     exercise === 'All' ? '' : exercise,
     plan === 'All' ? '' : plan,
   )
-  if (w)
+  if (w && clock) {
+    const times = resolveWorkoutTime(w, clock)
     return (
       <div className={s.stack}>
         <h2>Correct workout</h2>
@@ -47,6 +51,7 @@ export function History() {
           skip={['name']}
           onChange={(field, value) => edit({ ...w, [field]: String(value ?? '') })}
         />
+        <WorkoutTime value={clock} change={changeClock} times={times} />
         <CreditPreview w={w} />
         {w.items.map((a) => (
           <section key={a.id} className={s.stack}>
@@ -102,7 +107,7 @@ export function History() {
         ))}
         <Button
           disabled={
-            !w.date ||
+            !times ||
             +w.kcal < 0 ||
             w.items.some((a) =>
               a.sets.some(
@@ -111,7 +116,7 @@ export function History() {
             )
           }
           onClick={async () => {
-            if (await save({ sessions: upsert(data.sessions, w) })) edit(undefined)
+            if (times && await save({ sessions: upsert(data.sessions, { ...w, ...times }) })) edit(undefined)
           }}
         >
           Save workout
@@ -119,6 +124,8 @@ export function History() {
         <Button onClick={() => edit(undefined)}>Cancel</Button>
       </div>
     )
+  }
+  const visible = list.filter(v => !date || v.date === date)
   return (
     <div className={s.stack}>
       <div className={s.heading}>
@@ -194,10 +201,9 @@ export function History() {
           </Button>
         </div>
       )}
-      {!list.some((w) => !date || w.date === date) && <p>No workouts in this period.</p>}
-      {list
-        .filter((v) => !date || v.date === date)
-        .map((v) => (
+      <TrainingTime sessions={visible} />
+      {!visible.length && <p>No workouts in this period.</p>}
+      {visible.map((v) => (
           <article tabIndex={-1} id={v.id} key={v.id} className={s.panel}>
             <ButtonLink to={'/cook-book/diet?date=' + v.date}>Diet · {v.date}</ButtonLink>
             <Summary w={v} />
@@ -206,7 +212,7 @@ export function History() {
               {v.kcal ? v.kcal + ' kcal' : 'Calories missing'}
             </p>
             <div className={s.row}>
-              <Button onClick={() => edit(v)}>Correct</Button>
+              <Button onClick={() => { changeClock(workoutClock(v)); edit(v) }}>Correct</Button>
               <Button
                 disabled={!!data.draft}
                 onClick={async () => {

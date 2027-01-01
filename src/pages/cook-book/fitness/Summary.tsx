@@ -1,3 +1,4 @@
+import { elapsedSeconds, elapsedText, workoutRange } from './workoutTime'
 import { type Session, resultText, setAnchor } from './model'
 import s from './fitness.module.css'
 export function Summary({ w }: { w: Session }) {
@@ -5,7 +6,7 @@ export function Summary({ w }: { w: Session }) {
     <div className={s.summary}>
       <div className={s.heading}>
         <strong>{w.name}</strong>
-        <span>{Math.round(((w.ended || Date.now()) - w.started) / 60000)} min</span>
+        {!!w.ended && <span>{workoutRange(w)} · {elapsedText(elapsedSeconds(w))}</span>}
       </div>
       {w.items.map((a) => (
         <div key={a.id} className={s.summaryItem}>

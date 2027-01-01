@@ -1,3 +1,5 @@
+import { WorkoutTime } from './components/WorkoutTime'
+import { workoutClock, resolveWorkoutTime, type WorkoutClock } from './workoutTime'
 import { RemoveEntry } from './RemoveEntry'
 import { HoldTimer } from './HoldTimer'
 import { Cardio } from './Cardio'
@@ -33,23 +35,26 @@ export function Workouts() {
   const { data, save } = useFitness()
   const { draft: w, sessions } = data
   const [picker, pick] = useState(''),
-    [review, show] = useState(false)
+    [review, show] = useState<WorkoutClock>()
   const [editing, edit] = useState<Result>()
+  const reviewing = !!review
   const log = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     log.current?.closest('.' + s.scroll)?.scrollTo({ top: 0 })
-  }, [w?.index, editing?.id, picker, review])
+  }, [w?.index, editing?.id, picker, reviewing])
   if (!w) return <WorkoutStart />
   const set = (patch: Partial<Session>) => save({ draft: { ...w, ...patch } })
   const a = w.items[w.index]
   const change = (v: typeof a) => set({ items: upsert(w.items, v) })
-  if (review)
+  if (review) {
+    const times = resolveWorkoutTime(w, review)
     return (
       <div className={s.stack}>
         <h1>Review workout</h1>
         <div className={s.panel}>
           <Summary w={w} />
         </div>
+        <WorkoutTime value={review} change={show} times={times} />
         <Field
           label="Active calories (optional)"
           type="number"
@@ -62,17 +67,18 @@ export function Workouts() {
         <Field label="Workout notes" value={w.notes} on={(notes) => set({ notes })} />
         <Button
           variant="primary"
-          disabled={+w.kcal < 0}
+          disabled={!times || +w.kcal < 0}
           onClick={async () => {
-            if (await save({ draft: null, sessions: upsert(sessions, { ...w, ended: Date.now() }) }))
-              show(false)
+            if (times && await save({ draft: null, sessions: upsert(sessions, { ...w, ...times }) }))
+              show(undefined)
           }}
         >
           Confirm finish
         </Button>
-        <Button onClick={() => show(false)}>Back to workout</Button>
+        <Button onClick={() => show(undefined)}>Back to workout</Button>
       </div>
     )
+  }
   if (picker || !a)
     return (
       <>
@@ -109,7 +115,7 @@ export function Workouts() {
     <div className={s.stack + ' ' + s.live}>
       <div className={s.heading}>
         <strong>{w.name}</strong>
-        <Button icon={<FaCheck />} onClick={() => show(true)}>
+        <Button icon={<FaCheck />} onClick={() => show(workoutClock(w))}>
           Finish
         </Button>
       </div>
