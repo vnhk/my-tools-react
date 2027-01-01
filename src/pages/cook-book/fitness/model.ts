@@ -293,6 +293,9 @@ export function check(date: string) {
   }
 }
 export type Check = ReturnType<typeof check>
+export function hasCheckData(c: Check) {
+  return c.measurements.length > 0 || [c.sleep, c.energy, c.soreness, c.waist, c.notes].some(v => v.trim() !== '')
+}
 export function validCheck(c: Check) {
   return (
     +c.sleep >= 0 &&

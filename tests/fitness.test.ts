@@ -517,3 +517,18 @@ test('Skip targets only this workout and the wire format retains session notes a
   assert.equal(saved.notes, 'Plan note')
   assert.equal(saved.supersetGroup, 'A')
 })
+
+test('Weight alone needs no empty check-in and partial recovery keeps zeros distinct from missing values', () => {
+  const blank = m.check('2026-03-17')
+  assert.equal(m.hasCheckData(blank), false)
+  for (const field of ['sleep', 'energy', 'soreness', 'notes']) {
+    const partial = { ...blank, [field]: '0' }
+    assert.ok(m.hasCheckData(partial))
+    assert.ok(m.validCheck(partial))
+  }
+  const record = dto.checkRecord({ ...blank, energy: '0' })
+  assert.equal(record.energy, 0)
+  assert.equal(record.sleepHours, null)
+  assert.equal(record.soreness, null)
+  assert.ok(m.hasCheckData({ ...blank, measurements: [{ id: 'arm', name: 'Biceps', cm: '32' }] }))
+})

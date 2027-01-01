@@ -488,3 +488,26 @@ for (const width of [360, 1280]) {
     await expect(dialog).toHaveCount(0)
   })
 }
+
+for (const width of [360, 1280]) {
+  test('Save weight first and finish the same day later at ' + width, async ({ authedPage: page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/cook-book/health?date=' + (width === 360 ? '2026-03-17' : '2026-03-18'))
+    const weight = page.getByLabel('Weight (kg)', { exact: true })
+    const arm = page.getByLabel('Biceps (cm)', { exact: true })
+    await arm.fill('-1')
+    await weight.fill('78.5')
+    await page.getByRole('button', { name: 'Save weight', exact: true }).click()
+    await expect(page.getByText('Weight saved', { exact: true })).toBeVisible()
+    await expect(arm).toHaveValue('-1')
+    await page.reload()
+    await expect(weight).toHaveValue('78.5')
+    await expect(arm).toHaveValue('')
+    await arm.fill('32')
+    await page.getByRole('button', { name: 'Save check-in' }).click()
+    await expect(page.getByText('Check-in saved')).toBeVisible()
+    await page.reload()
+    await expect(weight).toHaveValue('78.5')
+    await expect(arm).toHaveValue('32')
+  })
+}
