@@ -556,3 +556,34 @@ test('Untyped assets remain visible without adding a blank filter', () => {
   assert.deepEqual(options, ['House'])
   assert.deepEqual(groups, [{ type: '', label: 'Uncategorized', items: [''] }])
 })
+
+import { AssetAmounts, FilteredAssetTotal } from '../src/pages/invest-track/components/FilteredAssetTotal'
+
+test('Asset dividers and visible total use the same currency sums and formatting', () => {
+  const rows = [
+    { type: 'CASH', currentValue: 1250.25, currency: ' eur ' },
+    { type: 'CASH', currentValue: -50, currency: 'EUR' },
+    { type: 'CASH', currentValue: 900, currency: 'USD' },
+    { type: 'CASH', currentValue: 123456789.5 },
+    { type: 'BONDS', currentValue: 300, currency: 'EUR' },
+  ]
+  const { groups } = groupAssets(rows, row => row.type, new Set(['BONDS']))
+  const items = groups[0].items
+  const amounts = renderToStaticMarkup(createElement(AssetAmounts, { items }))
+  const footer = renderToStaticMarkup(createElement(FilteredAssetTotal, { items }))
+  assert.ok(footer.includes(amounts))
+  assert.equal(amounts.match(/data-currency=/g)?.length, 3)
+  for (const [currency, value] of [['EUR', 1200.25], ['PLN', 123456789.5], ['USD', 900]] as const) {
+    const expected = new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(value)
+    assert.ok(amounts.includes(expected))
+  }
+  assert.ok(amounts.indexOf('EUR') < amounts.indexOf('PLN') && amounts.indexOf('PLN') < amounts.indexOf('USD'))
+})
+
+test('Empty asset totals default to PLN and null values keep their own currency', () => {
+  const empty = renderToStaticMarkup(createElement(FilteredAssetTotal, { items: [] }))
+  assert.match(empty, /data-currency="PLN"/)
+  const zero = renderToStaticMarkup(createElement(AssetAmounts, { items: [{ currentValue: null, currency: 'USD' }] }))
+  assert.match(zero, /data-currency="USD"/)
+  assert.ok(zero.includes(new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(0)))
+})

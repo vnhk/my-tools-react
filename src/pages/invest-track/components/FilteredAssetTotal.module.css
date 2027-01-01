@@ -8,12 +8,14 @@
 .label { color: var(--color-text-secondary, #71717a); font-size: 0.875rem }
 .amounts {
   composes: wrap from "../../../styles/layout.module.css";
-  justify-content: flex-end; gap: var(--space-2, 0.5rem);
+  min-width: 0; justify-content: flex-end; gap: var(--space-xs) var(--space-md);
+  text-align: right; overflow-wrap: anywhere;
 }
 .amount {
-  color: var(--color-primary, #6366f1); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--color-primary); font-weight: 700; font-variant-numeric: tabular-nums;
 }
+.total .amounts { font-size: 1.05rem; gap: var(--space-sm) }
 @media (max-width: 480px) {
   .total { align-items: flex-start; flex-direction: column }
-  .amounts { justify-content: flex-start }
+  .total .amounts { justify-content: flex-start; text-align: left }
 }

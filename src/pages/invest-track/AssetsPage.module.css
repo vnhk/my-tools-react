@@ -6,19 +6,29 @@
   flex: 0 0 100%;
   min-width: 0;
   gap: var(--space-sm);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  font-size: var(--font-size-sm);
+}
+.typeDivider:not(:first-child) { margin-top: var(--space-sm) }
+.typeDivider h3 {
+  display: flex;
+  align-items: center;
+  flex: 1 0 auto;
+  max-width: 100%;
+  gap: var(--space-sm);
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: inherit;
   font-weight: 600;
   letter-spacing: 0.03em;
   overflow-wrap: anywhere;
 }
-.typeDivider:not(:first-child) { margin-top: var(--space-sm) }
-.typeDivider::before,
-.typeDivider::after {
+.typeDivider h3::before,
+.typeDivider h3::after {
   content: "";
   height: 1px;
   background: var(--color-border-strong);
 }
-.typeDivider::before { flex: 0 0 var(--space-lg); background: var(--color-primary) }
-.typeDivider::after { flex: 1 }
+.typeDivider h3::before { flex: 0 0 var(--space-lg); background: var(--color-primary) }
+.typeDivider h3::after { flex: 1 0 var(--space-lg) }

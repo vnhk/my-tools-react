@@ -25,9 +25,9 @@ test('opening a wallet in a new tab preserves the filtered Assets view', async (
   const name = `E2EWallet-${randomUUID()}`
   const ids: string[] = []
   try {
-    for (const walletType of ['SAVINGS', 'CASH']) {
+    for (const [walletType, currency] of [['SAVINGS', 'PLN'], ['CASH', 'PLN'], ['SAVINGS', 'EUR']]) {
       const created = await apiRequest(page.request, 'POST', url, token, {
-        name: `${name}-${walletType}`, currency: 'PLN', riskLevel: 'Low Risk', walletType,
+        name: `${name}-${walletType}${currency === 'EUR' ? '-EUR' : ''}`, currency, riskLevel: 'Low Risk', walletType,
         compareWithSP500: false, enableAutoSnapshot: false,
       })
       expect(created.ok()).toBeTruthy()
@@ -40,6 +40,9 @@ test('opening a wallet in a new tab preserves the filtered Assets view', async (
     const filter = filters.getByRole('button', { name: 'Cash', exact: true })
     const cash = page.getByRole('heading', { level: 3, name: 'Cash', exact: true })
     const savings = page.getByRole('heading', { level: 3, name: 'Savings', exact: true })
+    const savingsTotals = page.getByRole('group', { name: 'Savings totals' })
+    const cashTotals = page.getByRole('group', { name: 'Cash totals' })
+    await expect(cashTotals.locator('[data-currency="PLN"]')).toBeVisible()
     await expect(cash).toBeVisible()
     await expect(savings).toBeVisible()
     await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: /^(Cash|Savings)$/ }))
@@ -52,6 +55,10 @@ test('opening a wallet in a new tab preserves the filtered Assets view', async (
     for (const width of [360, 1280]) {
       await page.setViewportSize({ width, height: 800 })
       await expect(savings).toBeVisible()
+      await expect(savingsTotals.locator('[data-currency="EUR"]')).toBeVisible()
+      await expect(savingsTotals.locator('[data-currency="PLN"]')).toBeVisible()
+      await expect(cashTotals).toHaveCount(0)
+      expect(await savingsTotals.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true)
       await expect(cash).toHaveCount(0)
       const [tab] = await Promise.all([
         page.context().waitForEvent('page'),
@@ -75,7 +82,7 @@ test('opening a wallet in a new tab preserves the filtered Assets view', async (
     await expect(savings).toHaveCount(0)
     await expect(page.getByRole('button', { name: /New Wallet/ })).toHaveCount(1)
     await all.click()
-    await page.getByRole('button', { name: new RegExp(`${name}-SAVINGS`) }).click()
+    await page.getByRole('button', { name: new RegExp(`${name}-SAVINGS`) }).filter({ hasNotText: '-EUR' }).click()
     await expect(page).toHaveURL(detail)
   } finally {
     const cleanup = await Promise.all(ids.map(id => apiRequest(page.request, 'DELETE', `${url}/${id}`, token)))

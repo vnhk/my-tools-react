@@ -10,7 +10,7 @@ import { useNotification } from '../../../components/ui/Notification'
 import { groupAssets } from '../assetGroups'
 import { AssetCard } from '../AssetCard'
 import { AssetTypeFilter } from './AssetTypeFilter'
-import { FilteredAssetTotal } from './FilteredAssetTotal'
+import { AssetAmounts, FilteredAssetTotal } from './FilteredAssetTotal'
 import styles from '../AssetsPage.module.css'
 
 interface Asset {
@@ -85,7 +85,10 @@ export function AssetList<T extends Asset>({
     <div className={styles.cardContainer}>
       {groups.map(group => (
         <Fragment key={group.type}>
-          <h3 className={styles.typeDivider}>{group.label}</h3>
+          <div className={styles.typeDivider} role="group" aria-label={group.label + ' totals'}>
+            <h3>{group.label}</h3>
+            <AssetAmounts items={group.items} />
+          </div>
           {group.items.map(row => (
             <AssetCard key={row.id} icon={icon(row)} title={title(row)} subtitle={subtitle(row)}
               value={calculateValue(row.currentValue, row.currency ?? 'PLN')} trend={row.returnRate ?? 0}
@@ -96,7 +99,7 @@ export function AssetList<T extends Asset>({
       <AssetCard icon={<FaPlus />} title={addTitle} subtitle={addSubtitle} value="0zł"
         onAdd={() => { setErrors({}); setDraft(initial) }} />
     </div>
-    <FilteredAssetTotal items={visible.map(row => ({ value: row.currentValue, currency: row.currency ?? 'PLN' }))} />
+    <FilteredAssetTotal items={visible} />
     <DynamicFormDialog open={!!draft} title={(draft?.id ? 'Edit ' : 'New ') + label}
       onClose={() => setDraft(null)} onConfirm={save}>
       <DynamicForm entityName={entity} mode={draft?.id ? 'edit' : 'save'} values={draft} errors={errors}
