@@ -161,3 +161,37 @@ test.describe('Invest Track — Wallets integration', () => {
     await expect(page.getByRole('button', { name: /E2EWalletSnapshot/ })).toHaveCount(0)
   })
 })
+
+test('deleting a wallet hides its snapshots and prevents new ones', async ({ authedPage: page, token }) => {
+  const url = '/api/invest-track/wallets'
+  const created = await apiRequest(page.request, 'POST', url, token, {
+    name: 'Delete with snapshots ' + randomUUID(), currency: 'PLN', riskLevel: 'Low Risk',
+    walletType: 'SAVINGS', compareWithSP500: false, enableAutoSnapshot: false,
+  })
+  expect(created.ok()).toBeTruthy()
+  const { id } = await created.json()
+  const path = url + '/' + id
+  const snapshots = path + '/snapshots'
+  let deleted = false
+  try {
+    for (const snapshotDate of ['2026-01-31', '2026-02-28']) {
+      const row = await apiRequest(page.request, 'POST', snapshots, token, { snapshotDate, portfolioValue: 100 })
+      expect(row.ok()).toBeTruthy()
+    }
+    const before = await apiRequest(page.request, 'GET', snapshots, token)
+    expect(await before.json()).toHaveLength(2)
+    await page.goto('/invest-track/wallets/' + id)
+    await deleteCurrentWallet(page)
+    deleted = true
+    expect((await apiRequest(page.request, 'GET', path, token)).status()).toBe(404)
+    const after = await apiRequest(page.request, 'GET', snapshots, token)
+    expect(after.ok()).toBeTruthy()
+    expect(await after.json()).toEqual([])
+    const late = await apiRequest(page.request, 'POST', snapshots, token, {
+      snapshotDate: '2026-03-31', portfolioValue: 150,
+    })
+    expect(late.status()).toBe(404)
+  } finally {
+    if (!deleted) await apiRequest(page.request, 'DELETE', path, token)
+  }
+})
