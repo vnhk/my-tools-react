@@ -555,7 +555,7 @@ test('Day navigation crosses year and leap month boundaries in local time', () =
 import { evaluate, goalPoints, measurementOptions, validPerformance, type PerformanceGoal } from '../src/pages/cook-book/fitness/performance'
 
 const pressGoal: PerformanceGoal = {
-  id: 'target', metric: 'LOAD', exerciseId: 'bench', measurement: null,
+  id: 'target', cadence: null, metric: 'LOAD', exerciseId: 'bench', measurement: null,
   targetValue: 200, repetitions: 2, maxSeconds: null, archived: false,
   startDate: '2026-03-01', targetDate: null,
 }
@@ -611,4 +611,58 @@ test('Independent goals survive rebase and deletes do not pause weight goals', (
   assert.deepEqual(merged.data.performanceGoals, [])
   assert.equal(merged.data.goals[0].status, 'Active')
   assert.deepEqual(rebase(before, enqueue(before, { goals: [] }).queue).data.goals, [])
+})
+
+const weeklyGoal: PerformanceGoal = {
+  ...pressGoal, metric: 'WORKOUTS', exerciseId: null, targetValue: 3, repetitions: null,
+  cadence: 'WEEK', startDate: '2026-03-04',
+}
+
+test('Each completed workout counts once, with a partial first week and a fresh Monday', () => {
+  const sessions = ['2026-03-03', '2026-03-04', '2026-03-04', '2026-03-08', '2026-03-10']
+    .map(date => logged(starters[0], [{ reps: 10 }, { reps: 8 }], date))
+  sessions.push({ ...sessions[2], ended: 0 }, logged(starters[0], [{ kind: 'Warm-up' }], '2026-03-09'))
+  const skipped = logged(starters[0], [{ reps: 5 }], '2026-03-09')
+  skipped.items[0].skipped = true
+  const data = { ...m.initial, sessions: [...sessions, skipped] }
+  const sunday = goalPoints(weeklyGoal, data, '2026-03-08')
+  assert.equal(evaluate(weeklyGoal, sunday).achieved?.date, '2026-03-08')
+  const monday = goalPoints(weeklyGoal, data, '2026-03-09')
+  assert.deepEqual(monday.map(p => p.value), [3, 0])
+  assert.equal(evaluate(weeklyGoal, monday).achieved, undefined)
+  assert.equal(evaluate(weeklyGoal, monday).percent, 0)
+  assert.equal(monday[1].until, '2026-03-15')
+  assert.ok(!validPerformance({ ...weeklyGoal, targetValue: 1.5 }))
+})
+
+test('Monthly distance counts matching rides, includes leap day and clips at the deadline', () => {
+  const x = m.exercise('Cycle', '', '', 'Cardio')
+  const g: PerformanceGoal = { ...weeklyGoal, targetValue: 500, metric: 'TOTAL_DISTANCE', exerciseId: x.id,
+    cadence: 'MONTH', startDate: '2028-02-01', targetDate: '2028-03-12' }
+  const sessions = [
+    logged(x, [{ km: 200 }, { km: 100 }], '2028-02-01'), logged(x, [{ km: 200 }], '2028-02-29'),
+    logged(starters[5], [{ km: 40 }], '2028-03-01'), logged(x, [{ km: 35 }], '2028-03-12'),
+    logged(x, [{ km: 480 }], '2028-03-13'),
+  ]
+  const points = goalPoints(g, { ...m.initial, sessions }, '2028-04-04')
+  assert.deepEqual(points.map(p => p.value), [500, 35])
+  assert.equal(points[0].reached, '2028-02-29')
+  assert.equal(points[1].until, '2028-03-12')
+  assert.equal(evaluate(g, points).percent, 7)
+})
+
+test('Yearly counts, repetitions and duration use calendar years and recalculate after removal', () => {
+  const g: PerformanceGoal = { ...weeklyGoal, targetValue: 100, cadence: 'YEAR' }
+  const sessions = [
+    logged(starters[0], [{ reps: 10 }], '2026-12-31'),
+    logged(starters[0], [{ reps: 7 }, { reps: 4 }], '2027-01-01'),
+    logged(starters.find(x => x.id === 'plank')!, [{ seconds: 60 }, { seconds: 90 }], '2027-01-01'),
+  ]
+  const values = (patch: Partial<PerformanceGoal>) =>
+    goalPoints({ ...g, ...patch }, { ...m.initial, sessions }, '2027-01-03').map(p => p.value)
+  assert.deepEqual(values({}), [1, 2])
+  assert.deepEqual(values({ metric: 'TOTAL_REPS', exerciseId: 'bench' }), [10, 11])
+  assert.deepEqual(values({ metric: 'TOTAL_DURATION', exerciseId: 'plank' }), [0, 150])
+  sessions.pop()
+  assert.deepEqual(values({}), [1, 1])
 })

@@ -53,6 +53,9 @@ export function plus(date: string, n: number) {
   d.setDate(d.getDate() + n)
   return today(d)
 }
+export function startOfWeek(date: string) {
+  return plus(date, -((new Date(date + 'T12:00:00').getDay() + 6) % 7))
+}
 export function target(x: Exercise) {
   return {
     id: crypto.randomUUID() as string,
@@ -243,7 +246,7 @@ export function stats(sessions: Session[], x: Exercise, reps: number, kg: number
     for (const a of w.items) {
       a.sets.forEach((r, i) => {
         if (r.kind === 'Warm-up') return
-        const week = plus(w.date, -((new Date(w.date + 'T12:00:00').getDay() + 6) % 7))
+        const week = startOfWeek(w.date)
         const key = week + ' · ' + (a.x.muscle || 'Other')
         weekly.set(key, (weekly.get(key) || 0) + 1)
         if (a.x.id !== x.id || a.x.mode !== x.mode) return

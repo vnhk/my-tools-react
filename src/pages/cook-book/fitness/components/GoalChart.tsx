@@ -1,5 +1,6 @@
 import { LineChart, Line, ReferenceLine, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
 import { videoTime } from '../../../../utils/mediaTime'
+import s from '../fitness.module.css'
 import type { Point } from '../performance'
 
 type Props = { points: Point[]; target: number; upper?: number; format: (value: number) => string; withTime?: boolean }
@@ -20,6 +21,17 @@ export function GoalChart({ points, target, upper, format, withTime }: Props) {
           <Line dataKey="value" stroke="var(--color-primary)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
+      {points[0].until && (
+        <div className={s.periodList}>
+          {points.slice().reverse().map(p => (
+            <div key={p.date} className={s.line}>
+              <span>{p.date} – {p.until}</span>
+              <strong>{format(p.value)}</strong>
+              {p.reached && <span>Reached {p.reached}</span>}
+            </div>
+          ))}
+        </div>
+      )}
     </details>
   )
 }

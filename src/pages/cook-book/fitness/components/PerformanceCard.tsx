@@ -1,6 +1,6 @@
 import { videoTime } from '../../../../utils/mediaTime'
 import { today, upsert } from '../model'
-import { evaluate, formatValue, goalPoints, targetText, type PerformanceGoal } from '../performance'
+import { exerciseMetrics, evaluate, formatValue, goalPoints, targetText, type PerformanceGoal } from '../performance'
 import { useFitness } from '../useFitness'
 import { Button } from '../ui'
 import { GoalChart } from './GoalChart'
@@ -14,7 +14,9 @@ export function PerformanceCard({ goal: g, edit, filter }: {
   const { data, save } = useFitness()
   const points = goalPoints(g, data)
   const { current, achieved, percent } = evaluate(g, points)
-  const name = g.measurement || data.exercises.find(x => x.id === g.exerciseId)?.name || 'Exercise'
+  const exercise = data.exercises.find(x => x.id === g.exerciseId)
+  const name = g.metric === 'WORKOUTS' ? 'Workout frequency' : g.measurement || exercise?.name || 'Exercise'
+  const incompatible = !!g.exerciseId && (!exercise || !exerciseMetrics(exercise, !!g.cadence).includes(g.metric))
   const status = g.archived ? 'Archived' : achieved ? 'Achieved' : 'Active'
   if (filter !== 'All' && filter !== status) return null
   const format = (v: number) => formatValue(g.metric, v)
@@ -28,16 +30,18 @@ export function PerformanceCard({ goal: g, edit, filter }: {
       <p>From {g.startDate}{g.targetDate && ' · Until ' + g.targetDate}</p>
       <progress aria-label={name + ' progress'} value={percent} max={100} />
       <div className={s.row}>
-        <span>{current ? (g.measurement ? 'Latest ' : 'Best ') + format(current.value)
-          + (g.maxSeconds ? ' in ' + videoTime(current.seconds ?? 0) : '') + ' · ' + current.date
+        <span>{current ? (g.cadence ? 'Total ' : g.measurement ? 'Latest ' : 'Best ') + format(current.value)
+          + (g.maxSeconds ? ' in ' + videoTime(current.seconds ?? 0) : '') + ' · ' + current.date + (current.until ? ' – ' + current.until : '')
           : g.startDate > today() ? 'Not started' : 'No qualifying results yet'}</span>
         <strong>{percent}%</strong>
       </div>
       {achieved ? <p>Reached on {achieved.date}</p> : g.targetDate && g.targetDate < today() && <p>Deadline passed</p>}
+      {g.cadence && points.length > 1 && <p>Target met in {points.filter(p => p.reached).length} of {points.length} periods, including the latest.</p>}
       <GoalChart points={points} target={g.targetValue} format={format} withTime={!!g.maxSeconds} />
+      {incompatible && <p role="alert">Exercise tracking changed. Edit this goal to select a compatible result.</p>}
       <div className={s.row}>
         <Button onClick={edit}>Edit goal</Button>
-        <Button onClick={() => save({ performanceGoals: upsert(data.performanceGoals, { ...g, archived: !g.archived }) })}>
+        <Button disabled={incompatible} onClick={() => save({ performanceGoals: upsert(data.performanceGoals, { ...g, archived: !g.archived }) })}>
           {g.archived ? 'Restore' : 'Archive'}
         </Button>
         <Button variant="danger" onClick={async () => {

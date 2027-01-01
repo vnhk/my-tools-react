@@ -10,7 +10,7 @@ import { useFitness } from './useFitness'
 import { Button } from './ui'
 import s from './fitness.module.css'
 
-const kinds = [['Weight', 'Weight'], ['Measurement', 'Measurement'], ['Exercise', 'Exercise']] as const
+const kinds = [['Weight', 'Weight'], ['Measurement', 'Measurement'], ['Exercise', 'Exercise'], ['Recurring', 'Recurring']] as const
 const filters = [['All', 'All'], ['Active', 'Active'], ['Achieved', 'Achieved'], ['Archived', 'Archived']] as const
 
 export function Goals() {
@@ -44,8 +44,11 @@ export function Goals() {
     return (
       <div className={s.stack}>
         <h1>{existing ? 'Edit goal' : 'New goal'}</h1>
-        {!existing && <ChoiceButtons label="Goal type" options={kinds} selected={kind}
-          onChange={next => edit({ kind: next })} />}
+        {!existing && (
+          <div className={s.goalTypes}>
+            <ChoiceButtons label="Goal type" options={kinds} selected={kind} onChange={next => edit({ kind: next })} />
+          </div>
+        )}
         {kind === 'Weight'
           ? <WeightEditor initial={weight} existing={existing} apply={apply} close={close} />
           : <PerformanceEditor key={kind} kind={kind} original={original} close={close} />}
@@ -60,11 +63,11 @@ export function Goals() {
           New goal
         </Button>
       </div>
-      <p>{measurement && 'Latest weight · ' + measurement.kg + ' kg · '}Track weight, body measurements and exercise results.</p>
+      <p>{measurement && 'Latest weight · ' + measurement.kg + ' kg · '}Track weight, measurements, exercise records and recurring targets.</p>
       <ChoiceButtons label="Goal status" options={filters} selected={filter} onChange={show} />
       <div className={s.goalCards}>
         {performanceGoals.map(v => (
-          <PerformanceCard key={v.id} goal={v} edit={() => edit({ kind: v.measurement ? 'Measurement' : 'Exercise', original: v })} filter={filter} />
+          <PerformanceCard key={v.id} goal={v} edit={() => edit({ kind: v.cadence ? 'Recurring' : v.measurement ? 'Measurement' : 'Exercise', original: v })} filter={filter} />
         ))}
         {goals.map(v => (
           <WeightCard key={v.id} goal={v} filter={filter} weights={weights} error={error} apply={apply}

@@ -2,43 +2,58 @@ import { useState } from 'react'
 import { DynamicForm } from '../../../../components/ui/DynamicForm'
 import { ChoiceButtons } from '../../../../components/ui/ChoiceButtons'
 import { today, upsert } from '../model'
-import { exerciseMetrics, measurementOptions, metricLabels, usesLoad, validPerformance, type Metric, type PerformanceGoal } from '../performance'
+import type { Period } from '../goalPeriods'
+import {
+  distanceMetric, durationMetric, exerciseMetrics, measurementOptions, metricLabels, usesLoad,
+  validPerformance, type Metric, type PerformanceGoal,
+} from '../performance'
 import { useFitness } from '../useFitness'
 import { Button, Field, Pick } from '../ui'
 import s from '../fitness.module.css'
 
 type Props = {
-  kind: 'Measurement' | 'Exercise'
+  kind: 'Measurement' | 'Exercise' | 'Recurring'
   original?: PerformanceGoal
   close: () => void
+}
+
+function valueLabel(metric: Metric) {
+  if (metric === 'INCREASE' || metric === 'DECREASE') return 'Target (cm)'
+  if (usesLoad(metric)) return metricLabels[metric] + ' (kg)'
+  if (metric === 'WORKOUTS') return 'Target workouts'
+  return distanceMetric(metric) ? 'Target distance (km)' : 'Target repetitions'
 }
 
 export function PerformanceEditor({ kind, original, close }: Props) {
   const { data, save } = useFitness()
   const measures = kind === 'Measurement'
+  const recurring = kind === 'Recurring'
+  const [cadence, setCadence] = useState<Period>(original?.cadence ?? 'WEEK')
   const exercises = data.exercises.filter(x => !x.archived || x.id === original?.exerciseId)
   const [exerciseId, select] = useState(original?.exerciseId ?? '')
   const exercise = exercises.find(x => x.id === exerciseId)
   const [measurement, choose] = useState(original?.measurement ?? '')
-  const [metric, setMetric] = useState<Metric>(original?.metric ?? 'INCREASE')
+  const [metric, setMetric] = useState<Metric>(original?.metric ?? (recurring ? 'WORKOUTS' : 'INCREASE'))
   const [value, setValue] = useState(String(original?.targetValue ?? ''))
   const [reps, setReps] = useState(String(original?.repetitions ?? 1))
   const [dates, setDates] = useState({ startDate: original?.startDate ?? today(), targetDate: original?.targetDate ?? '' })
-  const seconds = original?.maxSeconds ?? (original?.metric === 'DURATION' ? original.targetValue : 0)
+  const seconds = original?.maxSeconds ?? (original && durationMetric(original.metric) ? original.targetValue : 0)
   const [time, setTime] = useState([Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(n => n ? String(n) : ''))
   const duration = +time[0] * 3600 + +time[1] * 60 + +time[2]
-  const timed = metric === 'DURATION' || metric === 'DISTANCE'
-  const options = exercise ? exerciseMetrics(exercise) : []
-  const ready = measures ? !!measurement : !!exercise && options.includes(metric)
+  const timed = durationMetric(metric) || metric === 'DISTANCE'
+  const options = exercise ? exerciseMetrics(exercise, recurring) : []
+  const countWorkouts = recurring && metric === 'WORKOUTS'
+  const ready = measures ? !!measurement : countWorkouts || (!!exercise && options.includes(metric))
   const draft: PerformanceGoal = {
     id: original?.id ?? '',
     archived: original?.archived ?? false,
     startDate: dates.startDate,
     targetDate: dates.targetDate || null,
     measurement: measures ? measurement : null,
-    exerciseId: measures ? null : exerciseId,
+    exerciseId: measures || countWorkouts ? null : exerciseId,
+    cadence: recurring ? cadence : null,
     metric,
-    targetValue: metric === 'DURATION' ? duration : value ? Number(value) : NaN,
+    targetValue: durationMetric(metric) ? duration : value ? Number(value) : NaN,
     repetitions: usesLoad(metric) ? Number(reps) : null,
     maxSeconds: metric === 'DISTANCE' && time.some(Boolean) ? duration : null,
   }
@@ -55,6 +70,13 @@ export function PerformanceEditor({ kind, original, close }: Props) {
   }
   return (
     <section className={s.panel}>
+      {recurring && (
+        <>
+          <ChoiceButtons label="Repeat every" options={[['WEEK', 'Weekly'], ['MONTH', 'Monthly'], ['YEAR', 'Yearly']]}
+            selected={cadence} onChange={setCadence} />
+          <p>{cadence === 'WEEK' ? 'Weeks start on Monday.' : 'Uses calendar months or years.'} Only results from the start date count.</p>
+        </>
+      )}
       {measures ? (
         <>
           <Pick label="Body measurement" value={measurement} on={choose}
@@ -64,30 +86,36 @@ export function PerformanceEditor({ kind, original, close }: Props) {
         </>
       ) : (
         <>
-          <Pick label="Exercise" value={exerciseId}
-            options={exercises.map(x => ({ value: x.id, label: [x.name, x.equipment, x.mode].filter(Boolean).join(' · ') }))}
+          <Pick label={recurring ? 'Track' : 'Exercise'} value={countWorkouts ? 'all' : exerciseId}
+            options={[
+              ...(recurring ? [{ value: 'all', label: 'Completed workouts' }] : []),
+              ...exercises.map(x => ({ value: x.id, label: [x.name, x.equipment, x.mode].filter(Boolean).join(' · ') })),
+            ]}
             on={id => {
-              select(id)
+              if (id === exerciseId || (id === 'all' && countWorkouts)) return
+              select(id === 'all' ? '' : id)
+              if (id === 'all') return changeMetric('WORKOUTS')
               const x = exercises.find(item => item.id === id)
-              if (x) changeMetric(exerciseMetrics(x)[0])
+              if (x) changeMetric(exerciseMetrics(x, recurring)[0])
             }} />
-          {!exercises.length && <p>Add an exercise to your library first.</p>}
+          {!recurring && !exercises.length && <p>Add an exercise to your library first.</p>}
           {options.length > 1 && <ChoiceButtons label="Exercise result" selected={metric}
-            options={options.map(m => [m, metricLabels[m]] as const)} onChange={changeMetric} />}
-          {exercise && <p>One working set must meet all conditions in a finished workout.</p>}
+            options={options.map(m => [m, metricLabels[m]] as const)} onChange={m => { if (m !== metric) changeMetric(m) }} />}
+          {recurring && <p>{countWorkouts ? 'Each finished workout with a working set counts once.'
+            : 'Working sets add up across all finished workouts in the period.'}</p>}
+          {!recurring && exercise && <p>One working set must meet all conditions in a finished workout.</p>}
         </>
       )}
-      {(ready || measures) && metric !== 'DURATION' && (
+      {(ready || measures) && !durationMetric(metric) && (
         <div className={s.grid}>
-          <Field label={measures ? 'Target (cm)' : usesLoad(metric) ? metricLabels[metric] + ' (kg)' :
-            metric === 'DISTANCE' ? 'Target distance (km)' : 'Target repetitions'}
+          <Field label={valueLabel(metric)}
             type="number" value={value} on={setValue} />
           {usesLoad(metric) && <Field label="Minimum repetitions" type="number" value={reps} on={setReps} />}
         </div>
       )}
       {timed && (
         <>
-          <strong>{metric === 'DISTANCE' ? 'Maximum time (optional)' : 'Minimum duration'}</strong>
+          <strong>{metric === 'DISTANCE' ? 'Maximum time (optional)' : recurring ? 'Total duration' : 'Minimum duration'}</strong>
           <div className={s.timeParts}>
             {['Hours', 'Minutes', 'Seconds'].map((label, index) => (
               <Field key={label} label={label} type="number" step="1" value={time[index]}
@@ -96,6 +124,9 @@ export function PerformanceEditor({ kind, original, close }: Props) {
           </div>
           {!validTime && <p role="alert">Use whole hours and 0–59 for minutes and seconds.</p>}
         </>
+      )}
+      {ready && value && dates.startDate && (!dates.targetDate || dates.targetDate >= dates.startDate) && !validPerformance(draft) && !durationMetric(metric) && !distanceMetric(metric) && (
+        <p role="alert">Use positive targets and whole counts. Assistance can be zero.</p>
       )}
       <DynamicForm className={s.grid} entityName="PerformanceGoal" mode={original ? 'edit' : 'save'}
         values={dates} onChange={(key, v) => setDates({ ...dates, [key]: String(v ?? '') })} />
