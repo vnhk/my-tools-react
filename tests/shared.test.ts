@@ -532,3 +532,27 @@ test('Photo selectors derive the exact extensions from the backend', async t => 
   assert.equal(await photoFormats(), '.heif,.tif,.dng,.m2ts')
   assert.equal(get.mock.calls[0].arguments[0], '/photos/formats')
 })
+
+import { groupAssets } from '../src/pages/invest-track/assetGroups'
+
+test('Asset dividers follow filter order and preserve the original order within each type', () => {
+  const rows = [
+    { type: 'INVESTMENT_FUND', id: 1 }, { type: 'CASH', id: 3 },
+    { type: 'BONDS', id: 4 }, { type: 'CASH', id: 2 },
+  ]
+  const grouped = (hidden: string[]) => groupAssets(rows, row => row.type, new Set(hidden))
+  const { options, groups } = grouped([])
+  assert.deepEqual(options, ['BONDS', 'CASH', 'INVESTMENT_FUND'])
+  assert.deepEqual(groups.map(g => g.label), ['Bonds', 'Cash', 'Investment Fund'])
+  assert.deepEqual(groups[1].items.map(row => row.id), [3, 2])
+  const filtered = grouped(['CASH'])
+  assert.deepEqual(filtered.options, options)
+  assert.deepEqual(filtered.groups.flatMap(g => g.items.map(row => row.id)), [4, 1])
+  assert.deepEqual(grouped(options).groups, [])
+})
+
+test('Untyped assets remain visible without adding a blank filter', () => {
+  const { options, groups } = groupAssets(['House', ''], value => value, new Set(['House']))
+  assert.deepEqual(options, ['House'])
+  assert.deepEqual(groups, [{ type: '', label: 'Uncategorized', items: [''] }])
+})

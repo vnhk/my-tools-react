@@ -1,3 +1,4 @@
+import {formatAssetType} from '../assetGroups'
 import {Button} from '../../../components/ui/Button'
 import styles from './AssetTypeFilter.module.css'
 
@@ -7,10 +8,6 @@ interface AssetTypeFilterProps {
     hiddenTypes: ReadonlySet<string>
     onToggle: (type: string) => void
     onToggleAll: (selectAll: boolean) => void
-}
-
-function formatType(type: string): string {
-    return type.toLowerCase().replace(/[_-]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
 export function AssetTypeFilter({label, options, hiddenTypes, onToggle, onToggleAll}: AssetTypeFilterProps) {
@@ -41,7 +38,7 @@ export function AssetTypeFilter({label, options, hiddenTypes, onToggle, onToggle
                         aria-pressed={selected}
                         onClick={() => onToggle(type)}
                     >
-                        {formatType(type)}
+                        {formatAssetType(type)}
                     </Button>
                 )
             })}

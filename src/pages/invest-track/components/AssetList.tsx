@@ -1,12 +1,13 @@
 import { validateFields } from '../../../api/entityConfig'
 import { toggleSet } from '../../../utils/toggleSet'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { FaPlus } from 'react-icons/fa'
 import type { createCrudApi } from '../../../api/crud'
 import { usePagedRows } from '../../../hooks/usePagedRows'
 import { DynamicFormDialog } from '../../../components/ui/DynamicFormDialog'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { useNotification } from '../../../components/ui/Notification'
+import { groupAssets } from '../assetGroups'
 import { AssetCard } from '../AssetCard'
 import { AssetTypeFilter } from './AssetTypeFilter'
 import { FilteredAssetTotal } from './FilteredAssetTotal'
@@ -57,8 +58,8 @@ export function AssetList<T extends Asset>({
   const [draft, setDraft] = useState<Partial<T> | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [hidden, setHidden] = useState(new Set<string>())
-  const options = [...new Set(rows.map(typeOf).filter(Boolean))].sort((a, b) => a.localeCompare(b))
-  const visible = rows.filter(row => !hidden.has(typeOf(row)))
+  const { options, groups } = groupAssets(rows, typeOf, hidden)
+  const visible = groups.flatMap(group => group.items)
 
   function toggle(type: string) {
     setHidden(previous => toggleSet(previous, type))
@@ -82,9 +83,16 @@ export function AssetList<T extends Asset>({
     <AssetTypeFilter label={label + ' types'} options={options} hiddenTypes={hidden} onToggle={toggle}
       onToggleAll={all => setHidden(new Set(all ? [] : options))} />
     <div className={styles.cardContainer}>
-      {visible.map(row => <AssetCard key={row.id} icon={icon(row)} title={title(row)} subtitle={subtitle(row)}
-        value={calculateValue(row.currentValue, row.currency ?? 'PLN')} trend={row.returnRate ?? 0}
-        to={'/invest-track/' + route + '/' + row.id} />)}
+      {groups.map(group => (
+        <Fragment key={group.type}>
+          <h3 className={styles.typeDivider}>{group.label}</h3>
+          {group.items.map(row => (
+            <AssetCard key={row.id} icon={icon(row)} title={title(row)} subtitle={subtitle(row)}
+              value={calculateValue(row.currentValue, row.currency ?? 'PLN')} trend={row.returnRate ?? 0}
+              to={'/invest-track/' + route + '/' + row.id} />
+          ))}
+        </Fragment>
+      ))}
       <AssetCard icon={<FaPlus />} title={addTitle} subtitle={addSubtitle} value="0zł"
         onAdd={() => { setErrors({}); setDraft(initial) }} />
     </div>

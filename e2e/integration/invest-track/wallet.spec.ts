@@ -36,13 +36,23 @@ test('opening a wallet in a new tab preserves the filtered Assets view', async (
       ids.push(id)
     }
     await openWallets(page)
-    const filter = page.getByRole('group', { name: 'Wallet types filters' }).getByRole('button', { name: 'Cash' })
+    const filters = page.getByRole('group', { name: 'Wallet types filters' })
+    const filter = filters.getByRole('button', { name: 'Cash', exact: true })
+    const cash = page.getByRole('heading', { level: 3, name: 'Cash', exact: true })
+    const savings = page.getByRole('heading', { level: 3, name: 'Savings', exact: true })
+    await expect(cash).toBeVisible()
+    await expect(savings).toBeVisible()
+    await expect(page.getByRole('heading', { level: 3 }).filter({ hasText: /^(Cash|Savings)$/ }))
+      .toHaveText(['Cash', 'Savings'])
     await filter.click()
+    await expect(cash).toHaveCount(0)
     const link = page.getByRole('link', { name: `Open ${name}-SAVINGS in a new tab`, exact: true })
     const detail = `/invest-track/wallets/${ids[0]}`
     await expect(link).toHaveAttribute('href', detail)
     for (const width of [360, 1280]) {
       await page.setViewportSize({ width, height: 800 })
+      await expect(savings).toBeVisible()
+      await expect(cash).toHaveCount(0)
       const [tab] = await Promise.all([
         page.context().waitForEvent('page'),
         width === 360 ? link.click() : link.press('Enter'),
@@ -57,6 +67,14 @@ test('opening a wallet in a new tab preserves the filtered Assets view', async (
       await expect(filter).toHaveAttribute('aria-pressed', 'false')
       await expect(page.getByText(`${name}-CASH`, { exact: true })).toHaveCount(0)
     }
+    const all = filters.getByRole('button', { name: 'All', exact: true })
+    await all.click()
+    await expect(cash).toBeVisible()
+    await all.click()
+    await expect(cash).toHaveCount(0)
+    await expect(savings).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /New Wallet/ })).toHaveCount(1)
+    await all.click()
     await page.getByRole('button', { name: new RegExp(`${name}-SAVINGS`) }).click()
     await expect(page).toHaveURL(detail)
   } finally {
