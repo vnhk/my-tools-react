@@ -2,10 +2,9 @@ import { circumferences, measurementName, readings, setReading } from './measure
 import { ButtonLink } from '../../../components/ui/Button'
 import { DynamicForm } from '../../../components/ui/DynamicForm'
 import { recoverySeries } from './recovery'
-import { useState } from 'react'
-import { useDailyWeight } from './useDailyWeight'
+import { useEffect, useState } from 'react'
 import { Legend, LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts'
-import type { DietChartDataDto } from '../../../api/cookBook'
+import { dietApi, type DietChartDataDto } from '../../../api/cookBook'
 import { check, hasCheckData, today, upsert, validCheck } from './model'
 import { useFitness } from './useFitness'
 import { Button, Field } from './ui'
@@ -39,22 +38,44 @@ function Daily({ date }: { date: string }) {
         on={cm => set(setReading(c, name, cm))} />
     )
   }
-  const weight = useDailyWeight(date)
   const [msg, message] = useState('')
+  const [weight, setWeight] = useState<{ kg: string; saved: string }>()
+  useEffect(() => {
+    let active = true
+    dietApi.weights(date, date).then(({ data }) => {
+      const kg = String(data[0]?.kg ?? '')
+      if (active) setWeight(current => current ?? { kg, saved: kg })
+    }).catch(() => {
+      if (active) message('Unable to load weight')
+    })
+    return () => { active = false }
+  }, [date])
+  const kg = weight?.kg ?? ''
+  const invalidWeight = kg !== '' && (!Number.isFinite(+kg) || +kg <= 0)
+  const saveWeight = kg !== '' && +kg !== Number(weight?.saved)
   const existing = data.checks.some(x => x.id === c.id)
   const saveDetails = existing || hasCheckData(filled)
+
+  async function saveCheckIn() {
+    message('')
+    if (saveWeight) {
+      try {
+        await dietApi.weigh(date, +kg)
+        setWeight(current => ({ kg: current?.kg ?? kg, saved: kg }))
+      } catch {
+        message('Could not save weight. Retry when connected.')
+        return
+      }
+    }
+    if (!saveDetails || await save({ checks: upsert(data.checks, filled) })) message('Check-in saved')
+  }
+
   return (
-    <section className={s.panel}>
-      <div className={s.row}>
-        <Field label="Weight (kg)" type="number" value={weight.kg} disabled={weight.busy}
-          on={value => { message(''); weight.edit(value) }} />
-        <Button disabled={weight.busy || !weight.changed || weight.invalid} onClick={weight.persist}>
-          Save weight
-        </Button>
-      </div>
-      {weight.invalid && <p role="alert">Enter a weight greater than zero.</p>}
-      {weight.status && <p role="status">{weight.status}</p>}
-      <p>Save weight separately or save any part of your check-in below. Return to this date to add more.</p>
+    <section className={s.panel} onChange={() => message('')}>
+      <p>Fill in what you know today. You can save and come back to this date later.</p>
+      <Field label="Weight (kg)" type="number" value={kg}
+        on={value => setWeight({ kg: value, saved: weight?.saved ?? '' })} />
+      {invalidWeight && <p role="alert">Enter a weight greater than zero.</p>}
       <h3>Recovery</h3>
       <DynamicForm
         className={s.grid}
@@ -107,12 +128,8 @@ function Daily({ date }: { date: string }) {
         </Button>
         <Button
           variant="primary"
-          disabled={duplicate || !validCheck(filled) || weight.busy || weight.invalid || (!saveDetails && !weight.changed)}
-          onClick={async () => {
-            message('')
-            if (!(await weight.persist())) return
-            if (saveDetails && await save({ checks: upsert(data.checks, filled) })) message('Check-in saved')
-          }}
+          disabled={duplicate || !validCheck(filled) || invalidWeight || (!saveDetails && !saveWeight)}
+          onClick={saveCheckIn}
         >
           Save check-in
         </Button>

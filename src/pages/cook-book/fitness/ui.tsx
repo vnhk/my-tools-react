@@ -7,14 +7,12 @@ export function Field({
   value,
   on,
   type = 'text',
-  disabled,
   step = 'any',
 }: {
   label: string
   value: string | number
   on: (v: string) => void
   type?: string
-  disabled?: boolean
   step?: string
 }) {
   return (
@@ -24,7 +22,6 @@ export function Field({
       type={type}
       value={value}
       inputMode={type === 'number' ? 'decimal' : undefined}
-      disabled={disabled}
       step={step}
       onChange={(e) => on(e.target.value)}
     />
