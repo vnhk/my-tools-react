@@ -185,3 +185,14 @@
 .page .removable > button:last-child { padding: 0; justify-content: center }
 .setTarget { display: flex; align-items: center; gap: var(--space-sm); font-weight: 600 }
 .page .setTarget button { width: 44px; padding: 0; font-size: 1.25rem }
+
+.timeParts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm) }
+.goalCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  align-items: start;
+  gap: var(--space-md);
+}
+.goalCards:empty::after { content: "No goals in this view."; color: var(--color-text-secondary) }
+.goalCards .goal > .row:last-child { justify-content: flex-start }
+.goalCards summary { cursor: pointer; color: var(--color-primary); padding-block: var(--space-sm) }

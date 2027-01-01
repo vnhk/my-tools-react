@@ -23,7 +23,7 @@ export function Health() {
     <div className={s.stack}>
       <div className={s.heading}>
         <h1>Daily check-in</h1>
-        <ButtonLink to="/cook-book/goals">Weight goals</ButtonLink>
+        <ButtonLink to="/cook-book/goals">Goals</ButtonLink>
       </div>
       <div className={s.dayNavigation}>
         <DayNavigation label="Check-in date" showLabel date={date} onChange={setDate} />

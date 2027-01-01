@@ -1,0 +1,116 @@
+import { videoTime } from '../../../utils/mediaTime'
+import { circumferences, readings } from './measurements'
+import { timed, today, weighted, type Check, type Exercise, type FitnessData, type Result } from './model'
+
+export const metricLabels = {
+  INCREASE: 'Increase to', DECREASE: 'Decrease to',
+  LOAD: 'Weight', ASSISTANCE: 'Maximum assistance', REPS: 'Repetitions',
+  DURATION: 'Duration', DISTANCE: 'Distance',
+}
+export type Metric = keyof typeof metricLabels
+export type PerformanceGoal = {
+  id: string
+  metric: Metric
+  measurement: string | null
+  exerciseId: string | null
+  targetValue: number
+  repetitions: number | null
+  maxSeconds: number | null
+  startDate: string
+  targetDate: string | null
+  archived: boolean
+}
+export type Point = { date: string; value: number; seconds?: number }
+
+export function measurementOptions(checks: Check[], selected?: string | null) {
+  const names = new Set(circumferences)
+  for (const check of checks) for (const name of readings(check).keys()) names.add(name)
+  if (selected) names.add(selected)
+  return [...names]
+}
+
+export function exerciseMetrics(x: Exercise): Metric[] {
+  if (timed(x)) return x.mode === 'Cardio' ? ['DISTANCE', 'DURATION'] : ['DURATION']
+  if (!weighted(x)) return ['REPS']
+  return [x.mode === 'Assisted kg' ? 'ASSISTANCE' : 'LOAD', 'REPS']
+}
+
+export const usesLoad = (metric: Metric) => metric === 'LOAD' || metric === 'ASSISTANCE'
+
+export function validPerformance(g: PerformanceGoal) {
+  const value = g.targetValue
+  if (!g.startDate || (g.targetDate && g.targetDate < g.startDate)) return false
+  if (!Number.isFinite(value) || value < 0 || (!value && g.metric !== 'ASSISTANCE')) return false
+  if (g.metric === 'REPS' || g.metric === 'DURATION') return Number.isSafeInteger(value)
+  if (usesLoad(g.metric)) return !!g.repetitions && Number.isInteger(g.repetitions) && g.repetitions > 0 && g.repetitions <= 2147483647
+  return g.maxSeconds === null || (Number.isInteger(g.maxSeconds) && g.maxSeconds > 0 && g.maxSeconds <= 2147483647)
+}
+
+export function formatValue(metric: Metric, value: number) {
+  if (metric === 'DURATION') return videoTime(value)
+  const unit = usesLoad(metric) ? 'kg' : metric === 'DISTANCE' ? 'km' : metric === 'REPS' ? 'reps' : 'cm'
+  return Number(value.toFixed(3)) + ' ' + unit
+}
+
+export function targetText(g: PerformanceGoal) {
+  const value = formatValue(g.metric, g.targetValue)
+  if (g.measurement) return metricLabels[g.metric] + ' ' + value
+  if (g.repetitions) return (g.metric === 'ASSISTANCE' ? 'At most ' + value + ' assistance' : value) + ' × ' + g.repetitions + (g.repetitions === 1 ? ' rep' : ' reps')
+  return g.maxSeconds ? value + ' in ' + videoTime(g.maxSeconds) + ' or less' : value
+}
+
+function effort(g: PerformanceGoal, r: Result) {
+  if (usesLoad(g.metric)) return r.reps >= (g.repetitions ?? 1) ? r.kg : undefined
+  if (g.metric === 'DISTANCE') return r.km && (!g.maxSeconds || r.seconds > 0) ? r.km : undefined
+  return g.metric === 'REPS' ? r.reps : r.seconds
+}
+
+export function goalPoints(g: PerformanceGoal, data: FitnessData, day = today()): Point[] {
+  const inRange = (date: string) => date >= g.startDate && date <= day && (!g.targetDate || date <= g.targetDate)
+  const points: Point[] = []
+  if (g.measurement) {
+    for (const check of data.checks) {
+      if (!inRange(check.date)) continue
+      const value = readings(check).get(g.measurement)
+      if (value) points.push({ date: check.date, value: Number(value) })
+    }
+  } else {
+    for (const session of data.sessions) {
+      if (!session.ended || !inRange(session.date)) continue
+      for (const activity of session.items) {
+        if (activity.skipped || activity.x.id !== g.exerciseId || !exerciseMetrics(activity.x).includes(g.metric)) continue
+        for (const set of activity.sets) {
+          if (set.kind === 'Warm-up') continue
+          const value = effort(g, set)
+          if (value != null) points.push({ date: session.date, value, seconds: set.seconds })
+        }
+      }
+    }
+  }
+  return points.sort((a, b) => a.date.localeCompare(b.date))
+}
+
+export function evaluate(g: PerformanceGoal, points: Point[]) {
+  const lower = g.metric === 'DECREASE' || g.metric === 'ASSISTANCE'
+  const ratio = (p: Point) => {
+    if (lower) return p.value <= g.targetValue ? 1 : g.targetValue / p.value
+    const time = g.maxSeconds ? g.maxSeconds / (p.seconds || Infinity) : Infinity
+    return Math.min(p.value / g.targetValue, time)
+  }
+  const achieved = points.find(p => ratio(p) >= 1)
+  const best = points.reduce<Point | undefined>((top, p) => {
+    if (!top) return p
+    if (lower) return p.value <= top.value ? p : top
+    if (g.maxSeconds && p.value >= g.targetValue && top.value >= g.targetValue)
+      return (p.seconds ?? Infinity) <= (top.seconds ?? Infinity) ? p : top
+    return ratio(p) >= ratio(top) ? p : top
+  }, undefined)
+  const current = g.measurement ? points[points.length - 1] : best
+  let fraction = current ? ratio(current) : 0
+  if (g.measurement && current) {
+    const start = points[0].value
+    if (start !== g.targetValue) fraction = (current.value - start) / (g.targetValue - start)
+  }
+  const percent = achieved ? 100 : Math.min(99, Math.max(0, Math.floor(fraction * 100)))
+  return { achieved, current, percent }
+}

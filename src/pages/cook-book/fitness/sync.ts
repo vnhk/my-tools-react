@@ -13,7 +13,8 @@ import {
 type Edit =
   | { resource: 'exercises'; value: Exercise }
   | { resource: 'training-plans'; value: Plan; active: boolean }
-  | { resource: 'health-goals'; value: Goal }
+  | { resource: 'health-goals'; value: Goal | null }
+  | { resource: 'performance-goals'; value: FitnessData['performanceGoals'][number] | null }
   | { resource: 'health-check-ins'; value: Check }
   | { resource: 'workouts'; value: Session }
   | { resource: 'workouts'; value: null; discardDraft: boolean }
@@ -41,8 +42,8 @@ function modified<T extends { id: string }>(before: T[], after?: T[]) {
 function previousActive(data: FitnessData, edit: Edit) {
   if (edit.resource === 'training-plans' && edit.active && data.activePlan !== edit.value.id)
     return data.activePlan || undefined
-  if (edit.resource === 'health-goals' && edit.value.status === 'Active')
-    return data.goals.find((g) => g.status === 'Active' && g.id !== edit.value.id)?.id
+  if (edit.resource === 'health-goals' && edit.value?.status === 'Active')
+    return data.goals.find((g) => g.status === 'Active' && g.id !== edit.value?.id)?.id
 }
 
 export function enqueue(cache: Cache, patch: Partial<FitnessData>): Cache {
@@ -75,6 +76,14 @@ export function enqueue(cache: Cache, patch: Partial<FitnessData>): Cache {
   const active = goals.find((g) => g.status === 'Active')
   // Activating a goal also pauses the previous one in the same server transaction.
   for (const value of active ? [active] : goals) push({ resource: 'health-goals', value })
+  for (const value of modified(before.performanceGoals, patch.performanceGoals))
+    push({ resource: 'performance-goals', value })
+  if (patch.performanceGoals)
+    for (const { id } of before.performanceGoals)
+      if (!patch.performanceGoals.some(g => g.id === id)) push({ resource: 'performance-goals', value: null }, id)
+  if (patch.goals)
+    for (const { id } of before.goals)
+      if (!patch.goals.some(g => g.id === id)) push({ resource: 'health-goals', value: null }, id)
   if (patch.draft) push({ resource: 'workouts', value: patch.draft })
   if (patch.draft === null && before.draft && !patch.sessions?.some((w) => w.id === before.draft?.id))
     push({ resource: 'workouts', value: null, discardDraft: true }, before.draft.id)
@@ -125,7 +134,12 @@ export function rebase(remote: Stored, pending: Operation[]): Cache {
         data.checks = upsert(data.checks, edit.value)
         break
       case 'health-goals':
-        data.goals = updateGoals(data.goals, edit.value)
+        data.goals = edit.value ? updateGoals(data.goals, edit.value) : data.goals.filter(g => g.id !== id)
+        break
+      case 'performance-goals':
+        data.performanceGoals = edit.value
+          ? upsert(data.performanceGoals, edit.value)
+          : data.performanceGoals.filter(g => g.id !== id)
         break
       case 'workouts':
         if (!edit.value || !edit.value.ended) {

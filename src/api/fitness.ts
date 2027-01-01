@@ -1,3 +1,4 @@
+import type { PerformanceGoal } from '../pages/cook-book/fitness/performance'
 import { isAxiosError } from 'axios'
 import client from './client'
 import {
@@ -69,12 +70,13 @@ async function workouts(versions: Versions, previous?: Cache) {
 
 export async function loadFitness(previous?: Cache): Promise<Cache> {
   const versions: Versions = {}
-  const [exercises, plans, training, goals, checks] = await Promise.all([
+  const [exercises, plans, training, goals, checks, performanceGoals] = await Promise.all([
     library(versions),
     list<ReturnType<typeof planRecord>>('training-plans', versions),
     workouts(versions, previous),
     list<ReturnType<typeof goalRecord>>('health-goals', versions),
     list<ReturnType<typeof checkRecord>>('health-check-ins', versions),
+    list<PerformanceGoal>('performance-goals', versions),
   ])
   const byId = new Map(exercises.map((x) => [x.id, x]))
   return hydrate({
@@ -88,6 +90,7 @@ export async function loadFitness(previous?: Cache): Promise<Cache> {
       draft: training.find((w) => !w.ended) ?? null,
       checks: checks.map(readCheck),
       goals: goals.map(readGoal),
+      performanceGoals,
     },
   })
 }
@@ -101,7 +104,9 @@ function record(edit: Operation) {
     case 'workouts':
       return edit.value && workoutRecord(edit.value)
     case 'health-goals':
-      return goalRecord(edit.value)
+      return edit.value && goalRecord(edit.value)
+    case 'performance-goals':
+      return edit.value
     case 'health-check-ins':
       return checkRecord(edit.value)
   }
@@ -117,7 +122,7 @@ export async function saveOperation(edit: Operation, versions: Versions) {
       try {
         await client.delete(url + '/' + edit.id, { headers })
       } catch (error) {
-        // A retry after a lost response may find an already deleted workout.
+        // A retry after a lost response may find an already deleted record.
         if (!isAxiosError(error) || error.response?.status !== 404) throw error
       }
     }

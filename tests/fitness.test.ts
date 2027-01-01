@@ -551,3 +551,64 @@ test('Day navigation crosses year and leap month boundaries in local time', () =
   assert.equal(m.plus('2028-03-01', -1), '2028-02-29')
   assert.equal(m.plus('2028-02-29', 1), '2028-03-01')
 })
+
+import { evaluate, goalPoints, measurementOptions, validPerformance, type PerformanceGoal } from '../src/pages/cook-book/fitness/performance'
+
+const pressGoal: PerformanceGoal = {
+  id: 'target', metric: 'LOAD', exerciseId: 'bench', measurement: null,
+  targetValue: 200, repetitions: 2, maxSeconds: null, archived: false,
+  startDate: '2026-03-01', targetDate: null,
+}
+
+function logged(x: m.Exercise, sets: Partial<m.Result>[], date = '2026-03-02') {
+  const w = m.start({ name: 'Training', items: [m.target(x)] }, '', '', date)
+  w.items[0].sets = sets.map(s => ({ id: crypto.randomUUID(), reps: 1, seconds: 0, kg: 0, effort: 'Hard', ...s }))
+  w.ended = w.started + 100
+  return w
+}
+
+test('Body goals share check-in names and remember a qualifying result after a later change', () => {
+  const checks = ['5', '6', '5.5'].map((cm, i) => setReading(m.check('2026-03-0' + (i + 1)), 'Toe', cm))
+  assert.deepEqual(measurementOptions(checks), [...circumferences, 'Toe'])
+  const goal: PerformanceGoal = { ...pressGoal, exerciseId: null, measurement: 'Toe', metric: 'INCREASE', repetitions: null, targetValue: 6 }
+  const points = goalPoints(goal, { ...m.initial, checks }, '2026-03-10')
+  assert.equal(evaluate(goal, points).achieved?.date, '2026-03-02')
+  assert.equal(evaluate(goal, points).current?.value, 5.5)
+  assert.equal(evaluate({ ...goal, metric: 'DECREASE', targetValue: 4 }, points).achieved, undefined)
+})
+
+test('Only a matching finished working set can satisfy load and reps together', () => {
+  const good = logged(starters[0], [{ kg: 200, reps: 2 }])
+  const sessions = [
+    { ...good, ended: 0 }, { ...good, date: '2026-02-28' }, { ...good, date: '2026-03-04' },
+    logged(starters[1], [{ kg: 200, reps: 2 }]),
+    logged(starters[0], [{ kg: 220, reps: 2, kind: 'Warm-up' }, { kg: 205 }, { kg: 160, reps: 3 }]),
+  ]
+  const points = goalPoints(pressGoal, { ...m.initial, sessions }, '2026-03-03')
+  assert.equal(evaluate(pressGoal, points).percent, 80)
+  assert.equal(evaluate(pressGoal, goalPoints(pressGoal, { ...m.initial, sessions: [good] }, '2026-03-03')).percent, 100)
+  assert.ok(!validPerformance({ ...pressGoal, repetitions: 1.5 }))
+})
+
+test('A fast short ride and a long slow ride cannot be combined into a record', () => {
+  const x = m.exercise('Bike', '', '', 'Cardio')
+  const goal: PerformanceGoal = { ...pressGoal, metric: 'DISTANCE', exerciseId: x.id, targetValue: 100, maxSeconds: 21600, repetitions: null }
+  const sessions = [logged(x, [{ km: 100, seconds: 21601 }, { km: 98, seconds: 17000 }, { km: 101, seconds: 0 }])]
+  const result = () => evaluate(goal, goalPoints(goal, { ...m.initial, sessions }, '2026-03-05'))
+  assert.equal(result().achieved, undefined)
+  sessions.push(logged(x, [{ km: 100, seconds: 21600 }]))
+  assert.equal(result().achieved?.seconds, 21600)
+  assert.equal(goalPoints({ ...goal, targetDate: '2026-03-01' }, { ...m.initial, sessions }, '2026-03-05').length, 0)
+})
+
+test('Independent goals survive rebase and deletes do not pause weight goals', () => {
+  const weight = m.goal()
+  const before = hydrate({ data: { goals: [weight] }, revision: 1 })
+  const created = enqueue(before, { performanceGoals: [pressGoal] })
+  assert.equal(created.queue[0].resource, 'performance-goals')
+  const removed = enqueue(created, { performanceGoals: [] })
+  const merged = rebase(before, removed.queue)
+  assert.deepEqual(merged.data.performanceGoals, [])
+  assert.equal(merged.data.goals[0].status, 'Active')
+  assert.deepEqual(rebase(before, enqueue(before, { goals: [] }).queue).data.goals, [])
+})

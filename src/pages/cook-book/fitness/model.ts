@@ -42,6 +42,7 @@ export const initial = {
   sessions: [] as Session[],
   checks: [] as Check[],
   goals: [] as Goal[],
+  performanceGoals: [] as import('./performance').PerformanceGoal[],
 }
 export type FitnessData = typeof initial
 export function upsert<T extends { id: string }>(list: T[], item: T) {
